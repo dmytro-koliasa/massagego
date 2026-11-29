@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
-import { nextWeekButton } from "./helpers/calendar";
+import { goToNextWeek } from "./helpers/calendar";
 
 test("dual portal cookies: masseur inbox works; bare fetch is ambiguous", async ({
   page,
@@ -22,7 +22,7 @@ test("dual portal cookies: masseur inbox works; bare fetch is ambiguous", async 
   ).toBeVisible({ timeout: 15_000 });
 
   if (fixture.needsNextWeek) {
-    await nextWeekButton(page).click();
+    await goToNextWeek(page);
   }
 
   const available = page.locator(".fc-event-available").first();

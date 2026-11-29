@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
-import { nextWeekButton } from "./helpers/calendar";
+import { goToNextWeek } from "./helpers/calendar";
 
 test("cancelling a Thai slot warns when the neighbour is past cutoff", async ({
   page,
@@ -19,7 +19,7 @@ test("cancelling a Thai slot warns when the neighbour is past cutoff", async ({
   ).toBeVisible({ timeout: 20_000 });
 
   if (fixture.needsNextWeek) {
-    await nextWeekButton(page).click();
+    await goToNextWeek(page);
   }
 
   const mine = page.locator(".fc-event-booked-mine");

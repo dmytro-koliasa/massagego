@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
-import { nextWeekButton } from "./helpers/calendar";
+import { goToNextWeek } from "./helpers/calendar";
 
 test("masseur can cancel a booking and keep the slot available", async ({
   page,
@@ -14,7 +14,7 @@ test("masseur can cancel a booking and keep the slot available", async ({
   await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
 
   if (fixture.needsNextWeek) {
-    await nextWeekButton(page).click();
+    await goToNextWeek(page);
   }
 
   const booked = page.locator(".fc-event-booked").first();
