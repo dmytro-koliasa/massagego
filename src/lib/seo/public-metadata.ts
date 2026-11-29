@@ -46,6 +46,21 @@ const pages = {
 	},
 } as const;
 
+export const SITE_NAME = "MassageGo";
+
+/** Social preview image (#211): the home hero already served from `public/`. */
+const SOCIAL_IMAGE = {
+	path: "/media/hero.jpg",
+	width: 1600,
+	height: 1067,
+	alt: {
+		en: "A massage therapist pouring oil during a session",
+		uk: "Масажист наливає олію під час сеансу",
+	},
+} as const;
+
+const openGraphLocales = { en: "en_US", uk: "uk_UA" } as const;
+
 export function readLocaleCookie(value: string | undefined): Locale {
 	return value === "uk" || value === "en" ? value : "en";
 }
@@ -72,15 +87,39 @@ export function publicPageMetadata(
 ): Metadata {
 	const copy = publicPageCopy(path, locale);
 	const origin = resolvePublicSiteOrigin();
-	const canonicalPath = path === "/" ? "/" : path;
+	const canonical = origin.ok
+		? buildPublicSiteUrl(origin.origin, path)
+		: path;
+	// Social images must be absolute; without a configured origin, omit them.
+	const images = origin.ok
+		? [
+				{
+					url: buildPublicSiteUrl(origin.origin, SOCIAL_IMAGE.path),
+					width: SOCIAL_IMAGE.width,
+					height: SOCIAL_IMAGE.height,
+					alt: SOCIAL_IMAGE.alt[locale],
+				},
+			]
+		: undefined;
 
 	return {
 		title: copy.title,
 		description: copy.description,
-		alternates: {
-			canonical: origin.ok
-				? buildPublicSiteUrl(origin.origin, canonicalPath)
-				: canonicalPath,
+		alternates: { canonical },
+		openGraph: {
+			type: "website",
+			siteName: SITE_NAME,
+			title: copy.title,
+			description: copy.description,
+			locale: openGraphLocales[locale],
+			...(origin.ok ? { url: canonical } : {}),
+			...(images ? { images } : {}),
+		},
+		twitter: {
+			card: images ? "summary_large_image" : "summary",
+			title: copy.title,
+			description: copy.description,
+			...(images ? { images } : {}),
 		},
 		robots: { index: true, follow: true },
 	};
