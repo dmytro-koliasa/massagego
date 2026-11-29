@@ -38,6 +38,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // One `next dev` server compiles routes on demand; parallel workers on a CI
+  // runner trigger overlapping rebuilds (fallback allowed by #208 AD-3).
+  workers: process.env.CI ? 1 : undefined,
   reporter: "list",
   use: {
     baseURL,
