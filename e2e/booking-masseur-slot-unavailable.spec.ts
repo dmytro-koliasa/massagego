@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
+import { goToNextWeek } from "./helpers/calendar";
 
 test("masseur can mark a free slot unavailable and save", async ({ page }) => {
   test.setTimeout(90_000);
@@ -11,7 +12,7 @@ test("masseur can mark a free slot unavailable and save", async ({ page }) => {
   await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
 
   if (fixture.needsNextWeek) {
-    await page.locator(".fc-next-button").click();
+    await goToNextWeek(page);
   }
 
   const available = page.locator(".fc-event-available");
@@ -37,7 +38,7 @@ test("masseur can mark a free slot unavailable and save", async ({ page }) => {
 
   await page.reload({ waitUntil: "domcontentloaded" });
   if (fixture.needsNextWeek) {
-    await page.locator(".fc-next-button").click();
+    await goToNextWeek(page);
   }
   await expect(page.locator(".fc-event-available")).toHaveCount(0, {
     timeout: 20_000,

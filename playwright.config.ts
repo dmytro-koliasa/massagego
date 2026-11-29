@@ -41,6 +41,9 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL,
+    // Fixtures pick slots in the masseur zone, while "My sessions" renders in
+    // the browser zone. A UTC browser disagrees about the week around midnight.
+    timezoneId: "Europe/Kyiv",
     trace: "on-first-retry",
   },
   projects: [

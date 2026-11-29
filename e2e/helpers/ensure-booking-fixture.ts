@@ -5,8 +5,6 @@ import { createE2EPrismaClient } from "./prisma";
 const ZONE = "Europe/Kyiv";
 const LEAD_HOURS = 1;
 const CUTOFF_HOURS = 24;
-/** Shorter cutoff so a ±1h Thai pair can sit on opposite sides of the window. */
-const THAI_CUTOFF_HOURS = 4;
 const SLOT_MS = 60 * 60 * 1000;
 const CLIENT_PASSWORD = "E2eClient123!";
 const MASSEUR_PASSWORD = "E2eMasseur123!";
@@ -239,14 +237,6 @@ function seedsConfirmedBooking(suite: BookingFixtureSuite) {
   );
 }
 
-function canCancelSlot(
-  slotLocal: DateTime,
-  now: DateTime,
-  cutoffHours: number,
-) {
-  return now.toMillis() <= slotLocal.minus({ hours: cutoffHours }).toMillis();
-}
-
 function testPrisma() {
   return createE2EPrismaClient();
 }
@@ -351,48 +341,36 @@ export function pickThaiPairStarts(now = DateTime.now().setZone(ZONE)): {
   return { start, neighbor, needsNextWeek };
 }
 
+/** Allowed app cutoffs short enough for a same-week pair; first match wins. */
+const THAI_CUTOFF_CANDIDATES = [4, 3, 2, 6, 8, 12, 1] as const;
+
 /**
  * Earlier hour already inside cancel cutoff; later hour still cancellable.
  * Returns `start` = cancellable (click target), `neighbor` = cutoff neighbour.
+ * Both hours must sit inside 05–22 local, and no single cutoff allows that at
+ * every time of day, so the cutoff is chosen together with the pair.
  */
-export function pickThaiCutoffPairStarts(
-  now = DateTime.now().setZone(ZONE),
-  cutoffHours = THAI_CUTOFF_HOURS,
-): {
+export function pickThaiCutoffPairStarts(now = DateTime.now().setZone(ZONE)): {
   start: Date;
   neighbor: Date;
   needsNextWeek: boolean;
+  cancelCutoffHours: number;
 } {
-  let neighborLocal: DateTime = now
-    .plus({ hours: Math.max(cutoffHours - 1, 1) })
-    .startOf("hour");
-  let cancelLocal = neighborLocal.plus({ hours: 1 });
-
-  for (let step = 0; step < 48; step += 1) {
-    neighborLocal = normalizeWorkingHour(neighborLocal);
-    cancelLocal = neighborLocal.plus({ hours: 1 });
-    const hoursOk =
-      neighborLocal.hour >= 5 &&
-      neighborLocal.hour <= 21 &&
-      cancelLocal.hour >= 5 &&
-      cancelLocal.hour <= 22;
-    if (
-      hoursOk &&
-      !canCancelSlot(neighborLocal, now, cutoffHours) &&
-      canCancelSlot(cancelLocal, now, cutoffHours)
-    ) {
-      break;
-    }
-    neighborLocal = neighborLocal.plus({ hours: 1 });
+  for (const cutoffHours of THAI_CUTOFF_CANDIDATES) {
+    // First hour boundary at least `cutoffHours` away; the hour before is not.
+    const cancelLocal = now
+      .startOf("hour")
+      .plus({ hours: cutoffHours + 1 });
+    if (cancelLocal.hour < 6 || cancelLocal.hour > 22) continue;
+    const neighborLocal = cancelLocal.minus({ hours: 1 });
+    return {
+      start: cancelLocal.toUTC().toJSDate(),
+      neighbor: neighborLocal.toUTC().toJSDate(),
+      needsNextWeek: neighborLocal > now.endOf("week"),
+      cancelCutoffHours: cutoffHours,
+    };
   }
-
-  const needsNextWeek =
-    neighborLocal > now.endOf("week") || cancelLocal > now.endOf("week");
-  return {
-    start: cancelLocal.toUTC().toJSDate(),
-    neighbor: neighborLocal.toUTC().toJSDate(),
-    needsNextWeek,
-  };
+  throw new Error(`No Thai cutoff pair for ${now.toISO()}`);
 }
 
 /**
@@ -418,12 +396,9 @@ export async function ensureBookingFixture(
   const prisma = testPrisma();
   const clientPasswordHash = await hash(CLIENT_PASSWORD, 12);
   const masseurPasswordHash = await hash(MASSEUR_PASSWORD, 12);
-  const thaiPair =
-    suite === "thai"
-      ? pickThaiPairStarts()
-      : suite === "thaiCutoff"
-        ? pickThaiCutoffPairStarts()
-        : null;
+  const thaiCutoffPair =
+    suite === "thaiCutoff" ? pickThaiCutoffPairStarts() : null;
+  const thaiPair = suite === "thai" ? pickThaiPairStarts() : thaiCutoffPair;
   const picked =
     suite === "cutoff"
       ? pickCutoffSlotStart()
@@ -437,9 +412,7 @@ export async function ensureBookingFixture(
   const cancelCutoffHours =
     suite === "cutoff"
       ? CUTOFF_HOURS
-      : suite === "thaiCutoff"
-        ? THAI_CUTOFF_HOURS
-        : LEAD_HOURS;
+      : (thaiCutoffPair?.cancelCutoffHours ?? LEAD_HOURS);
   const massageTypes =
     suite === "thai" || suite === "thaiCutoff" ? '["thai"]' : "[]";
 
@@ -575,7 +548,10 @@ export async function ensureBookingFixture(
               : []),
           ];
     if (slotRows.length > 0) {
-      await prisma.availabilitySlot.createMany({ data: slotRows });
+      await prisma.availabilitySlot.createMany({
+        data: slotRows,
+        skipDuplicates: true,
+      });
     }
 
     let bookingId: string | undefined;
@@ -608,6 +584,7 @@ export async function ensureBookingFixture(
           { ...shared, slotStart: start },
           { ...shared, slotStart: neighborStart },
         ],
+        skipDuplicates: true,
       });
     }
 

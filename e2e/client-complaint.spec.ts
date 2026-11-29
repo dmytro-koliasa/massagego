@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
+import { goToNextWeek } from "./helpers/calendar";
 
 test("client can file a complaint about a masseur from My sessions", async ({
   page,
@@ -16,7 +17,7 @@ test("client can file a complaint about a masseur from My sessions", async ({
   ).toBeVisible({ timeout: 20_000 });
 
   if (fixture.needsNextWeek) {
-    await page.locator(".fc-next-button").last().click();
+    await goToNextWeek(page, "last");
   }
 
   const session = page.locator(".fc-event-booked-mine").first();

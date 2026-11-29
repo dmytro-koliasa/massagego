@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
+import { goToNextWeek } from "./helpers/calendar";
 
 test("client cannot cancel after cutoff and sees masseur phone", async ({
   page,
@@ -15,7 +16,7 @@ test("client cannot cancel after cutoff and sees masseur phone", async ({
   ).toBeVisible({ timeout: 15_000 });
 
   if (fixture.needsNextWeek) {
-    await page.locator(".fc-next-button").click();
+    await goToNextWeek(page);
   }
 
   const mine = page.locator(".fc-event-booked-mine").first();
