@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
+import { nextWeekButton } from "./helpers/calendar";
 
 test("cancelling one Thai slot hints to cancel the neighbour", async ({
   page,
@@ -18,7 +19,7 @@ test("cancelling one Thai slot hints to cancel the neighbour", async ({
   ).toBeVisible({ timeout: 20_000 });
 
   if (fixture.needsNextWeek) {
-    await page.locator(".fc-next-button").click();
+    await nextWeekButton(page).click();
   }
 
   const mine = page.locator(".fc-event-booked-mine");

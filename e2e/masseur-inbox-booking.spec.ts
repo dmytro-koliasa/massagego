@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
+import { nextWeekButton } from "./helpers/calendar";
 
 test("masseur sees inbox badge after client books and clears it on open", async ({
   browser,
@@ -27,7 +28,7 @@ test("masseur sees inbox badge after client books and clears it on open", async 
     ).toBeVisible({ timeout: 15_000 });
 
     if (fixture.needsNextWeek) {
-      await clientPage.locator(".fc-next-button").click();
+      await nextWeekButton(clientPage).click();
     }
 
     const available = clientPage.locator(".fc-event-available").first();

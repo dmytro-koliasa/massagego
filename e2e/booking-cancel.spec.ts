@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
+import { nextWeekButton } from "./helpers/calendar";
 
 test("client can cancel their own booking", async ({ page }) => {
   const fixture = await ensureBookingFixture("cancel");
@@ -13,7 +14,7 @@ test("client can cancel their own booking", async ({ page }) => {
   ).toBeVisible({ timeout: 15_000 });
 
   if (fixture.needsNextWeek) {
-    await page.locator(".fc-next-button").click();
+    await nextWeekButton(page).click();
   }
 
   const available = page.locator(".fc-event-available").first();
