@@ -24,7 +24,6 @@ Open the cloned project and paste:
 ```powershell
 git clone https://github.com/dmytro-koliasa/massagego.git massage-app
 cd massage-app
-git switch fix/project-settings   # until it is merged into master
 powershell -ExecutionPolicy Bypass -File .\agent-skills\scripts\restore-skills.ps1
 ```
 
