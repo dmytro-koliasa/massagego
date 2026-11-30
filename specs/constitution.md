@@ -16,8 +16,8 @@
 ## Constraints
 
 1. **Stack lock**
-   - Binding stack: Next.js 16 App Router, Auth.js (`next-auth` v5 beta), Prisma 6 + PostgreSQL, Zod 4, React 19, Vitest + Playwright, Tailwind 4, Resend / Telegram / Vercel Blob as used today.
-   - Major upgrades (Next major, Prisma 7, leaving next-auth beta, etc.) need a separate owner decision / issue — not drive-by in feature work.
+   - Binding stack: Next.js 16 App Router, Auth.js (`next-auth` v5 beta), Prisma 7 + PostgreSQL, Zod 4, React 19, Vitest + Playwright, Tailwind 4, Resend / Telegram / Vercel Blob as used today.
+   - Major upgrades (Next major, Prisma 8, leaving next-auth beta, etc.) need a separate owner decision / issue — not drive-by in feature work.
    - Patch/minor bumps OK when CI stays green and changelog is reviewed.
 
 2. **No production enablement without owner yes**
@@ -58,3 +58,5 @@
 (none)
 
 Approved: 2026-11-24
+
+Amended: 2026-11-30 (owner-approved, #225) — stack lock updated to Prisma 7; upgrade example is now Prisma 8.
