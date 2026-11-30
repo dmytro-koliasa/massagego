@@ -8,7 +8,7 @@
 | JSON-LD | `schema` | `seo-audit-hardened` | — |
 | en/uk dictionaries, hydration | `massagego-i18n-best-practices` | `seo-audit-hardened` (i18n SEO proposals only) | New i18n libs / RTL migrations |
 | Next/React architecture | `AGENTS.md` + Next docs | Cursor `nextjs-architecture-and-seo` rule | Cache Components enablement via skills |
-| OmniRoute / cli-* | N/A (unused proposal) | — | Auto-removal without approval |
+| OmniRoute / cli-* | N/A (removed 2026-11-30) | — | Reinstalling without approval |
 
 ## Conflict rules
 

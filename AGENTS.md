@@ -41,7 +41,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Do not auto-install skills, weaken sandboxes, run unreviewed scripts, or commit secrets.
 - Skill updates require Security Review. Canonical sources: `agent-skills/`. Lockfile: `skills-lock.json` (Skills CLI 1.9.0).
 - Restore: `agent-skills/scripts/restore-skills.ps1` or `.sh` (manual, not CI/build).
-- OmniRoute / `cli-*` skills: see `agent-skills/_meta/OMNIROUTE-REMOVAL-PROPOSAL.md` — do not remove without separate approval.
+- A `skills/<name>/…` path inside a skill means `.claude/skills/<name>/…`.
+- Specs, plans and task lists live in `specs/<NNN-slug>/` as `spec.md`, `plan.md` and `tasks.md`. This overrides skill defaults such as `SPEC.md`, `tasks/plan.md` and `tasks/todo.md`.
+- OmniRoute / `cli-*` skills were removed (owner-approved, 2026-11-30); `ponytail` is kept. Do not reinstall without approval. See `agent-skills/_meta/OMNIROUTE-REMOVAL-PROPOSAL.md`.
+
+## Working rules
+
+- Before changing anything (code, files, settings, GitHub), present options with a recommended one and wait for the owner's approval. Questions and analysis requests change nothing.
+- No AI attribution in commits, pull requests or issues: no `Co-Authored-By` trailers for AI tools and no "Generated with" or "Made with" lines.
+- Push only when the owner asks.
 
 ## Testing and workflow
 
