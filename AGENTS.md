@@ -48,7 +48,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Working rules
 
 - Before changing anything (code, files, settings, GitHub), present options with a recommended one and wait for the owner's approval. Questions and analysis requests change nothing.
-- No AI attribution in commits, pull requests or issues: no `Co-Authored-By` trailers for AI tools and no "Generated with" or "Made with" lines.
+- Keep AI attribution in commits and pull requests (`Co-Authored-By` trailer, "Generated with" line).
 - Push only when the owner asks.
 
 ## Testing and workflow

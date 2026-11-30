@@ -29,7 +29,8 @@ export type BookingFixtureSuite =
   | "slotDeepLinkPulse"
   | "slotDeepLinkMissing"
   | "gallery"
-  | "availabilityAdd";
+  | "availabilityAdd"
+  | "headers";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -198,6 +199,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000046",
     slug: "e2e-availability-add-masseur",
   },
+  headers: {
+    clientEmail: "e2e-client-headers@test.local",
+    clientPhone: "+380501000047",
+    masseurEmail: "e2e-masseur-headers@test.local",
+    masseurPhone: "+380501000048",
+    slug: "e2e-headers-masseur",
+  },
 };
 
 function suiteMasseurName(suite: BookingFixtureSuite) {
@@ -222,6 +230,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   }
   if (suite === "gallery") return "E2E Gallery Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
+  if (suite === "headers") return "E2E Headers Masseur";
   return "E2E Booking Masseur";
 }
 

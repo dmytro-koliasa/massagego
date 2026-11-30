@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 import { NOTIFICATION_EVENT_TYPES } from "@/lib/notifications/types";
 
 export const notificationPreferencesPatchSchema = z.object({

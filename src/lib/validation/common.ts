@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 import { isValidPhoneNumber, parsePhoneNumber } from "libphonenumber-js";
 import { isExcludedCountryCode } from "@/lib/phone-countries";
 import { isMassageTypeValue } from "@/lib/massage-types";

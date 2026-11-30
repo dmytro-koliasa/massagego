@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import {
+  REMOTE_IMAGE_HOSTS,
+  buildSecurityHeaders,
+} from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   // Playwright hits 127.0.0.1; without this, Next 16 blocks dev assets/HMR.
@@ -11,24 +15,21 @@ const nextConfig: NextConfig = {
     pagesBufferLength: 100,
   },
   images: {
-    remotePatterns: [
+    remotePatterns: REMOTE_IMAGE_HOSTS.map((hostname) => ({
+      protocol: "https",
+      hostname,
+    })),
+  },
+  // Pages, portals and API alike (#224).
+  async headers() {
+    return [
       {
-        protocol: "https",
-        hostname: "images.unsplash.com",
+        source: "/:path*",
+        headers: buildSecurityHeaders({
+          isDev: process.env.NODE_ENV === "development",
+        }),
       },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.public.blob.vercel-storage.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.blob.vercel-storage.com",
-      },
-    ],
+    ];
   },
 };
 
