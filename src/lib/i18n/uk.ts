@@ -576,4 +576,5 @@ export const uk = {
 		errorRetry: 'Спробувати ще раз',
 		statusHomeLink: 'На головну',
 		statusDashboardLink: 'До мого простору',
+		skipToContent: 'Перейти до вмісту',
 } as const;

@@ -5,6 +5,7 @@ import {
   publicPageMetadata,
   readLocaleCookie,
 } from "@/lib/seo/public-metadata";
+import { mainContentProps } from "@/lib/main-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const cookieStore = await cookies();
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Home() {
   return (
-    <main className="relative -mt-[4.25rem] h-dvh overflow-hidden bg-[var(--landing-bg)]">
+    <main {...mainContentProps} className="relative -mt-[4.25rem] h-dvh overflow-hidden bg-[var(--landing-bg)]">
       <HomeHero />
     </main>
   );

@@ -39,6 +39,7 @@ import { EmailVerifyBanner } from './email-verify-banner';
 import { ProfileGeneralSection } from './profile-general-section';
 import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
+import { mainContentProps } from '@/lib/main-content';
 
 export function DashboardView({ profile }: DashboardViewProps) {
 	const { t, locale } = useLanguage();
@@ -429,7 +430,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		.join('');
 
 	return (
-		<main className='flex flex-1 flex-col bg-background py-10 pb-28'>
+		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10 pb-28'>
 			<div className='mx-auto w-full max-w-6xl px-[15px]'>
 				<div className='max-w-2xl space-y-3'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>

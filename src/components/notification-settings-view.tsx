@@ -11,6 +11,7 @@ import {
 } from '@/components/notification-inbox-section';
 import type { NotificationEventType } from '@/lib/notifications/types';
 import { portalRequestHeaders, type PublicPortal } from '@/lib/portals';
+import { mainContentProps } from '@/lib/main-content';
 
 type PrefRow = {
 	eventType: NotificationEventType;
@@ -229,7 +230,7 @@ export function NotificationSettingsView({
 	}
 
 	return (
-		<main className='flex flex-1 flex-col bg-background py-10'>
+		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10'>
 			<div className='mx-auto w-full max-w-2xl flex-1 px-[15px]'>
 				<BackNavLink href={backHref}>{t.notifBack}</BackNavLink>
 				<div className='mt-6 max-w-2xl space-y-3'>

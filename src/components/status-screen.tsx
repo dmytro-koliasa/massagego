@@ -1,3 +1,5 @@
+import { mainContentProps } from "@/lib/main-content";
+
 /** Centered message used by the 404 and error pages (#226). */
 export const statusPrimaryClass =
   "inline-flex h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90";
@@ -16,7 +18,7 @@ export function StatusScreen({
   children: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-[15px] py-16 text-center">
+    <main {...mainContentProps} className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-[15px] py-16 text-center">
       {eyebrow ? (
         <p className="mb-3 font-display text-sm text-muted">{eyebrow}</p>
       ) : null}

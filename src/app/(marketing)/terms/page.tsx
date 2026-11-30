@@ -5,6 +5,7 @@ import {
   publicPageMetadata,
   readLocaleCookie,
 } from '@/lib/seo/public-metadata';
+import { mainContentProps } from '@/lib/main-content';
 
 export async function generateMetadata(): Promise<Metadata> {
   const cookieStore = await cookies();
@@ -119,7 +120,7 @@ export default async function TermsPage() {
   const c = copy[locale];
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-[15px] py-10">
+    <main {...mainContentProps} className="mx-auto w-full max-w-3xl flex-1 px-[15px] py-10">
       <h1 className="font-display text-4xl tracking-[-0.03em] text-foreground">
         {c.title}
       </h1>

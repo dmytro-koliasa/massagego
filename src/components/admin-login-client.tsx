@@ -9,6 +9,7 @@ import { AdminAuthPanel } from "@/components/admin-auth-panel";
 import { useLanguage } from "@/components/language-provider";
 import { Preloader } from "@/components/preloader";
 import { resolveSafePortalCallback } from "@/lib/safe-internal-path";
+import { mainContentProps } from "@/lib/main-content";
 
 function AdminLoginContent() {
   const { t } = useLanguage();
@@ -35,14 +36,14 @@ function AdminLoginContent() {
 
   if (status === "authenticated" && session?.user?.portal === "admin") {
     return (
-      <main className="relative flex flex-1 flex-col items-center justify-center bg-background">
+      <main {...mainContentProps} className="relative flex flex-1 flex-col items-center justify-center bg-background">
         <Preloader label={t.authPleaseWait} />
       </main>
     );
   }
 
   return (
-    <main className="relative flex flex-1 flex-col bg-background py-10">
+    <main {...mainContentProps} className="relative flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-start gap-8 px-[15px] text-center">
         <div className="max-w-xl space-y-3">
           <h1 className="font-display text-4xl tracking-[-0.04em] text-foreground sm:text-5xl">
@@ -63,7 +64,7 @@ export function AdminLoginClient() {
   return (
     <Suspense
       fallback={
-        <main className="flex flex-1 items-center justify-center bg-background">
+        <main {...mainContentProps} className="flex flex-1 items-center justify-center bg-background">
           <Preloader />
         </main>
       }
