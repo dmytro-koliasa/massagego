@@ -649,6 +649,13 @@ select:not(.PhoneInputCountrySelect):disabled {
   scroll-margin-top: 4.25rem;
 }
 
+/* Below lg the header can have a second row of portal links (#236). */
+@media (max-width: 1023px) {
+  #main-content {
+    scroll-margin-top: 7rem;
+  }
+}
+
 #main-content:focus {
   outline: none;
 }

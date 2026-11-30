@@ -32,7 +32,8 @@ export type BookingFixtureSuite =
   | "availabilityAdd"
   | "headers"
   | "errorPages"
-  | "skipLink";
+  | "skipLink"
+  | "narrowHeader";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -222,6 +223,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000052",
     slug: "e2e-skip-masseur",
   },
+  narrowHeader: {
+    clientEmail: "e2e-client-header@test.local",
+    clientPhone: "+380501000053",
+    masseurEmail: "e2e-masseur-header@test.local",
+    masseurPhone: "+380501000054",
+    slug: "e2e-header-masseur",
+  },
 };
 
 function suiteMasseurName(suite: BookingFixtureSuite) {
@@ -249,6 +257,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
   if (suite === "skipLink") return "E2E Skip Masseur";
+  if (suite === "narrowHeader") return "E2E Header Masseur";
   return "E2E Booking Masseur";
 }
 
