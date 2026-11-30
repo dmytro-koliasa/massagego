@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 import {
   BOOKING_LEAD_HOURS_OPTIONS,
   CANCEL_CUTOFF_HOURS_OPTIONS,

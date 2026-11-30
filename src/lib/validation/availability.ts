@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 import { MAX_AVAILABILITY_CHANGES_PER_REQUEST } from "@/lib/booking-constants";
 
 const isoLikeDate = z
