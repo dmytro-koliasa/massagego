@@ -570,4 +570,5 @@ export const en = {
 		errorRetry: 'Try again',
 		statusHomeLink: 'Go to home page',
 		statusDashboardLink: 'Go to my space',
+		skipToContent: 'Skip to content',
 } as const;

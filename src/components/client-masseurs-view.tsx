@@ -17,6 +17,7 @@ import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
+import { mainContentProps } from '@/lib/main-content';
 
 export type MasseurCard = {
 	id: string;
@@ -137,7 +138,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 	const loading = isPending;
 
 	return (
-		<main className='flex flex-1 flex-col bg-background py-10'>
+		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10'>
 			<div className='mx-auto w-full max-w-6xl flex-1 px-[15px]'>
 				<div className='max-w-2xl space-y-3'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>

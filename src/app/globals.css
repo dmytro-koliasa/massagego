@@ -643,3 +643,12 @@ select:not(.PhoneInputCountrySelect):disabled {
   padding-right: 10px;
   box-sizing: border-box;
 }
+
+/* "Skip to content" target (#227): stop below the sticky header. */
+#main-content {
+  scroll-margin-top: 4.25rem;
+}
+
+#main-content:focus {
+  outline: none;
+}

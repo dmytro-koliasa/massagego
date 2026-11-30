@@ -24,6 +24,7 @@ import {
   type MassageTypeValue,
 } from "@/lib/massage-types";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
+import { mainContentProps } from "@/lib/main-content";
 
 type MasseurProfile = {
   id: string;
@@ -224,7 +225,7 @@ export function MasseurBookingView({
     .join("");
 
   return (
-    <main className="flex flex-1 flex-col bg-background py-10">
+    <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-6xl px-[15px]">
         <BackNavLink href="/client">{t.bookingBackToList}</BackNavLink>
 
