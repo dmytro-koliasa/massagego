@@ -78,7 +78,31 @@ These are personal or machine-specific. Copy them from the original computer; ne
 | Local project settings | `.claude/settings.local.json` (currently empty) |
 | Cursor hooks and MCP settings (contain local paths) | `.cursor/hooks.json`, `.cursor/mcp.json`, `.cursor/agents/` |
 
-## 6. Verify
+## 6. Cursor
+
+The same clone and restore script serve Cursor.
+
+| What | Where Cursor gets it |
+|---|---|
+| Skills | `.agents/skills/` and the links in `.cursor/skills/` (it also reads `.claude/skills/`) |
+| Shared rules | `AGENTS.md`, `.cursor/rules/` |
+| Commands | `.cursor/commands/` (`/review`, `/ideate`) |
+| Subagents | `.claude/agents/` (check that Cursor lists them) |
+| MCP servers, hooks | `.cursor/mcp.json`, `.cursor/hooks.json`: local files with machine paths, not in git |
+
+MCP: add `context7` with URL `https://mcp.context7.com/mcp/oauth` and sign in. The `claude-mem` entries and hooks need that plugin installed on the machine.
+
+Claude Code plugins and Claude Code memory are not available in Cursor. Working rules are therefore in `AGENTS.md`.
+
+Check inside Cursor:
+
+1. The skills appear when typing `/`, and note whether names are listed more than once.
+2. `/review` and `/ideate` run.
+3. `code-reviewer`, `security-reviewer` and `test-writer` are available as subagents.
+4. Commit attribution for the agent is switched off in Cursor settings.
+5. A model is selected that is available to you.
+
+## 7. Verify
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\agent-skills\scripts\verify-skills.ps1
