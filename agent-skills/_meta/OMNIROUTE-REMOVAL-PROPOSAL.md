@@ -1,8 +1,14 @@
 # Proposed OmniRoute / related skill removal list
 
-**Status:** PROPOSAL ONLY — do **not** delete without separate explicit approval.
+**Status:** EXECUTED 2026-11-30 (owner-approved).
 
-Classification is based on MassageGo (Next.js massage booking app) needing OmniRoute gateway tooling: generally **no** for application development. Skills remain installed until approved removal.
+- Removed 45 skills: all `cli-*` and `omni-*` (including OPTIONAL `omni-github-skills`) and `config-codex-cli`, from the three discovery folders and from `skills-lock.json`.
+- Kept: `ponytail`.
+- Local backup (gitignored, this machine only): `.skills-quarantine/omniroute-20261130/`, including the previous lockfile.
+
+The tables below are the original proposal, kept as a record.
+
+Classification is based on MassageGo (Next.js massage booking app) needing OmniRoute gateway tooling: generally **no** for application development.
 
 ## Classification legend
 
