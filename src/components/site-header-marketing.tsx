@@ -60,11 +60,11 @@ export function SiteHeaderMarketing() {
 						: "border-surface-border bg-background/80 text-foreground"
 			}`}
 		>
-			<div className="mx-auto flex h-[4.25rem] w-full max-w-6xl items-center justify-between gap-4 px-[15px]">
-				<div className="flex min-w-0 items-center gap-4 sm:gap-6">
+			{/* Below lg the portal links wrap to a second row (#236). */}
+			<div className="mx-auto flex min-h-[4.25rem] w-full max-w-6xl flex-wrap items-center gap-x-4 px-[15px] lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
 					<Link
 						href="/"
-						className={`inline-flex min-h-11 shrink-0 items-center font-display text-[1.65rem] leading-none tracking-[-0.03em] transition hover:opacity-80 ${
+						className={`my-3 inline-flex min-h-11 shrink-0 items-center font-display text-[1.35rem] leading-none sm:text-[1.65rem] lg:my-0 tracking-[-0.03em] transition hover:opacity-80 ${
 							homeOnDark
 								? "text-white"
 								: isHome
@@ -78,7 +78,7 @@ export function SiteHeaderMarketing() {
 					{showPortalNav ? (
 						<nav
 							aria-label={t.roleGroupLabel}
-							className="mt-1.5 flex items-center gap-1 sm:gap-2"
+							className="order-last flex w-full items-center gap-1 pb-2 sm:gap-2 lg:order-none lg:mt-1.5 lg:w-auto lg:pb-0"
 						>
 							<HeaderNavLink
 								href="/masseur/login"
@@ -94,9 +94,8 @@ export function SiteHeaderMarketing() {
 							/>
 						</nav>
 					) : null}
-				</div>
 
-				<div className="flex shrink-0 items-center gap-2 sm:gap-3">
+				<div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
 					<LanguageSwitcher tone={homeOnDark ? "onDark" : "default"} />
 					<ThemeToggle tone={homeOnDark ? "onDark" : "default"} />
 				</div>

@@ -50,7 +50,7 @@ function LangOption({
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      className={`rounded-md px-3.5 text-sm font-medium tracking-[0.04em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
+      className={`rounded-md px-2.5 sm:px-3.5 text-sm font-medium tracking-[0.04em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
         active
           ? onDark
             ? "bg-white text-[#141413]"
