@@ -144,4 +144,12 @@ if (-not $TestDir) {
   }
 }
 
+# Skills link to ../../references, so every discovery root needs a sibling references folder
+$referencesSource = Join-Path $RepoRoot '.agents\references'
+if (-not $TestDir -and (Test-Path $referencesSource)) {
+  foreach ($tool in '.claude', '.cursor') {
+    New-LinkOrCopy -Source $referencesSource -Destination (Join-Path $RepoRoot "$tool\references")
+  }
+}
+
 Write-Info "Done. Run verify-skills.ps1 next."

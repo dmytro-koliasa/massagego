@@ -62,8 +62,18 @@ next-env.d.ts
 /src/generated/prisma
 
 # local agent / IDE tooling (generated discovery + machine-local)
-.agents/
-.claude/
+.agents/*
+!.agents/skills/
+!.agents/references/
+# links to agent-skills/, created by the restore script (no trailing slash: also matches links)
+.agents/skills/massagego-i18n-best-practices
+.agents/skills/next-bundle-optimizer-hardened
+.agents/skills/seo-audit-hardened
+.claude/*
+!.claude/agents/
+!.claude/commands/
+!.claude/rules/
+!.claude/settings.json
 .cursor/*
 !.cursor/rules/
 !.cursor/rules/**

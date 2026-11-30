@@ -50,6 +50,19 @@ foreach ($root in $roots) {
   }
 }
 
+# Every skill and the shared references are visible to each tool
+if (-not $TestDir) {
+  $all = @(Get-ChildItem (Join-Path $RepoRoot '.agents\skills') -Directory -Force | ForEach-Object Name)
+  foreach ($root in $roots) {
+    $missing = @($all | Where-Object { -not (Test-Path (Join-Path $root "$_\SKILL.md")) })
+    if ($missing.Count) { Bad "missing in ${root}: $($missing -join ', ')" } else { Ok "all $($all.Count) skills in $root" }
+  }
+  foreach ($tool in '.agents', '.claude', '.cursor') {
+    $file = Join-Path $RepoRoot "$tool\references\definition-of-done.md"
+    if (Test-Path $file) { Ok "references in $tool" } else { Bad "missing references in $tool" }
+  }
+}
+
 # Frontmatter name matches folder
 foreach ($name in $Canonical) {
   $skillPath = Join-Path $RepoRoot "agent-skills\$name\SKILL.md"

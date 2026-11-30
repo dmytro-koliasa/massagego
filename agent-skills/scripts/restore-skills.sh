@@ -60,4 +60,11 @@ if [[ -z "$TEST_DIR" && -d "$ROOT/.agents/skills" ]]; then
   done
 fi
 
+# Skills link to ../../references, so every discovery root needs a sibling references folder
+if [[ -z "$TEST_DIR" && -d "$ROOT/.agents/references" ]]; then
+  for tool in .claude .cursor; do
+    link_or_copy "$ROOT/.agents/references" "$ROOT/$tool/references"
+  done
+fi
+
 info "Done. Run verify-skills.sh next."

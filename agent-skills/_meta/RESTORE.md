@@ -7,7 +7,8 @@ Idempotent, **manually triggered**. Not connected to app build, runtime, CI, or 
 - Skills CLI: **`skills@1.9.0`** (verify with `npx skills@1.9.0 --version`)
 - Canonical sources: `agent-skills/`
 - Lockfile: repo-root `skills-lock.json`
-- Discovery targets (gitignored): `.agents/skills/`, `.cursor/skills/`, `.claude/skills/`
+- Version-controlled: `.agents/skills/`, `.agents/references/`
+- Link targets (gitignored): `.cursor/skills/`, `.claude/skills/`, `.cursor/references`, `.claude/references`
 
 ## What restore does
 

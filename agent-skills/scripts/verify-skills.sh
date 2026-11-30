@@ -28,6 +28,21 @@ for r in "${ROOTS[@]}"; do
   done
 done
 
+# Every skill and the shared references are visible to each tool
+if [[ -z "$TEST_DIR" ]]; then
+  for r in "${ROOTS[@]}"; do
+    missing=""
+    for src in "$ROOT/.agents/skills"/*; do
+      name="$(basename "$src")"
+      [[ -f "$r/$name/SKILL.md" ]] || missing="$missing $name"
+    done
+    [[ -z "$missing" ]] && pass "all skills in $r" || fail "missing in $r:$missing"
+  done
+  for tool in .agents .claude .cursor; do
+    [[ -f "$ROOT/$tool/references/definition-of-done.md" ]] && pass "references in $tool" || fail "missing references in $tool"
+  done
+fi
+
 if [[ -f "$ROOT/skills-lock.json" ]]; then
   if grep -q '"skillsCliVersion"[[:space:]]*:[[:space:]]*"1.9.0"' "$ROOT/skills-lock.json"; then
     pass "skills CLI pin 1.9.0"

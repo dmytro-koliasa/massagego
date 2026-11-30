@@ -12,7 +12,9 @@ Version-controlled, project-scoped AI tooling for **Cursor IDE**, **Cursor CLI**
 | `_meta/` | Security, disable list, OmniRoute proposal, restore docs |
 | `scripts/` | Manual restore + verify (Windows + WSL) |
 
-Discovery copies live under gitignored `.agents/skills/`, `.cursor/skills/`, `.claude/skills/` and are produced by restore.
+Other skills and shared checklists are version-controlled in `.agents/skills/` and `.agents/references/`. Restore links the three skills above into `.agents/skills/`, and links everything into the gitignored `.cursor/` and `.claude/` folders.
+
+New computer setup: [SETUP.md](SETUP.md).
 
 ## Quick start
 
