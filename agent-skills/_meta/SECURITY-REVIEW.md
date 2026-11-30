@@ -32,7 +32,7 @@ External skills are untrusted until reviewed. Markdown cannot enforce security. 
 ### Residual risks (accepted)
 
 1. Agents may ignore skill text and still escalate privileges — process/policy control required.
-2. Other lockfile skills (OmniRoute, claude-mem, etc.) were **not** fully re-hardened in this change; classified separately; OmniRoute removal needs separate approval.
+2. Other lockfile skills (OmniRoute, claude-mem, etc.) were **not** fully re-hardened in this change; classified separately. Update 2026-11-30: OmniRoute skills removed with owner approval.
 3. Discovery path copies can drift if restore is skipped after a bad `skills add`.
 4. Prompt injection via web content remains possible whenever any skill fetches URLs — operators must keep hardened SEO skill active and originals disabled.
 

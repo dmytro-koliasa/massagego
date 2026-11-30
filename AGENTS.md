@@ -41,6 +41,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Do not auto-install skills, weaken sandboxes, run unreviewed scripts, or commit secrets.
 - Skill updates require Security Review. Canonical sources: `agent-skills/`. Lockfile: `skills-lock.json` (Skills CLI 1.9.0).
 - Restore: `agent-skills/scripts/restore-skills.ps1` or `.sh` (manual, not CI/build).
+- A `skills/<name>/…` path inside a skill means `.claude/skills/<name>/…`.
+- Specs, plans and task lists live in `specs/<NNN-slug>/` as `spec.md`, `plan.md` and `tasks.md`. This overrides skill defaults such as `SPEC.md`, `tasks/plan.md` and `tasks/todo.md`.
 - OmniRoute / `cli-*` skills were removed (owner-approved, 2026-11-30); `ponytail` is kept. Do not reinstall without approval. See `agent-skills/_meta/OMNIROUTE-REMOVAL-PROPOSAL.md`.
 
 ## Testing and workflow
