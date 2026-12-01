@@ -44,7 +44,7 @@
    - Preserve existing a11y patterns (labeled fields, ModalDialog focus trap / Escape).
    - Aim for WCAG 2.2 AA on screens a card touches — not a full-site audit every PR.
    - Interface cards verified with screenshots at ~390px and ~1280px; pure server/security cards need no screenshots.
-   - Reuse existing design tokens / sage palette / components unless a card explicitly redesigns.
+   - Reuse existing design tokens and components (see `docs/design.md`) unless a card explicitly redesigns.
 
 ## Governance
 
@@ -60,3 +60,5 @@
 Approved: 2026-11-24
 
 Amended: 2026-11-30 (owner-approved, #225) — stack lock updated to Prisma 7; upgrade example is now Prisma 8.
+
+Amended: 2026-12-01 (owner-approved) — the UX rule points to `docs/design.md` instead of a "sage palette" the design no longer uses.
