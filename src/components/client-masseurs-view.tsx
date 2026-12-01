@@ -233,7 +233,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								<button
 									type='button'
 									onClick={() => navigateCatalog('all', 1)}
-									className='mt-4 h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent/50 hover:text-accent'
+									className='mt-4 h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
 								>
 									{t.masseursShowAllCities}
 								</button>
@@ -245,7 +245,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								<li key={masseur.id}>
 									<Link
 										href={`/client/masseur/${masseur.slug || masseur.id}`}
-										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 									>
 										<div className='flex items-center gap-4'>
 											<Avatar name={masseur.name} image={masseur.image} />
@@ -348,7 +348,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								disabled={loading || page <= 1}
 								onClick={() => navigateCatalog(cityFilter, 1)}
 								aria-label={t.masseursPaginationFirst}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								«
 							</button>
@@ -359,7 +359,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									navigateCatalog(cityFilter, Math.max(1, page - 1))
 								}
 								aria-label={t.masseursPaginationPrev}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								‹
 							</button>
@@ -376,7 +376,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 										className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-medium tracking-[0.04em] transition disabled:cursor-not-allowed disabled:opacity-45 ${
 											active
 												? 'border-accent bg-accent text-accent-foreground'
-												: 'border-surface-border bg-background text-foreground hover:border-accent/40'
+												: 'border-surface-border bg-background text-foreground hover:border-accent'
 										}`}
 									>
 										{pageNumber}
@@ -391,7 +391,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									navigateCatalog(cityFilter, Math.min(totalPages, page + 1))
 								}
 								aria-label={t.masseursPaginationNext}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								›
 							</button>
@@ -400,7 +400,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								disabled={loading || page >= totalPages}
 								onClick={() => navigateCatalog(cityFilter, totalPages)}
 								aria-label={t.masseursPaginationLast}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								»
 							</button>

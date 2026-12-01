@@ -625,7 +625,6 @@ export function ClientBookingCalendar({
 									);
 						handleSlotInteraction(startIso);
 					}}
-					eventTextColor='#ffffff'
 					slotEventOverlap={false}
 					firstDay={1}
 				/>

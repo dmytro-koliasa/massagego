@@ -17,7 +17,7 @@ export function ThemeToggle({ tone = "default" }: { tone?: Tone }) {
       className={`relative flex h-11 w-11 items-center justify-center rounded-lg border transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
         onDark
           ? "border-white/20 bg-white/10 text-white hover:bg-white/16"
-          : "border-surface-border bg-accent-soft text-foreground hover:border-accent/30"
+          : "border-surface-border bg-accent-soft text-foreground hover:border-accent"
       }`}
     >
       <span

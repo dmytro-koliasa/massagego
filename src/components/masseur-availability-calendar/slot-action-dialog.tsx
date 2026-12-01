@@ -186,7 +186,7 @@ export function SlotActionDialog({
 						type='button'
 						disabled={resolvePending || isSlotExpired(slotAction.startIso)}
 						onClick={() => void resolveBookedSlot('unavailable')}
-						className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40 disabled:opacity-60'
+						className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 					>
 						{t.availabilityMakeUnavailable}
 					</button>
@@ -200,7 +200,7 @@ export function SlotActionDialog({
 								setSlotAction(null);
 								setReportBookingId(bookingId);
 							}}
-							className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40 disabled:opacity-60'
+							className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 						>
 							{t.complaintReportAction}
 						</button>
@@ -220,7 +220,7 @@ export function SlotActionDialog({
 						type='button'
 						disabled={isSlotExpired(slotAction.startIso)}
 						onClick={makeSlotUnavailable}
-						className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40 disabled:opacity-60'
+						className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 					>
 						{t.availabilityMakeUnavailable}
 					</button>
@@ -341,7 +341,7 @@ export function SlotActionDialog({
 									current ? { ...current, mode: 'choose' } : current,
 								)
 							}
-							className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40 disabled:opacity-60'
+							className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 						>
 							{t.availabilityBookBack}
 						</button>

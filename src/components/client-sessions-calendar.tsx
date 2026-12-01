@@ -463,7 +463,6 @@ export function ClientSessionsCalendar() {
                   : DEFAULT_CANCEL_CUTOFF_HOURS,
             });
           }}
-          eventTextColor="#ffffff"
           slotEventOverlap={false}
           firstDay={1}
         />
@@ -501,7 +500,7 @@ export function ClientSessionsCalendar() {
               setSessionAction(null);
               setReportBookingId(target.bookingId);
             }}
-            className="flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40"
+            className="flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent"
           >
             {t.complaintReportAction}
           </button>

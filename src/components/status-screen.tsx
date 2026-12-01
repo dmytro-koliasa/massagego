@@ -4,7 +4,7 @@ import { mainContentProps } from "@/lib/main-content";
 export const statusPrimaryClass =
   "inline-flex h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90";
 export const statusSecondaryClass =
-  "inline-flex h-11 items-center justify-center rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent/40";
+  "inline-flex h-11 items-center justify-center rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent";
 
 export function StatusScreen({
   eyebrow,
