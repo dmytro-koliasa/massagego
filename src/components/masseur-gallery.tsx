@@ -243,7 +243,7 @@ export function MasseurGallery({
                         void requestDelete(id);
                       }}
                       aria-label={t.galleryDelete}
-                      className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-surface-border bg-background text-foreground shadow-sm transition hover:border-accent/40 hover:text-accent disabled:opacity-60"
+                      className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-surface-border bg-background text-foreground shadow-sm transition hover:border-accent hover:text-accent disabled:opacity-60"
                     >
                       {deletingId === id ? (
                         <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-muted border-t-accent" />
@@ -295,7 +295,7 @@ export function MasseurGallery({
             type="button"
             disabled={Boolean(deletingId)}
             onClick={closeDeleteDialog}
-            className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40 disabled:opacity-60"
+            className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60"
           >
             {t.galleryDeleteCancel}
           </button>

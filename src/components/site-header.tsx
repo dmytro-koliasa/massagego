@@ -216,7 +216,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={handleSignOut}
                   disabled={signingOut}
-                  className="flex h-11 items-center rounded-lg border border-surface-border bg-surface px-2.5 text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+                  className="flex h-11 items-center rounded-lg border border-surface-border bg-surface px-2.5 text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
                 >
                   {t.dashboardSignOut}
                 </button>

@@ -260,7 +260,7 @@ export function GalleryCropModal({
                       className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
                         aspectOption === value
                           ? "bg-accent text-accent-foreground"
-                          : "border border-surface-border bg-background/70 text-foreground hover:border-accent/50 hover:text-accent"
+                          : "border border-surface-border bg-background/70 text-foreground hover:border-accent hover:text-accent"
                       }`}
                     >
                       {label}
@@ -315,7 +315,7 @@ export function GalleryCropModal({
           type="button"
           disabled={busy}
           onClick={handleClose}
-          className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-foreground disabled:opacity-60"
+          className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60"
         >
           {t.galleryCropCancel}
         </button>

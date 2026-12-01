@@ -261,7 +261,7 @@ export function AdminComplaintsPanel() {
                       adminNote: notes[row.id] ?? "",
                     })
                   }
-                  className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent/40 disabled:opacity-60"
+                  className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent disabled:opacity-60"
                 >
                   {t.adminComplaintsSaveNote}
                 </button>
@@ -290,7 +290,7 @@ export function AdminComplaintsPanel() {
                         adminNote: notes[row.id] ?? "",
                       })
                     }
-                    className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent/40 disabled:opacity-60"
+                    className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent disabled:opacity-60"
                   >
                     {t.complaintStatusDismissed}
                   </button>

@@ -185,7 +185,7 @@ export function ProfileAddressSection({
 								type='button'
 								disabled={addressPending}
 								onClick={onCancelEditAddress}
-								className='h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-foreground disabled:opacity-60'
+								className='h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60'
 							>
 								{t.profileAddressCancel}
 							</button>
@@ -205,7 +205,7 @@ export function ProfileAddressSection({
 					<button
 						type='button'
 						onClick={onStartEditAddress}
-						className='h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent/50 hover:text-accent'
+						className='h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
 					>
 						{t.profileAddressEdit}
 					</button>

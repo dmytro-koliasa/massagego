@@ -397,7 +397,7 @@ export function ClientProfileCard() {
 						type='button'
 						disabled={resendPending}
 						onClick={() => void resendVerification()}
-						className='h-10 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/50 hover:text-accent disabled:opacity-60'
+						className='h-10 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
 					>
 						{resendPending ? t.authPleaseWait : t.profileResendVerification}
 					</button>
@@ -411,7 +411,7 @@ export function ClientProfileCard() {
 						disabled={photoPending}
 						onClick={() => setPhotoModalOpen(true)}
 						aria-label={image ? t.profilePhotoChange : t.profilePhotoAdd}
-						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent/50 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
+						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
 					>
 						{image ? (
 							<Image
@@ -448,7 +448,7 @@ export function ClientProfileCard() {
 								type='button'
 								disabled={photoPending}
 								onClick={() => void deletePhoto()}
-								className='h-11 w-full rounded-lg border border-surface-border text-sm font-medium text-muted transition hover:border-accent/40 hover:text-foreground disabled:opacity-60'
+								className='h-11 w-full rounded-lg border border-surface-border text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60'
 							>
 								{t.profilePhotoDelete}
 							</button>

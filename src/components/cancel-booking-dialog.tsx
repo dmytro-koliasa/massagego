@@ -150,7 +150,7 @@ export function CancelBookingDialog({
 					type='button'
 					disabled={pending}
 					onClick={onClose}
-					className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/40 disabled:opacity-60'
+					className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 				>
 					{t.bookingCancelKeep}
 				</button>

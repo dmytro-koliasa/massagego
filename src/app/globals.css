@@ -13,7 +13,7 @@
   --accent-foreground: #ffffff;
   --accent-soft: rgba(126, 34, 206, 0.14);
   --surface: rgba(255, 255, 255, 0.9);
-  --surface-border: rgba(126, 34, 206, 0.22);
+  --surface-border: rgba(126, 34, 206, 0.62);
   --hero-scrim: linear-gradient(
     160deg,
     rgba(245, 242, 248, 0.55) 0%,
@@ -21,7 +21,10 @@
     #f5f2f8 100%
   );
   --glow: rgba(126, 34, 206, 0.16);
-  --ring: rgba(126, 34, 206, 0.35);
+  --ring: rgba(126, 34, 206, 0.65);
+  /* Calendar slots. Free slots and nav buttons use --accent. */
+  --calendar-selected: color-mix(in srgb, var(--accent) 70%, #000);
+  --calendar-booked: color-mix(in srgb, var(--muted) 55%, #7a6a5a);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23585270' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   --landing-bg: #f5f2f8;
@@ -29,7 +32,7 @@
   --landing-muted: #585270;
   --landing-accent: #7e22ce;
   --landing-accent-strong: #6b21a8;
-  --landing-border: rgba(126, 34, 206, 0.36);
+  --landing-border: rgba(126, 34, 206, 0.62);
   --landing-card: #ffffff;
   --landing-glow: rgba(126, 34, 206, 0.14);
   --landing-overlay: radial-gradient(
@@ -71,7 +74,7 @@
   --accent-foreground: #07070c;
   --accent-soft: rgba(232, 121, 249, 0.14);
   --surface: rgba(16, 14, 28, 0.82);
-  --surface-border: rgba(232, 121, 249, 0.28);
+  --surface-border: rgba(232, 121, 249, 0.56);
   --hero-scrim: linear-gradient(
     160deg,
     rgba(5, 5, 12, 0.92) 0%,
@@ -79,7 +82,9 @@
     rgba(8, 6, 18, 0.55) 100%
   );
   --glow: rgba(168, 85, 247, 0.28);
-  --ring: rgba(232, 121, 249, 0.45);
+  --ring: rgba(232, 121, 249, 0.6);
+  /* Darker than light so white slot text keeps 4.5:1 (#228). */
+  --calendar-booked: color-mix(in srgb, var(--muted) 10%, #7a6a5a);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%239a96a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   --landing-bg: #05050a;
@@ -87,7 +92,7 @@
   --landing-muted: #a39eb4;
   --landing-accent: #f0abfc;
   --landing-accent-strong: #e879f9;
-  --landing-border: rgba(240, 171, 252, 0.45);
+  --landing-border: rgba(240, 171, 252, 0.48);
   --landing-card: rgba(12, 10, 22, 0.78);
   --landing-glow: rgba(168, 85, 247, 0.35);
   --landing-overlay: radial-gradient(
@@ -364,10 +369,10 @@ select:not(.PhoneInputCountrySelect):disabled {
   --fc-button-hover-border-color: color-mix(in srgb, var(--accent) 85%, black);
   --fc-button-active-bg-color: color-mix(in srgb, var(--accent) 75%, black);
   --fc-button-active-border-color: color-mix(in srgb, var(--accent) 75%, black);
-  --fc-button-text-color: #fff;
+  --fc-button-text-color: var(--accent-foreground);
   --fc-event-bg-color: var(--accent);
   --fc-event-border-color: transparent;
-  --fc-event-text-color: #fff;
+  --fc-event-text-color: var(--accent-foreground);
   font-family: inherit;
   color: var(--foreground);
 }
@@ -413,7 +418,7 @@ select:not(.PhoneInputCountrySelect):disabled {
   border-radius: 0.5rem;
   border: 1px solid var(--surface-border);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-foreground);
   font-size: 1.1rem;
   font-weight: 500;
   line-height: 1;
@@ -512,7 +517,11 @@ select:not(.PhoneInputCountrySelect):disabled {
 
 .AvailabilityCalendar .fc .fc-event.fc-event-available.fc-event-selected,
 .AvailabilityCalendar .fc .fc-event.fc-event-selected {
-  background-color: color-mix(in srgb, var(--accent) 70%, black) !important;
+  background-color: var(--calendar-selected) !important;
+}
+
+.AvailabilityCalendar .fc .fc-event.fc-event-selected .fc-event-main {
+  color: #fff;
 }
 
 @keyframes fc-deep-link-pulse {
@@ -535,7 +544,7 @@ select:not(.PhoneInputCountrySelect):disabled {
 .AvailabilityCalendar .fc .fc-event.fc-event-booked {
   z-index: 1;
   cursor: pointer !important;
-  background-color: color-mix(in srgb, var(--muted) 55%, #7a6a5a) !important;
+  background-color: var(--calendar-booked) !important;
   opacity: 0.92;
 }
 

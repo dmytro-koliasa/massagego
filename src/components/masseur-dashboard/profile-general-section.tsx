@@ -100,7 +100,7 @@ export function ProfileGeneralSection({
 						disabled={photoPending}
 						onClick={() => onPhotoModalOpenChange(true)}
 						aria-label={image ? t.profilePhotoChange : t.profilePhotoAdd}
-						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent/50 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
+						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
 					>
 						{image ? (
 							<Image
@@ -137,7 +137,7 @@ export function ProfileGeneralSection({
 								type='button'
 								disabled={photoPending}
 								onClick={onDeletePhoto}
-								className='h-11 w-full rounded-lg border border-surface-border text-sm font-medium text-muted transition hover:border-accent/40 hover:text-foreground disabled:opacity-60'
+								className='h-11 w-full rounded-lg border border-surface-border text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60'
 							>
 								{t.profilePhotoDelete}
 							</button>
@@ -232,7 +232,7 @@ export function ProfileGeneralSection({
 										className={`rounded-lg px-3 py-1.5 text-center text-xs font-medium transition ${
 											selected
 												? 'bg-accent text-accent-foreground'
-												: 'border border-surface-border bg-background/70 text-foreground hover:border-accent/50 hover:text-accent'
+												: 'border border-surface-border bg-background/70 text-foreground hover:border-accent hover:text-accent'
 										}`}
 									>
 										{getMassageTypeLabel(id, locale)}
@@ -270,7 +270,7 @@ export function ProfileGeneralSection({
 							<button
 								type='button'
 								onClick={onAddCustomMassageType}
-								className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/50 hover:text-accent'
+								className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
 							>
 								{t.profileMassageTypeCustomAdd}
 							</button>
@@ -298,7 +298,7 @@ export function ProfileGeneralSection({
 											() => toast.error(saveErrorMessage),
 										);
 									}}
-									className='h-11 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/50 hover:text-accent'
+									className='h-11 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
 								>
 									{t.profileBookingLinkCopy}
 								</button>

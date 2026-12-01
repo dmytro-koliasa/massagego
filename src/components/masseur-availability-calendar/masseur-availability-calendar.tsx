@@ -817,7 +817,7 @@ export const MasseurAvailabilityCalendar = forwardRef<
 										aria-describedby='availability-repeat-hint'
 										tabIndex={showRepeatButton ? 0 : -1}
 										onClick={() => void repeatCurrentWeek()}
-										className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent/50 hover:text-accent disabled:opacity-60'
+										className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
 									>
 										{repeating ? t.authPleaseWait : t.availabilityRepeat}
 									</button>
@@ -950,7 +950,6 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							}
 							openAvailableSlotActions(startIso);
 						}}
-						eventTextColor='#ffffff'
 						eventBorderColor='transparent'
 						slotEventOverlap={false}
 						firstDay={1}
