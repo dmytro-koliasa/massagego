@@ -99,7 +99,10 @@ export function ProfileGeneralSection({
 						type='button'
 						disabled={photoPending}
 						onClick={() => onPhotoModalOpenChange(true)}
-						aria-label={image ? t.profilePhotoChange : t.profilePhotoAdd}
+						// Without a photo the visible initials must be part of the name (WCAG 2.5.3).
+						aria-label={
+							image ? t.profilePhotoChange : `${initials}, ${t.profilePhotoAdd}`
+						}
 						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
 					>
 						{image ? (
