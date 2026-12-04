@@ -78,7 +78,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 
 | | |
 |---|---|
-| Triggers | `pull_request` (all branches) and `push` to `master` |
+| Triggers | `pull_request` (all branches), and by hand (`workflow_dispatch`, Actions tab). Not on `push` to `master`: the pull request run already checks the merge (#260) |
 | Runner | Free `ubuntu-latest` |
 | Database | Postgres 16 service container → `massage_test` |
 | Job `lint-and-test` | `npm ci` → `db:migrate:test` → `lint` → `knip` → `typecheck` → `build` (no migrate; #112) → `npm test` |
