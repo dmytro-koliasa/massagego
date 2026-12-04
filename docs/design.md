@@ -92,7 +92,8 @@ WCAG 2 AA: 4.5:1 for text, 3:1 for large text and parts of the interface (border
 - **Buttons:** `rounded-lg`; `h-11` for page actions, `h-12` in forms; primary is `bg-accent text-accent-foreground hover:opacity-90`; secondary is bordered with `hover:border-accent`.
 - **Hover borders** use the full accent colour, so a hovered border is never fainter than the resting one.
 - **Touch targets:** at least `h-11` (44px) for anything the user taps.
-- **Known gap:** some controls use `rounded-[var(--radius-control)]`, a variable that is not defined, so they render square (#252).
+- **`--radius-control`** (`0.5rem`, the same as `rounded-lg`) is the radius of shared form buttons, dialog buttons and the sign-in tabs (`rounded-[var(--radius-control)]`). It is the same in both themes, so it is declared only in `:root`.
+- **CSS variables:** every `var(--…)` in `src/` must be declared; `tests/unit/css-variables.test.ts` checks this, because an undefined variable silently drops the whole style.
 
 ## Components and helpers
 
