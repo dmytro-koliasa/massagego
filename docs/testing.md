@@ -55,6 +55,8 @@ Related ops notes: [client IP trust](ops/client-ip.md), [cron](ops/cron.md), [em
 | `npm run db:test:prepare` | Create/migrate `massage_test` |
 | `npm run db:migrate:test` | Migrate `massage_test` only |
 
+The Vitest scripts run through `scripts/vitest.mjs`. On Windows, Vitest 4 finds no tests when the path starts with a lowercase drive letter (`d:\…`; [vitest#9507](https://github.com/vitest-dev/vitest/issues/9507)), so the script starts Vitest from the same folder with an uppercase letter. Use the npm scripts, not `npx vitest` directly, or open the project as `D:\…`. Remove the script when #9507 is fixed.
+
 Without `TEST_DATABASE_URL`, integration suites that need Postgres are **skipped** (exit stays green for unit-only).
 
 With `TEST_DATABASE_URL` set (or after `db:test:prepare` you export it), integration runs against `massage_test` only — never against the dev `massage` DB.

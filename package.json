@@ -10,8 +10,8 @@
     "knip": "knip",
     "typecheck": "prisma generate && next typegen && tsc --noEmit -p tsconfig.json",
     "test": "npm run test:unit && npm run test:integration",
-    "test:unit": "vitest run --config vitest.config.ts",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:unit": "node scripts/vitest.mjs run --config vitest.config.ts",
+    "test:integration": "node scripts/vitest.mjs run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
     "postinstall": "prisma generate",
@@ -75,6 +75,6 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }
