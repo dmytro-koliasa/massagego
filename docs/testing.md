@@ -109,6 +109,7 @@ npm run test:e2e
 - Helper: `e2e/helpers/axe.ts` — WCAG 2.x A/AA tags; waits for `.animate-fade-up` paint stability; writes sanitized JSON under `docs/quality/` (rule ids + CSS targets only; no HTML/PII).
 - Spec: `e2e/a11y-axe-208.spec.ts` — fails on **serious/critical** violations only. Public describe stays parallel; authenticated describe is **serial** to avoid local Postgres connection storms under many workers. Automated scans do **not** prove full WCAG conformance.
 - Keyboard matrix: `e2e/a11y-keyboard-208.spec.ts` (Tab/Enter, locale, theme, ConfirmDialog focus + Escape); complements `e2e/confirm-dialog-escape.spec.ts`.
+- Screen reader tree: `e2e/a11y-screen-reader-243.spec.ts` checks the accessibility tree of the main pages in both languages without a person (#243); what it covers and the known findings are in [quality/screen-reader-243.md](quality/screen-reader-243.md).
 - Prefer production `next build` + `next start` with Playwright `reuseExistingServer` for evidence runs.
 
 ## E2E (Playwright)
