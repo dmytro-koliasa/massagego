@@ -229,11 +229,18 @@ export function MasseurBookingView({
       <div className="mx-auto w-full max-w-6xl px-[15px]">
         <BackNavLink href="/client">{t.bookingBackToList}</BackNavLink>
 
-        <section className="mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8">
+        <section
+          aria-labelledby="masseur-about-title"
+          className="mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
+        >
           <div className="mb-6 text-left">
-            <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
+            {/* A label, not a heading: the h1 with the name comes right after it. */}
+            <p
+              id="masseur-about-title"
+              className="text-xl font-bold tracking-[-0.02em] text-foreground"
+            >
               {t.bookingAboutTitle}
-            </h2>
+            </p>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-[200px_1fr]">

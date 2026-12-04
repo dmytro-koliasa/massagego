@@ -561,9 +561,9 @@ export function ClientBookingCalendar({
 					</div>
 
 					<div className='pt-1 text-right'>
-						<h4 className='text-base font-bold text-foreground sm:text-lg'>
+						<h3 className='text-base font-bold text-foreground sm:text-lg'>
 							{viewTitle}
-						</h4>
+						</h3>
 						<p className='mt-0.5 text-xs text-muted'>{timeZoneLine}</p>
 					</div>
 				</div>
