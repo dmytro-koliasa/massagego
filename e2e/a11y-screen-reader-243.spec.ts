@@ -31,18 +31,8 @@ const KNOWN: Record<string, string[]> = {
     '[uk] combobox "Phone number country" is not translated',
   ],
   "client-catalog": [
-    // #266
-    "[en] heading level jumps from h2 to h4",
-    "[uk] heading level jumps from h2 to h4",
     // #265
     '[uk] link "Nearest: today, 00:00 (Kyiv, UTC+00:00)" is not translated',
-  ],
-  "client-masseur": [
-    // #266
-    "[en] first heading is h2, not h1",
-    "[uk] first heading is h2, not h1",
-    "[en] heading level jumps from h2 to h4",
-    "[uk] heading level jumps from h2 to h4",
   ],
   "masseur-dashboard": [
     // #264

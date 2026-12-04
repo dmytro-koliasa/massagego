@@ -383,9 +383,9 @@ export function ClientSessionsCalendar() {
             </button>
           </div>
 
-          <h4 className="pt-1 text-base font-bold text-foreground sm:text-lg">
+          <h3 className="pt-1 text-base font-bold text-foreground sm:text-lg">
             {viewTitle}
-          </h4>
+          </h3>
         </div>
 
         <FullCalendar
