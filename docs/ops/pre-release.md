@@ -2,6 +2,8 @@
 
 Local tooling and checklists before **real users** or a **production database**. This does **not** replace a lawyer (P-2) or a verified production DB (P-1). Vercel deploy and paid hosts stay deferred until you choose them.
 
+Automatic Vercel deployments from Git are off (`"git": { "deploymentEnabled": false }` in `vercel.json`, #258), so pushes and pull requests do not build on Vercel. Remove that setting when the production host is chosen (#173).
+
 ## P-1 — Database constraints
 
 Migrations `20261115120000_booking_no_overlap` and `20261116220000_client_booking_no_overlap` require `btree_gist` and two exclusion constraints. They abort if overlapping active bookings already exist.
