@@ -24,21 +24,9 @@ import { signInAsMasseur } from "./helpers/masseur-auth";
  */
 
 const KNOWN: Record<string, string[]> = {
-  "client-login": [
-    // #264
-    '[en] textbox has no accessible name (value "+380")',
-    '[uk] textbox has no accessible name (value "+380")',
-    '[uk] combobox "Phone number country" is not translated',
-  ],
   "client-catalog": [
     // #265
     '[uk] link "Nearest: today, 00:00 (Kyiv, UTC+00:00)" is not translated',
-  ],
-  "masseur-dashboard": [
-    // #264
-    '[en] textbox has no accessible name (value "+380 50 100 0002")',
-    '[uk] textbox has no accessible name (value "+380 50 100 0002")',
-    '[uk] combobox "Phone number country" is not translated',
   ],
 };
 

@@ -2,7 +2,9 @@ import { FormEvent } from "react";
 import PhoneInput, { type Country } from "react-phone-number-input/max";
 import flags from "react-phone-number-input/flags";
 import "react-phone-number-input/style.css";
+import { useLanguage } from "@/components/language-provider";
 import type { Dictionary } from "@/lib/i18n";
+import { phoneInputLabels } from "@/lib/phone-input-labels";
 import { PHONE_COUNTRIES_ALLOWED } from "@/lib/phone-countries";
 import {
   clampInternationalPhone,
@@ -10,7 +12,7 @@ import {
 } from "@/lib/phone";
 
 type ClientPhoneFieldProps = {
-  t: Pick<Dictionary, "authPhone">;
+  t: Pick<Dictionary, "authPhone" | "authPhoneCountry">;
   phone: string | undefined;
   setPhone: React.Dispatch<React.SetStateAction<string | undefined>>;
   phoneCountry: Country;
@@ -24,6 +26,7 @@ export function ClientPhoneField({
   phoneCountry,
   setPhoneCountry,
 }: ClientPhoneFieldProps) {
+  const { locale } = useLanguage();
   return (
     <label className="block text-left">
       <span className="mb-1.5 block text-sm text-muted">{t.authPhone}</span>
@@ -34,6 +37,7 @@ export function ClientPhoneField({
         countries={[...PHONE_COUNTRIES_ALLOWED]}
         addInternationalOption={false}
         flags={flags}
+        labels={phoneInputLabels(locale, t.authPhoneCountry)}
         limitMaxLength
         value={phone}
         onChange={(value) =>
@@ -46,6 +50,7 @@ export function ClientPhoneField({
         }}
         className="PhoneInputField"
         numberInputProps={{
+          "aria-label": t.authPhone,
           name: "tel",
           autoComplete: "tel",
           required: true,

@@ -206,6 +206,7 @@ export const en = {
 		authEmail: 'Email',
 		authEmailHint: 'Email for notifications and account recovery.',
 		authPhone: 'Phone',
+		authPhoneCountry: 'Phone number country',
 		authPassword: 'Password',
 		authPasswordConfirm: 'Confirm Password',
 		authForgotPassword: 'Forgot Password',
