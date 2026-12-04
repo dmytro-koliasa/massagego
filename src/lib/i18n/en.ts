@@ -571,4 +571,7 @@ export const en = {
 		statusHomeLink: 'Go to home page',
 		statusDashboardLink: 'Go to my space',
 		skipToContent: 'Skip to content',
+		themeSwitchToLight: 'Switch to light theme',
+		themeSwitchToDark: 'Switch to dark theme',
+		toastRegionLabel: 'Notifications',
 } as const;

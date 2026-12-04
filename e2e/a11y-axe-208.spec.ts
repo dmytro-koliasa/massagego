@@ -161,7 +161,7 @@ test.describe("axe WCAG AA authenticated (#208)", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1").first()).toBeVisible({ timeout: 15_000 });
     const themeToggle = page.getByRole("button", {
-      name: /Switch to (light|dark) theme/i,
+      name: /Switch to (light|dark) theme|Перейти на (світлу|темну) тему/i,
     });
     await expect(themeToggle).toBeVisible();
     const beforeDark = await page.locator("html").evaluate((el) =>
@@ -203,7 +203,7 @@ test.describe("axe WCAG AA authenticated (#208)", () => {
     );
     if (!portalDark) {
       const portalToggle = page.getByRole("button", {
-        name: /Switch to (light|dark) theme/i,
+        name: /Switch to (light|dark) theme|Перейти на (світлу|темну) тему/i,
       });
       if (await portalToggle.isVisible()) {
         await portalToggle.click();

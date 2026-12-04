@@ -577,4 +577,7 @@ export const uk = {
 		statusHomeLink: 'На головну',
 		statusDashboardLink: 'До мого простору',
 		skipToContent: 'Перейти до вмісту',
+		themeSwitchToLight: 'Перейти на світлу тему',
+		themeSwitchToDark: 'Перейти на темну тему',
+		toastRegionLabel: 'Сповіщення',
 } as const;

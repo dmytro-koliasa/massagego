@@ -22,27 +22,15 @@ import { signInAsMasseur } from "./helpers/masseur-auth";
  * on a new finding and also when a listed one is gone, so fixing a page
  * means deleting its line here.
  */
-const THEME_AND_TOAST = [
-  // #263
-  '[uk] button "Switch to dark theme" is not translated',
-  '[uk] region "Notifications alt+T" is not translated',
-];
 
 const KNOWN: Record<string, string[]> = {
-  home: THEME_AND_TOAST,
-  privacy: THEME_AND_TOAST,
-  terms: THEME_AND_TOAST,
   "client-login": [
-    ...THEME_AND_TOAST,
     // #264
     '[en] textbox has no accessible name (value "+380")',
     '[uk] textbox has no accessible name (value "+380")',
     '[uk] combobox "Phone number country" is not translated',
   ],
-  "masseur-login": THEME_AND_TOAST,
-  "admin-login": THEME_AND_TOAST,
   "client-catalog": [
-    ...THEME_AND_TOAST,
     // #266
     "[en] heading level jumps from h2 to h4",
     "[uk] heading level jumps from h2 to h4",
@@ -50,24 +38,18 @@ const KNOWN: Record<string, string[]> = {
     '[uk] link "Nearest: today, 00:00 (Kyiv, UTC+00:00)" is not translated',
   ],
   "client-masseur": [
-    ...THEME_AND_TOAST,
     // #266
     "[en] first heading is h2, not h1",
     "[uk] first heading is h2, not h1",
     "[en] heading level jumps from h2 to h4",
     "[uk] heading level jumps from h2 to h4",
   ],
-  "client-notifications": THEME_AND_TOAST,
   "masseur-dashboard": [
-    ...THEME_AND_TOAST,
     // #264
     '[en] textbox has no accessible name (value "+380 50 100 0002")',
     '[uk] textbox has no accessible name (value "+380 50 100 0002")',
     '[uk] combobox "Phone number country" is not translated',
   ],
-  "masseur-notifications": THEME_AND_TOAST,
-  "admin-users": THEME_AND_TOAST,
-  "admin-complaints": THEME_AND_TOAST,
 };
 
 /**

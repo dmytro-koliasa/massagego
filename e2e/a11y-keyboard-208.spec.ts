@@ -118,7 +118,7 @@ test.describe("a11y keyboard matrix (#208)", () => {
     await expect(page.getByLabel(/Населений пункт/i)).toBeVisible();
 
     const themeToggle = page.getByRole("button", {
-      name: /Switch to (light|dark) theme/i,
+      name: /Switch to (light|dark) theme|Перейти на (світлу|темну) тему/i,
     });
     await themeToggle.focus();
     await expect(themeToggle).toBeFocused();
