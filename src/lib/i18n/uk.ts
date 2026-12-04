@@ -211,6 +211,7 @@ export const uk = {
 		authEmail: 'Email',
 		authEmailHint: 'Email для сповіщень і відновлення доступу.',
 		authPhone: 'Телефон',
+		authPhoneCountry: 'Країна номера телефону',
 		authPassword: 'Пароль',
 		authPasswordConfirm: 'Підтвердіть Пароль',
 		authForgotPassword: 'Забув Пароль',

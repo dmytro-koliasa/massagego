@@ -5,6 +5,7 @@ import PhoneInput, { type Country } from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
 import type { Locale, Dictionary } from '@/lib/i18n';
+import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
@@ -84,6 +85,7 @@ export function ProfileAddressSection({
 						countries={[...PHONE_COUNTRIES_ALLOWED]}
 						addInternationalOption={false}
 						flags={flags}
+						labels={phoneInputLabels(locale, t.authPhoneCountry)}
 						limitMaxLength
 						value={phone}
 						onChange={value => onPhoneChange(clampInternationalPhone(value, phoneCountry))}
@@ -94,6 +96,7 @@ export function ProfileAddressSection({
 						}}
 						className='PhoneInputField'
 						numberInputProps={{
+							'aria-label': t.profilePhone,
 							name: 'tel',
 							autoComplete: 'tel',
 							required: true,

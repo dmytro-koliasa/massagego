@@ -28,5 +28,4 @@ The test lists today's findings in `KNOWN` and fails on a new one and when a lis
 
 | Issue | Finding | Where |
 |---|---|---|
-| #264 | Phone input has no accessible name; country list name is not translated | Client registration, masseur profile |
 | #265 | Masseur card status ("Nearest: today…", "No free time") is English in Ukrainian | Client catalog |
