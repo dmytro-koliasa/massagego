@@ -10,6 +10,9 @@
     "e2e/**/*.{ts,tsx}",
     "scripts/**/*.{js,mjs,ts}"
   ],
+  "vitest": {
+    "config": ["vitest.config.ts", "vitest.integration.config.ts"]
+  },
   "ignore": [
     "tests/shims/server-only.ts"
   ],
