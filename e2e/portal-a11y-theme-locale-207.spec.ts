@@ -39,7 +39,7 @@ async function toggleLocale(page: Page) {
 
 async function toggleTheme(page: Page) {
   const toggle = page.getByRole("button", {
-    name: /Switch to (light|dark) theme/i,
+    name: /Switch to (light|dark) theme|Перейти на (світлу|темну) тему/i,
   });
   await expect(toggle).toBeVisible();
   const beforeDark = await page.locator("html").evaluate((el) =>

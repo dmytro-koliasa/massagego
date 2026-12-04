@@ -1,11 +1,13 @@
 "use client";
 
+import { useLanguage } from "@/components/language-provider";
 import { useTheme } from "@/components/theme-provider";
 
 type Tone = "default" | "onDark";
 
 export function ThemeToggle({ tone = "default" }: { tone?: Tone }) {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const isDark = theme === "dark";
   const onDark = tone === "onDark";
 
@@ -13,7 +15,7 @@ export function ThemeToggle({ tone = "default" }: { tone?: Tone }) {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={isDark ? t.themeSwitchToLight : t.themeSwitchToDark}
       className={`relative flex h-11 w-11 items-center justify-center rounded-lg border transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
         onDark
           ? "border-white/20 bg-white/10 text-white hover:bg-white/16"

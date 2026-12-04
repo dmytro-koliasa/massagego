@@ -1,10 +1,13 @@
 "use client";
 
 import { Toaster } from "sonner";
+import { useLanguage } from "@/components/language-provider";
 
 export function AppToaster() {
+  const { t } = useLanguage();
   return (
     <Toaster
+      containerAriaLabel={t.toastRegionLabel}
       position="top-right"
       richColors
       closeButton

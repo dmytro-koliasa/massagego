@@ -28,7 +28,6 @@ The test lists today's findings in `KNOWN` and fails on a new one and when a lis
 
 | Issue | Finding | Where |
 |---|---|---|
-| #263 | Theme button ("Switch to dark theme") and the toast region ("Notifications alt+T") are English in Ukrainian | Every page |
 | #264 | Phone input has no accessible name; country list name is not translated | Client registration, masseur profile |
 | #265 | Masseur card status ("Nearest: today…", "No free time") is English in Ukrainian | Client catalog |
 | #266 | First heading is an h2 before the h1; calendar week heading is an h4 after an h2 | Masseur page, sessions calendar |
