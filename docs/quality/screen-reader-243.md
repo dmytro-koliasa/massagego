@@ -24,8 +24,4 @@ If real NVDA is wanted later, [Guidepup](https://github.com/guidepup/guidepup) c
 
 ## Known findings
 
-The test lists today's findings in `KNOWN` and fails on a new one and when a listed one disappears. Fixing an issue means deleting its lines there.
-
-| Issue | Finding | Where |
-|---|---|---|
-| #265 | Masseur card status ("Nearest: today…", "No free time") is English in Ukrainian | Client catalog |
+None. The findings of the first run (#263–#266) are fixed, so `KNOWN` in the spec is empty and any new finding fails the test. If one has to be accepted for a while, list it in `KNOWN` with its issue; the test also fails when a listed finding disappears, so the line is removed with the fix.

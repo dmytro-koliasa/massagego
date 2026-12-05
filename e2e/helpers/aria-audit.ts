@@ -12,6 +12,11 @@ export type AriaNode = {
   level: number | null;
   /** Text after the colon, e.g. the value of a textbox. */
   text: string | null;
+  /**
+   * Inside a `grid` (a calendar, whose free slots change from minute to
+   * minute) or a table `cell` (data such as names and emails).
+   */
+  inGrid: boolean;
 };
 
 /** Roles a screen reader announces as controls: each needs a name. */
@@ -53,18 +58,24 @@ const LINE = /^(\s*)- '?([a-z]+)(?: "((?:[^"\\]|\\.)*)")?(?: \[level=(\d)\])?[^:
 
 export function parseSnapshot(yaml: string): AriaNode[] {
   const nodes: AriaNode[] = [];
+  let gridIndent: number | null = null;
   for (const line of yaml.split("\n")) {
     // Options of a country list and URL lines are not part of the checks.
     if (/^\s*- option /.test(line) || /^\s*- \/url:/.test(line)) continue;
     const match = LINE.exec(line);
     if (!match) continue;
-    const [, , role, name, level, text] = match;
+    const [, indent, role, name, level, text] = match;
+    if (gridIndent !== null && indent.length <= gridIndent) gridIndent = null;
     nodes.push({
       role,
       name: name === undefined ? null : name,
       level: level ? Number(level) : null,
       text: text ? text.replace(/^"|"$/g, "") : null,
+      inGrid: gridIndent !== null,
     });
+    if ((role === "grid" || role === "cell") && gridIndent === null) {
+      gridIndent = indent.length;
+    }
   }
   return nodes;
 }
@@ -155,8 +166,11 @@ function roleCounts(nodes: AriaNode[]) {
 
 /** Names that are the same text in English and Ukrainian but should differ. */
 export function untranslated(enYaml: string, ukYaml: string): string[] {
-  const en = parseSnapshot(enYaml).filter((node) => COMPARED_ROLES.has(node.role));
-  const uk = parseSnapshot(ukYaml).filter((node) => COMPARED_ROLES.has(node.role));
+  // Calendar and table cells are left out: a calendar slot can open or close
+  // between the two page loads, and table cells hold data, not interface text.
+  const compared = (node: AriaNode) => COMPARED_ROLES.has(node.role) && !node.inGrid;
+  const en = parseSnapshot(enYaml).filter(compared);
+  const uk = parseSnapshot(ukYaml).filter(compared);
   const sameShape =
     en.length === uk.length && en.every((node, i) => node.role === uk[i].role);
   if (!sameShape) {

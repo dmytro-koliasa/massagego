@@ -101,6 +101,17 @@ describeDb("masseur catalog DAL equivalence (#207)", () => {
     expect(result.masseurs.some((m) => m.id === masseurId)).toBe(true);
   });
 
+  it("returns the card status in both languages (#265)", async () => {
+    const result = await queryMasseurCatalog({
+      clientUserId: clientId,
+      page: 1,
+    });
+    const card = result.masseurs.find((m) => m.id === masseurId);
+    expect(card).toBeDefined();
+    expect(card?.availabilityLabels.en).toMatch(/^(Nearest: |No free time)/);
+    expect(card?.availabilityLabels.uk).toMatch(/^(Найближче: |Немає вільного часу)/);
+  });
+
   it("clamps out-of-range page", async () => {
     const result = await queryMasseurCatalog({
       clientUserId: clientId,
