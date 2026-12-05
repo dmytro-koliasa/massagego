@@ -50,6 +50,10 @@ async function open(page: Page, path: string, locale: Locale) {
  * is empty while it loads).
  */
 async function stableSnapshot(page: Page) {
+  // Lists that load on the client (the admin users table) show a Preloader.
+  await expect(page.locator(".preloader").filter({ visible: true })).toHaveCount(0, {
+    timeout: 20_000,
+  });
   let previous = "";
   for (let attempt = 0; attempt < 30; attempt += 1) {
     const current = await page.locator("body").ariaSnapshot();
