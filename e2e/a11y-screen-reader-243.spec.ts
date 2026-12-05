@@ -8,6 +8,7 @@ import { signInAsClient } from "./helpers/client-auth";
 import { ensureAdminForE2E } from "./helpers/ensure-admin";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
+import { createE2EPrismaClient } from "./helpers/prisma";
 
 /**
  * #243 — what a screen reader reads, checked without a person.
@@ -100,6 +101,21 @@ test.describe("screen reader tree (#243)", () => {
     ] as const) {
       await audit(page, key, path);
     }
+  });
+
+  test("public masseur card", async ({ page }) => {
+    // Its own fixture: the other public-profile specs switch the card on and off.
+    const fixture = await ensureBookingFixture("publicProfileA11y");
+    const prisma = createE2EPrismaClient();
+    try {
+      await prisma.user.update({
+        where: { email_portal: { email: fixture.masseurEmail, portal: "masseur" } },
+        data: { publicProfileEnabled: true },
+      });
+    } finally {
+      await prisma.$disconnect();
+    }
+    await audit(page, "masseur-public", `/masseur/${fixture.masseurSlug}`);
   });
 
   test("client pages", async ({ page }) => {

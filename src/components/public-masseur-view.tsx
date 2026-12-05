@@ -20,6 +20,7 @@ function BlurredBar({ width }: { width: string }) {
   return (
     <span
       aria-hidden="true"
+      data-placeholder=""
       className={`inline-block h-4 rounded bg-foreground/25 blur-[3px] ${width}`}
     />
   );
@@ -30,6 +31,7 @@ function BlurredCalendar() {
   return (
     <div
       aria-hidden="true"
+      data-placeholder=""
       className="grid grid-cols-7 gap-2 opacity-60 blur-[2px]"
     >
       {Array.from({ length: 28 }, (_, index) => (

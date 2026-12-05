@@ -9,7 +9,7 @@ Order follows [plan.md](plan.md). Tick a box only when its test passes. Implemen
 - [x] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
 - [x] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
 - [x] 5. Metadata for the page, sitemap entries
-- [ ] 6. Screen reader and axe coverage of the public page
+- [x] 6. Screen reader and axe coverage of the public page
 - [ ] 7. Documents and texts below, repeated search, #176 items
 
 ## Sweep checklist (search done 2026-12-05; repeat before merge)
