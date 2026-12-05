@@ -304,7 +304,7 @@ export const en = {
 		publicProfileBook: 'Book',
 		publicProfileBookHint: 'Sign-in is required to book',
 		publicProfileTypesTitle: 'Massage types',
-		publicProfilePhoneLocked: 'Phone is available after sign-in',
+		publicProfilePhoneLocked: 'You will see the phone after sign-in',
 		publicProfileAddressLocked: 'You will see the address after sign-in',
 		publicProfileCalendarLocked: 'You will see free time after sign-in',
 		publicProfileRole: 'massage therapist',
