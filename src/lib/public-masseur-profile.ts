@@ -64,3 +64,24 @@ export async function getPublicMasseurProfile(
     massageTypes: parseMassageTypes(user.massageTypes),
   };
 }
+
+/** Slugs and last change of every visible page, for the sitemap. */
+export async function listPublicMasseurPages(): Promise<
+  { slug: string; updatedAt: Date }[]
+> {
+  const users = await prisma.user.findMany({
+    where: {
+      AND: [
+        { portal: "masseur", publicProfileEnabled: true, slug: { not: null } },
+        listedMasseurWhere,
+      ],
+    },
+    select: { slug: true, updatedAt: true },
+    orderBy: { updatedAt: "desc" },
+    // A sitemap file may list at most 50,000 URLs.
+    take: 50_000,
+  });
+  return users.flatMap((user) =>
+    user.slug ? [{ slug: user.slug, updatedAt: user.updatedAt }] : [],
+  );
+}

@@ -77,6 +77,23 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   // The page has no `noindex` (the cabinet pages keep theirs).
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 
+  // Search and preview tags: Ukrainian, indexable, canonical, generated image.
+  await expect(page).toHaveTitle(
+    new RegExp("^" + fixture.masseurName + " — масажист, Київ \| MassageGo$"),
+  );
+  await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
+    "href",
+    new RegExp(path + "$"),
+  );
+  await expect(page.locator("meta[property='og:image']")).toHaveAttribute(
+    "content",
+    new RegExp(path + "/preview$"),
+  );
+  await expect(page.locator("meta[property='og:locale']")).toHaveAttribute(
+    "content",
+    "uk_UA",
+  );
+
   // The phone and the address are nowhere in what the server sent.
   const forbidden = [
     fixture.masseurPhone,
@@ -129,6 +146,8 @@ test("the card is a 404 when it must not be shown", async ({ page }) => {
   await setMasseur(fixture.masseurEmail, { publicProfileEnabled: true });
   const shown = await page.goto(path, { waitUntil: "domcontentloaded" });
   expect(shown?.status()).toBe(200);
+  // The sitemap lists it while it is shown and not after switching off.
+  expect(await (await page.request.get("/sitemap.xml")).text()).toContain(path);
 
   // Incomplete profile.
   await setMasseur(fixture.masseurEmail, { address: "" });
@@ -143,6 +162,7 @@ test("the card is a 404 when it must not be shown", async ({ page }) => {
   // Switched off again.
   await setMasseur(fixture.masseurEmail, { publicProfileEnabled: false });
   await expectNotFound();
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain(path);
 
   // The cabinet pages next to it still work and stay out of search.
   const login = await page.goto("/masseur/login", { waitUntil: "domcontentloaded" });

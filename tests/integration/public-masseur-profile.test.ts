@@ -15,6 +15,8 @@ const ADDRESS = "17 Secret Lane";
 describeDb("public masseur profile query (#235)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let getPublicMasseurProfile: typeof import("@/lib/public-masseur-profile").getPublicMasseurProfile;
+  let listPublicMasseurPages: typeof import("@/lib/public-masseur-profile").listPublicMasseurPages;
+  let sitemap: typeof import("@/app/sitemap").default;
   let isPublicProfileVisible: typeof import("@/lib/masseur-listing").isPublicProfileVisible;
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const slug = `pub-${suffix}`;
@@ -49,7 +51,10 @@ describeDb("public masseur profile query (#235)", () => {
 
   beforeAll(async () => {
     ({ prisma } = await import("@/lib/prisma"));
-    ({ getPublicMasseurProfile } = await import("@/lib/public-masseur-profile"));
+    ({ getPublicMasseurProfile, listPublicMasseurPages } = await import(
+      "@/lib/public-masseur-profile"
+    ));
+    ({ default: sitemap } = await import("@/app/sitemap"));
     ({ isPublicProfileVisible } = await import("@/lib/masseur-listing"));
     const masseur = await prisma.user.create({
       data: {
@@ -169,5 +174,35 @@ describeDb("public masseur profile query (#235)", () => {
       "/uploads/gallery/a.png",
       "/uploads/gallery/c.png",
     ]);
+  });
+
+  it("lists the page in the sitemap only while it is visible", async () => {
+    const previous = process.env.SITE_URL;
+    process.env.SITE_URL = "https://massage.example";
+    try {
+      await reset();
+      expect((await listPublicMasseurPages()).map((page) => page.slug)).toContain(slug);
+      expect((await sitemap()).map((entry) => entry.url)).toContain(
+        `https://massage.example/masseur/${slug}`,
+      );
+
+      await setState({ publicProfileEnabled: false });
+      expect((await listPublicMasseurPages()).map((page) => page.slug)).not.toContain(slug);
+      expect((await sitemap()).map((entry) => entry.url)).not.toContain(
+        `https://massage.example/masseur/${slug}`,
+      );
+
+      await reset();
+      await setState({ address: "" });
+      expect((await listPublicMasseurPages()).map((page) => page.slug)).not.toContain(slug);
+
+      // The fixed pages stay in the sitemap.
+      expect((await sitemap()).map((entry) => entry.url)).toContain(
+        "https://massage.example/privacy",
+      );
+    } finally {
+      if (previous === undefined) delete process.env.SITE_URL;
+      else process.env.SITE_URL = previous;
+    }
   });
 });

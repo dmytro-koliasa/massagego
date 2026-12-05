@@ -312,6 +312,9 @@ export const uk = {
 		publicProfilePhoneLocked: 'Телефон доступний після входу',
 		publicProfileAddressLocked: 'Адресу ви побачите після входу',
 		publicProfileCalendarLocked: 'Вільний час ви побачите після входу',
+		publicProfileRole: 'масажист',
+		publicProfileDescriptionFallback:
+			'{name}, {role}, {city}. Перегляньте профіль і запишіться на сеанс у MassageGo.',
 		publicProfileNoSlug:
 			'Збережіть ім’я в профілі, щоб з’явилося посилання на сторінку.',
 		profileAddressTitle: 'Наша адреса',

@@ -8,7 +8,7 @@ Order follows [plan.md](plan.md). Tick a box only when its test passes. Implemen
 - [x] 2. `publicProfileEnabled`, migration, PATCH support, `masseurListingGaps`, `isPublicProfileVisible`, dashboard block (old link removed)
 - [x] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
 - [x] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
-- [ ] 5. Metadata for the page, sitemap entries
+- [x] 5. Metadata for the page, sitemap entries
 - [ ] 6. Screen reader and axe coverage of the public page
 - [ ] 7. Documents and texts below, repeated search, #176 items
 
@@ -63,3 +63,4 @@ Search words: `public`, `публічн`, `publichn`, `visible to`, `бачат�
 - The preview image is a route handler (`/masseur/<slug>/preview`), not the `opengraph-image` file convention, because that convention overrides the metadata images and we want the photo when there is one. It answers 404 whenever the page itself would.
 - Single-word names now show two letters everywhere (the site header already did); the other places showed one.
 - Next's built-in `ImageResponse` font also draws Cyrillic (checked with a control test), so the committed Manrope Bold is for matching the site, not for avoiding empty boxes. The spec was corrected.
+- The metadata title uses the neutral word "масажист" / "massage therapist": the account has no gender field, so the feminine form from the spec example cannot be chosen.

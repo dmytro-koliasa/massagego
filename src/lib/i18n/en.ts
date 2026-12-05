@@ -306,6 +306,9 @@ export const en = {
 		publicProfilePhoneLocked: 'Phone is available after sign-in',
 		publicProfileAddressLocked: 'You will see the address after sign-in',
 		publicProfileCalendarLocked: 'You will see free time after sign-in',
+		publicProfileRole: 'massage therapist',
+		publicProfileDescriptionFallback:
+			'{name}, {role} in {city}. See the profile and book a session on MassageGo.',
 		publicProfileNoSlug:
 			'Save your name in the profile to get a link to your page.',
 		profileAddressTitle: 'Our address',
