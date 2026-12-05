@@ -6,21 +6,14 @@ import {
   isClientBookableSlot,
   resolveTimeZone,
 } from "@/lib/masseur-time";
+import {
+  masseurListingGaps,
+  type ListedMasseurProfileFields,
+} from "@/lib/masseur-listing";
 import { prisma } from "@/lib/prisma";
 import { formatTimeZoneOffsetLabel } from "@/lib/timezone";
 
-export type ListedMasseurProfileFields = {
-  nameEn?: string | null;
-  nameUk?: string | null;
-  cityPlaceId?: string | null;
-  address?: string | null;
-  phone?: string | null;
-  /** Required for catalog publication (#78); login still allowed when null. */
-  emailVerified?: Date | string | null;
-  /** Blocked or deleted masseurs must not look bookable (#133). */
-  blockedAt?: Date | string | null;
-  deletedAt?: Date | string | null;
-};
+export type { ListedMasseurProfileFields };
 
 /** Profile fields required for a masseur to appear in the client catalog (BR-010). */
 export function isCompleteMasseurProfile(
@@ -33,10 +26,6 @@ export function isCompleteMasseurProfile(
     Boolean(user.address?.trim()) &&
     Boolean(user.phone?.trim())
   );
-}
-
-function hasVerifiedEmail(user: ListedMasseurProfileFields): boolean {
-  return Boolean(user.emailVerified);
 }
 
 /**
@@ -52,14 +41,7 @@ export function isMasseurListed(
   if (user.blockedAt || user.deletedAt) {
     return false;
   }
-  const hasAvailability =
-    user.hasAvailability === true ||
-    (user._count?.availabilitySlots ?? 0) > 0;
-  return (
-    isCompleteMasseurProfile(user) &&
-    hasVerifiedEmail(user) &&
-    hasAvailability
-  );
+  return masseurListingGaps(user).length === 0;
 }
 
 /** Prisma fragment: complete profile + verified email + ever had an availability row. */

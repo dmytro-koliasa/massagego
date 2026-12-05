@@ -33,7 +33,8 @@ export type BookingFixtureSuite =
   | "headers"
   | "errorPages"
   | "skipLink"
-  | "narrowHeader";
+  | "narrowHeader"
+  | "publicProfile";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -188,6 +189,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000042",
     slug: "e2e-slot-deeplink-missing-masseur",
   },
+  publicProfile: {
+    clientEmail: "e2e-client-public-profile@test.local",
+    clientPhone: "+380501000091",
+    masseurEmail: "e2e-masseur-public-profile@test.local",
+    masseurPhone: "+380501000092",
+    slug: "e2e-public-profile-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -253,6 +261,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
     return "E2E Slot Deep Link Missing Masseur";
   }
   if (suite === "gallery") return "E2E Gallery Masseur";
+  if (suite === "publicProfile") return "E2E Public Profile Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
@@ -524,6 +533,7 @@ export async function ensureBookingFixture(
         massageTypes,
         deletedAt: null,
         blockedAt: null,
+        publicProfileEnabled: false,
         preferredLocale: "en",
       },
       select: { id: true },
