@@ -12,7 +12,10 @@ export type AriaNode = {
   level: number | null;
   /** Text after the colon, e.g. the value of a textbox. */
   text: string | null;
-  /** Inside a `grid` (a calendar), whose free slots change from minute to minute. */
+  /**
+   * Inside a `grid` (a calendar, whose free slots change from minute to
+   * minute) or a table `cell` (data such as names and emails).
+   */
   inGrid: boolean;
 };
 
@@ -70,7 +73,9 @@ export function parseSnapshot(yaml: string): AriaNode[] {
       text: text ? text.replace(/^"|"$/g, "") : null,
       inGrid: gridIndent !== null,
     });
-    if (role === "grid" && gridIndent === null) gridIndent = indent.length;
+    if ((role === "grid" || role === "cell") && gridIndent === null) {
+      gridIndent = indent.length;
+    }
   }
   return nodes;
 }
@@ -161,8 +166,8 @@ function roleCounts(nodes: AriaNode[]) {
 
 /** Names that are the same text in English and Ukrainian but should differ. */
 export function untranslated(enYaml: string, ukYaml: string): string[] {
-  // Calendar cells are left out: the two pages load a moment apart, and a
-  // slot can open or close in between.
+  // Calendar and table cells are left out: a calendar slot can open or close
+  // between the two page loads, and table cells hold data, not interface text.
   const compared = (node: AriaNode) => COMPARED_ROLES.has(node.role) && !node.inGrid;
   const en = parseSnapshot(enYaml).filter(compared);
   const uk = parseSnapshot(ukYaml).filter(compared);
