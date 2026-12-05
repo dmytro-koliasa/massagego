@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isReservedSlug } from "@/lib/reserved-slugs";
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
   а: "a",
@@ -88,6 +89,9 @@ export async function allocateUniqueSlug(
   for (let attempt = 0; attempt < 50; attempt += 1) {
     const candidate =
       attempt === 0 ? base : `${base.slice(0, SLUG_MAX_LENGTH - 4)}-${attempt + 1}`;
+
+    // Reserved names count as taken, so "login" becomes "login-2" (#235).
+    if (isReservedSlug(candidate)) continue;
 
     const existing = await prisma.user.findFirst({
       where: {

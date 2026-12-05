@@ -4,7 +4,7 @@ Order follows [plan.md](plan.md). Tick a box only when its test passes. Implemen
 
 ## Slices
 
-- [ ] 1. Reserved slugs and the folder-reading test
+- [x] 1. Reserved slugs and the folder-reading test
 - [ ] 2. `publicProfileEnabled`, migration, PATCH support, `masseurListingGaps`, `isPublicProfileVisible`, dashboard block (old link removed)
 - [ ] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
 - [ ] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
