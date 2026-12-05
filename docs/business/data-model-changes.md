@@ -12,12 +12,13 @@
 | **Implemented** ([#5](https://github.com/dmytro-koliasa/massagego/pull/5)): `timezone` (IANA, default `Europe/Kyiv`); editable in profile ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)) | masseur | [BR-006](decisions.md#br-006) |
 | **Implemented** ([#8](https://github.com/dmytro-koliasa/massagego/pull/8)): `bookingLeadHours` (1 / 2 / 3 / 4, default 1) | masseur | [BR-002](decisions.md#br-002) |
 | **Implemented** ([#8](https://github.com/dmytro-koliasa/massagego/pull/8)): `cancelCutoffHours` (1–72 options, default 24; never below lead; raising lead auto-raises cutoff) | masseur | [BR-004](decisions.md#br-004) |
-| **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): phone required and public for masseurs (country blocklist) | masseur | [BR-004](decisions.md#br-004), [BR-013](decisions.md#br-013) |
+| **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): phone required for masseurs and visible to signed-in clients (country blocklist) | masseur | [BR-004](decisions.md#br-004), [BR-013](decisions.md#br-013) |
 | **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): real email required; `emailVerified` used for verification | both | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): canonical city (`cityPlaceId`, `cityCountryCode`, `cityNameEn`/`Uk`, lat/lon; legacy `city` kept) | client + masseur | [BR-017](decisions.md#br-017) |
 | **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): `preferredLocale` (`en` \| `uk`) | both | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#17](https://github.com/dmytro-koliasa/massagego/pull/17), [#18](https://github.com/dmytro-koliasa/massagego/pull/18)): per-event channel prefs via `NotificationPreference` (email + Telegram) | both | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `telegramChatId`, `telegramLinkedAt`, `telegramAwaitingPhoneConfirm` | both | [BR-009](decisions.md#br-009) |
+| **Implemented** (#235): `publicProfileEnabled` (boolean, default `false`; migration `20261205120000_public_profile_enabled`; existing masseurs stay off) | masseur | AR-25 |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `phoneConfirmedAt` (optional Telegram contact share) | both | [BR-023](decisions.md#br-023) |
 | **Implemented** ([#27](https://github.com/dmytro-koliasa/massagego/pull/27)): `reminderHours` (null = Off; else 2/4/12/24, default 24) | masseur | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#20](https://github.com/dmytro-koliasa/massagego/pull/20)): `blockedAt` | both (not admin) | [BR-021](decisions.md#br-021) |

@@ -280,7 +280,8 @@ export const uk = {
 		profileLanguageTabs: 'Мови профілю',
 		profileGeneralTitle: 'Загальна інформація',
 		profilePhone: 'Телефон',
-		profilePhonePublicNotice: 'Ваш номер телефону бачать клієнти.',
+		profilePhonePublicNotice:
+			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',
 		profileTimezone: 'Часовий пояс',
 		profileTimezoneDeviceMismatch:
 			'Часовий пояс пристрою відрізняється від профілю ({profile}). Календарі використовують профіль.',

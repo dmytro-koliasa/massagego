@@ -18,6 +18,7 @@ The owner approved this on 2026-11-29.
 - Absolute URLs, the social image and JSON-LD are emitted only when `SITE_URL` or `AUTH_URL` resolves to a public origin. Without it the Twitter card is `summary` and there is no JSON-LD.
 - JSON-LD is rendered by the marketing layout, so portal pages do not include it.
 - `<` is escaped in the serialized JSON-LD.
+- Public masseur cards (#235) are also in the marketing shell, so they carry the same site-level JSON-LD (no per-person schema). Their own Open Graph and Twitter tags are built in `src/lib/seo/masseur-metadata.ts`: Ukrainian for everyone for now (no cookie), the masseur photo or a generated initials image (`/masseur/<slug>/preview`) as the image.
 
 ## Verification
 

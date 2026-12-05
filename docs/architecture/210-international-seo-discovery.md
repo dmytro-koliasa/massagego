@@ -38,14 +38,16 @@ Requirements for any of A2–A5: self-referencing canonical per language, recipr
 
 | Option | What becomes public | SEO opportunity | Privacy and security impact |
 | --- | --- | --- | --- |
-| **B1. Keep protected (today)** | Nothing | Marketing and legal pages only | No change |
+| **B1. Keep protected (before #235)** | Nothing | Marketing and legal pages only | No change |
 | **B2. Public city/service landing pages without personal data** | Aggregate or editorial content | Local queries | Low, if no per-person data; needs real content to avoid thin pages |
 | **B3. Opt-in public profiles with limited fields** | Name, city, massage types, description, chosen photos | High | Personal data becomes public and cacheable by third parties; needs consent, withdrawal, removal from index, legal review (#176) |
 | **B4. Full public catalog** | Current profile page including phone and address | Highest | Not advisable: BR-004 makes the phone visible to clients, not to anonymous visitors; scraping and harassment risk |
 
 Existing rules that a public option would change: AR-9 / BR-010 (catalog visibility for clients), BR-004 (phone visibility), XR-1 (privacy review). Blocked, deleted and unlisted masseurs would also need to disappear from public pages and the index.
 
-**Recommendation:** **B1** now. Reconsider B3 only after legal review (#176) and a product decision on consent.
+**Recommendation (2026-11):** B1, and B3 only after a product decision on consent and legal review (#176).
+
+**Update 2026-12-05:** the owner chose **B3** in #235 (spec `specs/013-public-masseur-profile/spec.md`). Consent is the masseur's own switch, off by default; the card shows name, photo, description, massage types, city and gallery, never phone or address; blocked, deleted, unlisted or switched-off masseurs answer 404 and leave the sitemap at once. The catalog stays protected. Legal review (#176) remains a prerequisite for public launch, not for building it locally.
 
 ## Dependencies
 
@@ -60,6 +62,6 @@ Existing rules that a public option would change: AR-9 / BR-010 (catalog visibil
 | Topic | Decision |
 | --- | --- |
 | Locale URLs | **A2:** `/uk`, `/uk/privacy`, `/uk/terms`; English stays unprefixed; portals unchanged. Implement after the public origin is chosen (#173). |
-| Public discovery | **B1:** catalog and profiles stay protected. |
+| Public discovery | **B3 (2026-12-05, #235):** opt-in public masseur cards at `/masseur/<slug>`; the catalog and contact details stay protected. Was B1. |
 
 Implementation of A2 is a separate issue.

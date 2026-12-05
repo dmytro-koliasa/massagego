@@ -191,7 +191,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    // Changing the public phone clears Telegram phone confirmation (#135).
+    // Changing the masseur phone (shown to signed-in clients) clears Telegram phone confirmation (#135).
     const nextPhone = normalizePhoneForCompare(phone);
     const prevPhone = normalizePhoneForCompare(current?.phone);
     if (nextPhone !== prevPhone) {

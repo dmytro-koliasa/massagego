@@ -274,7 +274,8 @@ export const en = {
 		profileLanguageTabs: 'Profile languages',
 		profileGeneralTitle: 'General information',
 		profilePhone: 'Phone',
-		profilePhonePublicNotice: 'Your phone number is visible to clients.',
+		profilePhonePublicNotice:
+			'Your phone number is visible to signed-in clients. It is never shown on your public page.',
 		profileTimezone: 'Time zone',
 		profileTimezoneDeviceMismatch:
 			'Your device time zone differs from your profile ({profile}). Calendars use your profile.',
