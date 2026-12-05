@@ -310,7 +310,7 @@ export const uk = {
 		publicProfileBook: 'Записатися',
 		publicProfileBookHint: 'Для запису потрібен вхід',
 		publicProfileTypesTitle: 'Види масажу',
-		publicProfilePhoneLocked: 'Телефон доступний після входу',
+		publicProfilePhoneLocked: 'Телефон ви побачите після входу',
 		publicProfileAddressLocked: 'Адресу ви побачите після входу',
 		publicProfileCalendarLocked: 'Вільний час ви побачите після входу',
 		publicProfileRole: 'масажист',

@@ -58,7 +58,7 @@ test("a guest sees the card, never the phone or address, and can go on to book",
     page.getByRole("heading", { level: 1, name: fixture.masseurName }),
   ).toBeVisible({ timeout: 20_000 });
   await expect(
-    page.getByText(/Phone is available after sign-in|Телефон доступний після входу/),
+    page.getByText(/You will see the phone after sign-in|Телефон ви побачите після входу/),
   ).toBeVisible();
   await expect(
     page.getByText(

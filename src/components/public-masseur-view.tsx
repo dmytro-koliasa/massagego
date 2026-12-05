@@ -3,6 +3,7 @@
 import { initialsFromName } from "@/lib/initials";
 import Image from "next/image";
 import Link from "next/link";
+import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import { useLanguage } from "@/components/language-provider";
 import { MasseurGallery } from "@/components/masseur-gallery";
 import { cityDisplayName } from "@/lib/city";
@@ -12,34 +13,105 @@ import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
 
 /**
- * A blurred bar standing in for a value the visitor may only see after
- * signing in. It is drawn with CSS only: there is no text, no number and no
- * element a script could read, so nothing real is ever sent to the browser.
+ * Blurred masks standing in for values a visitor may only see after signing
+ * in. Each mask is CSS generated content (`before:content-[...]`), not text in
+ * the DOM: it holds nothing real, cannot be selected or copied, and is not
+ * read by search engines or screen readers. Tailwind needs the full class
+ * names written out, so the masks are literal strings, not built at runtime.
  */
-function BlurredBar({ width }: { width: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-placeholder=""
-      className={`inline-block h-4 rounded bg-foreground/25 blur-[3px] ${width}`}
-    />
-  );
+const MASK_BASE =
+  "block h-[1.2rem] select-none text-base leading-[1.2rem] font-semibold tracking-wide text-foreground/60 blur-[3px]";
+
+const PHONE_MASK = "before:content-['+380_(XXX)_XXX-XX-XX']";
+
+const ADDRESS_MASK = {
+  uk: "before:content-['вул._Хххххххххх,_12,_кв._34']",
+  en: "before:content-['12_Xxxxxxxxxx_St,_Apt_34']",
+} as const;
+
+function BlurredMask({ mask }: { mask: string }) {
+  return <span aria-hidden="true" data-placeholder="" className={`${MASK_BASE} ${mask}`} />;
 }
 
 /** A schematic week of free time: blurred empty cells, CSS only. */
-function BlurredCalendar() {
+const MONTH_MASK = {
+  uk: "before:content-['Хххххххх_20ХХ']",
+  en: "before:content-['Xxxxxxxx_20XX']",
+} as const;
+
+const WEEKDAY_MASKS = {
+  uk: [
+    "before:content-['Пн']",
+    "before:content-['Вт']",
+    "before:content-['Ср']",
+    "before:content-['Чт']",
+    "before:content-['Пт']",
+    "before:content-['Сб']",
+    "before:content-['Нд']",
+  ],
+  en: [
+    "before:content-['Mo']",
+    "before:content-['Tu']",
+    "before:content-['We']",
+    "before:content-['Th']",
+    "before:content-['Fr']",
+    "before:content-['Sa']",
+    "before:content-['Su']",
+  ],
+} as const;
+
+/** The month starts on a Tuesday: one empty cell, 31 days, three empty cells. */
+const CALENDAR_LEAD = 1;
+const CALENDAR_DAYS = 31;
+const CALENDAR_CELLS = 35;
+/** Days drawn as free time, so the mask reads like a booking calendar. */
+const FREE_DAYS = new Set([3, 4, 8, 10, 11, 15, 17, 18, 22, 24, 25, 29, 31]);
+
+/**
+ * A schematic month: a blurred title, weekday names and numbered days. Like
+ * the other masks, every label is CSS generated content and the day numbers
+ * come from a CSS counter, so the DOM holds no text and no real schedule.
+ */
+function BlurredCalendar({ locale }: { locale: "uk" | "en" }) {
   return (
     <div
       aria-hidden="true"
       data-placeholder=""
-      className="grid grid-cols-7 gap-2 opacity-60 blur-[2px]"
+      className="select-none space-y-3 blur-[2px]"
     >
-      {Array.from({ length: 28 }, (_, index) => (
-        <span
-          key={index}
-          className={`h-7 rounded bg-foreground/20 ${index % 5 === 2 ? "bg-accent/40" : ""}`}
-        />
-      ))}
+      <span
+        className={`block text-base font-semibold text-foreground/60 ${MONTH_MASK[locale]}`}
+      />
+      <div className="grid grid-cols-7 gap-2 [counter-reset:day]">
+        {WEEKDAY_MASKS[locale].map((mask, index) => (
+          <span
+            key={mask}
+            className={`text-center text-sm font-medium ${
+              index >= 5 ? "text-foreground/75" : "text-foreground/50"
+            } ${mask}`}
+          />
+        ))}
+        {Array.from({ length: CALENDAR_CELLS }, (_, index) => {
+          const day = index - CALENDAR_LEAD + 1;
+          if (day < 1 || day > CALENDAR_DAYS) {
+            return <span key={index} className="h-12 rounded-lg bg-foreground/5" />;
+          }
+          const weekend = index % 7 >= 5;
+          const free = FREE_DAYS.has(day);
+          return (
+            <span
+              key={index}
+              className={`flex h-12 items-start justify-end rounded-lg p-1.5 text-xs font-semibold [counter-increment:day] before:content-[counter(day)] ${
+                free
+                  ? "bg-accent/30 text-accent"
+                  : weekend
+                    ? "bg-foreground/25 text-foreground/70"
+                    : "bg-foreground/10 text-foreground/50"
+              }`}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -94,21 +166,32 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
               </h1>
               {city ? <p className="text-[18px] text-muted">{city}</p> : null}
 
-              <div className="space-y-1">
-                <p className="flex items-center gap-3 text-sm text-muted">
-                  <BlurredBar width="w-40" />
-                  <span>{t.publicProfilePhoneLocked}</span>
-                </p>
-                <p className="flex items-center gap-3 text-sm text-muted">
-                  <BlurredBar width="w-56" />
-                  <span>{t.publicProfileAddressLocked}</span>
-                </p>
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium text-foreground">{t.profileAddress}</p>
+                  <div className="flex items-center gap-2">
+                    <LocationIcon className="size-4.5 shrink-0 text-muted" />
+                    <BlurredMask mask={ADDRESS_MASK[locale]} />
+                  </div>
+                  <p className="text-sm text-muted">{t.publicProfileAddressLocked}</p>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium text-foreground">{t.profilePhone}</p>
+                  <div className="flex items-center gap-2">
+                    <PhoneIcon className="size-4.5 shrink-0 text-muted" />
+                    <BlurredMask mask={PHONE_MASK} />
+                  </div>
+                  <p className="text-sm text-muted">{t.publicProfilePhoneLocked}</p>
+                </div>
               </div>
 
               {description ? (
-                <p className="max-w-2xl text-base leading-relaxed text-muted">
-                  {description}
-                </p>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium text-foreground">{t.profileDescription}</p>
+                  <p className="max-w-2xl text-base leading-relaxed text-muted">
+                    {description}
+                  </p>
+                </div>
               ) : null}
             </div>
           </div>
@@ -153,7 +236,7 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
             {t.bookingSelectSlot}
           </h2>
           <div className="mt-4">
-            <BlurredCalendar />
+            <BlurredCalendar locale={locale} />
           </div>
           <p className="mt-4 text-sm text-muted">{t.publicProfileCalendarLocked}</p>
           <div className="mt-5">
