@@ -31,7 +31,7 @@ export type MasseurCard = {
 	createdAt: string;
 	nearestFreeAt: string | null;
 	hasFreeTime: boolean;
-	availabilityLabel: string;
+	availabilityLabels: { en: string; uk: string };
 };
 
 type ViewMode = 'grid' | 'table';
@@ -122,7 +122,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					description,
 					image: masseur.image,
 					hasFreeTime: masseur.hasFreeTime,
-					availabilityLabel: masseur.availabilityLabel,
+					availabilityLabel: masseur.availabilityLabels[locale],
 				};
 			}),
 		[masseurs, locale, t.masseurFallbackName],

@@ -23,18 +23,7 @@ import { signInAsMasseur } from "./helpers/masseur-auth";
  * means deleting its line here.
  */
 
-const KNOWN: Record<string, string[]> = {
-  "client-catalog": [
-    // #265
-    '[uk] link "Nearest: today, 00:00 (Kyiv, UTC+00:00)" is not translated',
-  ],
-};
-
-/**
- * Findings that depend on which masseurs the shared test database holds
- * (#265): left out of the comparison, so they do not make a run flaky.
- */
-const MAYBE: string[] = ['[uk] link "No free time" is not translated'];
+const KNOWN: Record<string, string[]> = {};
 
 type Locale = "en" | "uk";
 const LOCALES: Locale[] = ["en", "uk"];
@@ -87,9 +76,7 @@ async function audit(page: Page, key: string, path: string) {
   for (const finding of untranslated(yaml.en, yaml.uk)) {
     findings.push(`[uk] ${finding}`);
   }
-  const actual = [...new Set(findings)]
-    .filter((finding) => !MAYBE.includes(finding))
-    .sort();
+  const actual = [...new Set(findings)].sort();
   expect.soft(actual, `${key} (${path}) findings differ from KNOWN`).toEqual(
     [...(KNOWN[key] ?? [])].sort(),
   );

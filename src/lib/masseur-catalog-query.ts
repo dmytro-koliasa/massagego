@@ -51,7 +51,11 @@ export type MasseurCatalogCardDto = {
   cityLabel: string;
   nearestFreeAt: string | null;
   hasFreeTime: boolean;
-  availabilityLabel: string;
+  /**
+   * Card status in both languages (#265): the client shows the one of the
+   * current interface language, which can differ from `preferredLocale`.
+   */
+  availabilityLabels: Record<CatalogLocale, string>;
 };
 
 export type MasseurCatalogResult = {
@@ -207,12 +211,20 @@ export async function queryMasseurCatalog(options: {
         createdAt: masseur.createdAt,
         nearestFreeAt,
         hasFreeTime,
-        availabilityLabel: availabilityLabelForNearest(
-          nearestFreeAt,
-          masseur.timezone,
-          locale,
-          now,
-        ),
+        availabilityLabels: {
+          en: availabilityLabelForNearest(
+            nearestFreeAt,
+            masseur.timezone,
+            "en",
+            now,
+          ),
+          uk: availabilityLabelForNearest(
+            nearestFreeAt,
+            masseur.timezone,
+            "uk",
+            now,
+          ),
+        },
       };
     })
     .sort((a, b) =>
@@ -276,7 +288,7 @@ export async function queryMasseurCatalog(options: {
           cityLabel: cityDisplayName(masseur, locale),
           nearestFreeAt: row.nearestFreeAt?.toISOString() ?? null,
           hasFreeTime: row.hasFreeTime,
-          availabilityLabel: row.availabilityLabel,
+          availabilityLabels: row.availabilityLabels,
         },
       ];
     }),
