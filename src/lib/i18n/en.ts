@@ -300,6 +300,12 @@ export const en = {
 		publicProfileGapPhone: 'phone',
 		publicProfileGapEmail: 'verified email',
 		publicProfileGapAvailability: 'at least one availability slot',
+		publicProfileBook: 'Book',
+		publicProfileBookHint: 'Sign-in is required to book',
+		publicProfileTypesTitle: 'Massage types',
+		publicProfilePhoneLocked: 'Phone is available after sign-in',
+		publicProfileAddressLocked: 'You will see the address after sign-in',
+		publicProfileCalendarLocked: 'You will see free time after sign-in',
 		publicProfileNoSlug:
 			'Save your name in the profile to get a link to your page.',
 		profileAddressTitle: 'Our address',

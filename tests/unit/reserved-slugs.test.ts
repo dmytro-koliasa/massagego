@@ -3,12 +3,18 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { RESERVED_SLUGS, isReservedSlug } from "@/lib/reserved-slugs";
 
-const MASSEUR_PAGES = path.join(process.cwd(), "src", "app", "(portal)", "masseur");
+/** The cabinet pages and the public card share the /masseur URL space. */
+const MASSEUR_FOLDERS = [
+  path.join(process.cwd(), "src", "app", "(portal)", "masseur"),
+  path.join(process.cwd(), "src", "app", "(marketing)", "masseur"),
+];
 
 describe("reserved slugs (#235)", () => {
   it("reserves the name of every static folder under /masseur", () => {
     // Route groups "(x)", dynamic "[x]" and private "_x" folders are not URLs.
-    const staticSegments = readdirSync(MASSEUR_PAGES, { withFileTypes: true })
+    const staticSegments = MASSEUR_FOLDERS.flatMap((folder) =>
+      readdirSync(folder, { withFileTypes: true }),
+    )
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .filter((name) => !/^[([_]/.test(name));

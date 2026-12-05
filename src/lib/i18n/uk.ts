@@ -306,6 +306,12 @@ export const uk = {
 		publicProfileGapPhone: 'телефон',
 		publicProfileGapEmail: 'підтверджений email',
 		publicProfileGapAvailability: 'хоча б один слот доступності',
+		publicProfileBook: 'Записатися',
+		publicProfileBookHint: 'Для запису потрібен вхід',
+		publicProfileTypesTitle: 'Види масажу',
+		publicProfilePhoneLocked: 'Телефон доступний після входу',
+		publicProfileAddressLocked: 'Адресу ви побачите після входу',
+		publicProfileCalendarLocked: 'Вільний час ви побачите після входу',
 		publicProfileNoSlug:
 			'Збережіть ім’я в профілі, щоб з’явилося посилання на сторінку.',
 		profileAddressTitle: 'Наша адреса',

@@ -1,0 +1,141 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
+import { createE2EPrismaClient } from "./helpers/prisma";
+
+/**
+ * #235 — the public card /masseur/<slug>: who can open it, what it shows, and
+ * that the phone and the address never reach the browser.
+ */
+test.describe.configure({ mode: "serial" });
+
+const prisma = createE2EPrismaClient();
+
+test.afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+async function setMasseur(email: string, data: Record<string, unknown>) {
+  await prisma.user.update({
+    where: { email_portal: { email, portal: "masseur" } },
+    data,
+  });
+}
+
+async function signInAfterRedirect(page: Page, phone: string, password: string) {
+  // Like the sign-in helpers: wait for the auth session (CSRF) before submitting.
+  const sessionReady = page.waitForResponse(
+    (res) =>
+      res.url().includes("/api/auth/client/session") && res.status() < 500,
+  );
+  await page.goto(page.url(), { waitUntil: "domcontentloaded" });
+  await sessionReady;
+  const loginTab = page.getByRole("tab", {
+    name: /I am registered already|Я вже зареєстрований/i,
+  });
+  await expect(loginTab).toBeVisible({ timeout: 20_000 });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await loginTab.click();
+    if ((await loginTab.getAttribute("aria-selected")) === "true") break;
+    await page.waitForTimeout(250);
+  }
+  const phoneInput = page.locator('input[type="tel"]').first();
+  await phoneInput.fill("");
+  await phoneInput.fill(phone);
+  await page.locator('input[type="password"]').first().fill(password);
+  await page.getByRole("button", { name: /Sign in|Увійти/i }).click();
+}
+
+test("a guest sees the card, never the phone or address, and can go on to book", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const fixture = await ensureBookingFixture("publicProfile");
+  await setMasseur(fixture.masseurEmail, { publicProfileEnabled: true });
+  const path = `/masseur/${fixture.masseurSlug}`;
+
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: fixture.masseurName }),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.getByText(/Phone is available after sign-in|Телефон доступний після входу/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /You will see the address after sign-in|Адресу ви побачите після входу/,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /You will see free time after sign-in|Вільний час ви побачите після входу/,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Sign-in is required to book|Для запису потрібен вхід/),
+  ).toBeVisible();
+
+  // The page has no `noindex` (the cabinet pages keep theirs).
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+
+  // The phone and the address are nowhere in what the server sent.
+  const forbidden = [
+    fixture.masseurPhone,
+    fixture.masseurPhone.replace(/^\+38/, ""),
+    fixture.masseurPhone.replace(/^\+/, ""),
+    "1 E2E Street",
+  ];
+  const html = await (await page.request.get(path)).text();
+  const flight = await (
+    await page.request.get(path, { headers: { RSC: "1" } })
+  ).text();
+  for (const needle of forbidden) {
+    expect(html, `HTML must not contain ${needle}`).not.toContain(needle);
+    expect(flight, `RSC payload must not contain ${needle}`).not.toContain(needle);
+  }
+
+  // Book: sign-in with `next`, then straight to this masseur's booking page.
+  await page.getByRole("link", { name: /^Book$|^Записатися$/ }).click();
+  await expect(page).toHaveURL(/\/client\/login\?next=/, { timeout: 20_000 });
+  await signInAfterRedirect(page, fixture.clientPhone, fixture.clientPassword);
+  await expect(page).toHaveURL(
+    new RegExp(`/client/masseur/${fixture.masseurSlug}$`),
+    { timeout: 30_000 },
+  );
+});
+
+test("the card is a 404 when it must not be shown", async ({ page }) => {
+  test.setTimeout(120_000);
+  const fixture = await ensureBookingFixture("publicProfile");
+  const path = `/masseur/${fixture.masseurSlug}`;
+
+  async function expectNotFound() {
+    const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(404);
+  }
+
+  // Off by default (the fixture resets it).
+  await expectNotFound();
+
+  await setMasseur(fixture.masseurEmail, { publicProfileEnabled: true });
+  const shown = await page.goto(path, { waitUntil: "domcontentloaded" });
+  expect(shown?.status()).toBe(200);
+
+  // Incomplete profile.
+  await setMasseur(fixture.masseurEmail, { address: "" });
+  await expectNotFound();
+  await setMasseur(fixture.masseurEmail, { address: "1 E2E Street" });
+
+  // Blocked by an administrator: gone at once.
+  await setMasseur(fixture.masseurEmail, { blockedAt: new Date() });
+  await expectNotFound();
+  await setMasseur(fixture.masseurEmail, { blockedAt: null });
+
+  // Switched off again.
+  await setMasseur(fixture.masseurEmail, { publicProfileEnabled: false });
+  await expectNotFound();
+
+  // The cabinet pages next to it still work and stay out of search.
+  const login = await page.goto("/masseur/login", { waitUntil: "domcontentloaded" });
+  expect(login?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+});

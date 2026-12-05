@@ -6,7 +6,7 @@ Order follows [plan.md](plan.md). Tick a box only when its test passes. Implemen
 
 - [x] 1. Reserved slugs and the folder-reading test
 - [x] 2. `publicProfileEnabled`, migration, PATCH support, `masseurListingGaps`, `isPublicProfileVisible`, dashboard block (old link removed)
-- [ ] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
+- [x] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
 - [ ] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
 - [ ] 5. Metadata for the page, sitemap entries
 - [ ] 6. Screen reader and axe coverage of the public page
@@ -53,3 +53,10 @@ Search words: `public`, `публічн`, `publichn`, `visible to`, `бачат�
 - [ ] Light and dark theme and mobile width checked (screenshots in the PR).
 - [ ] Sweep above finished and the repeated search shown in the PR description.
 - [ ] #176 updated.
+
+## Deviations from the plan (decided while implementing)
+
+- The public page lives in `src/app/(marketing)/masseur/[slug]/page.tsx`, not under `(portal)`. The URL is the same. The marketing shell has no session provider and does not inherit the portal `noindex`, which is what a public page needs. Static pages under `(portal)/masseur` still win over the dynamic segment, and the reserved-slug test reads both folders.
+- `page.tsx` is a Server Component with no cookie or session read; the visible text comes from a small client view (`PublicMasseurView`) because it needs the visitor's language, like every other view in the app. Only public fields reach it (checked by the HTML and RSC payload test).
+- The public query decides completeness in the database with `listedMasseurWhere`, so phone and address values are never read. A test compares it with the pure `isPublicProfileVisible` rule.
+- The switch has its own route `/api/masseur/public-profile` instead of extending `PATCH /api/masseur/profile`, which requires city, address and phone on every save.
