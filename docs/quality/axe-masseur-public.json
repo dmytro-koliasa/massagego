@@ -1,0 +1,7 @@
+{
+  "label": "masseur-public",
+  "url": "http://127.0.0.1:3001/masseur/e2e-public-profile-a11y-masseur",
+  "violationCount": 0,
+  "seriousOrCritical": [],
+  "otherViolations": []
+}

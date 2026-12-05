@@ -13,7 +13,7 @@ There are three portal identities, stored in `User.portal` (`"masseur"`, `"clien
 | **Client** | Phone number + password | Real email verified for notifications/reset. Portal `client` |
 | **Masseur** | Email + password, or Google | Portal `masseur`. Google is offered only on the masseur portal and only when configured |
 | **Admin** | Email + password | Portal `admin`. Bootstrap from `ADMIN_BOOTSTRAP_*`; no public registration. See [BR-021](decisions.md#br-021) / AR-17 |
-| **Anonymous** | none | Can reach the landing and login pages only |
+| **Anonymous** | none | Can reach the landing, legal and login pages, and public masseur cards `/masseur/<slug>` that masseurs switched on (AR-25, #235); never the catalog, phones, addresses or free time |
 
 Complaints: client and masseur may report each other from a shared booking; admins review at `/admin/complaints` ([BR-021](decisions.md#br-021)). See [BR-010](decisions.md#br-010) for discoverability.
 
@@ -129,6 +129,7 @@ Former “gaps” that are now shipped (track 2):
 | Admin / support role | **Implemented** — [BR-021](decisions.md#br-021) / [#20](https://github.com/dmytro-koliasa/massagego/pull/20); complaints [#26](https://github.com/dmytro-koliasa/massagego/pull/26) |
 | Masseur email on list API | **Implemented / closed** — C-9 / [#16](https://github.com/dmytro-koliasa/massagego/pull/16) |
 | Which masseurs are visible to clients | **Implemented** — [BR-010](decisions.md#br-010) (see AR-9) |
+| Which masseurs are visible to anyone | **Implemented** — opt-in public card (AR-25, #235) |
 | Who may cancel, and when | **Implemented** — [BR-004](decisions.md#br-004) / [#8](https://github.com/dmytro-koliasa/massagego/pull/8), [#9](https://github.com/dmytro-koliasa/massagego/pull/9) |
 | Notifying the counterpart of changes | **Implemented** — email [#17](https://github.com/dmytro-koliasa/massagego/pull/17), Telegram [#18](https://github.com/dmytro-koliasa/massagego/pull/18), event 4 [#19](https://github.com/dmytro-koliasa/massagego/pull/19); reminders [#27](https://github.com/dmytro-koliasa/massagego/pull/27) |
 | Account deletion and retention | **Implemented** — [BR-011](decisions.md#br-011) / [BR-018](decisions.md#br-018) / [#19](https://github.com/dmytro-koliasa/massagego/pull/19) |

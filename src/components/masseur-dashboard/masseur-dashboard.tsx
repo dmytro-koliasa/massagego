@@ -1,5 +1,6 @@
 'use client';
 
+import { initialsFromName } from '@/lib/initials';
 import { Suspense, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
@@ -39,6 +40,7 @@ import { EmailVerifyBanner } from './email-verify-banner';
 import { ProfileGeneralSection } from './profile-general-section';
 import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
+import { PublicProfileSection } from './public-profile-section';
 import { mainContentProps } from '@/lib/main-content';
 
 export function DashboardView({ profile }: DashboardViewProps) {
@@ -69,7 +71,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		!Boolean(initialCity && profile.address?.trim()),
 	);
 	const [image, setImage] = useState(profile.image);
-	const [slug, setSlug] = useState(profile.slug);
+	const [visibilityReload, setVisibilityReload] = useState(0);
 	const [resendPending, setResendPending] = useState(false);
 	const emailVerified = Boolean(profile.emailVerified);
 	const [bookingLeadHours, setBookingLeadHours] = useState<BookingLeadHours>(
@@ -222,7 +224,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			setDescriptionUk(data.user.descriptionUk ?? '');
 			setMassageTypes(data.user.massageTypes ?? []);
 			syncProfileCityFields(data.user);
-			setSlug(data.user.slug);
+			setVisibilityReload(key => key + 1);
 			setEditingAddress(false);
 			toast.success(t.profileSaved);
 			await updateSession();
@@ -271,7 +273,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 			const data = (await response.json()) as { user: Profile };
 			syncProfileCityFields(data.user);
-			setSlug(data.user.slug);
+			setVisibilityReload(key => key + 1);
 			setEditingAddress(false);
 			toast.success(t.profileAddressSaved);
 			await updateSession();
@@ -422,12 +424,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	}
 
 	const displayName = nameEn || nameUk || profile.email || '?';
-	const initials = displayName
-		.split(' ')
-		.filter(Boolean)
-		.slice(0, 2)
-		.map(part => part[0]?.toUpperCase())
-		.join('');
+	const initials = initialsFromName(displayName);
 
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10 pb-28'>
@@ -478,9 +475,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					customMassageType={customMassageType}
 					onCustomMassageTypeChange={setCustomMassageType}
 					onAddCustomMassageType={addCustomMassageType}
-					slug={slug}
-					saveErrorMessage={t.profileSaveError}
 				/>
+
+				<PublicProfileSection t={t} reloadKey={visibilityReload} />
 
 				<ProfileAddressSection
 					t={t}

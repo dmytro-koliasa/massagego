@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const copy = {
   en: {
     title: 'Terms of Service',
-    updated: 'Last updated: 17 November 2026',
+    updated: 'Last updated: 5 December 2026',
     intro:
       'These Terms govern use of MassageGo by masseurs and clients. They describe the current product rules and may be updated after legal review before production use with real users.',
     sections: [
@@ -46,7 +46,7 @@ const copy = {
       },
       {
         h: '7. Content and profiles',
-        p: 'You are responsible for profile text and images you upload. Masseur contact details that the product marks as public (including phone) may be visible to clients.',
+        p: 'You are responsible for profile text and images you upload. A masseur’s phone and address are visible to signed-in clients. If a masseur switches on a public page, anyone can see the name, photo, description, massage types, city and gallery on it, and search engines may index it; the phone and address are not shown there.',
       },
       {
         h: '8. Availability',
@@ -65,7 +65,7 @@ const copy = {
   },
   uk: {
     title: 'Умови використання',
-    updated: 'Оновлено: 17 листопада 2026',
+    updated: 'Оновлено: 5 грудня 2026',
     intro:
       'Ці Умови регулюють користування MassageGo масажистами та клієнтами. Вони описують поточні правила продукту й можуть бути оновлені після юридичного огляду перед роботою з реальними користувачами.',
     sections: [
@@ -95,7 +95,7 @@ const copy = {
       },
       {
         h: '7. Контент і профілі',
-        p: 'Ви відповідаєте за текст і зображення профілю. Контакти масажиста, які продукт робить публічними (зокрема телефон), можуть бути видимі клієнтам.',
+        p: 'Ви відповідаєте за текст і зображення профілю. Телефон і адресу масажиста бачать клієнти, які увійшли. Якщо масажист увімкне публічну сторінку, будь-хто бачитиме на ній ім’я, фото, опис, види масажу, місто та галерею, а пошукові системи можуть її індексувати; телефону й адреси там немає.',
       },
       {
         h: '8. Доступність',

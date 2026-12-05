@@ -6,7 +6,7 @@ Next.js app for masseur and client portals: profiles, availability, bookings, an
 
 - Next.js 16 + Auth.js (credentials + optional Google) — currently `next-auth` v5 beta; do not bump without a separate decision
 - PostgreSQL via Prisma
-- Photo uploads: [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) in production, or `public/uploads/` locally when `BLOB_READ_WRITE_TOKEN` is unset
+- Photo uploads: [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) in production, or `public/uploads/` locally when `BLOB_READ_WRITE_TOKEN` is unset. Uploaded files are reachable by their URL; a masseur who switches on the public card (#235) also shows the profile photo and gallery to anyone
 
 ## Local setup
 

@@ -49,7 +49,8 @@ Product decisions are **not** legal advice. Before real users, have counsel revi
 | Retention: completed bookings ~3 months after session start | [BR-018](../business/decisions.md#br-018) |
 | Account deletion / anonymisation | [BR-011](../business/decisions.md#br-011), self-service delete |
 | Excluded-country list (city + phone) | [BR-013](../business/decisions.md#br-013) |
-| Public masseur phone | [BR-004](../business/decisions.md#br-004) |
+| Masseur phone visible to signed-in clients | [BR-004](../business/decisions.md#br-004) |
+| Opt-in public masseur card (name, photo, description, types, city, gallery visible to anyone and search engines; copies after switch-off; direct image links) | AR-25, #235, `specs/013-public-masseur-profile/spec.md` |
 | Cancellation reason free text | [BR-004](../business/decisions.md#br-004) / [BR-005](../business/decisions.md#br-005) |
 | Notification consent + channels (email, later Telegram) | [BR-009](../business/decisions.md#br-009) |
 | Privacy policy and terms (EN/UK pages) | `/privacy`, `/terms` |
@@ -58,6 +59,15 @@ Product decisions are **not** legal advice. Before real users, have counsel revi
 | Admin audit log personal data | [BR-021](../business/decisions.md#br-021) |
 
 Cross-cutting requirement: [XR-1](../business/decisions.md#cross-cutting-requirements).
+
+### Public masseur cards (#235)
+
+Before the site is public:
+
+- [ ] `SITE_URL` is the final public origin, so canonical URLs, `og:url`, preview images and the sitemap are absolute and correct.
+- [ ] A real public card shared in Telegram and checked in the Facebook sharing debugger shows the right title, description and image (photo, or initials when there is none).
+- [ ] Counsel has reviewed the public-card wording in the dashboard, `/privacy` and `/terms` (the current texts are drafts).
+- [ ] Every real masseur has `publicProfileEnabled = false` unless they switched it on themselves (the default).
 
 ## Local retention cleanup (BR-011 / BR-018)
 

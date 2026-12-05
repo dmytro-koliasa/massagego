@@ -26,7 +26,7 @@
 | # | Prerequisite | Needed before |
 |---|---|---|
 | P-1 | Verify the production database: the migration `20261115120000_booking_no_overlap` (needs the `btree_gist` extension), overlapping active bookings, and the production server timezone. **Local tooling:** `npm run db:verify-constraints` + [pre-release.md](../ops/pre-release.md). **Still a gate:** production `DATABASE_URL` has not been verified (no prod DB in local-only phase). | the first deployment to production |
-| P-2 | Legal review under XR-1: retention periods (7 days, 3 months), the excluded-country list, the public masseur phone, consent texts, the privacy policy. **Checklist:** [pre-release.md](../ops/pre-release.md) (not a substitute for counsel). | the first release to real users |
+| P-2 | Legal review under XR-1: retention periods (7 days, 3 months), the excluded-country list, the masseur phone visible to signed-in clients, the opt-in public masseur card (#235), consent texts, the privacy policy. **Checklist:** [pre-release.md](../ops/pre-release.md) (not a substitute for counsel). | the first release to real users |
 | P-3 | Choose the email provider and set up sending (domain, sender, templates). **Addressed (plan PR 12 = [#17](https://github.com/dmytro-koliasa/massagego/pull/17)):** Resend (`EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`). **Local ops:** free-tier Resend + `docs/ops/email-local.md` + `npm run cron:notifications` (no Vercel). **Deferred:** production domain/sender and host cron. | plan PR 8/9/12 (shipped) |
 | P-4 | Create the Telegram bot and decide how its token is stored. **Deferred** until a public URL exists (no paid tunnel/host required during local-only development). Telegram product code is in [#18](https://github.com/dmytro-koliasa/massagego/pull/18). | plan PR 13 (shipped; host webhook still deferred) |
 | P-5 | Decide where scheduled jobs run on the hosting platform and where the rate-limit counters are stored (an in-memory counter does not work across serverless instances). **Addressed:** Postgres `RateLimitBucket` + `NotificationOutbox`; Vercel Cron `*/5` notifications + daily `0 3 * * *` `/api/cron/cleanup` (plan PR 14 = [#19](https://github.com/dmytro-koliasa/massagego/pull/19); local `npm run cron:cleanup`). | plan PR 9/12/14 (shipped) |
@@ -171,7 +171,7 @@ Added on 2026-11-16 while grooming PR 2: no pull request covered point 2 of [BR-
 **Acceptance criteria:**
 - A client cannot finish registration without a city and an email; email notifications are not sent to an unverified address.
 - The same city is stored once regardless of the interface language used when choosing it.
-- A masseur profile cannot be saved without a phone; the notice that the phone is public is shown.
+- A masseur profile cannot be saved without a phone; the notice that the phone is visible to clients is shown.
 
 ### PR 9 - Password reset and rate limits
 

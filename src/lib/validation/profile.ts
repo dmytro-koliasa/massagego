@@ -74,6 +74,11 @@ export const masseurBookingSettingsSchema = z.object({
   reminderHours: reminderHoursSchema,
 });
 
+/** Switch for the public page /masseur/<slug> (#235). */
+export const masseurPublicProfileSchema = z.object({
+  enabled: z.boolean(),
+});
+
 export const clientProfileSchema = z.object({
   nameEn: nullableText(NAME_MAX),
   nameUk: nullableText(NAME_MAX),

@@ -1,5 +1,6 @@
 'use client';
 
+import { initialsFromName } from '@/lib/initials';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
@@ -329,12 +330,7 @@ export function ClientProfileCard() {
 	}
 
 	const displayName = nameEn || nameUk || profile.email || '?';
-	const initials = displayName
-		.split(' ')
-		.filter(Boolean)
-		.slice(0, 2)
-		.map(part => part[0]?.toUpperCase())
-		.join('');
+	const initials = initialsFromName(displayName);
 	const showEmailUnverified =
 		isRealEmail(profile.email) && !profile.emailVerified;
 

@@ -8,6 +8,8 @@
 
 **Keep public routes dynamic.** Revisit once the locale URL strategy (#210) and production host (#173) are decided.
 
+Public masseur cards `/masseur/<slug>` (#235) are dynamic too, but cache-ready: the page reads no cookies or session and has no per-visitor content. Static or cached rendering of them, together with language URLs, is #272.
+
 ## Current dynamic causes
 
 | Cause | Location | Affects |

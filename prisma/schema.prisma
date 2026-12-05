@@ -65,6 +65,8 @@ model User {
   deletedAt      DateTime?
   /// Set when an administrator blocks the account (BR-021).
   blockedAt      DateTime?
+  /// Masseur switched the public page /masseur/<slug> on (#235). Off by default.
+  publicProfileEnabled Boolean @default(false)
   accounts       Account[]
   sessions       Session[]
   masseurBookings Booking[] @relation("MasseurBookings")

@@ -152,6 +152,12 @@ npm run test:e2e
   - suite `slotDeepLink` → Recent cancellations row → slot details dialog + URL without `slot` (`e2e/masseur-slot-deeplink.spec.ts`)
   - suite `slotDeepLinkMissing` → Recent cancellations row → missing-hour toast, no dialog, URL without `slot` (`e2e/masseur-slot-deeplink-missing.spec.ts`)
   - suite `slotDeepLinkPulse` → Recent cancellations row → `.fc-event-deep-link-pulse` + slot details dialog (`e2e/masseur-slot-deeplink-pulse.spec.ts`)
+- Public masseur card (#235):
+  - suite `publicProfile` → guest opens `/masseur/{slug}` → card, blurred phone/address/calendar, Ukrainian title, canonical, `og:image` preview; phone and address absent from the HTML and the RSC payload; preview PNG 1200×630; Book → client sign-in with `next` → `/client/masseur/{slug}` (`e2e/masseur-public-profile.spec.ts`)
+  - same suite → 404 (page and preview) when switched off, incomplete, blocked; sitemap lists it only while shown; `/masseur/login` keeps `noindex` (`e2e/masseur-public-profile.spec.ts`)
+  - masseur switches the page on, copies the link (clipboard), reloads, switches off (`e2e/masseur-public-profile-switch.spec.ts`)
+  - suite `publicProfileA11y` → screen reader tree in both languages (`e2e/a11y-screen-reader-243.spec.ts`) and axe (`e2e/a11y-axe-208.spec.ts`)
+  - unit: `tests/unit/reserved-slugs.test.ts`, `masseur-listing.test.ts`, `initials.test.ts`, `initials-preview.test.ts`, `masseur-metadata.test.ts`; integration: `tests/integration/public-masseur-profile.test.ts`, `public-profile-toggle.test.ts`, `reserved-slug-allocation.test.ts`
   - shared client login helper: `e2e/helpers/client-auth.ts`
   - shared masseur login helper: `e2e/helpers/masseur-auth.ts`
 - `next.config.ts` sets `allowedDevOrigins` for `127.0.0.1` / `localhost` so Playwright can hydrate against the `webServer` host

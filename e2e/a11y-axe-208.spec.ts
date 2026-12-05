@@ -9,6 +9,7 @@ import { signInAsClient } from "./helpers/client-auth";
 import { ensureAdminForE2E } from "./helpers/ensure-admin";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
+import { createE2EPrismaClient } from "./helpers/prisma";
 
 /**
  * #208 automated WCAG A/AA axe scans (sanitized reports).
@@ -50,6 +51,29 @@ test.describe("axe WCAG AA public (#208)", () => {
     await page.goto("/terms", { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1").first()).toBeVisible({ timeout: 15_000 });
     await assertNoSeriousA11y(page, "terms", "axe-terms.json");
+  });
+
+  test("public masseur card (#235)", async ({ page }) => {
+    const fixture = await ensureBookingFixture("publicProfileA11y");
+    const prisma = createE2EPrismaClient();
+    try {
+      await prisma.user.update({
+        where: { email_portal: { email: fixture.masseurEmail, portal: "masseur" } },
+        data: { publicProfileEnabled: true },
+      });
+    } finally {
+      await prisma.$disconnect();
+    }
+    await page.goto(`/masseur/${fixture.masseurSlug}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("h1").first()).toBeVisible({ timeout: 15_000 });
+    await assertNoSeriousA11y(page, "masseur-public", "axe-masseur-public.json");
+    // The blurred placeholders are hidden from screen readers.
+    const placeholders = page.locator("main [data-placeholder]");
+    await expect(placeholders).toHaveCount(3);
+    for (const placeholder of await placeholders.all()) {
+      await expect(placeholder).toHaveAttribute("aria-hidden", "true");
+      await expect(placeholder).toHaveText("");
+    }
   });
 
   test("client and masseur login pages", async ({ page }) => {

@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const copy = {
   en: {
     title: 'Privacy Policy',
-    updated: 'Last updated: 19 November 2026',
+    updated: 'Last updated: 5 December 2026',
     intro:
       'This Privacy Policy explains how MassageGo (“we”, “us”) collects and uses personal data when you use our website and booking service. It is a product statement for the current implementation and may be updated after legal review.',
     sections: [
@@ -42,7 +42,7 @@ const copy = {
       },
       {
         h: '6. Sharing',
-        p: 'We share data with processors needed to run the service (hosting, database, email, Telegram when connected, authentication providers such as Google if you use them). Masseur phone numbers are public on profiles by product design. We do not sell personal data.',
+        p: 'We share data with processors needed to run the service (hosting, database, email, Telegram when connected, authentication providers such as Google if you use them). A masseur’s phone number and address are shown to signed-in clients on the masseur’s profile by product design. A masseur can also switch on a public page: then anyone, including search engines, can see the name, photo, description, massage types, city and gallery, and the page may appear in search results, including image search. The phone and address are never shown on the public page. When the masseur switches it off, the page disappears at once, but copies kept by search engines can stay for a while, and image files stay reachable by their direct links. We do not sell personal data.',
       },
       {
         h: '7. Retention',
@@ -65,7 +65,7 @@ const copy = {
   },
   uk: {
     title: 'Політика конфіденційності',
-    updated: 'Оновлено: 19 листопада 2026',
+    updated: 'Оновлено: 5 грудня 2026',
     intro:
       'Ця Політика пояснює, як MassageGo («ми») збирає та використовує персональні дані під час користування сайтом і сервісом бронювання. Це продуктова заява для поточної реалізації; після юридичного огляду текст може бути оновлений.',
     sections: [
@@ -91,7 +91,7 @@ const copy = {
       },
       {
         h: '6. Передача даних',
-        p: 'Ми передаємо дані процесорам, потрібним для роботи сервісу (хостинг, база даних, email, Telegram після підключення, провайдери входу на кшталт Google). Телефон масажиста публічний у профілі за рішенням продукту. Ми не продаємо персональні дані.',
+        p: 'Ми передаємо дані процесорам, потрібним для роботи сервісу (хостинг, база даних, email, Telegram після підключення, провайдери входу на кшталт Google). Телефон і адресу масажиста бачать клієнти, які увійшли, у профілі масажиста за рішенням продукту. Масажист також може увімкнути публічну сторінку: тоді будь-хто, зокрема пошукові системи, бачить ім’я, фото, опис, види масажу, місто та галерею, і сторінка може з’явитися в результатах пошуку, зокрема в пошуку за зображеннями. Телефон і адресу на публічній сторінці ніколи не показують. Якщо масажист її вимкне, сторінка зникне одразу, але копії в пошукових системах можуть залишатися якийсь час, а файли зображень залишаються доступними за прямими посиланнями. Ми не продаємо персональні дані.',
       },
       {
         h: '7. Зберігання',

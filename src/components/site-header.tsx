@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useLanguage } from "@/components/language-provider";
+import { initialsFromName } from "@/lib/initials";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Preloader } from "@/components/preloader";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -18,18 +19,6 @@ function resolvePortal(pathname: string | null): Portal {
   if (pathname?.startsWith("/client")) return "client";
   if (pathname?.startsWith("/admin")) return "admin";
   return "masseur";
-}
-
-function initialsFromName(
-  name: string | null | undefined,
-  email?: string | null,
-) {
-  const source = name?.trim() || email?.trim() || "?";
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
 }
 
 function HeaderNavLink({
@@ -205,8 +194,7 @@ export function SiteHeader() {
                   ) : (
                     <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground">
                       {initialsFromName(
-                        localizedName || session.user.name,
-                        session.user.email,
+                        localizedName || session.user.name?.trim() || session.user.email,
                       )}
                     </span>
                   )}

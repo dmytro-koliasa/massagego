@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsFromName } from "@/lib/initials";
 import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -35,7 +36,7 @@ type MasseurProfile = {
   descriptionUk: string | null;
   city: string | null;
   address: string | null;
-  /** Public phone (BR-004); shown on listed profiles (#134). */
+  /** Shown to signed-in clients on listed profiles (BR-004, #134); never on the public page (#235). */
   phone: string | null;
   massageTypes: MassageTypeValue[];
   galleryImages: {
@@ -88,7 +89,7 @@ export function MasseurBookingView({
     city && addressLine
       ? `${city}, ${addressLine}`
       : city || addressLine;
-  const publicPhone = listed ? masseur.phone?.trim() || "" : "";
+  const clientVisiblePhone = listed ? masseur.phone?.trim() || "" : "";
   const hasMassageTypes = masseur.massageTypes.length > 0;
 
   const showNonCancellableNotice = useMemo(() => {
@@ -217,12 +218,7 @@ export function MasseurBookingView({
     }
   }
 
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const initials = initialsFromName(name);
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
@@ -280,12 +276,12 @@ export function MasseurBookingView({
                   <p className="text-[18px] text-muted">{location}</p>
                 </div>
               ) : null}
-              {publicPhone ? (
+              {clientVisiblePhone ? (
                 <div className="flex items-start gap-2.5">
                   <PhoneIcon className="mt-1 size-[18px] shrink-0 text-muted" />
                   <p className="text-[18px] text-muted">
                     <span className="sr-only">{t.profilePhone}: </span>
-                    {publicPhone}
+                    {clientVisiblePhone}
                   </p>
                 </div>
               ) : null}
