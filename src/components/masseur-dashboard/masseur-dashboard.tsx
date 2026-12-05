@@ -1,5 +1,6 @@
 'use client';
 
+import { initialsFromName } from '@/lib/initials';
 import { Suspense, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
@@ -423,12 +424,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	}
 
 	const displayName = nameEn || nameUk || profile.email || '?';
-	const initials = displayName
-		.split(' ')
-		.filter(Boolean)
-		.slice(0, 2)
-		.map(part => part[0]?.toUpperCase())
-		.join('');
+	const initials = initialsFromName(displayName);
 
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10 pb-28'>

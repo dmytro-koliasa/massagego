@@ -7,7 +7,7 @@ Order follows [plan.md](plan.md). Tick a box only when its test passes. Implemen
 - [x] 1. Reserved slugs and the folder-reading test
 - [x] 2. `publicProfileEnabled`, migration, PATCH support, `masseurListingGaps`, `isPublicProfileVisible`, dashboard block (old link removed)
 - [x] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
-- [ ] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
+- [x] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
 - [ ] 5. Metadata for the page, sitemap entries
 - [ ] 6. Screen reader and axe coverage of the public page
 - [ ] 7. Documents and texts below, repeated search, #176 items
@@ -60,3 +60,6 @@ Search words: `public`, `публічн`, `publichn`, `visible to`, `бачат�
 - `page.tsx` is a Server Component with no cookie or session read; the visible text comes from a small client view (`PublicMasseurView`) because it needs the visitor's language, like every other view in the app. Only public fields reach it (checked by the HTML and RSC payload test).
 - The public query decides completeness in the database with `listedMasseurWhere`, so phone and address values are never read. A test compares it with the pure `isPublicProfileVisible` rule.
 - The switch has its own route `/api/masseur/public-profile` instead of extending `PATCH /api/masseur/profile`, which requires city, address and phone on every save.
+- The preview image is a route handler (`/masseur/<slug>/preview`), not the `opengraph-image` file convention, because that convention overrides the metadata images and we want the photo when there is one. It answers 404 whenever the page itself would.
+- Single-word names now show two letters everywhere (the site header already did); the other places showed one.
+- Next's built-in `ImageResponse` font also draws Cyrillic (checked with a control test), so the committed Manrope Bold is for matching the site, not for avoiding empty boxes. The spec was corrected.

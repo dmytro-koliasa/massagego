@@ -93,6 +93,14 @@ test("a guest sees the card, never the phone or address, and can go on to book",
     expect(flight, `RSC payload must not contain ${needle}`).not.toContain(needle);
   }
 
+  // No photo: the link preview is the generated initials image, 1200x630.
+  const preview = await page.request.get(`${path}/preview`);
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toBe("image/png");
+  const bytes = await preview.body();
+  expect(bytes.readUInt32BE(16)).toBe(1200);
+  expect(bytes.readUInt32BE(20)).toBe(630);
+
   // Book: sign-in with `next`, then straight to this masseur's booking page.
   await page.getByRole("link", { name: /^Book$|^Записатися$/ }).click();
   await expect(page).toHaveURL(/\/client\/login\?next=/, { timeout: 20_000 });
@@ -111,6 +119,8 @@ test("the card is a 404 when it must not be shown", async ({ page }) => {
   async function expectNotFound() {
     const response = await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(404);
+    // The preview image of a page that is not shown is not shown either.
+    expect((await page.request.get(`${path}/preview`)).status()).toBe(404);
   }
 
   // Off by default (the fixture resets it).

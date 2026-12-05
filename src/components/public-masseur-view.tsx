@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsFromName } from "@/lib/initials";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
@@ -52,12 +53,7 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
     (locale === "uk" ? profile.descriptionUk : profile.descriptionEn)?.trim() ||
     "";
   const city = cityDisplayName(profile, locale);
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const initials = initialsFromName(name);
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">

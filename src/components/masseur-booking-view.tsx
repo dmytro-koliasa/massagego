@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsFromName } from "@/lib/initials";
 import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -217,12 +218,7 @@ export function MasseurBookingView({
     }
   }
 
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const initials = initialsFromName(name);
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">

@@ -1,5 +1,6 @@
 'use client';
 
+import { initialsFromName } from '@/lib/initials';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -430,12 +431,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 }
 
 function Avatar({ name, image }: { name: string | null; image: string | null }) {
-	const initials = (name || '?')
-		.split(' ')
-		.filter(Boolean)
-		.slice(0, 2)
-		.map(part => part[0]?.toUpperCase())
-		.join('');
+	const initials = initialsFromName(name);
 
 	if (image) {
 		return (
