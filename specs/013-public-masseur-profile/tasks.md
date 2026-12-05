@@ -1,0 +1,55 @@
+# Tasks: public masseur profile page (#235)
+
+Order follows [plan.md](plan.md). Tick a box only when its test passes. Implementation starts only after the owner approves this plan.
+
+## Slices
+
+- [ ] 1. Reserved slugs and the folder-reading test
+- [ ] 2. `publicProfileEnabled`, migration, PATCH support, `masseurListingGaps`, `isPublicProfileVisible`, dashboard block (old link removed)
+- [ ] 3. `getPublicMasseurProfile`, public page, placeholders, "Book" button and caption
+- [ ] 4. `src/lib/initials.ts` shared by four places, Manrope Bold subset with licence, preview image route
+- [ ] 5. Metadata for the page, sitemap entries
+- [ ] 6. Screen reader and axe coverage of the public page
+- [ ] 7. Documents and texts below, repeated search, #176 items
+
+## Sweep checklist (search done 2026-12-05; repeat before merge)
+
+Search words: `public`, `публічн`, `publichn`, `visible to`, `бачать`, `sign in`, `вхід`, `protected`, `behind login`, `clients only`, over `src`, `docs`, `specs/lessons.md` and `README.md`. Mark each place "changed" or "kept, because ...".
+
+### Documents
+- [ ] `docs/architecture/210-international-seo-discovery.md`: replace B1 by B3 in the decision table and the summary (lines about the recommendation and "Public discovery"); state that nothing goes public before #176.
+- [ ] `docs/architecture/211-structured-data-social.md`: check profile and preview statements.
+- [ ] `docs/architecture/209-static-rendering.md`: note that profile pages are dynamic for now and point to #272.
+- [ ] `docs/business/business-rules.md`: AR-9 (line 34) add the public card; line 252 "public `slug`" wording; add the rule for the public page, photos and consent.
+- [ ] `docs/business/decisions.md`: BR-004 and line 201 ("visible to any client" means signed-in clients), XR-1 list (line 48) and C-9 (line 640) check, line 672, new decision row dated 2026-12-05.
+- [ ] `docs/business/data-model-changes.md` (line 15 area): the new field and migration.
+- [ ] `docs/business/implementation-plan.md`: lines 29 (P-2 legal review now also covers public profiles) and 174 (phone notice).
+- [ ] `docs/business/user-roles.md`: guest permissions (public card), line 136 open items.
+- [ ] `docs/ops/pre-release.md`: line 52 area and the new #176 items (`SITE_URL`, preview check, lawyer review, toggle off for real masseurs).
+- [ ] `docs/testing.md`: the new unit, integration and E2E tests.
+- [ ] `README.md`: photos become public when a masseur turns the page on (line 9 area) if access is described.
+- [ ] `specs/013-public-masseur-profile/spec.md`: status line.
+- [ ] A short rule in `docs/` (or `specs/lessons.md`): before adding a page under `/masseur`, SQL-check existing slugs and migrate any clash; the reserved-slug test covers the rest.
+
+### Visible texts
+- [ ] `src/app/(marketing)/privacy/page.tsx` (EN and UK blocks): public page, photos, search engines, copies and direct file links after switching off. Draft, marked not reviewed by a lawyer.
+- [ ] `src/app/(marketing)/terms/page.tsx` (lines 49 and 98): "contact details marked public (including phone)" now needs: phone and address are shown only to signed-in clients; the public card shows name, photo, description, massage types, city and gallery.
+- [ ] `src/lib/i18n/en.ts` and `uk.ts`: `profilePhonePublicNotice` ("visible to clients" is still true but must say signed-in clients and not on the public page), `profileBookingLinkMissing` ("public booking link", lines 294 and 300), `profileBookingLink*` reused or replaced, all new keys symmetrical in both languages.
+- [ ] Home page copy about browsing masseurs (`en.ts` line 85 and its pair): check, probably kept.
+- [ ] Dashboard texts around the old link in `profile-general-section.tsx`.
+
+### Code comments and names
+- [ ] `src/components/masseur-booking-view.tsx` lines 38 and 91: `publicPhone` and "Public phone (BR-004)" mean "visible to signed-in clients"; rename and reword.
+- [ ] `src/app/api/masseur/profile/route.ts` line 194 comment ("public phone").
+- [ ] `src/app/sitemap.ts` line 10 comment ("public marketing/legal URLs only").
+- [ ] `src/app/robots.ts` comments: check, probably kept.
+- [ ] `src/app/(portal)/masseur/layout.tsx` (`portalRobots`): comment that the public page overrides it.
+
+## Acceptance (from the spec)
+
+- [ ] Tests 1–16 of the spec pass; lint, typecheck and knip green in CI.
+- [ ] Migration checked on an empty and a filled database; default off.
+- [ ] Page is a Server Component; client code only in the dashboard copy button.
+- [ ] Light and dark theme and mobile width checked (screenshots in the PR).
+- [ ] Sweep above finished and the repeated search shown in the PR description.
+- [ ] #176 updated.
