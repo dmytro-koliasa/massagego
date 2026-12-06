@@ -22,6 +22,7 @@
 | **Implemented** (#278): `yearsOfExperience` (nullable int, 0–60; migration `20261206150000_years_of_experience`; empty stays hidden) | masseur | #278 |
 | **Implemented** (#279): `acceptsChildren` (boolean, default `false`; migration `20261206160000_accepts_children`; label only when true) | masseur | #279 |
 | **Implemented** (#282): `servicePlaces` (JSON text, default `[]`) replaces the single `address` column with `MasseurAddress` (up to 5, migration `20261206170000_service_places`). An address is required unless the only place is a home visit | masseur | #282 |
+| **Implemented** (#285): `professionLabels` (JSON text, default `[]`; migration `20261206180000_profession_labels`). At least one ready-made label is required. Existing rows stay `[]` and are not listed until a label is chosen | masseur | #285 |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `phoneConfirmedAt` (optional Telegram contact share) | both | [BR-023](decisions.md#br-023) |
 | **Implemented** ([#27](https://github.com/dmytro-koliasa/massagego/pull/27)): `reminderHours` (null = Off; else 2/4/12/24, default 24) | masseur | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#20](https://github.com/dmytro-koliasa/massagego/pull/20)): `blockedAt` | both (not admin) | [BR-021](decisions.md#br-021) |

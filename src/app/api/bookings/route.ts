@@ -215,6 +215,7 @@ export async function POST(request: Request) {
         nameUk: true,
         cityPlaceId: true,
         servicePlaces: true,
+        professionLabels: true,
         phone: true,
         emailVerified: true,
         massageTypes: true,

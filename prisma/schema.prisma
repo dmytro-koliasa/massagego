@@ -72,6 +72,8 @@ model User {
   yearsOfExperience Int?
   /// Masseur accepts children (#279). Off by default. The label is shown only when true.
   acceptsChildren Boolean @default(false)
+  /// Professions the masseur states (#285). JSON array of label ids, same shape as massageTypes.
+  professionLabels String @default("[]")
   addresses      MasseurAddress[]
   accounts       Account[]
   sessions       Session[]

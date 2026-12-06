@@ -3,6 +3,7 @@
  * (BR-010, #235, #282). No database access, so unit tests can use it directly.
  */
 
+import { parseProfessionLabels } from "@/lib/profession-labels";
 import {
   parseServicePlaces,
   placesRequireAddress,
@@ -14,6 +15,8 @@ export type ListedMasseurProfileFields = {
   cityPlaceId?: string | null;
   /** Raw JSON, or already-parsed place ids (#282). */
   servicePlaces?: string | readonly string[] | null;
+  /** Raw JSON, or already-parsed profession ids (#285). */
+  professionLabels?: string | readonly string[] | null;
   /** Address rows, plain strings, or a count. Any one of them is enough. */
   addresses?: readonly ({ text?: string | null } | string)[] | null;
   addressCount?: number;
@@ -30,6 +33,7 @@ export type ListingGap =
   | "name"
   | "city"
   | "service_place"
+  | "profession"
   | "address"
   | "phone"
   | "email"
@@ -59,6 +63,9 @@ export function masseurListingGaps(user: ListingInput): ListingGap[] {
   const gaps: ListingGap[] = [];
   if (!(user.nameEn?.trim() || user.nameUk?.trim())) gaps.push("name");
   if (!user.cityPlaceId?.trim()) gaps.push("city");
+  if (parseProfessionLabels(user.professionLabels).length === 0) {
+    gaps.push("profession");
+  }
   const places = parseServicePlaces(user.servicePlaces);
   if (places.length === 0) gaps.push("service_place");
   else if (placesRequireAddress(places) && !hasListedAddress(user)) {

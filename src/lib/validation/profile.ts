@@ -5,6 +5,10 @@ import {
   REMINDER_HOURS_OPTIONS,
 } from "@/lib/booking-constants";
 import { isMassageTypeValue } from "@/lib/massage-types";
+import {
+  isProfessionLabelId,
+  PROFESSION_LABEL_IDS,
+} from "@/lib/profession-labels";
 import { isServicePlaceId, MAX_ADDRESSES } from "@/lib/service-places";
 import {
   ADDRESS_MAX,
@@ -73,6 +77,16 @@ export const masseurProfileSchema = z.object({
     .optional(),
   /** Public "Accepts children" label (#279). Omitted leaves the stored flag. */
   acceptsChildren: z.boolean().optional(),
+  /** Omitted leaves the stored professions (#285). An empty list is rejected in the route. */
+  professionLabels: z
+    .array(z.string())
+    .max(PROFESSION_LABEL_IDS.length)
+    .optional()
+    .refine(
+      (value) =>
+        value === undefined || value.every((item) => isProfessionLabelId(item)),
+      { message: "invalid_profession_label" },
+    ),
 });
 
 const reminderHoursSchema = z.union([

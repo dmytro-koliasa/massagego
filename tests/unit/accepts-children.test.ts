@@ -49,6 +49,7 @@ const card = {
   yearsOfExperience: null,
   acceptsChildren: true,
   servicePlaces: [],
+  professionLabels: [],
   galleryImages: [],
 } satisfies PublicMasseurProfile;
 

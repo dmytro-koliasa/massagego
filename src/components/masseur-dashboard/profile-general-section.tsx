@@ -10,6 +10,8 @@ import {
 	type MassageTypeValue,
 } from '@/lib/massage-types';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
+import { PROFESSION_LABEL_IDS, type ProfessionLabelId } from '@/lib/profession-labels';
+import { professionLabelText } from '@/components/profession-labels';
 import { NAME_MAX, DESCRIPTION_MAX } from '@/lib/validation';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { CompactLangTabs } from './compact-lang-tabs';
@@ -47,6 +49,8 @@ export type ProfileGeneralSectionProps = {
 	onYearsOfExperienceChange: (value: string) => void;
 	acceptsChildren: boolean;
 	onAcceptsChildrenChange: (value: boolean) => void;
+	professionLabels: ProfessionLabelId[];
+	onToggleProfession: (id: ProfessionLabelId) => void;
 	massageTypes: MassageTypeValue[];
 	onToggleMassageType: (id: MassageTypeValue) => void;
 	customMassageType: string;
@@ -82,6 +86,8 @@ export function ProfileGeneralSection({
 	onYearsOfExperienceChange,
 	acceptsChildren,
 	onAcceptsChildrenChange,
+	professionLabels,
+	onToggleProfession,
 	massageTypes,
 	onToggleMassageType,
 	customMassageType,
@@ -253,6 +259,24 @@ export function ProfileGeneralSection({
 						</label>
 						<p className='mt-1.5 text-xs text-muted'>{t.profileAcceptsChildrenHint}</p>
 					</div>
+
+					<fieldset className='text-left'>
+						<legend className='mb-1.5 text-sm text-muted'>{t.profileProfessions}</legend>
+						<p className='mb-3 text-xs text-muted'>{t.profileProfessionsHint}</p>
+						<div className='space-y-2'>
+							{PROFESSION_LABEL_IDS.map(id => (
+								<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
+									<input
+										type='checkbox'
+										checked={professionLabels.includes(id)}
+										onChange={() => onToggleProfession(id)}
+										className='size-4 accent-[var(--accent)]'
+									/>
+									{professionLabelText(t, id)}
+								</label>
+							))}
+						</div>
+					</fieldset>
 
 					<div className='text-left'>
 						<h3 className='mb-1 text-xl font-bold tracking-[-0.02em] text-foreground'>

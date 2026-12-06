@@ -1,4 +1,5 @@
 import type { MassageTypeValue } from '@/lib/massage-types';
+import type { ProfessionLabelId } from '@/lib/profession-labels';
 import type { ServicePlaceId } from '@/lib/service-places';
 import type {
 	BookingLeadHours,
@@ -22,6 +23,7 @@ export type Profile = {
 	yearsOfExperience: number | null;
 	acceptsChildren: boolean;
 	servicePlaces: ServicePlaceId[];
+	professionLabels: ProfessionLabelId[];
 	addresses: string[];
 	city: string | null;
 	cityPlaceId?: string | null;

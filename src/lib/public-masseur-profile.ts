@@ -4,6 +4,10 @@ import {
   type NearestAvailability,
 } from "@/lib/masseur-catalog";
 import { parseMassageTypes, type MassageTypeValue } from "@/lib/massage-types";
+import {
+  parseProfessionLabels,
+  type ProfessionLabelId,
+} from "@/lib/profession-labels";
 import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
 
@@ -31,6 +35,8 @@ export type PublicMasseurProfile = {
   acceptsChildren: boolean;
   /** Place types only. Street addresses are not on this type (#282). */
   servicePlaces: ServicePlaceId[];
+  /** Professions the masseur states (#285). Empty is not listed. */
+  professionLabels: ProfessionLabelId[];
   galleryImages: { id: string; url: string; width: number; height: number }[];
 };
 
@@ -64,6 +70,7 @@ export async function getPublicMasseurProfile(
       yearsOfExperience: true,
       acceptsChildren: true,
       servicePlaces: true,
+      professionLabels: true,
       galleryImages: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
         select: { id: true, url: true, width: true, height: true },
@@ -77,6 +84,7 @@ export async function getPublicMasseurProfile(
     slug: user.slug,
     massageTypes: parseMassageTypes(user.massageTypes),
     servicePlaces: parseServicePlaces(user.servicePlaces),
+    professionLabels: parseProfessionLabels(user.professionLabels),
   };
 }
 

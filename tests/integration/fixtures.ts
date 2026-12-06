@@ -41,6 +41,7 @@ export function completeMasseurData(
     cityNameEn: "Kyiv",
     cityNameUk: "Київ",
     servicePlaces: '["private_office"]',
+    professionLabels: '["masseur"]',
     addresses: {
       create: [{ text: "1 Test Street", sortOrder: 0 }],
     },

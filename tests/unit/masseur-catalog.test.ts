@@ -18,6 +18,7 @@ const complete = {
   nameUk: "",
   cityPlaceId: "place-1",
   servicePlaces: ["private_office"],
+  professionLabels: ["masseur"],
   addresses: ["Khreshchatyk 1"],
   phone: "+380501112233",
   emailVerified: new Date("2030-01-01T00:00:00.000Z"),
@@ -56,6 +57,9 @@ describe("listed masseur predicate", () => {
       }),
     ).toBe(true);
     expect(isCompleteMasseurProfile({ ...complete, phone: "" })).toBe(false);
+    expect(
+      isCompleteMasseurProfile({ ...complete, professionLabels: [] }),
+    ).toBe(false);
   });
 
   it("lists only when complete, email verified, and has availability history", () => {

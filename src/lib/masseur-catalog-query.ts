@@ -9,6 +9,10 @@ import {
   type CatalogLocale,
 } from "@/lib/masseur-catalog";
 import { isExcludedCountryCode } from "@/lib/phone-countries";
+import {
+  parseProfessionLabels,
+  type ProfessionLabelId,
+} from "@/lib/profession-labels";
 import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
 import { CITY_MAX } from "@/lib/validation";
@@ -28,6 +32,7 @@ const masseurSelect = {
   yearsOfExperience: true,
   acceptsChildren: true,
   servicePlaces: true,
+  professionLabels: true,
   city: true,
   cityPlaceId: true,
   cityCountryCode: true,
@@ -49,6 +54,7 @@ export type MasseurCatalogCardDto = {
   yearsOfExperience: number | null;
   acceptsChildren: boolean;
   servicePlaces: ServicePlaceId[];
+  professionLabels: ProfessionLabelId[];
   city: string | null;
   cityPlaceId: string | null;
   cityCountryCode: string | null;
@@ -286,13 +292,15 @@ export async function queryMasseurCatalog(options: {
     masseurs: pageSlice.flatMap((row) => {
       const masseur = cardById.get(row.id);
       if (!masseur) return [];
-      const { timezone, bookingLeadHours, servicePlaces, ...card } = masseur;
+      const { timezone, bookingLeadHours, servicePlaces, professionLabels, ...card } =
+        masseur;
       void timezone;
       void bookingLeadHours;
       return [
         {
           ...card,
           servicePlaces: parseServicePlaces(servicePlaces),
+          professionLabels: parseProfessionLabels(professionLabels),
           cityLabel: cityDisplayName(masseur, locale),
           nearestFreeAt: row.nearestFreeAt?.toISOString() ?? null,
           hasFreeTime: row.hasFreeTime,

@@ -292,6 +292,17 @@ export const uk = {
 		profileAcceptsChildren: 'Приймає дітей',
 		profileAcceptsChildrenHint:
 			'Показується на картці та публічній сторінці. Якщо вимкнено, підпису немає.',
+		profileProfessions: 'Професія',
+		profileProfessionsHint:
+			'Оберіть хоча б одну. Ці підписи кажуть, хто ви, а не який масаж ви робите.',
+		profileProfessionRequired: 'Оберіть хоча б одну професію.',
+		professionMasseur: 'Масажист',
+		professionRehabilitation: 'Реабілітолог',
+		professionPhysiotherapist: 'Фізичний терапевт',
+		professionManualTherapist: 'Мануальний терапевт',
+		professionOsteopath: 'Остеопат',
+		professionStatedBySpecialist:
+			'Зазначено фахівцем. MassageGo цю професію не перевіряє.',
 		profileLanguageTabs: 'Мови профілю',
 		profileGeneralTitle: 'Загальна інформація',
 		profilePhone: 'Телефон',
@@ -320,6 +331,7 @@ export const uk = {
 		publicProfileGapCity: 'місто',
 		publicProfileGapAddress: 'адреса',
 		publicProfileGapServicePlace: 'де ви працюєте',
+		publicProfileGapProfession: 'професія',
 		publicProfileGapPhone: 'телефон',
 		publicProfileGapEmail: 'підтверджений email',
 		publicProfileGapAvailability: 'хоча б один слот доступності',

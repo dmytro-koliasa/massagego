@@ -16,6 +16,7 @@ const profile: PublicMasseurProfile = {
   yearsOfExperience: null,
   acceptsChildren: false,
   servicePlaces: [],
+  professionLabels: [],
   city: null,
   cityNameEn: "Kyiv",
   cityNameUk: "Київ",

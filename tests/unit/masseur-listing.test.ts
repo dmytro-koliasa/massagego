@@ -9,6 +9,7 @@ const listed = {
   nameUk: null,
   cityPlaceId: "place-1",
   servicePlaces: ["private_office"],
+  professionLabels: ["masseur"],
   addresses: ["1 Test Street"],
   phone: "+380501234567",
   emailVerified: new Date("2030-01-01T00:00:00.000Z"),
@@ -31,6 +32,7 @@ describe("masseurListingGaps (#235)", () => {
         nameUk: "",
         cityPlaceId: null,
         servicePlaces: [],
+        professionLabels: [],
         addresses: [],
         phone: null,
         emailVerified: null,
@@ -39,6 +41,7 @@ describe("masseurListingGaps (#235)", () => {
     ).toEqual([
       "name",
       "city",
+      "profession",
       "service_place",
       "phone",
       "email",

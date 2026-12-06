@@ -286,6 +286,17 @@ export const en = {
 		profileAcceptsChildren: 'Accepts children',
 		profileAcceptsChildrenHint:
 			'Shown on your card and public page. There is no label when this is off.',
+		profileProfessions: 'Profession',
+		profileProfessionsHint:
+			'Choose at least one. These labels say who you are, not which massage you offer.',
+		profileProfessionRequired: 'Choose at least one profession.',
+		professionMasseur: 'Masseur',
+		professionRehabilitation: 'Rehabilitation specialist',
+		professionPhysiotherapist: 'Physiotherapist',
+		professionManualTherapist: 'Manual therapist',
+		professionOsteopath: 'Osteopath',
+		professionStatedBySpecialist:
+			'Stated by the specialist. MassageGo does not check this profession.',
 		profileLanguageTabs: 'Profile languages',
 		profileGeneralTitle: 'General information',
 		profilePhone: 'Phone',
@@ -314,6 +325,7 @@ export const en = {
 		publicProfileGapCity: 'city',
 		publicProfileGapAddress: 'address',
 		publicProfileGapServicePlace: 'where you work',
+		publicProfileGapProfession: 'profession',
 		publicProfileGapPhone: 'phone',
 		publicProfileGapEmail: 'verified email',
 		publicProfileGapAvailability: 'at least one availability slot',

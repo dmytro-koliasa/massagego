@@ -38,7 +38,8 @@ export type BookingFixtureSuite =
   | "publicProfileA11y"
   | "yearsOfExperience"
   | "acceptsChildren"
-  | "servicePlaces";
+  | "servicePlaces"
+  | "professionLabels";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -228,6 +229,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000102",
     slug: "e2e-places-masseur",
   },
+  professionLabels: {
+    clientEmail: "e2e-client-professions@test.local",
+    clientPhone: "+380501000103",
+    masseurEmail: "e2e-masseur-professions@test.local",
+    masseurPhone: "+380501000104",
+    slug: "e2e-professions-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -298,6 +306,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "yearsOfExperience") return "E2E Years Masseur";
   if (suite === "acceptsChildren") return "E2E Children Masseur";
   if (suite === "servicePlaces") return "E2E Places Masseur";
+  if (suite === "professionLabels") return "E2E Professions Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
@@ -545,6 +554,7 @@ export async function ensureBookingFixture(
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
         servicePlaces: '["private_office"]',
+        professionLabels: '["masseur"]',
         timezone: ZONE,
         bookingLeadHours: LEAD_HOURS,
         cancelCutoffHours,
@@ -563,6 +573,7 @@ export async function ensureBookingFixture(
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
         servicePlaces: '["private_office"]',
+        professionLabels: '["masseur"]',
         timezone: ZONE,
         bookingLeadHours: LEAD_HOURS,
         cancelCutoffHours,

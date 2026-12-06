@@ -46,6 +46,7 @@ describeDb("public masseur profile query (#235)", () => {
       nameEn: "Olena Kovalenko",
       nameUk: "Олена Коваленко",
       servicePlaces: '["private_office"]',
+      professionLabels: '["masseur"]',
       phone: PHONE,
       emailVerified: new Date("2030-01-01T00:00:00.000Z"),
       cityPlaceId: "test-place-1",
@@ -109,6 +110,7 @@ describeDb("public masseur profile query (#235)", () => {
         "yearsOfExperience",
         "acceptsChildren",
         "servicePlaces",
+        "professionLabels",
         "nameEn",
         "nameUk",
         "slug",
@@ -155,6 +157,7 @@ describeDb("public masseur profile query (#235)", () => {
         nameUk: true,
         cityPlaceId: true,
         servicePlaces: true,
+        professionLabels: true,
         phone: true,
         emailVerified: true,
         blockedAt: true,
@@ -163,6 +166,12 @@ describeDb("public masseur profile query (#235)", () => {
       },
     });
     expect(isPublicProfileVisible(row)).toBe(false);
+  });
+
+  it("returns null when no profession is stored (#285)", async () => {
+    await reset();
+    await setState({ professionLabels: "[]" });
+    expect(await getPublicMasseurProfile(slug)).toBeNull();
   });
 
   it("returns null when a non-home place has no address (#282)", async () => {
