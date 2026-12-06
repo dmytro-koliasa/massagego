@@ -34,6 +34,7 @@ export default async function MasseurDashboardPage() {
       descriptionEn: true,
       descriptionUk: true,
       massageTypes: true,
+      yearsOfExperience: true,
       city: true,
       cityPlaceId: true,
       cityCountryCode: true,

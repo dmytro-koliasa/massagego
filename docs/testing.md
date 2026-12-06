@@ -156,6 +156,7 @@ npm run test:e2e
   - suite `publicProfile` → guest opens `/masseur/{slug}` → card, blurred phone/address/calendar, Ukrainian title, canonical, `og:image` preview; phone and address absent from the HTML and the RSC payload; preview PNG 1200×630; Book → client sign-in with `next` → `/client/masseur/{slug}` (`e2e/masseur-public-profile.spec.ts`)
   - same suite → 404 (page and preview) when switched off, incomplete, blocked; sitemap lists it only while shown; `/masseur/login` keeps `noindex` (`e2e/masseur-public-profile.spec.ts`)
   - masseur switches the page on, copies the link (clipboard), reloads, switches off (`e2e/masseur-public-profile-switch.spec.ts`)
+  - suite `yearsOfExperience` → masseur sets years, reloads, public card shows the label (`e2e/masseur-years-of-experience.spec.ts`)
   - suite `publicProfileA11y` → screen reader tree in both languages (`e2e/a11y-screen-reader-243.spec.ts`) and axe (`e2e/a11y-axe-208.spec.ts`)
   - unit: `tests/unit/reserved-slugs.test.ts`, `masseur-listing.test.ts`, `initials.test.ts`, `initials-preview.test.ts`, `masseur-metadata.test.ts`; integration: `tests/integration/public-masseur-profile.test.ts`, `public-profile-toggle.test.ts`, `reserved-slug-allocation.test.ts`
   - shared client login helper: `e2e/helpers/client-auth.ts`

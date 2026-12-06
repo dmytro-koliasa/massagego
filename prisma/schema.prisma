@@ -67,6 +67,8 @@ model User {
   blockedAt      DateTime?
   /// Masseur switched the public page /masseur/<slug> on (#235). Off by default.
   publicProfileEnabled Boolean @default(false)
+  /// Whole years of practice (#278). Null hides the label. Masseur-only.
+  yearsOfExperience Int?
   accounts       Account[]
   sessions       Session[]
   masseurBookings Booking[] @relation("MasseurBookings")

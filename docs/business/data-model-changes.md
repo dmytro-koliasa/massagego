@@ -19,6 +19,7 @@
 | **Implemented** ([#17](https://github.com/dmytro-koliasa/massagego/pull/17), [#18](https://github.com/dmytro-koliasa/massagego/pull/18)): per-event channel prefs via `NotificationPreference` (email + Telegram) | both | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `telegramChatId`, `telegramLinkedAt`, `telegramAwaitingPhoneConfirm` | both | [BR-009](decisions.md#br-009) |
 | **Implemented** (#235): `publicProfileEnabled` (boolean, default `false`; migration `20261205120000_public_profile_enabled`; existing masseurs stay off) | masseur | AR-25 |
+| **Implemented** (#278): `yearsOfExperience` (integer, nullable; migration `20261206150000_years_of_experience`; empty hides the label) | masseur | AR-25 |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `phoneConfirmedAt` (optional Telegram contact share) | both | [BR-023](decisions.md#br-023) |
 | **Implemented** ([#27](https://github.com/dmytro-koliasa/massagego/pull/27)): `reminderHours` (null = Off; else 2/4/12/24, default 24) | masseur | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#20](https://github.com/dmytro-koliasa/massagego/pull/20)): `blockedAt` | both (not admin) | [BR-021](decisions.md#br-021) |

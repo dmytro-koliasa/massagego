@@ -48,6 +48,7 @@ const profileSelect = {
   descriptionEn: true,
   descriptionUk: true,
   massageTypes: true,
+  yearsOfExperience: true,
   city: true,
   cityPlaceId: true,
   cityCountryCode: true,
@@ -76,6 +77,7 @@ function toProfileResponse(
     descriptionEn: string | null;
     descriptionUk: string | null;
     massageTypes: string;
+    yearsOfExperience: number | null;
     city: string | null;
     cityPlaceId: string | null;
     cityCountryCode: string | null;
@@ -144,6 +146,7 @@ export async function PATCH(request: Request) {
       timezone,
       preferredLocale,
       massageTypes: massageTypesRaw,
+      yearsOfExperience,
     } = parsed.data;
 
     const massageTypes = normalizeMassageTypesInput(massageTypesRaw);
@@ -164,6 +167,9 @@ export async function PATCH(request: Request) {
     if (descriptionUk !== undefined) data.descriptionUk = descriptionUk;
     if (massageTypes !== undefined) {
       data.massageTypes = serializeMassageTypes(massageTypes);
+    }
+    if (yearsOfExperience !== undefined) {
+      data.yearsOfExperience = yearsOfExperience;
     }
 
     const current = await prisma.user.findUnique({

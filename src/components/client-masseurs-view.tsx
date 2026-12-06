@@ -19,6 +19,7 @@ import { NotificationNavLink } from '@/components/notification-nav-link';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
+import { yearsOfExperienceLabel } from '@/lib/years-of-experience';
 
 export type MasseurCard = {
 	id: string;
@@ -28,6 +29,7 @@ export type MasseurCard = {
 	image: string | null;
 	descriptionEn: string | null;
 	descriptionUk: string | null;
+	yearsOfExperience: number | null;
 	city: string | null;
 	createdAt: string;
 	nearestFreeAt: string | null;
@@ -42,6 +44,7 @@ type LocalizedMasseur = {
 	slug: string | null;
 	name: string;
 	description: string;
+	experience: string | null;
 	image: string | null;
 	hasFreeTime: boolean;
 	availabilityLabel: string;
@@ -121,6 +124,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					slug: masseur.slug,
 					name,
 					description,
+					experience: yearsOfExperienceLabel(masseur.yearsOfExperience, locale),
 					image: masseur.image,
 					hasFreeTime: masseur.hasFreeTime,
 					availabilityLabel: masseur.availabilityLabels[locale],
@@ -254,6 +258,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
 													{masseur.name}
 												</h3>
+												{masseur.experience ? (
+													<p className='mt-1 text-left text-sm font-medium text-foreground'>
+														{masseur.experience}
+													</p>
+												) : null}
 												<p
 													className={`mt-1 text-left text-sm font-medium ${
 														masseur.hasFreeTime
@@ -314,6 +323,9 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												>
 													{masseur.name}
 												</Link>
+												{masseur.experience ? (
+													<p className='text-sm font-medium text-foreground'>{masseur.experience}</p>
+												) : null}
 											</td>
 											<td
 												className={`px-4 py-3 text-sm font-medium ${

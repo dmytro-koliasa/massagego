@@ -273,6 +273,14 @@ export const en = {
 		profileDescription: 'Description',
 		profileLanguageTabs: 'Profile languages',
 		profileGeneralTitle: 'General information',
+		profileYearsOfExperience: 'Years of experience',
+		profileYearsOfExperienceHint:
+			'A whole number from 0 to 60. Leave empty to hide. 0 means less than 1 year.',
+		profileYearsInvalid: 'Enter a whole number from 0 to 60, or leave the field empty.',
+		yearsExperienceZero: 'Less than 1 year',
+		yearsExperienceOne: '{count} year of experience',
+		yearsExperienceFew: '{count} years of experience',
+		yearsExperienceMany: '{count} years of experience',
 		profilePhone: 'Phone',
 		profilePhonePublicNotice:
 			'Your phone number is visible to signed-in clients. It is never shown on your public page.',

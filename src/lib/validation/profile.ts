@@ -53,6 +53,10 @@ export const masseurProfileSchema = z.object({
         value === undefined || value.every((item) => isMassageTypeValue(item)),
       { message: "invalid_massage_type" },
     ),
+  /** Whole years, masseur-only (#278). Null clears the label; omitted leaves it. */
+  yearsOfExperience: z
+    .union([z.null(), z.number().int().min(0).max(60)])
+    .optional(),
 });
 
 const reminderHoursSchema = z.union([

@@ -35,7 +35,8 @@ export type BookingFixtureSuite =
   | "skipLink"
   | "narrowHeader"
   | "publicProfile"
-  | "publicProfileA11y";
+  | "publicProfileA11y"
+  | "yearsOfExperience";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -204,6 +205,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000094",
     slug: "e2e-public-profile-a11y-masseur",
   },
+  yearsOfExperience: {
+    clientEmail: "e2e-client-years@test.local",
+    clientPhone: "+380501000095",
+    masseurEmail: "e2e-masseur-years@test.local",
+    masseurPhone: "+380501000096",
+    slug: "e2e-years-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -271,6 +279,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "gallery") return "E2E Gallery Masseur";
   if (suite === "publicProfile") return "E2E Public Profile Masseur";
   if (suite === "publicProfileA11y") return "E2E Public Card Masseur";
+  if (suite === "yearsOfExperience") return "E2E Years Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";

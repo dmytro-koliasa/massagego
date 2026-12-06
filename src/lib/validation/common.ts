@@ -204,6 +204,9 @@ export function zodErrorCode(error: z.ZodError): string {
     ) {
       return "invalid_massage_type";
     }
+    if (path === "yearsOfExperience") {
+      return "invalid_years_of_experience";
+    }
   }
   return "missing_fields";
 }
