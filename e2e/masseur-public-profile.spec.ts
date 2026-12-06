@@ -42,6 +42,9 @@ async function signInAfterRedirect(page: Page, phone: string, password: string) 
   await phoneInput.fill("");
   await phoneInput.fill(phone);
   await page.locator('input[type="password"]').first().fill(password);
+  await expect(page.locator("form[data-hydrated='true']")).toBeVisible({
+    timeout: 30_000,
+  });
   await page.getByRole("button", { name: /Sign in|Увійти/i }).click();
 }
 
@@ -118,14 +121,39 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   expect(bytes.readUInt32BE(16)).toBe(1200);
   expect(bytes.readUInt32BE(20)).toBe(630);
 
+  // #280 — the booking link names the masseur and stays inside a phone width.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const book = page.getByRole("link", {
+    name: /^(Book a masseur|Записатися до масажиста)$/,
+  });
+  await expect(book).toBeVisible();
+  async function expectBookFits() {
+    const box = await book.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  }
+  await expectBookFits();
+  await page
+    .getByRole("button", {
+      name: /Switch to dark theme|Перейти на темну тему|Switch to light theme|Перейти на світлу тему/,
+    })
+    .click();
+  await expectBookFits();
+
   // Book: sign-in with `next`, then straight to this masseur's booking page.
-  await page.getByRole("link", { name: /^Book$|^Записатися$/ }).click();
+  await book.click();
   await expect(page).toHaveURL(/\/client\/login\?next=/, { timeout: 20_000 });
   await signInAfterRedirect(page, fixture.clientPhone, fixture.clientPassword);
   await expect(page).toHaveURL(
     new RegExp(`/client/masseur/${fixture.masseurSlug}$`),
     { timeout: 30_000 },
   );
+  await expect(
+    page.getByRole("heading", {
+      name: /^(Book a masseur|Записатися до масажиста)$/,
+    }),
+  ).toBeVisible();
 });
 
 test("the card is a 404 when it must not be shown", async ({ page }) => {
