@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -71,6 +71,12 @@ export function MasseurAuthPanel({
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [pending, setPending] = useState(false);
   const [googleConfigured, setGoogleConfigured] = useState(true);
+  // SSR markup is submittable before React handlers attach. E2E waits for this.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (mode === "forgot") return;
@@ -442,7 +448,13 @@ export function MasseurAuthPanel({
       </div>
 
       <div className="mt-6 space-y-5">
-        <form onSubmit={handleCredentials} className="space-y-4" noValidate>
+        <form
+          onSubmit={handleCredentials}
+          method="post"
+          className="space-y-4"
+          noValidate
+          data-hydrated={hydrated ? "true" : "false"}
+        >
           {!isClient ? (
             <p className="text-left text-sm font-medium text-muted">
               {t.authCredentialsOption}

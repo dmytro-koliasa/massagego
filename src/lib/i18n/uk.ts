@@ -279,6 +279,14 @@ export const uk = {
 		profileDescription: 'Опис',
 		profileLanguageTabs: 'Мови профілю',
 		profileGeneralTitle: 'Загальна інформація',
+		profileYearsOfExperience: 'Стаж, років',
+		profileYearsOfExperienceHint:
+			'Ціле число від 0 до 60. Залиште порожнім, щоб приховати. 0 означає менше ніж 1 рік.',
+		profileYearsInvalid: 'Вкажіть ціле число від 0 до 60 або залиште поле порожнім.',
+		yearsExperienceZero: 'Менше 1 року',
+		yearsExperienceOne: '{count} рік досвіду',
+		yearsExperienceFew: '{count} роки досвіду',
+		yearsExperienceMany: '{count} років досвіду',
 		profilePhone: 'Телефон',
 		profilePhonePublicNotice:
 			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',

@@ -18,6 +18,7 @@ export type Profile = {
 	descriptionEn: string | null;
 	descriptionUk: string | null;
 	massageTypes: MassageTypeValue[];
+	yearsOfExperience: number | null;
 	city: string | null;
 	cityPlaceId?: string | null;
 	cityCountryCode?: string | null;

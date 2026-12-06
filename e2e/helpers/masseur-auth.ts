@@ -26,6 +26,11 @@ export async function signInAsMasseur(
   await expect(
     page.getByRole("button", { name: /Sign in|Увійти/i }),
   ).toBeVisible();
+  // The login form is a real GET/POST form in the server HTML. Clicking Sign in
+  // before hydration submits it natively (credentials end up in the URL).
+  await expect(page.locator("form[data-hydrated='true']")).toBeVisible({
+    timeout: 30_000,
+  });
 
   await page.locator('input[type="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(password);
@@ -38,8 +43,10 @@ export async function signInAsMasseur(
     page.getByRole("button", { name: /Sign out|Вийти/ }),
   ).toBeVisible({ timeout: 15_000 });
   await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
-  await expect(page).toHaveURL(/\/masseur\/dashboard\/?$/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/masseur\/dashboard\/?$/, { timeout: 30_000 });
+  // The dashboard HTML is server-rendered from the cookie. Sign out waits on
+  // the client session fetch, which lags while `next dev` compiles the route.
   await expect(
     page.getByRole("button", { name: /Sign out|Вийти/ }),
-  ).toBeVisible({ timeout: 10_000 });
+  ).toBeVisible({ timeout: 30_000 });
 }

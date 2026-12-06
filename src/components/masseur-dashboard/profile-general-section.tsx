@@ -43,6 +43,8 @@ export type ProfileGeneralSectionProps = {
 	onDescriptionEnChange: (value: string) => void;
 	descriptionUk: string;
 	onDescriptionUkChange: (value: string) => void;
+	yearsOfExperience: string;
+	onYearsOfExperienceChange: (value: string) => void;
 	massageTypes: MassageTypeValue[];
 	onToggleMassageType: (id: MassageTypeValue) => void;
 	customMassageType: string;
@@ -74,6 +76,8 @@ export function ProfileGeneralSection({
 	onDescriptionEnChange,
 	descriptionUk,
 	onDescriptionUkChange,
+	yearsOfExperience,
+	onYearsOfExperienceChange,
 	massageTypes,
 	onToggleMassageType,
 	customMassageType,
@@ -210,6 +214,24 @@ export function ProfileGeneralSection({
 							}
 							className='mt-2 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
+					</div>
+
+					<div className='text-left'>
+						<label htmlFor='years-of-experience' className='mb-1 block font-medium text-foreground'>
+							{t.profileYearsOfExperience}
+						</label>
+						<input
+							id='years-of-experience'
+							type='number'
+							inputMode='numeric'
+							min={0}
+							max={60}
+							step={1}
+							value={yearsOfExperience}
+							onChange={event => onYearsOfExperienceChange(event.target.value)}
+							className='w-28 rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						/>
+						<p className='mt-2 text-sm text-muted'>{t.profileYearsOfExperienceHint}</p>
 					</div>
 
 					<div className='text-left'>

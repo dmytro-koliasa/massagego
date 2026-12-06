@@ -10,6 +10,7 @@ import { cityDisplayName } from "@/lib/city";
 import { mainContentProps } from "@/lib/main-content";
 import { getMassageTypeLabel } from "@/lib/massage-types";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
+import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
 
 /**
@@ -127,6 +128,7 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
     (locale === "uk" ? profile.descriptionUk : profile.descriptionEn)?.trim() ||
     "";
   const city = cityDisplayName(profile, locale);
+  const experience = yearsOfExperienceLabel(profile.yearsOfExperience, locale);
   const initials = initialsFromName(name);
 
   return (
@@ -165,6 +167,9 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
                 {name}
               </h1>
               {city ? <p className="text-[18px] text-muted">{city}</p> : null}
+              {experience ? (
+                <p className="text-sm font-medium text-foreground">{experience}</p>
+              ) : null}
 
               <div className="space-y-4">
                 <div className="space-y-1.5">

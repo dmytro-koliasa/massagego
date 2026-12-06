@@ -55,6 +55,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [descriptionEn, setDescriptionEn] = useState(profile.descriptionEn ?? '');
 	const [descriptionUk, setDescriptionUk] = useState(profile.descriptionUk ?? '');
 	const [massageTypes, setMassageTypes] = useState<MassageTypeValue[]>(profile.massageTypes);
+	const [yearsOfExperience, setYearsOfExperience] = useState(
+		profile.yearsOfExperience == null ? '' : String(profile.yearsOfExperience),
+	);
 	const [customMassageType, setCustomMassageType] = useState('');
 	const [savedCity, setSavedCity] = useState(initialCityLabel);
 	const [savedCityObj, setSavedCityObj] = useState<CanonicalCity | null>(initialCity);
@@ -121,6 +124,13 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		setTimezone(user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE);
 	}
 
+	function yearsPayload(raw: string): number | null {
+		const trimmed = raw.trim();
+		if (!trimmed) return null;
+		const value = Number(trimmed);
+		return Number.isInteger(value) ? value : Number.NaN;
+	}
+
 	function buildProfilePayload(cityObj: CanonicalCity | null, addressValue: string) {
 		return masseurProfileSchema.safeParse({
 			nameEn,
@@ -128,6 +138,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			descriptionEn,
 			descriptionUk,
 			massageTypes,
+			yearsOfExperience: yearsPayload(yearsOfExperience),
 			city: cityObj,
 			address: addressValue,
 			phone: phone ?? '',
@@ -180,15 +191,17 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		if (!parsed.success) {
 			const code = zodErrorCode(parsed.error);
 			toast.error(
-				code === 'address_required' ||
-					code === 'invalid_type' ||
-					!cityObj
-					? t.profileAddressRequired
-					: code === 'phone_country_excluded'
-						? t.authPhoneCountryExcluded
-						: code === 'invalid_phone'
-							? t.authInvalidPhone
-							: t.profileSaveError,
+				code === 'invalid_years_of_experience'
+					? t.profileYearsInvalid
+					: code === 'address_required' ||
+						  code === 'invalid_type' ||
+						  !cityObj
+						? t.profileAddressRequired
+						: code === 'phone_country_excluded'
+							? t.authPhoneCountryExcluded
+							: code === 'invalid_phone'
+								? t.authInvalidPhone
+								: t.profileSaveError,
 			);
 			return;
 		}
@@ -223,6 +236,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			setDescriptionEn(data.user.descriptionEn ?? '');
 			setDescriptionUk(data.user.descriptionUk ?? '');
 			setMassageTypes(data.user.massageTypes ?? []);
+			setYearsOfExperience(
+				data.user.yearsOfExperience == null ? '' : String(data.user.yearsOfExperience),
+			);
 			syncProfileCityFields(data.user);
 			setVisibilityReload(key => key + 1);
 			setEditingAddress(false);
@@ -470,6 +486,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onDescriptionEnChange={setDescriptionEn}
 					descriptionUk={descriptionUk}
 					onDescriptionUkChange={setDescriptionUk}
+					yearsOfExperience={yearsOfExperience}
+					onYearsOfExperienceChange={setYearsOfExperience}
 					massageTypes={massageTypes}
 					onToggleMassageType={toggleMassageType}
 					customMassageType={customMassageType}
