@@ -45,6 +45,8 @@ export type ProfileGeneralSectionProps = {
 	onDescriptionUkChange: (value: string) => void;
 	yearsOfExperience: string;
 	onYearsOfExperienceChange: (value: string) => void;
+	acceptsChildren: boolean;
+	onAcceptsChildrenChange: (value: boolean) => void;
 	massageTypes: MassageTypeValue[];
 	onToggleMassageType: (id: MassageTypeValue) => void;
 	customMassageType: string;
@@ -78,6 +80,8 @@ export function ProfileGeneralSection({
 	onDescriptionUkChange,
 	yearsOfExperience,
 	onYearsOfExperienceChange,
+	acceptsChildren,
+	onAcceptsChildrenChange,
 	massageTypes,
 	onToggleMassageType,
 	customMassageType,
@@ -232,6 +236,19 @@ export function ProfileGeneralSection({
 							className='w-28 rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
 						<p className='mt-2 text-sm text-muted'>{t.profileYearsOfExperienceHint}</p>
+					</div>
+
+					<div className='text-left'>
+						<label className='flex items-center gap-3 text-sm text-foreground'>
+							<input
+								type='checkbox'
+								checked={acceptsChildren}
+								onChange={event => onAcceptsChildrenChange(event.target.checked)}
+								className='h-4 w-4 accent-[var(--accent)]'
+							/>
+							{t.profileAcceptsChildren}
+						</label>
+						<p className='mt-1.5 text-xs text-muted'>{t.profileAcceptsChildrenHint}</p>
 					</div>
 
 					<div className='text-left'>

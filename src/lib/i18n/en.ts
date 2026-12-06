@@ -281,6 +281,9 @@ export const en = {
 		yearsExperienceOne: '{count} year of experience',
 		yearsExperienceFew: '{count} years of experience',
 		yearsExperienceMany: '{count} years of experience',
+		profileAcceptsChildren: 'Accepts children',
+		profileAcceptsChildrenHint:
+			'Shown on your card and public page. There is no label when this is off.',
 		profilePhone: 'Phone',
 		profilePhonePublicNotice:
 			'Your phone number is visible to signed-in clients. It is never shown on your public page.',

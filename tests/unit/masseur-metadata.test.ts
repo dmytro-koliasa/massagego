@@ -17,6 +17,7 @@ const profile: PublicMasseurProfile = {
   cityNameEn: "Kyiv",
   cityNameUk: "Київ",
   yearsOfExperience: null,
+  acceptsChildren: false,
   galleryImages: [],
 };
 

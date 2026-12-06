@@ -101,6 +101,7 @@ describeDb("public masseur profile query (#235)", () => {
         "nameEn",
         "nameUk",
         "slug",
+        "acceptsChildren",
         "yearsOfExperience",
       ].sort(),
     );

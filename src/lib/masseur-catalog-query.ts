@@ -25,6 +25,7 @@ const masseurSelect = {
   descriptionEn: true,
   descriptionUk: true,
   yearsOfExperience: true,
+  acceptsChildren: true,
   city: true,
   cityPlaceId: true,
   cityCountryCode: true,
@@ -44,6 +45,7 @@ export type MasseurCatalogCardDto = {
   descriptionEn: string | null;
   descriptionUk: string | null;
   yearsOfExperience: number | null;
+  acceptsChildren: boolean;
   city: string | null;
   cityPlaceId: string | null;
   cityCountryCode: string | null;

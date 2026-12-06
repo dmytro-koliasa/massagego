@@ -30,6 +30,7 @@ export type MasseurCard = {
 	descriptionEn: string | null;
 	descriptionUk: string | null;
 	yearsOfExperience: number | null;
+	acceptsChildren: boolean;
 	city: string | null;
 	createdAt: string;
 	nearestFreeAt: string | null;
@@ -45,6 +46,7 @@ type LocalizedMasseur = {
 	name: string;
 	description: string;
 	experience: string | null;
+	acceptsChildrenLabel: string | null;
 	image: string | null;
 	hasFreeTime: boolean;
 	availabilityLabel: string;
@@ -125,12 +127,13 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					name,
 					description,
 					experience: yearsOfExperienceLabel(masseur.yearsOfExperience, locale),
+					acceptsChildrenLabel: masseur.acceptsChildren ? t.profileAcceptsChildren : null,
 					image: masseur.image,
 					hasFreeTime: masseur.hasFreeTime,
 					availabilityLabel: masseur.availabilityLabels[locale],
 				};
 			}),
-		[masseurs, locale, t.masseurFallbackName],
+		[masseurs, locale, t.masseurFallbackName, t.profileAcceptsChildren],
 	);
 
 	const pageNumbers = useMemo(
@@ -263,6 +266,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 														{masseur.experience}
 													</p>
 												) : null}
+												{masseur.acceptsChildrenLabel ? (
+													<p className='mt-1 text-left text-sm text-muted'>
+														{masseur.acceptsChildrenLabel}
+													</p>
+												) : null}
 												<p
 													className={`mt-1 text-left text-sm font-medium ${
 														masseur.hasFreeTime
@@ -325,6 +333,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												</Link>
 												{masseur.experience ? (
 													<p className='text-sm font-medium text-foreground'>{masseur.experience}</p>
+												) : null}
+												{masseur.acceptsChildrenLabel ? (
+													<p className='mt-1 text-sm font-normal text-muted'>
+														{masseur.acceptsChildrenLabel}
+													</p>
 												) : null}
 											</td>
 											<td
