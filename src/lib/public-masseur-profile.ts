@@ -22,6 +22,8 @@ export type PublicMasseurProfile = {
   cityNameUk: string | null;
   /** Null when the masseur has not set years of experience (#278). */
   yearsOfExperience: number | null;
+  /** Shown only when true (#279). */
+  acceptsChildren: boolean;
   galleryImages: { id: string; url: string; width: number; height: number }[];
 };
 
@@ -53,6 +55,7 @@ export async function getPublicMasseurProfile(
       cityNameEn: true,
       cityNameUk: true,
       yearsOfExperience: true,
+      acceptsChildren: true,
       galleryImages: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
         select: { id: true, url: true, width: true, height: true },

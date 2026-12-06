@@ -207,6 +207,9 @@ export function zodErrorCode(error: z.ZodError): string {
     if (path === "yearsOfExperience") {
       return "invalid_years_of_experience";
     }
+    if (path === "acceptsChildren") {
+      return "invalid_accepts_children";
+    }
   }
   return "missing_fields";
 }

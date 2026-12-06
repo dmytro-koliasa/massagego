@@ -57,6 +57,8 @@ export const masseurProfileSchema = z.object({
   yearsOfExperience: z
     .union([z.null(), z.number().int().min(0).max(60)])
     .optional(),
+  /** Masseur accepts children (#279). Omitted leaves the stored value. */
+  acceptsChildren: z.boolean().optional(),
 });
 
 const reminderHoursSchema = z.union([

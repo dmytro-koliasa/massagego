@@ -58,6 +58,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [yearsOfExperience, setYearsOfExperience] = useState(
 		profile.yearsOfExperience == null ? '' : String(profile.yearsOfExperience),
 	);
+	const [acceptsChildren, setAcceptsChildren] = useState(profile.acceptsChildren);
 	const [customMassageType, setCustomMassageType] = useState('');
 	const [savedCity, setSavedCity] = useState(initialCityLabel);
 	const [savedCityObj, setSavedCityObj] = useState<CanonicalCity | null>(initialCity);
@@ -139,6 +140,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			descriptionUk,
 			massageTypes,
 			yearsOfExperience: yearsPayload(yearsOfExperience),
+			acceptsChildren,
 			city: cityObj,
 			address: addressValue,
 			phone: phone ?? '',
@@ -239,6 +241,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			setYearsOfExperience(
 				data.user.yearsOfExperience == null ? '' : String(data.user.yearsOfExperience),
 			);
+			setAcceptsChildren(data.user.acceptsChildren);
 			syncProfileCityFields(data.user);
 			setVisibilityReload(key => key + 1);
 			setEditingAddress(false);
@@ -488,6 +491,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onDescriptionUkChange={setDescriptionUk}
 					yearsOfExperience={yearsOfExperience}
 					onYearsOfExperienceChange={setYearsOfExperience}
+					acceptsChildren={acceptsChildren}
+					onAcceptsChildrenChange={setAcceptsChildren}
 					massageTypes={massageTypes}
 					onToggleMassageType={toggleMassageType}
 					customMassageType={customMassageType}

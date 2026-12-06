@@ -69,6 +69,8 @@ model User {
   publicProfileEnabled Boolean @default(false)
   /// Whole years of practice (#278). Null hides the label. Masseur-only.
   yearsOfExperience Int?
+  /// Masseur accepts children (#279). Off by default. The label is shown only when true.
+  acceptsChildren Boolean @default(false)
   accounts       Account[]
   sessions       Session[]
   masseurBookings Booking[] @relation("MasseurBookings")

@@ -170,6 +170,9 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
               {experience ? (
                 <p className="text-sm font-medium text-foreground">{experience}</p>
               ) : null}
+              {profile.acceptsChildren ? (
+                <p className="text-sm font-medium text-foreground">{t.profileAcceptsChildren}</p>
+              ) : null}
 
               <div className="space-y-4">
                 <div className="space-y-1.5">

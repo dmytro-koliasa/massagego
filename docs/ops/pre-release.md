@@ -66,7 +66,7 @@ Before the site is public:
 
 - [ ] `SITE_URL` is the final public origin, so canonical URLs, `og:url`, preview images and the sitemap are absolute and correct.
 - [ ] A real public card shared in Telegram and checked in the Facebook sharing debugger shows the right title, description and image (photo, or initials when there is none).
-- [ ] Counsel has reviewed the public-card wording in the dashboard, `/privacy` and `/terms` (the current texts are drafts).
+- [ ] Counsel has reviewed the public-card wording, including the "Accepts children" label (#279), in the dashboard, `/privacy` and `/terms` (the current texts are drafts).
 - [ ] Every real masseur has `publicProfileEnabled = false` unless they switched it on themselves (the default).
 
 ## Local retention cleanup (BR-011 / BR-018)

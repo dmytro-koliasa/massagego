@@ -287,6 +287,9 @@ export const uk = {
 		yearsExperienceOne: '{count} рік досвіду',
 		yearsExperienceFew: '{count} роки досвіду',
 		yearsExperienceMany: '{count} років досвіду',
+		profileAcceptsChildren: 'Приймає дітей',
+		profileAcceptsChildrenHint:
+			'Показується на картці та публічній сторінці. Якщо вимкнено, підпису немає.',
 		profilePhone: 'Телефон',
 		profilePhonePublicNotice:
 			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',

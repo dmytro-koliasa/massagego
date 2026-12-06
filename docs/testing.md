@@ -157,6 +157,7 @@ npm run test:e2e
   - same suite → 404 (page and preview) when switched off, incomplete, blocked; sitemap lists it only while shown; `/masseur/login` keeps `noindex` (`e2e/masseur-public-profile.spec.ts`)
   - masseur switches the page on, copies the link (clipboard), reloads, switches off (`e2e/masseur-public-profile-switch.spec.ts`)
   - suite `yearsOfExperience` → masseur sets years, reloads, public card shows the label (`e2e/masseur-years-of-experience.spec.ts`)
+  - suite `acceptsChildren` → masseur turns the label on, reloads, public card shows it (`e2e/masseur-accepts-children.spec.ts`)
   - suite `publicProfileA11y` → screen reader tree in both languages (`e2e/a11y-screen-reader-243.spec.ts`) and axe (`e2e/a11y-axe-208.spec.ts`)
   - unit: `tests/unit/reserved-slugs.test.ts`, `masseur-listing.test.ts`, `initials.test.ts`, `initials-preview.test.ts`, `masseur-metadata.test.ts`; integration: `tests/integration/public-masseur-profile.test.ts`, `public-profile-toggle.test.ts`, `reserved-slug-allocation.test.ts`
   - shared client login helper: `e2e/helpers/client-auth.ts`
