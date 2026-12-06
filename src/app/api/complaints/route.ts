@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createComplaint } from "@/lib/complaints";
+import { createComplaint, createReviewComplaint } from "@/lib/complaints";
 import {
   rateLimitJsonResponse,
   resolveRequestLocale,
@@ -44,20 +44,32 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const result = await createComplaint(prisma, {
-      reporterId: reporter.userId,
-      reporterPortal: reporter.portal,
-      bookingId: parsed.data.bookingId,
-      category: parsed.data.category,
-      body: parsed.data.body,
-    });
+    const result = parsed.data.reviewId
+      ? await createReviewComplaint(prisma, {
+          reporterId: reporter.userId,
+          reviewId: parsed.data.reviewId,
+          category: parsed.data.category,
+          body: parsed.data.body,
+        })
+      : await createComplaint(prisma, {
+          reporterId: reporter.userId,
+          reporterPortal: reporter.portal,
+          bookingId: parsed.data.bookingId ?? "",
+          category: parsed.data.category,
+          body: parsed.data.body,
+        });
 
     if (!result.ok) {
       const status =
         result.error === "booking_not_found" ||
-        result.error === "no_relationship"
+        result.error === "no_relationship" ||
+        result.error === "review_not_found"
           ? 404
-          : 400;
+          : result.error === "self"
+            ? 403
+            : result.error === "already_reported"
+              ? 409
+              : 400;
       return NextResponse.json({ error: result.error }, { status });
     }
 

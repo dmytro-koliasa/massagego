@@ -271,7 +271,7 @@ export async function queryMasseurCatalog(options: {
       ? Promise.resolve([])
       : prisma.masseurReview.groupBy({
           by: ["masseurId"],
-          where: { masseurId: { in: pageIds } },
+          where: { masseurId: { in: pageIds }, hiddenAt: null },
           _sum: { stars: true },
           _count: { _all: true },
         }),

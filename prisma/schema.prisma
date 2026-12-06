@@ -261,6 +261,8 @@ model Complaint {
   reporterId   String
   targetId     String
   bookingId    String?
+  /// Set when the complaint is about a review. No booking is required.
+  reviewId     String?
   category     ComplaintCategory
   body         String            @db.VarChar(500)
   status       ComplaintStatus   @default(open)
@@ -274,12 +276,14 @@ model Complaint {
   reporter   User     @relation("ComplaintReporter", fields: [reporterId], references: [id], onDelete: Cascade)
   target     User     @relation("ComplaintTarget", fields: [targetId], references: [id], onDelete: Cascade)
   booking    Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  review     MasseurReview? @relation(fields: [reviewId], references: [id], onDelete: SetNull)
   resolvedBy User?    @relation("ComplaintResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
   @@index([reporterId])
   @@index([targetId])
   @@index([bookingId])
+  @@index([reviewId])
 }
 
 enum NotificationEventType {
@@ -387,10 +391,13 @@ model MasseurReview {
   editedAt   DateTime?
   /// `editedAt` after an edit, otherwise `createdAt`. The list sorts by this.
   listedAt   DateTime  @default(now())
+  /// Set when an administrator hides the review. It stays in the cap of three.
+  hiddenAt   DateTime?
 
-  masseur User               @relation("MasseurReviewsReceived", fields: [masseurId], references: [id], onDelete: Cascade)
-  author  User               @relation("MasseurReviewsWritten", fields: [authorId], references: [id], onDelete: Restrict)
-  reply   MasseurReviewReply?
+  masseur    User               @relation("MasseurReviewsReceived", fields: [masseurId], references: [id], onDelete: Cascade)
+  author     User               @relation("MasseurReviewsWritten", fields: [authorId], references: [id], onDelete: Restrict)
+  reply      MasseurReviewReply?
+  complaints Complaint[]
 
   @@index([masseurId, listedAt])
   @@index([authorId, masseurId])

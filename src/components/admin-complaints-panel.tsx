@@ -15,6 +15,13 @@ type ComplaintRow = {
   status: Filter extends "all" ? string : Filter;
   adminNote: string | null;
   bookingId: string | null;
+  review: {
+    id: string;
+    stars: number;
+    body: string;
+    replyBody: string | null;
+    hiddenAt: string | null;
+  } | null;
   createdAt: string;
   resolvedAt: string | null;
   reporter: {
@@ -140,7 +147,11 @@ export function AdminComplaintsPanel() {
 
   async function patchComplaint(
     id: string,
-    patch: { status?: "open" | "resolved" | "dismissed"; adminNote?: string },
+    patch: {
+      status?: "open" | "resolved" | "dismissed";
+      adminNote?: string;
+      hideReview?: boolean;
+    },
   ) {
     setPendingId(id);
     try {
@@ -228,6 +239,15 @@ export function AdminComplaintsPanel() {
               <p className="mt-3 text-sm text-foreground whitespace-pre-wrap">
                 {row.body}
               </p>
+              {row.review ? (
+                <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
+                  {t.adminComplaintsReview}: {row.review.stars} · {row.review.body}
+                  {row.review.replyBody
+                    ? ` — ${row.review.replyBody}`
+                    : ""}
+                  {row.review.hiddenAt ? ` · ${t.adminReviewHidden}` : ""}
+                </p>
+              ) : null}
               <p className="mt-2 text-xs text-muted">
                 {t.adminComplaintsReporter}: {displayName(row.reporter)} (
                 {row.reporter.portal}) → {displayName(row.target)} (
@@ -293,6 +313,20 @@ export function AdminComplaintsPanel() {
                     className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent disabled:opacity-60"
                   >
                     {t.complaintStatusDismissed}
+                  </button>
+                ) : null}
+                {row.review ? (
+                  <button
+                    type="button"
+                    disabled={pendingId === row.id}
+                    onClick={() =>
+                      void patchComplaint(row.id, {
+                        hideReview: row.review?.hiddenAt == null,
+                      })
+                    }
+                    className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent disabled:opacity-60"
+                  >
+                    {row.review.hiddenAt ? t.adminShowReview : t.adminHideReview}
                   </button>
                 ) : null}
                 {row.status !== "open" ? (

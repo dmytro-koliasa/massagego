@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: reviews and ratings (#284)
 
-Status: the owner accepted this spec on 2026-12-06. Stage 1 is in pull request #292. Stage 2 (private client tags) follows on the same task. Stage 3 (moderation) waits. The plan is [plan.md](plan.md).
+Status: the owner accepted this spec on 2026-12-06. Stages 1 to 3 are in pull request #292. The plan is [plan.md](plan.md).
 
 ## Goals
 
@@ -42,6 +42,7 @@ Negative behaviour (no-show, rudeness, spam) stays on the existing complaint flo
 24. **No reply to a reply.** The thread stops at the masseur's one reply. A client does not answer that reply. Another client does not answer it either. The author adds something by editing their review. The masseur changes their reply by editing it.
 25. **Reply control.** In the dashboard block "Profile visibility" / "Видимість профілю", a review that has no reply yet shows the word "Reply" / "Відповісти" on the same line as its small date. It looks like text. It is a button, so a keyboard user can tab to it and press Enter. The public page and the client page do not show it. Choosing it opens the reply field indented under that review, with the same Save and Cancel controls as editing. Once a reply exists, the word is gone. The masseur changes that reply with the pencil, and cannot write a second one.
 26. **Client tags.** The ready-made tags are the three examples from the issue: "On time" / "Вчасно", "Polite" / "Ввічливий", and "Recommend" / "Рекомендую". No other tag, and no free text. They belong to the masseur and the client, not to one booking, and they show on each booking card for that client when the booking has a client account. A walk-in with no account has no tags. Another masseur does not see them. The client and the public page do not see them. An empty selection clears the tags.
+27. **Moderation.** A signed-in client or masseur can report a review they did not write. The report is a row in the existing complaints list, with no booking. The target is the review's author. The category is rude, spam, or other, and the text is required. The same complaint rate limit applies. A second open report of that review by the same person is rejected. The public page has no report control. The client page and the masseur dashboard show "Report" / "Поскаржитися" on a review that is not the viewer's. An administrator hides or shows that review from the complaints list. A hidden review leaves the public list, the client list, the masseur list, and the catalog average. It still counts toward the author's three reviews. Hiding does not delete the row and does not by itself resolve the complaint.
 
 ## Assumptions
 
@@ -59,4 +60,4 @@ The issue splits the work. Each stage is its own issue after this spec is accept
 
 1. Client reviews of masseurs, including the masseur's reply: model, form, stars and count on the card and both masseur pages, the review list, and the indented reply.
 2. Masseur tags about clients, on the booking card.
-3. Moderation of reviews.
+3. Moderation of reviews: a complaint with no booking, and an administrator can hide the review.

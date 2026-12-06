@@ -137,7 +137,7 @@ describe("review rules (#284)", () => {
         },
       ],
     };
-    const wrap = (mode: "public" | "masseur", initial: ReviewListDto) =>
+    const wrap = (mode: "public" | "client" | "masseur", initial: ReviewListDto) =>
       renderToStaticMarkup(
         createElement(
           LanguageProvider,
@@ -150,7 +150,12 @@ describe("review rules (#284)", () => {
         ),
       );
     expect(wrap("public", bare)).not.toContain(">Reply<");
+    expect(wrap("public", bare)).not.toContain(">Report<");
     expect(wrap("masseur", bare)).toContain(">Reply<");
+    expect(wrap("masseur", bare)).toContain(">Report<");
+    expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).not.toContain(
+      ">Report<",
+    );
     const withReply = wrap("masseur", answered);
     expect(withReply).not.toContain(">Reply<");
     expect(withReply).toContain("data-review-reply");

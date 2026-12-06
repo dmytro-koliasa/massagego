@@ -98,6 +98,7 @@ export async function createMasseurReview(options: {
 
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${options.authorId}), hashtext(${options.masseurId}))`;
+    // A hidden review still occupies a slot, so hiding one does not free it.
     const count = await tx.masseurReview.count({
       where: { authorId: options.authorId, masseurId: options.masseurId },
     });

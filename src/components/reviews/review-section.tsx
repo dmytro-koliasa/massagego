@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ReportReviewDialog } from "@/components/report-review-dialog";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
 import { useLanguage } from "@/components/language-provider";
 import { displayBookingClientName } from "@/lib/deleted-user";
@@ -92,6 +93,7 @@ export function ReviewSection({
   const [editor, setEditor] = useState<Editor | null>(null);
   const [pending, setPending] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [reportReviewId, setReportReviewId] = useState<string | null>(null);
   const [newStars, setNewStars] = useState(0);
   const [newBody, setNewBody] = useState("");
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
@@ -224,6 +226,7 @@ export function ReviewSection({
               onClose={closeEditor}
               onStart={(next) => setEditor(next)}
               onDelete={setPendingDelete}
+              onReport={setReportReviewId}
               onSaveReview={(id, stars, body) =>
                 run(`/api/client/reviews/${id}`, "PATCH", "client", { stars, body })
               }
@@ -293,6 +296,12 @@ export function ReviewSection({
         onConfirm={() => void confirmDelete()}
         onCancel={() => setPendingDelete(null)}
       />
+      <ReportReviewDialog
+        reviewId={reportReviewId}
+        portal={mode === "masseur" ? "masseur" : "client"}
+        open={reportReviewId !== null}
+        onClose={() => setReportReviewId(null)}
+      />
     </section>
   );
 }
@@ -310,6 +319,7 @@ function ReviewRow({
   onClose,
   onStart,
   onDelete,
+  onReport,
   onSaveReview,
   onSaveReply,
   labels,
@@ -326,6 +336,7 @@ function ReviewRow({
   onClose: (focusId: string | null) => void;
   onStart: (editor: Editor) => void;
   onDelete: (target: PendingDelete) => void;
+  onReport: (reviewId: string) => void;
   onSaveReview: (id: string, stars: number, body: string) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
@@ -335,6 +346,7 @@ function ReviewRow({
     reviewSave: string;
     reviewCancel: string;
     reviewReply: string;
+    reviewReport: string;
     reviewStarsLabel: string;
     reviewTextLabel: string;
     reviewShortcut: string;
@@ -451,6 +463,15 @@ function ReviewRow({
               locale={locale}
               editedWord={labels.reviewEdited}
             />
+            {mode !== "public" && !review.mine ? (
+              <button
+                type="button"
+                onClick={() => onReport(review.id)}
+                className="bg-transparent p-0 text-sm font-medium text-accent"
+              >
+                {labels.reviewReport}
+              </button>
+            ) : null}
             {mode === "masseur" && !review.reply && editor?.kind !== "new-reply" ? (
               <button
                 type="button"

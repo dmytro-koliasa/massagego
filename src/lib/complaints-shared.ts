@@ -15,6 +15,17 @@ export const COMPLAINT_CATEGORIES = [
 
 export type ComplaintCategoryValue = (typeof COMPLAINT_CATEGORIES)[number];
 
+/** A review report has no booking, so no-show does not apply. */
+export const REVIEW_REPORT_CATEGORIES = ["rude", "spam", "other"] as const;
+
+export type ReviewReportCategory = (typeof REVIEW_REPORT_CATEGORIES)[number];
+
+export function isReviewReportCategory(
+  value: string,
+): value is ReviewReportCategory {
+  return (REVIEW_REPORT_CATEGORIES as readonly string[]).includes(value);
+}
+
 export type ComplaintCreateInput = {
 	reporterId: string;
 	reporterPortal: "client" | "masseur";
