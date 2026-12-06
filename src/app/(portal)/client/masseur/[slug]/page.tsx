@@ -1,6 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth/client";
-import { isMasseurListed } from "@/lib/masseur-catalog";
+import {
+  isMasseurListed,
+  nearestAvailabilityForMasseur,
+} from "@/lib/masseur-catalog";
 import { portalHomePath } from "@/lib/portals";
 import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
@@ -25,6 +28,8 @@ const masseurSelect = {
   cityPlaceId: true,
   address: true,
   phone: true,
+  timezone: true,
+  bookingLeadHours: true,
   emailVerified: true,
   blockedAt: true,
   deletedAt: true,
@@ -80,8 +85,15 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     emailVerified,
     blockedAt,
     deletedAt,
+    timezone,
+    bookingLeadHours,
     ...profile
   } = masseur;
+  const availability = await nearestAvailabilityForMasseur({
+    id: masseur.id,
+    timezone,
+    bookingLeadHours,
+  });
   const listed = isMasseurListed({
     nameEn: masseur.nameEn,
     nameUk: masseur.nameUk,
@@ -112,6 +124,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
         galleryImages,
       }}
       listed={listed}
+      availability={availability}
       clientProfile={{
         name: clientUser?.name ?? null,
         nameEn: clientUser?.nameEn ?? null,

@@ -104,6 +104,10 @@ export const en = {
 		masseursPaginationLast: 'Last page',
 		masseursTablePhoto: 'Photo',
 		masseursAvailabilityColumn: 'Availability',
+		availabilityNearest: 'Nearest',
+		availabilityNearestToday: 'today',
+		availabilityNearestTomorrow: 'tomorrow',
+		availabilityNoFreeTime: 'No free time',
 		masseurProfileNotReady: 'This profile is not ready yet.',
 		clientSessionsTitle: 'My sessions',
 		clientSessionsSupport:

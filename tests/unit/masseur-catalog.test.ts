@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   availabilityLabelForNearest,
+  cachedNearestFreeSlot,
+  clearNearestFreeSlotCache,
   compareMasseurCatalogOrder,
+  firstBookableSlot,
   formatNearestLabel,
   formatNoFreeTimeLabel,
   isCompleteMasseurProfile,
   isMasseurListed,
+  NEAREST_FREE_SLOT_TTL_MS,
 } from "@/lib/masseur-catalog";
 
 const complete = {
@@ -127,6 +131,56 @@ describe("nearest free time labels", () => {
     expect(availabilityLabelForNearest(null, zone, "en", now)).toBe(
       "No free time",
     );
+  });
+});
+
+describe("nearest slot choice (#281)", () => {
+  const now = new Date("2027-01-12T08:00:00.000Z");
+  const tooSoon = new Date("2027-01-12T09:00:00.000Z");
+  const booked = new Date("2027-01-12T20:00:00.000Z");
+  const free = new Date("2027-01-13T08:00:00.000Z");
+
+  it("skips a slot inside the lead time and a booked slot", () => {
+    const chosen = firstBookableSlot(
+      [tooSoon, booked, free],
+      new Set([booked.toISOString()]),
+      "Europe/Kyiv",
+      2,
+      now,
+    );
+    expect(chosen?.toISOString()).toBe(free.toISOString());
+  });
+
+  it("returns null when nothing in the list can be booked", () => {
+    expect(firstBookableSlot([tooSoon], new Set(), "Europe/Kyiv", 2, now)).toBeNull();
+  });
+
+  it("reuses the nearest instant for a minute", async () => {
+    clearNearestFreeSlotCache();
+    let calls = 0;
+    const load = async () => {
+      calls += 1;
+      return free;
+    };
+    const masseur = {
+      id: "masseur-cache",
+      timezone: "Europe/Kyiv",
+      bookingLeadHours: 2,
+    };
+    const first = await cachedNearestFreeSlot(masseur, now, load);
+    const again = await cachedNearestFreeSlot(
+      masseur,
+      new Date(now.getTime() + NEAREST_FREE_SLOT_TTL_MS - 1),
+      load,
+    );
+    expect(again?.toISOString()).toBe(first?.toISOString());
+    expect(calls).toBe(1);
+    await cachedNearestFreeSlot(
+      masseur,
+      new Date(now.getTime() + NEAREST_FREE_SLOT_TTL_MS),
+      load,
+    );
+    expect(calls).toBe(2);
   });
 });
 

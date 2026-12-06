@@ -126,12 +126,20 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   const book = page.getByRole("link", {
     name: /^(Book a masseur|Записатися до масажиста)$/,
   });
+  const availability = page.getByText(
+    /^(Nearest:|Найближче:|No free time|Немає вільного часу)/,
+  );
   await expect(book).toBeVisible();
+  await expect(availability).toBeVisible();
+  const availabilityText = (await availability.innerText()).trim();
   async function expectBookFits() {
     const box = await book.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+    const labelBox = await availability.boundingBox();
+    expect(labelBox).not.toBeNull();
+    expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(390);
   }
   await expectBookFits();
   await page
@@ -154,6 +162,7 @@ test("a guest sees the card, never the phone or address, and can go on to book",
       name: /^(Book a masseur|Записатися до масажиста)$/,
     }),
   ).toBeVisible();
+  await expect(page.getByText(availabilityText, { exact: true })).toBeVisible();
 });
 
 test("the card is a 404 when it must not be shown", async ({ page }) => {
