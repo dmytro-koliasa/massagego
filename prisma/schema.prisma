@@ -90,6 +90,8 @@ model User {
   complaintsResolved Complaint[] @relation("ComplaintResolver")
   reviewsReceived    MasseurReview[] @relation("MasseurReviewsReceived")
   reviewsWritten     MasseurReview[] @relation("MasseurReviewsWritten")
+  clientFeedbackGiven ClientFeedback[] @relation("MasseurClientFeedback")
+  clientFeedbackAbout ClientFeedback[] @relation("ClientFeedbackAbout")
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -405,6 +407,23 @@ model MasseurReviewReply {
   editedAt   DateTime?
 
   review MasseurReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+}
+
+/// Private ready-made tags a masseur keeps about a client (#284). Not a review.
+model ClientFeedback {
+  id        String   @id @default(cuid())
+  masseurId String
+  clientId  String
+  /// JSON array of tag ids. No free text.
+  tags      String   @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  masseur User @relation("MasseurClientFeedback", fields: [masseurId], references: [id], onDelete: Cascade)
+  client  User @relation("ClientFeedbackAbout", fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([masseurId, clientId])
+  @@index([clientId])
 }
 
 model AvailabilitySlot {

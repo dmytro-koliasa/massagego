@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: reviews and ratings (#284)
 
-Status: the owner accepted this spec on 2026-12-06 and started stage 1. Stages 2 and 3 wait. The plan is [plan.md](plan.md).
+Status: the owner accepted this spec on 2026-12-06. Stage 1 is in pull request #292. Stage 2 (private client tags) follows on the same task. Stage 3 (moderation) waits. The plan is [plan.md](plan.md).
 
 ## Goals
 
@@ -41,6 +41,7 @@ Negative behaviour (no-show, rudeness, spam) stays on the existing complaint flo
 23. **How edit works.** On the client page, only the author's own review shows an Edit control and a Delete control. The public page shows neither. The masseur's reply uses the same edit controls in the dashboard "Profile visibility" block only. Edit is a button with a pencil icon and the accessible name "Edit" / "Редагувати". Delete is a trash button. Choosing Delete asks for confirmation in the existing confirm dialog, because the masseur's reply is removed with the review. Choosing Edit replaces that row's stars and text with the same fields as a new review, already filled. The pencil and the trash hide. In their place: a Save button with a checkmark icon and the word "Save" / "Зберегти", and a Cancel button, "Cancel" / "Скасувати". One row is edited at a time. Cancel, and Escape, restore the saved stars and text and make no request. Focus returns to the pencil. Save writes the edit, the row becomes text again, the small date becomes the edit time, and the review moves to the top. Enter inside the text field starts a new line. Ctrl+Enter saves, and Cmd+Enter does the same on a Mac. When the Save button itself is focused, Enter activates it. While the row is being edited, a short line under the field reads "Ctrl+Enter — save, Esc — cancel" / "Ctrl+Enter — зберегти, Esc — скасувати". The new-review form under the list is not a mode that closes: Escape does not clear it, and Ctrl+Enter saves it.
 24. **No reply to a reply.** The thread stops at the masseur's one reply. A client does not answer that reply. Another client does not answer it either. The author adds something by editing their review. The masseur changes their reply by editing it.
 25. **Reply control.** In the dashboard block "Profile visibility" / "Видимість профілю", a review that has no reply yet shows the word "Reply" / "Відповісти" on the same line as its small date. It looks like text. It is a button, so a keyboard user can tab to it and press Enter. The public page and the client page do not show it. Choosing it opens the reply field indented under that review, with the same Save and Cancel controls as editing. Once a reply exists, the word is gone. The masseur changes that reply with the pencil, and cannot write a second one.
+26. **Client tags.** The ready-made tags are the three examples from the issue: "On time" / "Вчасно", "Polite" / "Ввічливий", and "Recommend" / "Рекомендую". No other tag, and no free text. They belong to the masseur and the client, not to one booking, and they show on each booking card for that client when the booking has a client account. A walk-in with no account has no tags. Another masseur does not see them. The client and the public page do not see them. An empty selection clears the tags.
 
 ## Assumptions
 
