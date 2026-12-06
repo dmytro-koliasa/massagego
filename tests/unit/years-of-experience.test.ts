@@ -87,7 +87,13 @@ describe("public page years label (#278)", () => {
       createElement(
         LanguageProvider,
         { initialLocale: "en" } as ComponentProps<typeof LanguageProvider>,
-        createElement(PublicMasseurView, { profile: publicProfile }),
+        createElement(PublicMasseurView, {
+          profile: publicProfile,
+          availability: {
+            hasFreeTime: false,
+            labels: { en: "No free time", uk: "Немає вільного часу" },
+          },
+        }),
       ),
     );
     expect(shown).toContain("5 years of experience");
@@ -98,6 +104,10 @@ describe("public page years label (#278)", () => {
         { initialLocale: "uk" } as ComponentProps<typeof LanguageProvider>,
         createElement(PublicMasseurView, {
           profile: { ...publicProfile, yearsOfExperience: null },
+          availability: {
+            hasFreeTime: false,
+            labels: { en: "No free time", uk: "Немає вільного часу" },
+          },
         }),
       ),
     );

@@ -27,6 +27,7 @@ import {
 } from "@/lib/massage-types";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
 import { mainContentProps } from "@/lib/main-content";
+import { NearestFreeTime } from "@/components/nearest-free-time";
 
 type MasseurProfile = {
   id: string;
@@ -59,10 +60,12 @@ export function MasseurBookingView({
   masseur,
   listed = true,
   clientProfile,
+  availability,
 }: {
   masseur: MasseurProfile;
   listed?: boolean;
   clientProfile?: ClientBookingProfile;
+  availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
 }) {
   const { t, locale } = useLanguage();
   const accountName = clientProfile?.name?.trim() || "";
@@ -336,9 +339,15 @@ export function MasseurBookingView({
               className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6"
             >
               <div className="mb-4 text-left">
-                <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
-                  {t.bookingTitle}
-                </h2>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
+                    {t.bookingTitle}
+                  </h2>
+                  <NearestFreeTime
+                    hasFreeTime={availability.hasFreeTime}
+                    label={availability.labels[locale]}
+                  />
+                </div>
                 <p className="mt-1 text-sm text-muted">{t.bookingSupport}</p>
               </div>
 

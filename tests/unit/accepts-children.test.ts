@@ -57,7 +57,13 @@ describe("public page accepts-children label (#279)", () => {
       createElement(
         LanguageProvider,
         { initialLocale: "en" } as ComponentProps<typeof LanguageProvider>,
-        createElement(PublicMasseurView, { profile: publicProfile }),
+        createElement(PublicMasseurView, {
+          profile: publicProfile,
+          availability: {
+            hasFreeTime: false,
+            labels: { en: "No free time", uk: "Немає вільного часу" },
+          },
+        }),
       ),
     );
     expect(shown).toContain("Accepts children");
@@ -68,6 +74,10 @@ describe("public page accepts-children label (#279)", () => {
         { initialLocale: "uk" } as ComponentProps<typeof LanguageProvider>,
         createElement(PublicMasseurView, {
           profile: { ...publicProfile, acceptsChildren: false },
+          availability: {
+            hasFreeTime: false,
+            labels: { en: "No free time", uk: "Немає вільного часу" },
+          },
         }),
       ),
     );

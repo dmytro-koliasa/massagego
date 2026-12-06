@@ -108,6 +108,10 @@ export const uk = {
 		masseursPaginationLast: 'Остання сторінка',
 		masseursTablePhoto: 'Фото',
 		masseursAvailabilityColumn: 'Доступність',
+		availabilityNearest: 'Найближче',
+		availabilityNearestToday: 'сьогодні',
+		availabilityNearestTomorrow: 'завтра',
+		availabilityNoFreeTime: 'Немає вільного часу',
 		masseurProfileNotReady: 'Цей профіль ще не готовий.',
 		clientSessionsTitle: 'Мої сеанси',
 		clientSessionsSupport:

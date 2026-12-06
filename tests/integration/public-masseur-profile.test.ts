@@ -15,6 +15,7 @@ const ADDRESS = "17 Secret Lane";
 describeDb("public masseur profile query (#235)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let getPublicMasseurProfile: typeof import("@/lib/public-masseur-profile").getPublicMasseurProfile;
+  let getPublicNearestAvailability: typeof import("@/lib/public-masseur-profile").getPublicNearestAvailability;
   let listPublicMasseurPages: typeof import("@/lib/public-masseur-profile").listPublicMasseurPages;
   let sitemap: typeof import("@/app/sitemap").default;
   let isPublicProfileVisible: typeof import("@/lib/masseur-listing").isPublicProfileVisible;
@@ -51,9 +52,8 @@ describeDb("public masseur profile query (#235)", () => {
 
   beforeAll(async () => {
     ({ prisma } = await import("@/lib/prisma"));
-    ({ getPublicMasseurProfile, listPublicMasseurPages } = await import(
-      "@/lib/public-masseur-profile"
-    ));
+    ({ getPublicMasseurProfile, getPublicNearestAvailability, listPublicMasseurPages } =
+      await import("@/lib/public-masseur-profile"));
     ({ default: sitemap } = await import("@/app/sitemap"));
     ({ isPublicProfileVisible } = await import("@/lib/masseur-listing"));
     const masseur = await prisma.user.create({
@@ -105,6 +105,23 @@ describeDb("public masseur profile query (#235)", () => {
         "yearsOfExperience",
       ].sort(),
     );
+  });
+
+  it("returns the nearest-time labels without phone, address or id (#281)", async () => {
+    await reset();
+    const availability = await getPublicNearestAvailability(slug);
+    // The fixture slot is in 2030, outside the 120-day window, so nothing is bookable.
+    expect(availability?.hasFreeTime).toBe(false);
+    expect(availability?.labels.en).toBe("No free time");
+    expect(availability?.labels.uk).toBe("Немає вільного часу");
+    const serialized = JSON.stringify(availability);
+    expect(serialized).not.toContain(PHONE);
+    expect(serialized).not.toContain(ADDRESS);
+    expect(serialized).not.toContain(masseurId);
+    expect(Object.keys(availability ?? {}).sort()).toEqual(["hasFreeTime", "labels"]);
+
+    await setState({ publicProfileEnabled: false });
+    expect(await getPublicNearestAvailability(slug)).toBeNull();
   });
 
   it.each([

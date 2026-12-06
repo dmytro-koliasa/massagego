@@ -9,6 +9,7 @@ import { MasseurGallery } from "@/components/masseur-gallery";
 import { cityDisplayName } from "@/lib/city";
 import { mainContentProps } from "@/lib/main-content";
 import { getMassageTypeLabel } from "@/lib/massage-types";
+import { NearestFreeTime } from "@/components/nearest-free-time";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
@@ -117,7 +118,13 @@ function BlurredCalendar({ locale }: { locale: "uk" | "en" }) {
   );
 }
 
-export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }) {
+export function PublicMasseurView({
+  profile,
+  availability,
+}: {
+  profile: PublicMasseurProfile;
+  availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
+}) {
   const { t, locale } = useLanguage();
 
   const name =
@@ -247,15 +254,19 @@ export function PublicMasseurView({ profile }: { profile: PublicMasseurProfile }
             <BlurredCalendar locale={locale} />
           </div>
           <p className="mt-4 text-sm text-muted">{t.publicProfileCalendarLocked}</p>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               href={`/client/masseur/${profile.slug}`}
               className="inline-flex h-12 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
             >
               {t.publicProfileBook}
             </Link>
-            <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
+            <NearestFreeTime
+              hasFreeTime={availability.hasFreeTime}
+              label={availability.labels[locale]}
+            />
           </div>
+          <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
         </section>
       </div>
     </main>

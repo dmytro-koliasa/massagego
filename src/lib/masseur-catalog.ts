@@ -10,6 +10,7 @@ import {
   masseurListingGaps,
   type ListedMasseurProfileFields,
 } from "@/lib/masseur-listing";
+import { dictionaries } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { formatTimeZoneOffsetLabel } from "@/lib/timezone";
 
@@ -67,7 +68,7 @@ export type CatalogLocale = "en" | "uk";
 
 /** Red plaque when no bookable free slot exists in the window. */
 export function formatNoFreeTimeLabel(locale: CatalogLocale): string {
-  return locale === "uk" ? "Немає вільного часу" : "No free time";
+  return dictionaries[locale].availabilityNoFreeTime;
 }
 
 /**
@@ -76,10 +77,11 @@ export function formatNoFreeTimeLabel(locale: CatalogLocale): string {
  */
 export function formatNearestLabel(
   instant: Date,
-  timezone: string,
+  timezone: string | null,
   locale: CatalogLocale,
   now: Date = new Date(),
 ): string {
+  const phrases = dictionaries[locale];
   const zone = resolveTimeZone(timezone);
   const slot = DateTime.fromJSDate(instant, { zone });
   const today = DateTime.fromJSDate(now, { zone }).startOf("day");
@@ -89,9 +91,9 @@ export function formatNearestLabel(
 
   let when: string;
   if (dayDiff === 0) {
-    when = locale === "uk" ? `сьогодні, ${time}` : `today, ${time}`;
+    when = `${phrases.availabilityNearestToday}, ${time}`;
   } else if (dayDiff === 1) {
-    when = locale === "uk" ? `завтра, ${time}` : `tomorrow, ${time}`;
+    when = `${phrases.availabilityNearestTomorrow}, ${time}`;
   } else {
     const weekdayDate = slot
       .setLocale(locale === "uk" ? "uk" : "en-GB")
@@ -99,13 +101,12 @@ export function formatNearestLabel(
     when = `${weekdayDate}, ${time}`;
   }
 
-  const prefix = locale === "uk" ? "Найближче" : "Nearest";
-  return `${prefix}: ${when} (${tzLabel})`;
+  return `${phrases.availabilityNearest}: ${when} (${tzLabel})`;
 }
 
 export function availabilityLabelForNearest(
   nearest: Date | null,
-  timezone: string,
+  timezone: string | null,
   locale: CatalogLocale,
   now: Date = new Date(),
 ): string {
@@ -126,11 +127,34 @@ export function compareMasseurCatalogOrder(
   return bTime - aTime;
 }
 
-type MasseurNearestContext = {
+export type MasseurNearestContext = {
   id: string;
   timezone: string | null;
   bookingLeadHours: number | null;
 };
+
+const NO_BOOKED_STARTS = new Set<string>();
+
+/**
+ * Earliest start a client may book. `starts` must be ascending.
+ * Booked instants and slots inside the lead time are skipped.
+ */
+export function firstBookableSlot(
+  starts: readonly Date[],
+  bookedStarts: ReadonlySet<string>,
+  timezone: string | null,
+  bookingLeadHours: number | null,
+  now: Date,
+): Date | null {
+  const zone = resolveTimeZone(timezone);
+  const leadHours = resolveBookingLeadHours(bookingLeadHours);
+  for (const start of starts) {
+    if (bookedStarts.has(start.toISOString())) continue;
+    if (!isClientBookableSlot(start, zone, leadHours, now)) continue;
+    return start;
+  }
+  return null;
+}
 
 /**
  * Nearest client-bookable free slot per masseur within the 120-day window
@@ -147,7 +171,6 @@ export async function findNearestFreeSlots(
     result.set(masseur.id, null);
   }
 
-  const byId = new Map(masseurs.map((m) => [m.id, m]));
   const ids = masseurs.map((m) => m.id);
 
   // Upper bound that covers every masseur zone's exclusive booking window end.
@@ -177,28 +200,102 @@ export async function findNearestFreeSlots(
     }),
   ]);
 
-  const booked = new Set<string>();
-  for (const booking of bookings) {
-    if (!booking.slotStart) continue;
-    booked.add(`${booking.masseurId}:${booking.slotStart.toISOString()}`);
+  const startsByMasseur = new Map<string, Date[]>();
+  for (const slot of slots) {
+    const list = startsByMasseur.get(slot.masseurId);
+    if (list) list.push(slot.start);
+    else startsByMasseur.set(slot.masseurId, [slot.start]);
   }
 
-  const found = new Set<string>();
-  for (const slot of slots) {
-    if (found.has(slot.masseurId)) continue;
-    if (booked.has(`${slot.masseurId}:${slot.start.toISOString()}`)) continue;
+  const bookedByMasseur = new Map<string, Set<string>>();
+  for (const booking of bookings) {
+    if (!booking.slotStart) continue;
+    const set = bookedByMasseur.get(booking.masseurId);
+    if (set) set.add(booking.slotStart.toISOString());
+    else bookedByMasseur.set(booking.masseurId, new Set([booking.slotStart.toISOString()]));
+  }
 
-    const masseur = byId.get(slot.masseurId);
-    if (!masseur) continue;
-
-    const zone = resolveTimeZone(masseur.timezone);
-    const leadHours = resolveBookingLeadHours(masseur.bookingLeadHours);
-    if (!isClientBookableSlot(slot.start, zone, leadHours, now)) continue;
-
-    result.set(slot.masseurId, slot.start);
-    found.add(slot.masseurId);
-    if (found.size === ids.length) break;
+  for (const masseur of masseurs) {
+    result.set(
+      masseur.id,
+      firstBookableSlot(
+        startsByMasseur.get(masseur.id) ?? [],
+        bookedByMasseur.get(masseur.id) ?? NO_BOOKED_STARTS,
+        masseur.timezone,
+        masseur.bookingLeadHours,
+        now,
+      ),
+    );
   }
 
   return result;
+}
+
+/** About a minute: long enough to skip a query, short enough to stay truthful. */
+export const NEAREST_FREE_SLOT_TTL_MS = 60_000;
+
+export type NearestAvailability = {
+  hasFreeTime: boolean;
+  labels: { en: string; uk: string };
+};
+
+type NearestSlotCacheEntry = {
+  expiresAt: number;
+  nearestIso: string | null;
+};
+
+const nearestSlotCache = new Map<string, NearestSlotCacheEntry>();
+
+export function clearNearestFreeSlotCache(): void {
+  nearestSlotCache.clear();
+}
+
+function nearestSlotCacheKey(masseur: MasseurNearestContext): string {
+  return `${masseur.id}\0${masseur.timezone ?? ""}\0${masseur.bookingLeadHours ?? ""}`;
+}
+
+/**
+ * Next bookable instant for one masseur. Repeated reads within
+ * {@link NEAREST_FREE_SLOT_TTL_MS} reuse the previous instant.
+ * The cache stores that instant only, never phone, address or email.
+ * #272 can replace this process cache with route revalidation; until then
+ * the public page stays dynamic because the root layout reads the locale cookie.
+ */
+export async function cachedNearestFreeSlot(
+  masseur: MasseurNearestContext,
+  now: Date = new Date(),
+  load: (
+    masseur: MasseurNearestContext,
+    now: Date,
+  ) => Promise<Date | null> = async (subject, at) => {
+    const found = await findNearestFreeSlots([subject], at);
+    return found.get(subject.id) ?? null;
+  },
+): Promise<Date | null> {
+  const key = nearestSlotCacheKey(masseur);
+  const hit = nearestSlotCache.get(key);
+  if (hit && hit.expiresAt > now.getTime()) {
+    return hit.nearestIso ? new Date(hit.nearestIso) : null;
+  }
+  const nearest = await load(masseur, now);
+  nearestSlotCache.set(key, {
+    expiresAt: now.getTime() + NEAREST_FREE_SLOT_TTL_MS,
+    nearestIso: nearest ? nearest.toISOString() : null,
+  });
+  return nearest;
+}
+
+/** Both catalog languages, so a visitor can switch without another fetch. */
+export async function nearestAvailabilityForMasseur(
+  masseur: MasseurNearestContext,
+  now: Date = new Date(),
+): Promise<NearestAvailability> {
+  const nearest = await cachedNearestFreeSlot(masseur, now);
+  return {
+    hasFreeTime: nearest !== null,
+    labels: {
+      en: availabilityLabelForNearest(nearest, masseur.timezone, "en", now),
+      uk: availabilityLabelForNearest(nearest, masseur.timezone, "uk", now),
+    },
+  };
 }
