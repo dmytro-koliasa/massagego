@@ -15,6 +15,11 @@ import { ProfessionLabels } from "@/components/profession-labels";
 import { ServicePlaceLabels } from "@/components/service-place-labels";
 import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 import { NearestFreeTime } from "@/components/nearest-free-time";
+import { ReviewSection } from "@/components/reviews/review-section";
+import {
+  EMPTY_REVIEW_LIST,
+  type ReviewListDto,
+} from "@/lib/reviews/types";
 
 /**
  * Blurred masks standing in for values a visitor may only see after signing
@@ -123,9 +128,11 @@ function BlurredCalendar({ locale }: { locale: "uk" | "en" }) {
 export function PublicMasseurView({
   profile,
   availability,
+  reviews = EMPTY_REVIEW_LIST,
 }: {
   profile: PublicMasseurProfile;
   availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
+  reviews?: ReviewListDto;
 }) {
   const { t, locale } = useLanguage();
 
@@ -246,6 +253,8 @@ export function PublicMasseurView({
         {profile.galleryImages.length > 0 ? (
           <MasseurGallery initialImages={profile.galleryImages} />
         ) : null}
+
+        <ReviewSection mode="public" masseurId="" initial={reviews} />
 
         <section
           aria-labelledby="public-masseur-book"

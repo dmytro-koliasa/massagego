@@ -15,6 +15,8 @@ import {
 } from "@/lib/profession-labels";
 import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
+import { averageToOneDecimal, roundAverageToHalf } from "@/lib/reviews/score";
+import type { ReviewSummaryDto } from "@/lib/reviews/types";
 import { CITY_MAX } from "@/lib/validation";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -69,6 +71,8 @@ export type MasseurCatalogCardDto = {
    * current interface language, which can differ from `preferredLocale`.
    */
   availabilityLabels: Record<CatalogLocale, string>;
+  /** Null when the masseur has no reviews. Absent stars are not a zero. */
+  rating: ReviewSummaryDto | null;
 };
 
 export type MasseurCatalogResult = {
@@ -256,14 +260,34 @@ export async function queryMasseurCatalog(options: {
   );
   const pageIds = pageSlice.map((row) => row.id);
 
-  const pageCards =
+  const [pageCards, ratingGroups] = await Promise.all([
     pageIds.length === 0
-      ? []
-      : await prisma.user.findMany({
+      ? Promise.resolve([])
+      : prisma.user.findMany({
           where: { id: { in: pageIds } },
           select: masseurSelect,
-        });
+        }),
+    pageIds.length === 0
+      ? Promise.resolve([])
+      : prisma.masseurReview.groupBy({
+          by: ["masseurId"],
+          where: { masseurId: { in: pageIds } },
+          _sum: { stars: true },
+          _count: { _all: true },
+        }),
+  ]);
   const cardById = new Map(pageCards.map((card) => [card.id, card]));
+  const ratingById = new Map<string, ReviewSummaryDto>();
+  for (const group of ratingGroups) {
+    const count = group._count._all;
+    const sum = group._sum.stars;
+    if (count < 1 || sum == null) continue;
+    ratingById.set(group.masseurId, {
+      count,
+      average: averageToOneDecimal(sum, count),
+      drawing: roundAverageToHalf(sum / count),
+    });
+  }
 
   const cityMap = new Map<string, string>();
   for (const row of cityRows) {
@@ -305,6 +329,7 @@ export async function queryMasseurCatalog(options: {
           nearestFreeAt: row.nearestFreeAt?.toISOString() ?? null,
           hasFreeTime: row.hasFreeTime,
           availabilityLabels: row.availabilityLabels,
+          rating: ratingById.get(row.id) ?? null,
         },
       ];
     }),

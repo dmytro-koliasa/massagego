@@ -4,6 +4,8 @@ import { initialsFromName } from '@/lib/initials';
 import { ServicePlaceLabels } from '@/components/service-place-labels';
 import type { ServicePlaceId } from '@/lib/service-places';
 import { ProfessionLabels } from '@/components/profession-labels';
+import { ReviewSummary } from '@/components/reviews/star-rating';
+import type { ReviewSummaryDto } from '@/lib/reviews/types';
 import type { ProfessionLabelId } from '@/lib/profession-labels';
 import { yearsOfExperienceLabel } from '@/lib/years-of-experience';
 import Image from 'next/image';
@@ -42,6 +44,7 @@ export type MasseurCard = {
 	acceptsChildren: boolean;
 	servicePlaces: ServicePlaceId[];
 	professionLabels: ProfessionLabelId[];
+	rating: ReviewSummaryDto | null;
 };
 
 type ViewMode = 'grid' | 'table';
@@ -58,6 +61,7 @@ type LocalizedMasseur = {
 	acceptsChildrenLabel: string | null;
 	servicePlaces: ServicePlaceId[];
 	professionLabels: ProfessionLabelId[];
+	rating: ReviewSummaryDto | null;
 };
 
 type CityOption = {
@@ -141,6 +145,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					acceptsChildrenLabel: masseur.acceptsChildren ? t.profileAcceptsChildren : null,
 					servicePlaces: masseur.servicePlaces,
 					professionLabels: masseur.professionLabels,
+					rating: masseur.rating,
 				};
 			}),
 		[masseurs, locale, t.masseurFallbackName, t.profileAcceptsChildren],
@@ -271,6 +276,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
 													{masseur.name}
 												</h3>
+												<ReviewSummary summary={masseur.rating} />
 												{masseur.experienceLabel ? (
 													<p className='mt-1 text-left text-sm text-muted'>
 														{masseur.experienceLabel}
@@ -343,6 +349,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												>
 													{masseur.name}
 												</Link>
+												<ReviewSummary summary={masseur.rating} />
 												{masseur.experienceLabel ? (
 													<p className='mt-1 text-sm font-normal text-muted'>
 														{masseur.experienceLabel}

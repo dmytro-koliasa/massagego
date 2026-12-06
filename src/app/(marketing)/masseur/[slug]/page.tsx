@@ -6,6 +6,7 @@ import {
   getPublicMasseurProfile,
   getPublicNearestAvailability,
 } from "@/lib/public-masseur-profile";
+import { listVisibleMasseurReviews } from "@/lib/reviews/queries";
 import { publicMasseurMetadata } from "@/lib/seo/masseur-metadata";
 
 type PageProps = {
@@ -38,11 +39,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  */
 export default async function PublicMasseurPage({ params }: PageProps) {
   const { slug } = await params;
-  const [profile, availability] = await Promise.all([
+  const [profile, availability, reviews] = await Promise.all([
     getProfile(slug),
     getPublicNearestAvailability(slug),
+    listVisibleMasseurReviews(slug),
   ]);
   if (!profile || !availability) notFound();
 
-  return <PublicMasseurView profile={profile} availability={availability} />;
+  return (
+    <PublicMasseurView
+      profile={profile}
+      availability={availability}
+      reviews={reviews}
+    />
+  );
 }

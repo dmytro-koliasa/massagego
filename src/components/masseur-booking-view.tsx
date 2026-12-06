@@ -29,6 +29,8 @@ import { shouldSkipImageOptimization } from "@/lib/upload-url";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
 import { ProfessionLabels } from "@/components/profession-labels";
+import { ReviewSection } from "@/components/reviews/review-section";
+import type { ReviewListDto } from "@/lib/reviews/types";
 import { ServicePlaceLabels } from "@/components/service-place-labels";
 import type { ProfessionLabelId } from "@/lib/profession-labels";
 import type { ServicePlaceId } from "@/lib/service-places";
@@ -67,11 +69,15 @@ export function MasseurBookingView({
   listed = true,
   clientProfile,
   availability,
+  reviews,
+  canWrite = false,
 }: {
   masseur: MasseurProfile;
   listed?: boolean;
   clientProfile?: ClientBookingProfile;
   availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
+  reviews: ReviewListDto;
+  canWrite?: boolean;
 }) {
   const { t, locale } = useLanguage();
   const accountName = clientProfile?.name?.trim() || "";
@@ -454,6 +460,12 @@ export function MasseurBookingView({
             </form>
           </>
         )}
+        <ReviewSection
+          mode="client"
+          masseurId={masseur.id}
+          initial={reviews}
+          canWrite={canWrite}
+        />
       </div>
     </main>
   );
