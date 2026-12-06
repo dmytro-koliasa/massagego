@@ -106,7 +106,10 @@ async function main() {
 					.replace(/[^a-z0-9]+/g, "-")
 					.replace(/^-|-$/g, ""),
 				city: item.city,
-				address: item.address,
+				servicePlaces: '["private_office"]',
+				addresses: {
+					create: [{ text: item.address, sortOrder: 0 }],
+				},
 				passwordHash,
 				portal: "masseur",
 				descriptionEn: `Test masseur profile in ${item.city}.`,

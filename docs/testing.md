@@ -153,11 +153,12 @@ npm run test:e2e
   - suite `slotDeepLinkMissing` → Recent cancellations row → missing-hour toast, no dialog, URL without `slot` (`e2e/masseur-slot-deeplink-missing.spec.ts`)
   - suite `slotDeepLinkPulse` → Recent cancellations row → `.fc-event-deep-link-pulse` + slot details dialog (`e2e/masseur-slot-deeplink-pulse.spec.ts`)
 - Public masseur card (#235):
-  - suite `publicProfile` → guest opens `/masseur/{slug}` → card, blurred phone/address/calendar, Ukrainian title, canonical, `og:image` preview; phone and address absent from the HTML and the RSC payload; preview PNG 1200×630; Book a masseur → client sign-in with `next` → `/client/masseur/{slug}` (`e2e/masseur-public-profile.spec.ts`)
+  - suite `publicProfile` → guest opens `/masseur/{slug}` → card, blurred phone/address/calendar, Ukrainian title, canonical, `og:image` preview; phone and address absent from the HTML and the RSC payload; preview PNG 1200×630; "Book a masseur" and the nearest-time label fit a 390px width in both themes, then client sign-in with `next` → `/client/masseur/{slug}` with the same heading and the same nearest-time text (`e2e/masseur-public-profile.spec.ts`)
   - same suite → 404 (page and preview) when switched off, incomplete, blocked; sitemap lists it only while shown; `/masseur/login` keeps `noindex` (`e2e/masseur-public-profile.spec.ts`)
   - masseur switches the page on, copies the link (clipboard), reloads, switches off (`e2e/masseur-public-profile-switch.spec.ts`)
-  - suite `yearsOfExperience` → masseur sets years, reloads, public card shows the label (`e2e/masseur-years-of-experience.spec.ts`)
-  - suite `acceptsChildren` → masseur turns the label on, reloads, public card shows it (`e2e/masseur-accepts-children.spec.ts`)
+- Years of experience (#278): masseur sets 5, reloads, public card shows the label (`e2e/masseur-years-of-experience.spec.ts`)
+- Accepts children (#279): masseur turns the checkbox on, reloads, public card shows the label (`e2e/masseur-accepts-children.spec.ts`)
+- Place types and addresses (#282): masseur checks a place, adds a second address, saves once, reloads; the public card shows the place labels and not the streets, at 390px in both themes (`e2e/masseur-service-places.spec.ts`). A home-visit-only masseur with no address stays listed (`tests/integration/public-masseur-profile.test.ts`)
   - suite `publicProfileA11y` → screen reader tree in both languages (`e2e/a11y-screen-reader-243.spec.ts`) and axe (`e2e/a11y-axe-208.spec.ts`)
   - unit: `tests/unit/reserved-slugs.test.ts`, `masseur-listing.test.ts`, `initials.test.ts`, `initials-preview.test.ts`, `masseur-metadata.test.ts`; integration: `tests/integration/public-masseur-profile.test.ts`, `public-profile-toggle.test.ts`, `reserved-slug-allocation.test.ts`
   - shared client login helper: `e2e/helpers/client-auth.ts`

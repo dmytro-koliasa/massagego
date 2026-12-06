@@ -5,6 +5,7 @@ import {
   REMINDER_HOURS_OPTIONS,
 } from "@/lib/booking-constants";
 import { isMassageTypeValue } from "@/lib/massage-types";
+import { isServicePlaceId, MAX_ADDRESSES } from "@/lib/service-places";
 import {
   ADDRESS_MAX,
   canonicalCitySchema,
@@ -14,7 +15,6 @@ import {
   nullableText,
   phoneSchema,
   realEmailSchema,
-  requiredText,
   timeZoneSchema,
 } from "@/lib/validation/common";
 
@@ -41,7 +41,21 @@ export const masseurProfileSchema = z.object({
   descriptionEn: nullableText(DESCRIPTION_MAX),
   descriptionUk: nullableText(DESCRIPTION_MAX),
   city: canonicalCitySchema,
-  address: requiredText(ADDRESS_MAX),
+  /** Omitted leaves the stored place types (#282). */
+  servicePlaces: z
+    .array(z.string())
+    .max(4)
+    .optional()
+    .refine(
+      (value) =>
+        value === undefined || value.every((item) => isServicePlaceId(item)),
+      { message: "invalid_service_place" },
+    ),
+  /** Omitted leaves the stored address list. Empty lines are dropped later. */
+  addresses: z
+    .array(z.string().trim().max(ADDRESS_MAX))
+    .max(MAX_ADDRESSES, { message: "too_many_addresses" })
+    .optional(),
   phone: phoneSchema,
   timezone: timeZoneSchema,
   preferredLocale: localeSchema.optional(),
@@ -57,7 +71,7 @@ export const masseurProfileSchema = z.object({
   yearsOfExperience: z
     .union([z.null(), z.number().int().min(0).max(60)])
     .optional(),
-  /** Masseur accepts children (#279). Omitted leaves the stored value. */
+  /** Public "Accepts children" label (#279). Omitted leaves the stored flag. */
   acceptsChildren: z.boolean().optional(),
 });
 

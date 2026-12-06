@@ -102,7 +102,7 @@ export async function ensureOpenComplaint(
         cityCountryCode: "UA",
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
-        address: "1 E2E Street",
+        servicePlaces: '["private_office"]',
         timezone: ZONE,
         preferredLocale: "en",
       },
@@ -111,10 +111,16 @@ export async function ensureOpenComplaint(
         nameEn: ids.masseurName,
         nameUk: ids.masseurName,
         phone: ids.masseurPhone,
+        servicePlaces: '["private_office"]',
         deletedAt: null,
         blockedAt: null,
       },
       select: { id: true },
+    });
+
+    await prisma.masseurAddress.deleteMany({ where: { userId: masseur.id } });
+    await prisma.masseurAddress.create({
+      data: { userId: masseur.id, text: "1 E2E Street", sortOrder: 0 },
     });
 
     await prisma.complaint.deleteMany({

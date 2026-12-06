@@ -28,7 +28,8 @@ const profileBody = {
     lat: 50.45,
     lon: 30.52,
   },
-  address: "Khreshchatyk 1",
+  servicePlaces: ["private_office"],
+  addresses: ["Khreshchatyk 1"],
   phone: "+380501112244",
   timezone: "Europe/Kyiv",
 };

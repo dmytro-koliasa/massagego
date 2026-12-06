@@ -214,13 +214,13 @@ export async function POST(request: Request) {
         nameEn: true,
         nameUk: true,
         cityPlaceId: true,
-        address: true,
+        servicePlaces: true,
         phone: true,
         emailVerified: true,
         massageTypes: true,
         timezone: true,
         bookingLeadHours: true,
-        _count: { select: { availabilitySlots: true } },
+        _count: { select: { availabilitySlots: true, addresses: true } },
       },
     });
 

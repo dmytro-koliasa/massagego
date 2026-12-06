@@ -275,8 +275,6 @@ export const en = {
 		profileDescriptionPlaceholderUk: 'Write your Ukrainian description for clients.',
 		profileName: 'Name',
 		profileDescription: 'Description',
-		profileLanguageTabs: 'Profile languages',
-		profileGeneralTitle: 'General information',
 		profileYearsOfExperience: 'Years of experience',
 		profileYearsOfExperienceHint:
 			'A whole number from 0 to 60. Leave empty to hide. 0 means less than 1 year.',
@@ -288,6 +286,8 @@ export const en = {
 		profileAcceptsChildren: 'Accepts children',
 		profileAcceptsChildrenHint:
 			'Shown on your card and public page. There is no label when this is off.',
+		profileLanguageTabs: 'Profile languages',
+		profileGeneralTitle: 'General information',
 		profilePhone: 'Phone',
 		profilePhonePublicNotice:
 			'Your phone number is visible to signed-in clients. It is never shown on your public page.',
@@ -313,6 +313,7 @@ export const en = {
 		publicProfileGapName: 'name',
 		publicProfileGapCity: 'city',
 		publicProfileGapAddress: 'address',
+		publicProfileGapServicePlace: 'where you work',
 		publicProfileGapPhone: 'phone',
 		publicProfileGapEmail: 'verified email',
 		publicProfileGapAvailability: 'at least one availability slot',
@@ -337,6 +338,17 @@ export const en = {
 		profileAddressSave: 'Save address',
 		profileAddressCancel: 'Cancel',
 		profileAddressSaved: 'Address saved.',
+		profileAddressAdd: 'Add address',
+		profileAddressRemove: 'Remove address',
+		profileServicePlaces: 'Where you work',
+		profileServicePlacesHint:
+			'An address is required unless you only visit clients at home.',
+		profileServicePlaceRequired: 'Choose at least one place where you work.',
+		profileTooManyAddresses: 'You can save up to 5 addresses.',
+		servicePlaceHomeVisit: 'Home visit',
+		servicePlacePrivateOffice: 'Private office',
+		servicePlaceClinic: 'Clinic',
+		servicePlaceSportsCenter: 'Sports center',
 		profileSave: 'Save profile',
 		profileSaved: 'Profile saved.',
 		profileSaveError: 'Could not save profile. Please try again.',

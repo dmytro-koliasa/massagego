@@ -11,6 +11,12 @@ import {
   parseMassageTypes,
   serializeMassageTypes,
 } from "@/lib/massage-types";
+import {
+  cleanAddresses,
+  parseServicePlaces,
+  placesRequireAddress,
+  serializeServicePlaces,
+} from "@/lib/service-places";
 import { requireMasseurSession } from "@/lib/masseur-session.server";
 import { prisma } from "@/lib/prisma";
 import { RATE_LIMITS } from "@/lib/rate-limit";
@@ -57,7 +63,11 @@ const profileSelect = {
   cityNameUk: true,
   cityLat: true,
   cityLon: true,
-  address: true,
+  servicePlaces: true,
+  addresses: {
+    orderBy: { sortOrder: "asc" },
+    select: { text: true },
+  },
   timezone: true,
   preferredLocale: true,
   bookingLeadHours: true,
@@ -87,7 +97,8 @@ function toProfileResponse(
     cityNameUk: string | null;
     cityLat: number | null;
     cityLon: number | null;
-    address: string | null;
+    servicePlaces: string;
+    addresses: { text: string }[];
     timezone: string;
     preferredLocale: string;
     bookingLeadHours: number;
@@ -96,11 +107,14 @@ function toProfileResponse(
   locale: "en" | "uk" = "en",
 ) {
   const settings = resolveBookingSettings(user);
+  const { addresses, servicePlaces, ...rest } = user;
   return {
-    ...user,
+    ...rest,
     emailVerified: Boolean(user.emailVerified),
     cityLabel: cityDisplayName(user, locale),
     massageTypes: parseMassageTypes(user.massageTypes),
+    servicePlaces: parseServicePlaces(servicePlaces),
+    addresses: addresses.map((row) => row.text),
     bookingLeadHours: settings.bookingLeadHours,
     cancelCutoffHours: settings.cancelCutoffHours,
   };
@@ -143,7 +157,8 @@ export async function PATCH(request: Request) {
       descriptionEn,
       descriptionUk,
       city,
-      address,
+      servicePlaces,
+      addresses,
       phone,
       timezone,
       preferredLocale,
@@ -158,7 +173,6 @@ export async function PATCH(request: Request) {
 
     const data: Record<string, unknown> = {
       ...cityData,
-      address,
       phone,
       timezone,
     };
@@ -187,8 +201,39 @@ export async function PATCH(request: Request) {
         slug: true,
         phone: true,
         phoneConfirmedAt: true,
+        servicePlaces: true,
+        addresses: {
+          orderBy: { sortOrder: "asc" },
+          select: { text: true },
+        },
       },
     });
+
+    const nextPlaces =
+      servicePlaces !== undefined
+        ? parseServicePlaces(servicePlaces)
+        : parseServicePlaces(current?.servicePlaces);
+    const nextAddresses =
+      addresses !== undefined
+        ? cleanAddresses(addresses)
+        : (current?.addresses.map((row) => row.text) ?? []);
+
+    if (servicePlaces !== undefined && nextPlaces.length === 0) {
+      return NextResponse.json(
+        { error: "service_place_required" },
+        { status: 400 },
+      );
+    }
+    if (
+      (servicePlaces !== undefined || addresses !== undefined) &&
+      placesRequireAddress(nextPlaces) &&
+      nextAddresses.length === 0
+    ) {
+      return NextResponse.json({ error: "address_required" }, { status: 400 });
+    }
+    if (servicePlaces !== undefined) {
+      data.servicePlaces = serializeServicePlaces(nextPlaces);
+    }
 
     if (nameEn !== undefined || nameUk !== undefined) {
       const nextEn = nameEn !== undefined ? nameEn : current?.nameEn;
@@ -210,10 +255,24 @@ export async function PATCH(request: Request) {
       data.phoneConfirmedAt = null;
     }
 
-    const user = await prisma.user.update({
-      where: { id: gate.userId },
-      data,
-      select: profileSelect,
+    const user = await prisma.$transaction(async (tx) => {
+      if (addresses !== undefined) {
+        await tx.masseurAddress.deleteMany({ where: { userId: gate.userId } });
+        if (nextAddresses.length > 0) {
+          await tx.masseurAddress.createMany({
+            data: nextAddresses.map((text, sortOrder) => ({
+              userId: gate.userId,
+              text,
+              sortOrder,
+            })),
+          });
+        }
+      }
+      return tx.user.update({
+        where: { id: gate.userId },
+        data,
+        select: profileSelect,
+      });
     });
 
     return NextResponse.json({

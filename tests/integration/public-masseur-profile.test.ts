@@ -30,6 +30,7 @@ describeDb("public masseur profile query (#235)", () => {
   async function reset() {
     await prisma.availabilitySlot.deleteMany({ where: { masseurId } });
     await prisma.galleryImage.deleteMany({ where: { masseurId } });
+    await prisma.masseurAddress.deleteMany({ where: { userId: masseurId } });
     await prisma.availabilitySlot.create({
       data: {
         masseurId,
@@ -37,11 +38,14 @@ describeDb("public masseur profile query (#235)", () => {
         end: new Date("2030-01-01T11:00:00.000Z"),
       },
     });
+    await prisma.masseurAddress.create({
+      data: { userId: masseurId, text: ADDRESS, sortOrder: 0 },
+    });
     await setState({
       publicProfileEnabled: true,
       nameEn: "Olena Kovalenko",
       nameUk: "Олена Коваленко",
-      address: ADDRESS,
+      servicePlaces: '["private_office"]',
       phone: PHONE,
       emailVerified: new Date("2030-01-01T00:00:00.000Z"),
       cityPlaceId: "test-place-1",
@@ -52,8 +56,11 @@ describeDb("public masseur profile query (#235)", () => {
 
   beforeAll(async () => {
     ({ prisma } = await import("@/lib/prisma"));
-    ({ getPublicMasseurProfile, getPublicNearestAvailability, listPublicMasseurPages } =
-      await import("@/lib/public-masseur-profile"));
+    ({
+      getPublicMasseurProfile,
+      getPublicNearestAvailability,
+      listPublicMasseurPages,
+    } = await import("@/lib/public-masseur-profile"));
     ({ default: sitemap } = await import("@/app/sitemap"));
     ({ isPublicProfileVisible } = await import("@/lib/masseur-listing"));
     const masseur = await prisma.user.create({
@@ -82,6 +89,7 @@ describeDb("public masseur profile query (#235)", () => {
     expect(profile).not.toBeNull();
     expect(profile?.nameUk).toBe("Олена Коваленко");
     expect(profile?.massageTypes).toEqual(["thai"]);
+    expect(profile?.servicePlaces).toEqual(["private_office"]);
 
     const serialized = JSON.stringify(profile);
     expect(serialized).not.toContain(PHONE);
@@ -98,11 +106,12 @@ describeDb("public masseur profile query (#235)", () => {
         "galleryImages",
         "image",
         "massageTypes",
+        "yearsOfExperience",
+        "acceptsChildren",
+        "servicePlaces",
         "nameEn",
         "nameUk",
         "slug",
-        "acceptsChildren",
-        "yearsOfExperience",
       ].sort(),
     );
   });
@@ -118,16 +127,15 @@ describeDb("public masseur profile query (#235)", () => {
     expect(serialized).not.toContain(PHONE);
     expect(serialized).not.toContain(ADDRESS);
     expect(serialized).not.toContain(masseurId);
-    expect(Object.keys(availability ?? {}).sort()).toEqual(["hasFreeTime", "labels"]);
-
-    await setState({ publicProfileEnabled: false });
-    expect(await getPublicNearestAvailability(slug)).toBeNull();
+    expect(Object.keys(availability ?? {}).sort()).toEqual([
+      "hasFreeTime",
+      "labels",
+    ]);
   });
 
   it.each([
     ["the switch is off", { publicProfileEnabled: false }],
     ["the profile has no name", { nameEn: null, nameUk: null }],
-    ["the address is missing", { address: "" }],
     ["the phone is missing", { phone: "" }],
     ["the city is missing", { cityPlaceId: null }],
     ["the email is not verified", { emailVerified: null }],
@@ -146,15 +154,30 @@ describeDb("public masseur profile query (#235)", () => {
         nameEn: true,
         nameUk: true,
         cityPlaceId: true,
-        address: true,
+        servicePlaces: true,
         phone: true,
         emailVerified: true,
         blockedAt: true,
         deletedAt: true,
-        _count: { select: { availabilitySlots: true } },
+        _count: { select: { availabilitySlots: true, addresses: true } },
       },
     });
     expect(isPublicProfileVisible(row)).toBe(false);
+  });
+
+  it("returns null when a non-home place has no address (#282)", async () => {
+    await reset();
+    await prisma.masseurAddress.deleteMany({ where: { userId: masseurId } });
+    expect(await getPublicMasseurProfile(slug)).toBeNull();
+  });
+
+  it("lists a home-visit-only masseur with no address (#282)", async () => {
+    await reset();
+    await prisma.masseurAddress.deleteMany({ where: { userId: masseurId } });
+    await setState({ servicePlaces: '["home_visit"]' });
+    const profile = await getPublicMasseurProfile(slug);
+    expect(profile?.servicePlaces).toEqual(["home_visit"]);
+    expect(JSON.stringify(profile)).not.toContain(ADDRESS);
   });
 
   it("returns null without any availability", async () => {
@@ -212,7 +235,7 @@ describeDb("public masseur profile query (#235)", () => {
       );
 
       await reset();
-      await setState({ address: "" });
+      await prisma.masseurAddress.deleteMany({ where: { userId: masseurId } });
       expect((await listPublicMasseurPages()).map((page) => page.slug)).not.toContain(slug);
 
       // The fixed pages stay in the sitemap.

@@ -211,6 +211,8 @@ export async function deleteOwnAccount(options: {
         });
       }
 
+      await tx.masseurAddress.deleteMany({ where: { userId: user.id } });
+
       await tx.user.update({
         where: { id: user.id },
         data: {
@@ -233,7 +235,7 @@ export async function deleteOwnAccount(options: {
           cityNameUk: null,
           cityLat: null,
           cityLon: null,
-          address: null,
+          servicePlaces: "[]",
           passwordHash: null,
           telegramChatId: null,
           telegramLinkedAt: null,

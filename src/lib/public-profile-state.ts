@@ -26,12 +26,12 @@ export async function getOwnPublicProfileState(
       nameEn: true,
       nameUk: true,
       cityPlaceId: true,
-      address: true,
+      servicePlaces: true,
       phone: true,
       emailVerified: true,
       blockedAt: true,
       deletedAt: true,
-      _count: { select: { availabilitySlots: true } },
+      _count: { select: { availabilitySlots: true, addresses: true } },
     },
   });
   if (!user) return null;

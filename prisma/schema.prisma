@@ -33,7 +33,8 @@ model User {
   cityNameUk     String?
   cityLat        Float?
   cityLon        Float?
-  address        String?
+  /// Where the masseur works (#282). JSON array of service place ids, same shape as massageTypes.
+  servicePlaces  String    @default("[]")
   /// IANA time zone of a masseur (slots, working hours and "today" are
   /// evaluated in it). Unused for clients. Keep the default in sync with
   /// DEFAULT_MASSEUR_TIME_ZONE in src/lib/booking-constants.ts.
@@ -71,6 +72,7 @@ model User {
   yearsOfExperience Int?
   /// Masseur accepts children (#279). Off by default. The label is shown only when true.
   acceptsChildren Boolean @default(false)
+  addresses      MasseurAddress[]
   accounts       Account[]
   sessions       Session[]
   masseurBookings Booking[] @relation("MasseurBookings")
@@ -93,6 +95,18 @@ model User {
   @@index([telegramChatId])
   @@index([deletedAt])
   @@index([blockedAt])
+}
+
+/// A workplace address for a masseur (#282). Up to five, not tied to a place type.
+model MasseurAddress {
+  id        String @id @default(cuid())
+  userId    String
+  text      String
+  sortOrder Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sortOrder])
 }
 
 /// Administrator action log (BR-021 / XR-1).

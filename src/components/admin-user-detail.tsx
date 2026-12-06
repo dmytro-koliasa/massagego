@@ -27,6 +27,7 @@ type AdminUserDetail = {
   cityNameEn: string | null;
   cityNameUk: string | null;
   address: string | null;
+  servicePlaces: string[];
   timezone: string;
   preferredLocale: string;
   bookingLeadHours: number;
@@ -216,6 +217,18 @@ export function AdminUserDetail({ userId }: { userId: string }) {
             user.cityPlaceId ||
             ""
           }
+        />
+        <Field
+          label={t.profileServicePlaces}
+          value={user.servicePlaces
+            .map((place) => {
+              if (place === "home_visit") return t.servicePlaceHomeVisit;
+              if (place === "private_office") return t.servicePlacePrivateOffice;
+              if (place === "clinic") return t.servicePlaceClinic;
+              if (place === "sports_center") return t.servicePlaceSportsCenter;
+              return place;
+            })
+            .join(", ")}
         />
         <Field label={t.adminFieldAddress} value={user.address ?? ""} />
         <Field label={t.adminFieldTimezone} value={user.timezone} />

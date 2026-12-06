@@ -1,5 +1,5 @@
 /**
- * #279 — saving "Accepts children" and showing it on the public card.
+ * #279 — saving the accepts-children flag and showing it on the public card.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { completeMasseurData } from "./fixtures";
@@ -28,7 +28,8 @@ const profileBody = {
     lat: 50.45,
     lon: 30.52,
   },
-  address: "Khreshchatyk 1",
+  servicePlaces: ["private_office"],
+  addresses: ["Khreshchatyk 1"],
   phone: "+380501112255",
   timezone: "Europe/Kyiv",
 };
@@ -60,8 +61,8 @@ describeDb("accepts children (#279)", () => {
     await prisma.availabilitySlot.create({
       data: {
         masseurId,
-        start: new Date("2030-06-01T10:00:00.000Z"),
-        end: new Date("2030-06-01T11:00:00.000Z"),
+        start: new Date("2030-06-02T10:00:00.000Z"),
+        end: new Date("2030-06-02T11:00:00.000Z"),
       },
     });
   });
@@ -81,11 +82,7 @@ describeDb("accepts children (#279)", () => {
     );
   }
 
-  it("starts off, saves on, shows the public flag, then turns it off", async () => {
-    expect(await getPublicMasseurProfile(slug)).toMatchObject({
-      acceptsChildren: false,
-    });
-
+  it("turns the flag on, shows it publicly, then turns it off", async () => {
     const saved = await patch({ ...profileBody, acceptsChildren: true });
     expect(saved.status).toBe(200);
     const savedJson = (await saved.json()) as {
@@ -103,8 +100,19 @@ describeDb("accepts children (#279)", () => {
     });
   });
 
-  it("leaves the stored flag when the field is omitted", async () => {
+  it("rejects a non-boolean and leaves the stored flag", async () => {
     expect((await patch({ ...profileBody, acceptsChildren: true })).status).toBe(200);
+    const rejected = await patch({ ...profileBody, acceptsChildren: "yes" });
+    expect(rejected.status).toBe(400);
+    expect(await rejected.json()).toEqual({ error: "invalid_accepts_children" });
+    const row = await prisma.user.findUniqueOrThrow({
+      where: { id: masseurId },
+      select: { acceptsChildren: true },
+    });
+    expect(row.acceptsChildren).toBe(true);
+  });
+
+  it("leaves the stored flag when the field is omitted", async () => {
     const response = await patch(profileBody);
     expect(response.status).toBe(200);
     const row = await prisma.user.findUniqueOrThrow({

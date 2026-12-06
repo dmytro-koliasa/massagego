@@ -1,5 +1,5 @@
 /**
- * #279 — "Accepts children" is off by default and the label appears only when on.
+ * #279 — "Accepts children" is a public boolean, shown only when turned on.
  */
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -35,7 +35,7 @@ const profile = {
   timezone: "Europe/Kyiv",
 };
 
-const publicProfile: PublicMasseurProfile = {
+const card = {
   slug: "olena-kyiv",
   nameEn: "Olena Kovalenko",
   nameUk: "Олена Коваленко",
@@ -48,43 +48,25 @@ const publicProfile: PublicMasseurProfile = {
   cityNameUk: "Київ",
   yearsOfExperience: null,
   acceptsChildren: true,
+  servicePlaces: [],
   galleryImages: [],
-};
+} satisfies PublicMasseurProfile;
 
-describe("public page accepts-children label (#279)", () => {
-  it("shows the label only when the flag is on", () => {
-    const shown = renderToStaticMarkup(
-      createElement(
-        LanguageProvider,
-        { initialLocale: "en" } as ComponentProps<typeof LanguageProvider>,
-        createElement(PublicMasseurView, {
-          profile: publicProfile,
-          availability: {
-            hasFreeTime: false,
-            labels: { en: "No free time", uk: "Немає вільного часу" },
-          },
-        }),
-      ),
-    );
-    expect(shown).toContain("Accepts children");
-
-    const hidden = renderToStaticMarkup(
-      createElement(
-        LanguageProvider,
-        { initialLocale: "uk" } as ComponentProps<typeof LanguageProvider>,
-        createElement(PublicMasseurView, {
-          profile: { ...publicProfile, acceptsChildren: false },
-          availability: {
-            hasFreeTime: false,
-            labels: { en: "No free time", uk: "Немає вільного часу" },
-          },
-        }),
-      ),
-    );
-    expect(hidden).not.toContain("Приймає дітей");
-    expect(hidden).not.toContain("Accepts children");
-  });
-});
+function renderCard(next: PublicMasseurProfile, locale: "en" | "uk") {
+  return renderToStaticMarkup(
+    createElement(
+      LanguageProvider,
+      { initialLocale: locale } as ComponentProps<typeof LanguageProvider>,
+      createElement(PublicMasseurView, {
+        profile: next,
+        availability: {
+          hasFreeTime: false,
+          labels: { en: "No free time", uk: "Немає вільного часу" },
+        },
+      }),
+    ),
+  );
+}
 
 describe("masseurProfileSchema acceptsChildren (#279)", () => {
   it("accepts a missing value and both booleans", () => {
@@ -103,5 +85,15 @@ describe("masseurProfileSchema acceptsChildren (#279)", () => {
     expect(
       parseWithSchema(masseurProfileSchema, { ...profile, acceptsChildren: "yes" }),
     ).toEqual({ ok: false, error: "invalid_accepts_children" });
+  });
+});
+
+describe("public page accepts-children label (#279)", () => {
+  it("shows the label only when the flag is on", () => {
+    expect(renderCard(card, "en")).toContain("Accepts children");
+    expect(renderCard(card, "uk")).toContain("Приймає дітей");
+    const hidden = renderCard({ ...card, acceptsChildren: false }, "en");
+    expect(hidden).not.toContain("Accepts children");
+    expect(hidden).not.toContain("Приймає дітей");
   });
 });

@@ -221,7 +221,7 @@ export function ProfileGeneralSection({
 					</div>
 
 					<div className='text-left'>
-						<label htmlFor='years-of-experience' className='mb-1 block font-medium text-foreground'>
+						<label htmlFor='years-of-experience' className='mb-1.5 block text-sm text-muted'>
 							{t.profileYearsOfExperience}
 						</label>
 						<input
@@ -233,9 +233,12 @@ export function ProfileGeneralSection({
 							step={1}
 							value={yearsOfExperience}
 							onChange={event => onYearsOfExperienceChange(event.target.value)}
-							className='w-28 rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							aria-describedby='years-of-experience-hint'
+							className='h-12 w-full max-w-[8rem] rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
-						<p className='mt-2 text-sm text-muted'>{t.profileYearsOfExperienceHint}</p>
+						<p id='years-of-experience-hint' className='mt-1.5 text-xs text-muted'>
+							{t.profileYearsOfExperienceHint}
+						</p>
 					</div>
 
 					<div className='text-left'>

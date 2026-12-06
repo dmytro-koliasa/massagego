@@ -40,7 +40,10 @@ export function completeMasseurData(
     cityCountryCode: "UA",
     cityNameEn: "Kyiv",
     cityNameUk: "Київ",
-    address: "1 Test Street",
+    servicePlaces: '["private_office"]',
+    addresses: {
+      create: [{ text: "1 Test Street", sortOrder: 0 }],
+    },
     timezone: "Europe/Kyiv",
     bookingLeadHours: 1,
     cancelCutoffHours: 24,

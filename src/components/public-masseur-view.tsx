@@ -9,10 +9,11 @@ import { MasseurGallery } from "@/components/masseur-gallery";
 import { cityDisplayName } from "@/lib/city";
 import { mainContentProps } from "@/lib/main-content";
 import { getMassageTypeLabel } from "@/lib/massage-types";
-import { NearestFreeTime } from "@/components/nearest-free-time";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
-import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
+import { ServicePlaceLabels } from "@/components/service-place-labels";
+import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
+import { NearestFreeTime } from "@/components/nearest-free-time";
 
 /**
  * Blurred masks standing in for values a visitor may only see after signing
@@ -135,8 +136,8 @@ export function PublicMasseurView({
     (locale === "uk" ? profile.descriptionUk : profile.descriptionEn)?.trim() ||
     "";
   const city = cityDisplayName(profile, locale);
-  const experience = yearsOfExperienceLabel(profile.yearsOfExperience, locale);
   const initials = initialsFromName(name);
+  const experience = yearsOfExperienceLabel(profile.yearsOfExperience, locale);
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
@@ -180,6 +181,7 @@ export function PublicMasseurView({
               {profile.acceptsChildren ? (
                 <p className="text-sm font-medium text-foreground">{t.profileAcceptsChildren}</p>
               ) : null}
+              <ServicePlaceLabels places={profile.servicePlaces} emphasis />
 
               <div className="space-y-4">
                 <div className="space-y-1.5">

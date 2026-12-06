@@ -8,7 +8,8 @@ const listed = {
   nameEn: "Olena Kovalenko",
   nameUk: null,
   cityPlaceId: "place-1",
-  address: "1 Test Street",
+  servicePlaces: ["private_office"],
+  addresses: ["1 Test Street"],
   phone: "+380501234567",
   emailVerified: new Date("2030-01-01T00:00:00.000Z"),
   blockedAt: null,
@@ -29,12 +30,44 @@ describe("masseurListingGaps (#235)", () => {
         nameEn: " ",
         nameUk: "",
         cityPlaceId: null,
-        address: "",
+        servicePlaces: [],
+        addresses: [],
         phone: null,
         emailVerified: null,
         hasAvailability: false,
       }),
-    ).toEqual(["name", "city", "address", "phone", "email", "availability"]);
+    ).toEqual([
+      "name",
+      "city",
+      "service_place",
+      "phone",
+      "email",
+      "availability",
+    ]);
+  });
+
+  it("requires an address unless the only place is a home visit (#282)", () => {
+    expect(
+      masseurListingGaps({
+        ...listed,
+        servicePlaces: ["private_office"],
+        addresses: [],
+      }),
+    ).toEqual(["address"]);
+    expect(
+      masseurListingGaps({
+        ...listed,
+        servicePlaces: ["home_visit"],
+        addresses: [],
+      }),
+    ).toEqual([]);
+    expect(
+      masseurListingGaps({
+        ...listed,
+        servicePlaces: ["home_visit", "clinic"],
+        addresses: ["2 Clinic Lane"],
+      }),
+    ).toEqual([]);
   });
 
   it("accepts a name in either language and an availability count", () => {

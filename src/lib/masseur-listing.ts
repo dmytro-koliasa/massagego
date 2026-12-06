@@ -1,13 +1,22 @@
 /**
  * Pure rules for when a masseur is listed and when the public page is shown
- * (BR-010, #235). No database access, so unit tests can use it directly.
+ * (BR-010, #235, #282). No database access, so unit tests can use it directly.
  */
+
+import {
+  parseServicePlaces,
+  placesRequireAddress,
+} from "@/lib/service-places";
 
 export type ListedMasseurProfileFields = {
   nameEn?: string | null;
   nameUk?: string | null;
   cityPlaceId?: string | null;
-  address?: string | null;
+  /** Raw JSON, or already-parsed place ids (#282). */
+  servicePlaces?: string | readonly string[] | null;
+  /** Address rows, plain strings, or a count. Any one of them is enough. */
+  addresses?: readonly ({ text?: string | null } | string)[] | null;
+  addressCount?: number;
   phone?: string | null;
   /** Required for catalog publication (#78); login still allowed when null. */
   emailVerified?: Date | string | null;
@@ -20,6 +29,7 @@ export type ListedMasseurProfileFields = {
 export type ListingGap =
   | "name"
   | "city"
+  | "service_place"
   | "address"
   | "phone"
   | "email"
@@ -27,8 +37,18 @@ export type ListingGap =
 
 type ListingInput = ListedMasseurProfileFields & {
   hasAvailability?: boolean;
-  _count?: { availabilitySlots?: number };
+  _count?: { availabilitySlots?: number; addresses?: number };
 };
+
+function hasListedAddress(user: ListingInput): boolean {
+  if ((user.addressCount ?? 0) > 0) return true;
+  if ((user._count?.addresses ?? 0) > 0) return true;
+  if (!user.addresses) return false;
+  return user.addresses.some((entry) => {
+    const text = typeof entry === "string" ? entry : entry.text;
+    return Boolean(text?.trim());
+  });
+}
 
 /**
  * Items missing for a listed profile: complete profile (BR-010), verified
@@ -39,7 +59,11 @@ export function masseurListingGaps(user: ListingInput): ListingGap[] {
   const gaps: ListingGap[] = [];
   if (!(user.nameEn?.trim() || user.nameUk?.trim())) gaps.push("name");
   if (!user.cityPlaceId?.trim()) gaps.push("city");
-  if (!user.address?.trim()) gaps.push("address");
+  const places = parseServicePlaces(user.servicePlaces);
+  if (places.length === 0) gaps.push("service_place");
+  else if (placesRequireAddress(places) && !hasListedAddress(user)) {
+    gaps.push("address");
+  }
   if (!user.phone?.trim()) gaps.push("phone");
   if (!user.emailVerified) gaps.push("email");
   const hasAvailability =

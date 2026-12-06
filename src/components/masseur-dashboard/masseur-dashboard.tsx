@@ -34,6 +34,11 @@ import type { CanonicalCity } from '@/lib/city';
 import { deviceTimeZone } from '@/lib/timezone';
 import { portalRequestHeaders } from '@/lib/portals';
 import { masseurProfileSchema, zodErrorCode } from '@/lib/validation';
+import {
+	MAX_ADDRESSES,
+	placesRequireAddress,
+	type ServicePlaceId,
+} from '@/lib/service-places';
 import { cityFromProfile, cityLabelFromProfile, mapPhotoError } from './helpers';
 import type { DashboardViewProps, Profile } from './types';
 import { EmailVerifyBanner } from './email-verify-banner';
@@ -42,6 +47,12 @@ import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
 import { PublicProfileSection } from './public-profile-section';
 import { mainContentProps } from '@/lib/main-content';
+
+function yearsPayload(raw: string): number | null {
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	return Number(trimmed);
+}
 
 export function DashboardView({ profile }: DashboardViewProps) {
 	const { t, locale } = useLanguage();
@@ -62,17 +73,26 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [customMassageType, setCustomMassageType] = useState('');
 	const [savedCity, setSavedCity] = useState(initialCityLabel);
 	const [savedCityObj, setSavedCityObj] = useState<CanonicalCity | null>(initialCity);
-	const [savedAddress, setSavedAddress] = useState(profile.address ?? '');
+	const [savedAddresses, setSavedAddresses] = useState(profile.addresses);
 	const [city, setCity] = useState(initialCityLabel);
 	const [selectedCity, setSelectedCity] = useState<CanonicalCity | null>(initialCity);
-	const [address, setAddress] = useState(profile.address ?? '');
+	const [addresses, setAddresses] = useState(
+		profile.addresses.length > 0 ? profile.addresses : [''],
+	);
+	const [servicePlaces, setServicePlaces] = useState<ServicePlaceId[]>(
+		profile.servicePlaces,
+	);
 	const [phone, setPhone] = useState<string | undefined>(profile.phone ?? undefined);
 	const [phoneCountry, setPhoneCountry] = useState<Country>('UA');
 	const [timezone, setTimezone] = useState(
 		profile.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE,
 	);
 	const [editingAddress, setEditingAddress] = useState(
-		!Boolean(initialCity && profile.address?.trim()),
+		!Boolean(
+			initialCity &&
+				(!placesRequireAddress(profile.servicePlaces) ||
+					profile.addresses.some(line => line.trim())),
+		),
 	);
 	const [image, setImage] = useState(profile.image);
 	const [visibilityReload, setVisibilityReload] = useState(0);
@@ -95,7 +115,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [photoPending, setPhotoPending] = useState(false);
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
 
-	const hasSavedAddress = Boolean(savedCityObj && savedAddress.trim());
+	const addressRequiredNow = placesRequireAddress(servicePlaces);
+	const hasSavedAddress = Boolean(
+		savedCityObj &&
+			(!addressRequiredNow || savedAddresses.some(line => line.trim())),
+	);
 	const showAddressForm = editingAddress || !hasSavedAddress;
 	const deviceTz = deviceTimeZone();
 	const showTimezoneMismatch = Boolean(timezone && deviceTz && timezone !== deviceTz);
@@ -119,20 +143,18 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		setSavedCityObj(nextCity);
 		setCity(nextLabel);
 		setSelectedCity(nextCity);
-		setSavedAddress(user.address ?? '');
-		setAddress(user.address ?? '');
+		setSavedAddresses(user.addresses);
+		setAddresses(user.addresses.length > 0 ? user.addresses : ['']);
+		setServicePlaces(user.servicePlaces);
 		setPhone(user.phone ?? undefined);
 		setTimezone(user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE);
 	}
 
-	function yearsPayload(raw: string): number | null {
-		const trimmed = raw.trim();
-		if (!trimmed) return null;
-		const value = Number(trimmed);
-		return Number.isInteger(value) ? value : Number.NaN;
+	function linesToSave(lines: string[]) {
+		return lines.map(line => line.trim()).filter(Boolean);
 	}
 
-	function buildProfilePayload(cityObj: CanonicalCity | null, addressValue: string) {
+	function buildProfilePayload(cityObj: CanonicalCity | null, addressLines: string[]) {
 		return masseurProfileSchema.safeParse({
 			nameEn,
 			nameUk,
@@ -142,11 +164,30 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			yearsOfExperience: yearsPayload(yearsOfExperience),
 			acceptsChildren,
 			city: cityObj,
-			address: addressValue,
+			servicePlaces,
+			addresses: linesToSave(addressLines),
 			phone: phone ?? '',
 			timezone,
 			preferredLocale: locale,
 		});
+	}
+
+	function saveErrorText(code: string | undefined, cityMissing: boolean) {
+		if (code === 'service_place_required') return t.profileServicePlaceRequired;
+		if (code === 'too_many_addresses') return t.profileTooManyAddresses;
+		if (code === 'address_required' || code === 'invalid_type' || cityMissing) {
+			return t.profileAddressRequired;
+		}
+		if (code === 'invalid_years_of_experience') return t.profileYearsInvalid;
+		if (code === 'phone_country_excluded') return t.authPhoneCountryExcluded;
+		if (code === 'invalid_phone') return t.authInvalidPhone;
+		return t.profileSaveError;
+	}
+
+	function toggleServicePlace(id: ServicePlaceId) {
+		setServicePlaces(current =>
+			current.includes(id) ? current.filter(item => item !== id) : [...current, id],
+		);
 	}
 
 	function toggleMassageType(id: MassageTypeValue) {
@@ -187,24 +228,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 	async function saveProfile() {
 		const cityObj = showAddressForm ? selectedCity : savedCityObj;
-		const addressToSave = showAddressForm ? address.trim() : savedAddress.trim();
-		const parsed = buildProfilePayload(cityObj, addressToSave);
+		const addressLines = showAddressForm ? addresses : savedAddresses;
+		const parsed = buildProfilePayload(cityObj, addressLines);
 
 		if (!parsed.success) {
-			const code = zodErrorCode(parsed.error);
-			toast.error(
-				code === 'invalid_years_of_experience'
-					? t.profileYearsInvalid
-					: code === 'address_required' ||
-						  code === 'invalid_type' ||
-						  !cityObj
-						? t.profileAddressRequired
-						: code === 'phone_country_excluded'
-							? t.authPhoneCountryExcluded
-							: code === 'invalid_phone'
-								? t.authInvalidPhone
-								: t.profileSaveError,
-			);
+			toast.error(saveErrorText(zodErrorCode(parsed.error), !cityObj));
 			return;
 		}
 
@@ -226,9 +254,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				const data = (await response.json().catch(() => null)) as {
 					error?: string;
 				} | null;
-				toast.error(
-					data?.error === 'address_required' ? t.profileAddressRequired : t.profileSaveError,
-				);
+				toast.error(saveErrorText(data?.error, false));
 				return;
 			}
 
@@ -255,19 +281,10 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	}
 
 	async function saveAddress() {
-		const parsed = buildProfilePayload(selectedCity, address.trim());
+		const parsed = buildProfilePayload(selectedCity, addresses);
 
 		if (!parsed.success) {
-			const code = zodErrorCode(parsed.error);
-			toast.error(
-				!selectedCity || code === 'address_required' || code === 'invalid_type'
-					? t.profileAddressRequired
-					: code === 'phone_country_excluded'
-						? t.authPhoneCountryExcluded
-						: code === 'invalid_phone'
-							? t.authInvalidPhone
-							: t.profileSaveError,
-			);
+			toast.error(saveErrorText(zodErrorCode(parsed.error), !selectedCity));
 			return;
 		}
 
@@ -284,9 +301,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				const data = (await response.json().catch(() => null)) as {
 					error?: string;
 				} | null;
-				toast.error(
-					data?.error === 'address_required' ? t.profileAddressRequired : t.profileSaveError,
-				);
+				toast.error(saveErrorText(data?.error, false));
 				return;
 			}
 
@@ -353,14 +368,14 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	function startEditAddress() {
 		setCity(savedCity);
 		setSelectedCity(savedCityObj);
-		setAddress(savedAddress);
+		setAddresses(savedAddresses.length > 0 ? savedAddresses : ['']);
 		setEditingAddress(true);
 	}
 
 	function cancelEditAddress() {
 		setCity(savedCity);
 		setSelectedCity(savedCityObj);
-		setAddress(savedAddress);
+		setAddresses(savedAddresses.length > 0 ? savedAddresses : ['']);
 		setEditingAddress(false);
 	}
 
@@ -518,10 +533,28 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					city={city}
 					onCityChange={setCity}
 					onSelectCity={applyCitySelection}
-					address={address}
-					onAddressChange={setAddress}
+					servicePlaces={servicePlaces}
+					onToggleServicePlace={toggleServicePlace}
+					addresses={addresses}
+					onAddressChange={(index, value) =>
+						setAddresses(current =>
+							current.map((line, lineIndex) => (lineIndex === index ? value : line)),
+						)
+					}
+					onAddAddress={() =>
+						setAddresses(current =>
+							current.length >= MAX_ADDRESSES ? current : [...current, ''],
+						)
+					}
+					onRemoveAddress={index =>
+						setAddresses(current => {
+							const next = current.filter((_, lineIndex) => lineIndex !== index);
+							return next.length > 0 ? next : [''];
+						})
+					}
+					addressRequired={addressRequiredNow}
 					savedCity={savedCity}
-					savedAddress={savedAddress}
+					savedAddresses={savedAddresses}
 					addressPending={addressPending}
 					onSaveAddress={() => void saveAddress()}
 					onCancelEditAddress={cancelEditAddress}
