@@ -7,6 +7,7 @@ import {
 import { portalHomePath } from "@/lib/portals";
 import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
+import { parseServicePlaces } from "@/lib/service-places";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
@@ -26,7 +27,11 @@ const masseurSelect = {
   massageTypes: true,
   city: true,
   cityPlaceId: true,
-  address: true,
+  servicePlaces: true,
+  addresses: {
+    orderBy: { sortOrder: "asc" },
+    select: { text: true },
+  },
   phone: true,
   timezone: true,
   bookingLeadHours: true,
@@ -42,7 +47,7 @@ const masseurSelect = {
       height: true,
     },
   },
-  _count: { select: { availabilitySlots: true } },
+  _count: { select: { availabilitySlots: true, addresses: true } },
 } satisfies Prisma.UserSelect;
 
 export default async function MasseurBookingPage({ params }: PageProps) {
@@ -87,6 +92,8 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     deletedAt,
     timezone,
     bookingLeadHours,
+    addresses,
+    servicePlaces,
     ...profile
   } = masseur;
   const availability = await nearestAvailabilityForMasseur({
@@ -98,7 +105,8 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     nameEn: masseur.nameEn,
     nameUk: masseur.nameUk,
     cityPlaceId,
-    address: masseur.address,
+    servicePlaces: masseur.servicePlaces,
+    addresses: masseur.addresses,
     phone: masseur.phone,
     emailVerified,
     blockedAt,
@@ -121,6 +129,8 @@ export default async function MasseurBookingPage({ params }: PageProps) {
       masseur={{
         ...profile,
         massageTypes: parseMassageTypes(profile.massageTypes),
+        servicePlaces: parseServicePlaces(servicePlaces),
+        addresses: addresses.map((row) => row.text),
         galleryImages,
       }}
       listed={listed}

@@ -19,6 +19,8 @@ function gapLabel(t: Dictionary, gap: ListingGap) {
 			return t.publicProfileGapName;
 		case 'city':
 			return t.publicProfileGapCity;
+		case 'service_place':
+			return t.publicProfileGapServicePlace;
 		case 'address':
 			return t.publicProfileGapAddress;
 		case 'phone':

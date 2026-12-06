@@ -37,7 +37,8 @@ export type BookingFixtureSuite =
   | "publicProfile"
   | "publicProfileA11y"
   | "yearsOfExperience"
-  | "acceptsChildren";
+  | "acceptsChildren"
+  | "servicePlaces";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -220,6 +221,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000098",
     slug: "e2e-children-masseur",
   },
+  servicePlaces: {
+    clientEmail: "e2e-client-places@test.local",
+    clientPhone: "+380501000101",
+    masseurEmail: "e2e-masseur-places@test.local",
+    masseurPhone: "+380501000102",
+    slug: "e2e-places-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -289,6 +297,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "publicProfileA11y") return "E2E Public Card Masseur";
   if (suite === "yearsOfExperience") return "E2E Years Masseur";
   if (suite === "acceptsChildren") return "E2E Children Masseur";
+  if (suite === "servicePlaces") return "E2E Places Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
@@ -535,7 +544,7 @@ export async function ensureBookingFixture(
         cityCountryCode: "UA",
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
-        address: "1 E2E Street",
+        servicePlaces: '["private_office"]',
         timezone: ZONE,
         bookingLeadHours: LEAD_HOURS,
         cancelCutoffHours,
@@ -553,7 +562,7 @@ export async function ensureBookingFixture(
         cityCountryCode: "UA",
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
-        address: "1 E2E Street",
+        servicePlaces: '["private_office"]',
         timezone: ZONE,
         bookingLeadHours: LEAD_HOURS,
         cancelCutoffHours,
@@ -564,6 +573,11 @@ export async function ensureBookingFixture(
         preferredLocale: "en",
       },
       select: { id: true },
+    });
+
+    await prisma.masseurAddress.deleteMany({ where: { userId: masseur.id } });
+    await prisma.masseurAddress.create({
+      data: { userId: masseur.id, text: "1 E2E Street", sortOrder: 0 },
     });
 
     await prisma.complaint.deleteMany({

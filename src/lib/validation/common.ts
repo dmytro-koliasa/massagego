@@ -182,6 +182,17 @@ export function zodErrorCode(error: z.ZodError): string {
     if (path === "address" || issue.message === "address_required") {
       return "address_required";
     }
+    if (path === "servicePlaces" || path.startsWith("servicePlaces.")) {
+      return issue.message === "invalid_service_place"
+        ? "invalid_service_place"
+        : "service_place_required";
+    }
+    if (path === "addresses") {
+      return "too_many_addresses";
+    }
+    if (path.startsWith("addresses.")) {
+      return "address_required";
+    }
     if (
       path.includes("slot") ||
       issue.message === "invalid_slot"

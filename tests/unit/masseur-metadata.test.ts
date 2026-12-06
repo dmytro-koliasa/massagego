@@ -13,11 +13,12 @@ const profile: PublicMasseurProfile = {
   descriptionEn: "Classic and thai massage.",
   descriptionUk: "Класичний і тайський масаж.",
   massageTypes: ["thai"],
+  yearsOfExperience: null,
+  acceptsChildren: false,
+  servicePlaces: [],
   city: null,
   cityNameEn: "Kyiv",
   cityNameUk: "Київ",
-  yearsOfExperience: null,
-  acceptsChildren: false,
   galleryImages: [],
 };
 

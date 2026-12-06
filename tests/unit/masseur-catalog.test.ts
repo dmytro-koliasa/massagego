@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dictionaries } from "@/lib/i18n";
 import {
   availabilityLabelForNearest,
   cachedNearestFreeSlot,
@@ -16,7 +17,8 @@ const complete = {
   nameEn: "Olena",
   nameUk: "",
   cityPlaceId: "place-1",
-  address: "Khreshchatyk 1",
+  servicePlaces: ["private_office"],
+  addresses: ["Khreshchatyk 1"],
   phone: "+380501112233",
   emailVerified: new Date("2030-01-01T00:00:00.000Z"),
 };
@@ -41,10 +43,18 @@ describe("listed masseur predicate", () => {
     ).toBe(false);
   });
 
-  it("requires address and phone", () => {
-    expect(isCompleteMasseurProfile({ ...complete, address: null })).toBe(
+  it("requires a place type, an address unless it is only a home visit, and a phone", () => {
+    expect(isCompleteMasseurProfile({ ...complete, addresses: [] })).toBe(false);
+    expect(isCompleteMasseurProfile({ ...complete, servicePlaces: [] })).toBe(
       false,
     );
+    expect(
+      isCompleteMasseurProfile({
+        ...complete,
+        servicePlaces: ["home_visit"],
+        addresses: [],
+      }),
+    ).toBe(true);
     expect(isCompleteMasseurProfile({ ...complete, phone: "" })).toBe(false);
   });
 
@@ -125,11 +135,15 @@ describe("nearest free time labels", () => {
     expect(en.toLowerCase()).not.toContain("tomorrow");
   });
 
-  it("uses red plaque copy when there is no free time", () => {
-    expect(formatNoFreeTimeLabel("en")).toBe("No free time");
-    expect(formatNoFreeTimeLabel("uk")).toBe("Немає вільного часу");
+  it("uses the dictionary words for the red plaque", () => {
+    expect(formatNoFreeTimeLabel("en")).toBe(
+      dictionaries.en.availabilityNoFreeTime,
+    );
+    expect(formatNoFreeTimeLabel("uk")).toBe(
+      dictionaries.uk.availabilityNoFreeTime,
+    );
     expect(availabilityLabelForNearest(null, zone, "en", now)).toBe(
-      "No free time",
+      dictionaries.en.availabilityNoFreeTime,
     );
   });
 });
@@ -152,7 +166,9 @@ describe("nearest slot choice (#281)", () => {
   });
 
   it("returns null when nothing in the list can be booked", () => {
-    expect(firstBookableSlot([tooSoon], new Set(), "Europe/Kyiv", 2, now)).toBeNull();
+    expect(
+      firstBookableSlot([tooSoon], new Set(), "Europe/Kyiv", 2, now),
+    ).toBeNull();
   });
 
   it("reuses the nearest instant for a minute", async () => {

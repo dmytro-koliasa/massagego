@@ -1,4 +1,5 @@
 import type { MassageTypeValue } from '@/lib/massage-types';
+import type { ServicePlaceId } from '@/lib/service-places';
 import type {
 	BookingLeadHours,
 	CancelCutoffHours,
@@ -20,6 +21,8 @@ export type Profile = {
 	massageTypes: MassageTypeValue[];
 	yearsOfExperience: number | null;
 	acceptsChildren: boolean;
+	servicePlaces: ServicePlaceId[];
+	addresses: string[];
 	city: string | null;
 	cityPlaceId?: string | null;
 	cityCountryCode?: string | null;
@@ -28,7 +31,6 @@ export type Profile = {
 	cityLat?: number | null;
 	cityLon?: number | null;
 	cityLabel?: string | null;
-	address: string | null;
 	timezone?: string | null;
 	preferredLocale?: string | null;
 	bookingLeadHours?: number;

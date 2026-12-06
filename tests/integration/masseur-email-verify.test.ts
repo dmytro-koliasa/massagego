@@ -39,7 +39,6 @@ describeDb("masseur email verification", () => {
         nameEn: "Verify Masseur",
         nameUk: "Верифікація",
         cityPlaceId: "verify-place",
-        address: "1 Verify St",
       }),
     });
     userId = user.id;
@@ -81,10 +80,10 @@ describeDb("masseur email verification", () => {
         nameEn: true,
         nameUk: true,
         cityPlaceId: true,
-        address: true,
+        servicePlaces: true,
         phone: true,
         emailVerified: true,
-        _count: { select: { availabilitySlots: true } },
+        _count: { select: { availabilitySlots: true, addresses: true } },
       },
     });
 
@@ -104,10 +103,10 @@ describeDb("masseur email verification", () => {
         nameEn: true,
         nameUk: true,
         cityPlaceId: true,
-        address: true,
+        servicePlaces: true,
         phone: true,
         emailVerified: true,
-        _count: { select: { availabilitySlots: true } },
+        _count: { select: { availabilitySlots: true, addresses: true } },
       },
     });
     expect(after.emailVerified).toBeInstanceOf(Date);

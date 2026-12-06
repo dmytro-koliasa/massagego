@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth/masseur";
 import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
+import { parseServicePlaces } from "@/lib/service-places";
 import { portalHomePath } from "@/lib/portals";
 import { prisma } from "@/lib/prisma";
 import { DashboardView } from "@/components/masseur-dashboard";
@@ -43,7 +44,11 @@ export default async function MasseurDashboardPage() {
       cityNameUk: true,
       cityLat: true,
       cityLon: true,
-      address: true,
+      servicePlaces: true,
+      addresses: {
+        orderBy: { sortOrder: "asc" },
+        select: { text: true },
+      },
       timezone: true,
       preferredLocale: true,
       bookingLeadHours: true,
@@ -62,6 +67,8 @@ export default async function MasseurDashboardPage() {
         ...profile!,
         emailVerified: Boolean(profile!.emailVerified),
         massageTypes: parseMassageTypes(profile!.massageTypes),
+        servicePlaces: parseServicePlaces(profile!.servicePlaces),
+        addresses: profile!.addresses.map((row) => row.text),
       }}
     />
   );

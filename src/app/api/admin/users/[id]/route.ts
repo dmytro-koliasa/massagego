@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-session.server";
+import { parseServicePlaces } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -30,7 +31,11 @@ export async function GET(_request: Request, context: RouteContext) {
       cityCountryCode: true,
       cityNameEn: true,
       cityNameUk: true,
-      address: true,
+      servicePlaces: true,
+      addresses: {
+        orderBy: { sortOrder: "asc" as const },
+        select: { text: true },
+      },
       timezone: true,
       preferredLocale: true,
       bookingLeadHours: true,
@@ -48,5 +53,12 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  return NextResponse.json({ user });
+  const { addresses, servicePlaces, ...rest } = user;
+  return NextResponse.json({
+    user: {
+      ...rest,
+      address: addresses.map((row) => row.text).join("; ") || null,
+      servicePlaces: parseServicePlaces(servicePlaces),
+    },
+  });
 }

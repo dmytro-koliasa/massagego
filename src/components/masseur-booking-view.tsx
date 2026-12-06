@@ -28,6 +28,8 @@ import {
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
+import { ServicePlaceLabels } from "@/components/service-place-labels";
+import type { ServicePlaceId } from "@/lib/service-places";
 
 type MasseurProfile = {
   id: string;
@@ -37,7 +39,8 @@ type MasseurProfile = {
   descriptionEn: string | null;
   descriptionUk: string | null;
   city: string | null;
-  address: string | null;
+  addresses: string[];
+  servicePlaces: ServicePlaceId[];
   /** Shown to signed-in clients on listed profiles (BR-004, #134); never on the public page (#235). */
   phone: string | null;
   massageTypes: MassageTypeValue[];
@@ -88,11 +91,9 @@ export function MasseurBookingView({
     (locale === "uk" ? masseur.descriptionUk : masseur.descriptionEn)?.trim() ||
     "";
   const city = masseur.city?.trim() || "";
-  const addressLine = masseur.address?.trim() || "";
-  const location =
-    city && addressLine
-      ? `${city}, ${addressLine}`
-      : city || addressLine;
+  const addressLines = masseur.addresses
+    .map((line) => line.trim())
+    .filter(Boolean);
   const clientVisiblePhone = listed ? masseur.phone?.trim() || "" : "";
   const hasMassageTypes = masseur.massageTypes.length > 0;
 
@@ -274,10 +275,16 @@ export function MasseurBookingView({
                   {name}
                 </h1>
               </div>
-              {location ? (
+              <ServicePlaceLabels places={masseur.servicePlaces} />
+              {city || addressLines.length > 0 ? (
                 <div className="flex items-start gap-2.5">
                   <LocationIcon className="mt-1 size-[18px] shrink-0 text-muted" />
-                  <p className="text-[18px] text-muted">{location}</p>
+                  <div className="text-[18px] text-muted">
+                    {city ? <p>{city}</p> : null}
+                    {addressLines.map((line, index) => (
+                      <p key={`${index}-${line}`}>{line}</p>
+                    ))}
+                  </div>
                 </div>
               ) : null}
               {clientVisiblePhone ? (

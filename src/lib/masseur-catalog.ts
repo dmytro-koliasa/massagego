@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { DateTime } from "luxon";
 import { resolveBookingLeadHours } from "@/lib/booking-settings";
+import { dictionaries } from "@/lib/i18n";
 import {
   clientBookingWindowExclusiveEnd,
   isClientBookableSlot,
@@ -10,8 +11,8 @@ import {
   masseurListingGaps,
   type ListedMasseurProfileFields,
 } from "@/lib/masseur-listing";
-import { dictionaries } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { HOME_VISIT_ONLY_JSON } from "@/lib/service-places";
 import { formatTimeZoneOffsetLabel } from "@/lib/timezone";
 
 export type { ListedMasseurProfileFields };
@@ -20,13 +21,12 @@ export type { ListedMasseurProfileFields };
 export function isCompleteMasseurProfile(
   user: ListedMasseurProfileFields,
 ): boolean {
-  const hasName = Boolean(user.nameEn?.trim() || user.nameUk?.trim());
-  return (
-    hasName &&
-    Boolean(user.cityPlaceId?.trim()) &&
-    Boolean(user.address?.trim()) &&
-    Boolean(user.phone?.trim())
-  );
+  const gaps = masseurListingGaps({
+    ...user,
+    emailVerified: new Date(0),
+    hasAvailability: true,
+  });
+  return gaps.length === 0;
 }
 
 /**
@@ -36,7 +36,7 @@ export function isCompleteMasseurProfile(
 export function isMasseurListed(
   user: ListedMasseurProfileFields & {
     hasAvailability?: boolean;
-    _count?: { availabilitySlots?: number };
+    _count?: { availabilitySlots?: number; addresses?: number };
   },
 ): boolean {
   if (user.blockedAt || user.deletedAt) {
@@ -58,7 +58,13 @@ export const listedMasseurWhere: Prisma.UserWhereInput = {
       ],
     },
     { AND: [{ cityPlaceId: { not: null } }, { cityPlaceId: { not: "" } }] },
-    { AND: [{ address: { not: null } }, { address: { not: "" } }] },
+    { servicePlaces: { not: "[]" } },
+    {
+      OR: [
+        { addresses: { some: {} } },
+        { servicePlaces: HOME_VISIT_ONLY_JSON },
+      ],
+    },
     { AND: [{ phone: { not: null } }, { phone: { not: "" } }] },
     { availabilitySlots: { some: {} } },
   ],

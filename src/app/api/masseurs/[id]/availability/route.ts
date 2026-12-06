@@ -52,13 +52,13 @@ export async function GET(request: Request, context: RouteContext) {
         nameEn: true,
         nameUk: true,
         cityPlaceId: true,
-        address: true,
+        servicePlaces: true,
         timezone: true,
         bookingLeadHours: true,
         cancelCutoffHours: true,
         phone: true,
         emailVerified: true,
-        _count: { select: { availabilitySlots: true } },
+        _count: { select: { availabilitySlots: true, addresses: true } },
       },
     });
 

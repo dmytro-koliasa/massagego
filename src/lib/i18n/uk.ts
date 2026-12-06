@@ -281,8 +281,6 @@ export const uk = {
 		profileDescriptionPlaceholderUk: 'Напишіть український опис для клієнтів.',
 		profileName: 'Ім’я',
 		profileDescription: 'Опис',
-		profileLanguageTabs: 'Мови профілю',
-		profileGeneralTitle: 'Загальна інформація',
 		profileYearsOfExperience: 'Стаж, років',
 		profileYearsOfExperienceHint:
 			'Ціле число від 0 до 60. Залиште порожнім, щоб приховати. 0 означає менше ніж 1 рік.',
@@ -294,6 +292,8 @@ export const uk = {
 		profileAcceptsChildren: 'Приймає дітей',
 		profileAcceptsChildrenHint:
 			'Показується на картці та публічній сторінці. Якщо вимкнено, підпису немає.',
+		profileLanguageTabs: 'Мови профілю',
+		profileGeneralTitle: 'Загальна інформація',
 		profilePhone: 'Телефон',
 		profilePhonePublicNotice:
 			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',
@@ -319,6 +319,7 @@ export const uk = {
 		publicProfileGapName: 'ім’я',
 		publicProfileGapCity: 'місто',
 		publicProfileGapAddress: 'адреса',
+		publicProfileGapServicePlace: 'де ви працюєте',
 		publicProfileGapPhone: 'телефон',
 		publicProfileGapEmail: 'підтверджений email',
 		publicProfileGapAvailability: 'хоча б один слот доступності',
@@ -343,6 +344,17 @@ export const uk = {
 		profileAddressSave: 'Зберегти адресу',
 		profileAddressCancel: 'Скасувати',
 		profileAddressSaved: 'Адресу збережено.',
+		profileAddressAdd: 'Додати адресу',
+		profileAddressRemove: 'Прибрати адресу',
+		profileServicePlaces: 'Де ви працюєте',
+		profileServicePlacesHint:
+			'Адреса потрібна, якщо це не лише виїзд до клієнта.',
+		profileServicePlaceRequired: 'Оберіть хоча б одне місце, де ви працюєте.',
+		profileTooManyAddresses: 'Можна зберегти не більше 5 адрес.',
+		servicePlaceHomeVisit: 'Виїзд до клієнта',
+		servicePlacePrivateOffice: 'Приватний кабінет',
+		servicePlaceClinic: 'Клініка',
+		servicePlaceSportsCenter: 'Спортивний центр',
 		profileSave: 'Зберегти профіль',
 		profileSaved: 'Профіль збережено.',
 		profileSaveError: 'Не вдалося зберегти профіль. Спробуйте ще раз.',

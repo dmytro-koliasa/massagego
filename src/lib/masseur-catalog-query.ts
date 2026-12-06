@@ -9,6 +9,7 @@ import {
   type CatalogLocale,
 } from "@/lib/masseur-catalog";
 import { isExcludedCountryCode } from "@/lib/phone-countries";
+import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
 import { CITY_MAX } from "@/lib/validation";
 import type { Prisma } from "@/generated/prisma/client";
@@ -26,6 +27,7 @@ const masseurSelect = {
   descriptionUk: true,
   yearsOfExperience: true,
   acceptsChildren: true,
+  servicePlaces: true,
   city: true,
   cityPlaceId: true,
   cityCountryCode: true,
@@ -46,6 +48,7 @@ export type MasseurCatalogCardDto = {
   descriptionUk: string | null;
   yearsOfExperience: number | null;
   acceptsChildren: boolean;
+  servicePlaces: ServicePlaceId[];
   city: string | null;
   cityPlaceId: string | null;
   cityCountryCode: string | null;
@@ -283,12 +286,13 @@ export async function queryMasseurCatalog(options: {
     masseurs: pageSlice.flatMap((row) => {
       const masseur = cardById.get(row.id);
       if (!masseur) return [];
-      const { timezone, bookingLeadHours, ...card } = masseur;
+      const { timezone, bookingLeadHours, servicePlaces, ...card } = masseur;
       void timezone;
       void bookingLeadHours;
       return [
         {
           ...card,
+          servicePlaces: parseServicePlaces(servicePlaces),
           cityLabel: cityDisplayName(masseur, locale),
           nearestFreeAt: row.nearestFreeAt?.toISOString() ?? null,
           hasFreeTime: row.hasFreeTime,

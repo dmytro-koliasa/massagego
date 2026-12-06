@@ -15,6 +15,24 @@ import {
 } from '@/lib/phone';
 import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
 import { ADDRESS_MAX } from '@/lib/validation';
+import {
+	MAX_ADDRESSES,
+	SERVICE_PLACE_IDS,
+	type ServicePlaceId,
+} from '@/lib/service-places';
+
+function placeLabel(t: Dictionary, place: ServicePlaceId) {
+	switch (place) {
+		case 'home_visit':
+			return t.servicePlaceHomeVisit;
+		case 'private_office':
+			return t.servicePlacePrivateOffice;
+		case 'clinic':
+			return t.servicePlaceClinic;
+		case 'sports_center':
+			return t.servicePlaceSportsCenter;
+	}
+}
 
 export type ProfileAddressSectionProps = {
 	t: Dictionary;
@@ -32,10 +50,15 @@ export type ProfileAddressSectionProps = {
 	city: string;
 	onCityChange: (value: string) => void;
 	onSelectCity: (city: CanonicalCity | null) => void;
-	address: string;
-	onAddressChange: (value: string) => void;
+	servicePlaces: ServicePlaceId[];
+	onToggleServicePlace: (id: ServicePlaceId) => void;
+	addresses: string[];
+	onAddressChange: (index: number, value: string) => void;
+	onAddAddress: () => void;
+	onRemoveAddress: (index: number) => void;
+	addressRequired: boolean;
 	savedCity: string;
-	savedAddress: string;
+	savedAddresses: string[];
 	addressPending: boolean;
 	onSaveAddress: () => void;
 	onCancelEditAddress: () => void;
@@ -58,10 +81,15 @@ export function ProfileAddressSection({
 	city,
 	onCityChange,
 	onSelectCity,
-	address,
+	servicePlaces,
+	onToggleServicePlace,
+	addresses,
 	onAddressChange,
+	onAddAddress,
+	onRemoveAddress,
+	addressRequired,
 	savedCity,
-	savedAddress,
+	savedAddresses,
 	addressPending,
 	onSaveAddress,
 	onCancelEditAddress,
@@ -140,6 +168,24 @@ export function ProfileAddressSection({
 				</label>
 			</div>
 
+			<fieldset className='mb-6 text-left'>
+				<legend className='mb-1.5 text-sm text-muted'>{t.profileServicePlaces}</legend>
+				<p className='mb-3 text-xs text-muted'>{t.profileServicePlacesHint}</p>
+				<div className='space-y-2'>
+					{SERVICE_PLACE_IDS.map(id => (
+						<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
+							<input
+								type='checkbox'
+								checked={servicePlaces.includes(id)}
+								onChange={() => onToggleServicePlace(id)}
+								className='size-4 accent-[var(--accent)]'
+							/>
+							{placeLabel(t, id)}
+						</label>
+					))}
+				</div>
+			</fieldset>
+
 			{showAddressForm ? (
 				<div className='space-y-5'>
 					<div className='grid gap-5 sm:grid-cols-2'>
@@ -154,24 +200,54 @@ export function ProfileAddressSection({
 							required
 						/>
 
-						<label className='block text-left sm:col-span-2'>
-							<span className='mb-1.5 block text-sm text-muted'>
-								{t.profileAddress}
-								<span className='text-accent' aria-hidden>
-									{' '}
-									*
-								</span>
-							</span>
-							<input
-								type='text'
-								required
-								value={address}
-								onChange={event => onAddressChange(event.target.value)}
-								placeholder={t.profileAddressPlaceholder}
-								maxLength={ADDRESS_MAX}
-								className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
-							/>
-						</label>
+						<div className='space-y-3 sm:col-span-2'>
+							{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
+								<div key={index} className='text-left'>
+									<span className='mb-1.5 block text-sm text-muted'>
+										{t.profileAddress}
+										{addressRequired && index === 0 ? (
+											<span className='text-accent' aria-hidden>
+												{' '}
+												*
+											</span>
+										) : null}
+									</span>
+									<div className='flex items-center gap-2'>
+										<input
+											type='text'
+											value={line}
+											onChange={event => onAddressChange(index, event.target.value)}
+											placeholder={t.profileAddressPlaceholder}
+											maxLength={ADDRESS_MAX}
+											aria-label={
+												addresses.length > 1
+													? `${t.profileAddress} ${index + 1}`
+													: t.profileAddress
+											}
+											className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+										/>
+										{addresses.length > 1 ? (
+											<button
+												type='button'
+												onClick={() => onRemoveAddress(index)}
+												className='h-12 shrink-0 rounded-lg border border-surface-border px-3 text-sm text-muted transition hover:border-accent hover:text-foreground'
+											>
+												{t.profileAddressRemove}
+											</button>
+										) : null}
+									</div>
+								</div>
+							))}
+							{addresses.length < MAX_ADDRESSES ? (
+								<button
+									type='button'
+									onClick={onAddAddress}
+									className='text-sm font-medium text-accent transition hover:opacity-80'
+								>
+									{t.profileAddressAdd}
+								</button>
+							) : null}
+						</div>
 					</div>
 
 					<div className='flex flex-wrap items-center gap-3'>
@@ -203,7 +279,17 @@ export function ProfileAddressSection({
 					</div>
 					<div>
 						<p className='text-sm text-muted'>{t.profileAddress}</p>
-						<p className='mt-1 text-base text-foreground'>{savedAddress}</p>
+						{savedAddresses.length > 0 ? (
+							<ul className='mt-1 space-y-1'>
+								{savedAddresses.map((line, index) => (
+									<li key={`${index}-${line}`} className='text-base text-foreground'>
+										{line}
+									</li>
+								))}
+							</ul>
+						) : (
+							<p className='mt-1 text-base text-foreground'>—</p>
+						)}
 					</div>
 					<button
 						type='button'

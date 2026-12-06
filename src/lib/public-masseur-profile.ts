@@ -4,6 +4,7 @@ import {
   type NearestAvailability,
 } from "@/lib/masseur-catalog";
 import { parseMassageTypes, type MassageTypeValue } from "@/lib/massage-types";
+import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -26,8 +27,10 @@ export type PublicMasseurProfile = {
   cityNameUk: string | null;
   /** Null when the masseur has not set years of experience (#278). */
   yearsOfExperience: number | null;
-  /** Shown only when true (#279). */
+  /** True when the masseur accepts children (#279). */
   acceptsChildren: boolean;
+  /** Place types only. Street addresses are not on this type (#282). */
+  servicePlaces: ServicePlaceId[];
   galleryImages: { id: string; url: string; width: number; height: number }[];
 };
 
@@ -60,6 +63,7 @@ export async function getPublicMasseurProfile(
       cityNameUk: true,
       yearsOfExperience: true,
       acceptsChildren: true,
+      servicePlaces: true,
       galleryImages: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
         select: { id: true, url: true, width: true, height: true },
@@ -72,28 +76,8 @@ export async function getPublicMasseurProfile(
     ...user,
     slug: user.slug,
     massageTypes: parseMassageTypes(user.massageTypes),
+    servicePlaces: parseServicePlaces(user.servicePlaces),
   };
-}
-
-/**
- * Nearest free time for a visible public page (#281). Selects only the
- * fields the slot search needs. The minute cache stores the next instant,
- * never phone, address or email. `null` when the page itself is not shown.
- */
-export async function getPublicNearestAvailability(
-  slug: string,
-): Promise<NearestAvailability | null> {
-  const user = await prisma.user.findFirst({
-    where: {
-      AND: [
-        { portal: "masseur", slug, publicProfileEnabled: true },
-        listedMasseurWhere,
-      ],
-    },
-    select: { id: true, timezone: true, bookingLeadHours: true },
-  });
-  if (!user) return null;
-  return nearestAvailabilityForMasseur(user);
 }
 
 /** Slugs and last change of every visible page, for the sitemap. */
@@ -115,4 +99,25 @@ export async function listPublicMasseurPages(): Promise<
   return users.flatMap((user) =>
     user.slug ? [{ slug: user.slug, updatedAt: user.updatedAt }] : [],
   );
+}
+
+/**
+ * Nearest bookable time for a visible public card (#281).
+ * Selects id, time zone and lead time only, and returns the two labels.
+ * Phone, address and email are not read. The instant is cached for about a minute.
+ */
+export async function getPublicNearestAvailability(
+  slug: string,
+): Promise<NearestAvailability | null> {
+  const user = await prisma.user.findFirst({
+    where: {
+      AND: [
+        { portal: "masseur", slug, publicProfileEnabled: true },
+        listedMasseurWhere,
+      ],
+    },
+    select: { id: true, timezone: true, bookingLeadHours: true },
+  });
+  if (!user) return null;
+  return nearestAvailabilityForMasseur(user);
 }

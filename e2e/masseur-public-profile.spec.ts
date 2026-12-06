@@ -38,13 +38,13 @@ async function signInAfterRedirect(page: Page, phone: string, password: string) 
     if ((await loginTab.getAttribute("aria-selected")) === "true") break;
     await page.waitForTimeout(250);
   }
+  await expect(page.locator("form[data-hydrated='true']")).toBeVisible({
+    timeout: 30_000,
+  });
   const phoneInput = page.locator('input[type="tel"]').first();
   await phoneInput.fill("");
   await phoneInput.fill(phone);
   await page.locator('input[type="password"]').first().fill(password);
-  await expect(page.locator("form[data-hydrated='true']")).toBeVisible({
-    timeout: 30_000,
-  });
   await page.getByRole("button", { name: /Sign in|Увійти/i }).click();
 }
 
@@ -75,6 +75,9 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   ).toBeVisible();
   await expect(
     page.getByText(/Sign-in is required to book|Для запису потрібен вхід/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Private office|Приватний кабінет/),
   ).toBeVisible();
 
   // The page has no `noindex` (the cabinet pages keep theirs).
@@ -163,6 +166,10 @@ test("a guest sees the card, never the phone or address, and can go on to book",
     }),
   ).toBeVisible();
   await expect(page.getByText(availabilityText, { exact: true })).toBeVisible();
+  await expect(page.getByText("1 E2E Street")).toBeVisible();
+  await expect(
+    page.getByText(/Private office|Приватний кабінет/),
+  ).toBeVisible();
 });
 
 test("the card is a 404 when it must not be shown", async ({ page }) => {
@@ -186,10 +193,16 @@ test("the card is a 404 when it must not be shown", async ({ page }) => {
   // The sitemap lists it while it is shown and not after switching off.
   expect(await (await page.request.get("/sitemap.xml")).text()).toContain(path);
 
-  // Incomplete profile.
-  await setMasseur(fixture.masseurEmail, { address: "" });
+  // Incomplete profile: a private office with no street is not listed.
+  const masseur = await prisma.user.findUniqueOrThrow({
+    where: { email_portal: { email: fixture.masseurEmail, portal: "masseur" } },
+    select: { id: true },
+  });
+  await prisma.masseurAddress.deleteMany({ where: { userId: masseur.id } });
   await expectNotFound();
-  await setMasseur(fixture.masseurEmail, { address: "1 E2E Street" });
+  await prisma.masseurAddress.create({
+    data: { userId: masseur.id, text: "1 E2E Street", sortOrder: 0 },
+  });
 
   // Blocked by an administrator: gone at once.
   await setMasseur(fixture.masseurEmail, { blockedAt: new Date() });

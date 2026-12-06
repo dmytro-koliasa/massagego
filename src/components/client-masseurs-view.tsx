@@ -1,6 +1,9 @@
 'use client';
 
 import { initialsFromName } from '@/lib/initials';
+import { ServicePlaceLabels } from '@/components/service-place-labels';
+import type { ServicePlaceId } from '@/lib/service-places';
+import { yearsOfExperienceLabel } from '@/lib/years-of-experience';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,7 +22,6 @@ import { NotificationNavLink } from '@/components/notification-nav-link';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
-import { yearsOfExperienceLabel } from '@/lib/years-of-experience';
 
 export type MasseurCard = {
 	id: string;
@@ -29,13 +31,14 @@ export type MasseurCard = {
 	image: string | null;
 	descriptionEn: string | null;
 	descriptionUk: string | null;
-	yearsOfExperience: number | null;
-	acceptsChildren: boolean;
 	city: string | null;
 	createdAt: string;
 	nearestFreeAt: string | null;
 	hasFreeTime: boolean;
 	availabilityLabels: { en: string; uk: string };
+	yearsOfExperience: number | null;
+	acceptsChildren: boolean;
+	servicePlaces: ServicePlaceId[];
 };
 
 type ViewMode = 'grid' | 'table';
@@ -45,11 +48,12 @@ type LocalizedMasseur = {
 	slug: string | null;
 	name: string;
 	description: string;
-	experience: string | null;
-	acceptsChildrenLabel: string | null;
 	image: string | null;
 	hasFreeTime: boolean;
 	availabilityLabel: string;
+	experienceLabel: string | null;
+	acceptsChildrenLabel: string | null;
+	servicePlaces: ServicePlaceId[];
 };
 
 type CityOption = {
@@ -126,11 +130,12 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					slug: masseur.slug,
 					name,
 					description,
-					experience: yearsOfExperienceLabel(masseur.yearsOfExperience, locale),
-					acceptsChildrenLabel: masseur.acceptsChildren ? t.profileAcceptsChildren : null,
 					image: masseur.image,
 					hasFreeTime: masseur.hasFreeTime,
 					availabilityLabel: masseur.availabilityLabels[locale],
+					experienceLabel: yearsOfExperienceLabel(masseur.yearsOfExperience, locale),
+					acceptsChildrenLabel: masseur.acceptsChildren ? t.profileAcceptsChildren : null,
+					servicePlaces: masseur.servicePlaces,
 				};
 			}),
 		[masseurs, locale, t.masseurFallbackName, t.profileAcceptsChildren],
@@ -261,9 +266,9 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
 													{masseur.name}
 												</h3>
-												{masseur.experience ? (
-													<p className='mt-1 text-left text-sm font-medium text-foreground'>
-														{masseur.experience}
+												{masseur.experienceLabel ? (
+													<p className='mt-1 text-left text-sm text-muted'>
+														{masseur.experienceLabel}
 													</p>
 												) : null}
 												{masseur.acceptsChildrenLabel ? (
@@ -271,6 +276,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 														{masseur.acceptsChildrenLabel}
 													</p>
 												) : null}
+												<ServicePlaceLabels places={masseur.servicePlaces} />
 												<p
 													className={`mt-1 text-left text-sm font-medium ${
 														masseur.hasFreeTime
@@ -331,14 +337,17 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												>
 													{masseur.name}
 												</Link>
-												{masseur.experience ? (
-													<p className='text-sm font-medium text-foreground'>{masseur.experience}</p>
+												{masseur.experienceLabel ? (
+													<p className='mt-1 text-sm font-normal text-muted'>
+														{masseur.experienceLabel}
+													</p>
 												) : null}
 												{masseur.acceptsChildrenLabel ? (
 													<p className='mt-1 text-sm font-normal text-muted'>
 														{masseur.acceptsChildrenLabel}
 													</p>
 												) : null}
+												<ServicePlaceLabels places={masseur.servicePlaces} />
 											</td>
 											<td
 												className={`px-4 py-3 text-sm font-medium ${

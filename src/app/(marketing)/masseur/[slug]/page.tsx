@@ -31,10 +31,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * Same for every visitor: it reads no cookies or session itself, and the data
  * has no phone or address. The nearest free time is a minute-long server
  * cache of the next bookable instant (#281); the calendar stays hidden.
- * #272 can later cache the page itself. It lives in the marketing shell (no session
- * provider, no portal `noindex`). Static pages under `(portal)/masseur`
- * (login, dashboard, notifications) win over this dynamic segment, and their
- * names are reserved in `src/lib/reserved-slugs.ts`.
+ * #272 can later cache the page itself. It lives in the marketing shell
+ * (no session provider, no portal `noindex`). Static pages under
+ * `(portal)/masseur` (login, dashboard, notifications) win over this dynamic
+ * segment, and their names are reserved in `src/lib/reserved-slugs.ts`.
  */
 export default async function PublicMasseurPage({ params }: PageProps) {
   const { slug } = await params;

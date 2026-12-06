@@ -8,7 +8,9 @@
 
 **Keep public routes dynamic.** Revisit once the locale URL strategy (#210) and production host (#173) are decided.
 
-Public masseur cards `/masseur/<slug>` (#235) are dynamic too, but cache-ready: the page reads no cookies or session and has no per-visitor content. The nearest free time on that card (#281) is a process cache of about 60 seconds holding only the next bookable instant. The page itself stays dynamic. Phone, street addresses and email are still not selected. #272 can replace that cache with route revalidation. Static or cached rendering of the page, together with language URLs, is #272.
+Public masseur cards `/masseur/<slug>` (#235) are dynamic too, but cache-ready: the page reads no cookies or session and has no per-visitor content. Static or cached rendering of them, together with language URLs, is #272.
+
+The nearest free time on that card (#281) is a process cache of about 60 seconds holding only the next bookable instant. The page itself stays dynamic. Place-type labels are selected (#282). Phone, street addresses and email are still not selected. #272 can replace that cache with route revalidation.
 
 ## Current dynamic causes
 
