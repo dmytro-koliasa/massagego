@@ -107,6 +107,7 @@ async function main() {
 					.replace(/^-|-$/g, ""),
 				city: item.city,
 				servicePlaces: '["private_office"]',
+				professionLabels: '["masseur"]',
 				addresses: {
 					create: [{ text: item.address, sortOrder: 0 }],
 				},

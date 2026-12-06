@@ -159,6 +159,7 @@ npm run test:e2e
 - Years of experience (#278): masseur sets 5, reloads, public card shows the label (`e2e/masseur-years-of-experience.spec.ts`)
 - Accepts children (#279): masseur turns the checkbox on, reloads, public card shows the label (`e2e/masseur-accepts-children.spec.ts`)
 - Place types and addresses (#282): masseur checks a place, adds a second address, saves once, reloads; the public card shows the place labels and not the streets, at 390px in both themes (`e2e/masseur-service-places.spec.ts`). A home-visit-only masseur with no address stays listed (`tests/integration/public-masseur-profile.test.ts`)
+- Profession labels (#285): masseur checks a second profession, saves once, reloads; the public page shows both labels and the unverified note at 390px in both themes, and the signed-in client page shows both labels without that note (`e2e/masseur-profession-labels.spec.ts`)
   - suite `publicProfileA11y` → screen reader tree in both languages (`e2e/a11y-screen-reader-243.spec.ts`) and axe (`e2e/a11y-axe-208.spec.ts`)
   - unit: `tests/unit/reserved-slugs.test.ts`, `masseur-listing.test.ts`, `initials.test.ts`, `initials-preview.test.ts`, `masseur-metadata.test.ts`; integration: `tests/integration/public-masseur-profile.test.ts`, `public-profile-toggle.test.ts`, `reserved-slug-allocation.test.ts`
   - shared client login helper: `e2e/helpers/client-auth.ts`

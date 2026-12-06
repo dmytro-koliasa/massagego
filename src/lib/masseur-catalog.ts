@@ -59,6 +59,7 @@ export const listedMasseurWhere: Prisma.UserWhereInput = {
     },
     { AND: [{ cityPlaceId: { not: null } }, { cityPlaceId: { not: "" } }] },
     { servicePlaces: { not: "[]" } },
+    { professionLabels: { not: "[]" } },
     {
       OR: [
         { addresses: { some: {} } },

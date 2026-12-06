@@ -28,7 +28,9 @@ import {
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
+import { ProfessionLabels } from "@/components/profession-labels";
 import { ServicePlaceLabels } from "@/components/service-place-labels";
+import type { ProfessionLabelId } from "@/lib/profession-labels";
 import type { ServicePlaceId } from "@/lib/service-places";
 
 type MasseurProfile = {
@@ -41,6 +43,7 @@ type MasseurProfile = {
   city: string | null;
   addresses: string[];
   servicePlaces: ServicePlaceId[];
+  professionLabels: ProfessionLabelId[];
   /** Shown to signed-in clients on listed profiles (BR-004, #134); never on the public page (#235). */
   phone: string | null;
   massageTypes: MassageTypeValue[];
@@ -275,6 +278,7 @@ export function MasseurBookingView({
                   {name}
                 </h1>
               </div>
+              <ProfessionLabels labels={masseur.professionLabels} />
               <ServicePlaceLabels places={masseur.servicePlaces} />
               {city || addressLines.length > 0 ? (
                 <div className="flex items-start gap-2.5">

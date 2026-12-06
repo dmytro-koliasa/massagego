@@ -7,6 +7,7 @@ import {
 import { portalHomePath } from "@/lib/portals";
 import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
+import { parseProfessionLabels } from "@/lib/profession-labels";
 import { parseServicePlaces } from "@/lib/service-places";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -28,6 +29,7 @@ const masseurSelect = {
   city: true,
   cityPlaceId: true,
   servicePlaces: true,
+  professionLabels: true,
   addresses: {
     orderBy: { sortOrder: "asc" },
     select: { text: true },
@@ -94,6 +96,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     bookingLeadHours,
     addresses,
     servicePlaces,
+    professionLabels,
     ...profile
   } = masseur;
   const availability = await nearestAvailabilityForMasseur({
@@ -106,6 +109,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     nameUk: masseur.nameUk,
     cityPlaceId,
     servicePlaces: masseur.servicePlaces,
+    professionLabels: masseur.professionLabels,
     addresses: masseur.addresses,
     phone: masseur.phone,
     emailVerified,
@@ -130,6 +134,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
         ...profile,
         massageTypes: parseMassageTypes(profile.massageTypes),
         servicePlaces: parseServicePlaces(servicePlaces),
+        professionLabels: parseProfessionLabels(professionLabels),
         addresses: addresses.map((row) => row.text),
         galleryImages,
       }}

@@ -27,6 +27,7 @@ export async function getOwnPublicProfileState(
       nameUk: true,
       cityPlaceId: true,
       servicePlaces: true,
+      professionLabels: true,
       phone: true,
       emailVerified: true,
       blockedAt: true,

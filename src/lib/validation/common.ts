@@ -221,6 +221,11 @@ export function zodErrorCode(error: z.ZodError): string {
     if (path === "acceptsChildren") {
       return "invalid_accepts_children";
     }
+    if (path === "professionLabels" || path.startsWith("professionLabels.")) {
+      return issue.message === "invalid_profession_label"
+        ? "invalid_profession_label"
+        : "profession_label_required";
+    }
   }
   return "missing_fields";
 }

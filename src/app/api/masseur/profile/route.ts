@@ -12,6 +12,10 @@ import {
   serializeMassageTypes,
 } from "@/lib/massage-types";
 import {
+  parseProfessionLabels,
+  serializeProfessionLabels,
+} from "@/lib/profession-labels";
+import {
   cleanAddresses,
   parseServicePlaces,
   placesRequireAddress,
@@ -64,6 +68,7 @@ const profileSelect = {
   cityLat: true,
   cityLon: true,
   servicePlaces: true,
+  professionLabels: true,
   addresses: {
     orderBy: { sortOrder: "asc" },
     select: { text: true },
@@ -98,6 +103,7 @@ function toProfileResponse(
     cityLat: number | null;
     cityLon: number | null;
     servicePlaces: string;
+    professionLabels: string;
     addresses: { text: string }[];
     timezone: string;
     preferredLocale: string;
@@ -107,13 +113,14 @@ function toProfileResponse(
   locale: "en" | "uk" = "en",
 ) {
   const settings = resolveBookingSettings(user);
-  const { addresses, servicePlaces, ...rest } = user;
+  const { addresses, servicePlaces, professionLabels, ...rest } = user;
   return {
     ...rest,
     emailVerified: Boolean(user.emailVerified),
     cityLabel: cityDisplayName(user, locale),
     massageTypes: parseMassageTypes(user.massageTypes),
     servicePlaces: parseServicePlaces(servicePlaces),
+    professionLabels: parseProfessionLabels(professionLabels),
     addresses: addresses.map((row) => row.text),
     bookingLeadHours: settings.bookingLeadHours,
     cancelCutoffHours: settings.cancelCutoffHours,
@@ -165,6 +172,7 @@ export async function PATCH(request: Request) {
       massageTypes: massageTypesRaw,
       yearsOfExperience,
       acceptsChildren,
+      professionLabels,
     } = parsed.data;
 
     const massageTypes = normalizeMassageTypesInput(massageTypesRaw);
@@ -190,6 +198,16 @@ export async function PATCH(request: Request) {
     }
     if (acceptsChildren !== undefined) {
       data.acceptsChildren = acceptsChildren;
+    }
+    if (professionLabels !== undefined) {
+      const nextLabels = parseProfessionLabels(professionLabels);
+      if (nextLabels.length === 0) {
+        return NextResponse.json(
+          { error: "profession_label_required" },
+          { status: 400 },
+        );
+      }
+      data.professionLabels = serializeProfessionLabels(nextLabels);
     }
 
     const current = await prisma.user.findUnique({

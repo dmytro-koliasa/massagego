@@ -3,6 +3,8 @@
 import { initialsFromName } from '@/lib/initials';
 import { ServicePlaceLabels } from '@/components/service-place-labels';
 import type { ServicePlaceId } from '@/lib/service-places';
+import { ProfessionLabels } from '@/components/profession-labels';
+import type { ProfessionLabelId } from '@/lib/profession-labels';
 import { yearsOfExperienceLabel } from '@/lib/years-of-experience';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -39,6 +41,7 @@ export type MasseurCard = {
 	yearsOfExperience: number | null;
 	acceptsChildren: boolean;
 	servicePlaces: ServicePlaceId[];
+	professionLabels: ProfessionLabelId[];
 };
 
 type ViewMode = 'grid' | 'table';
@@ -54,6 +57,7 @@ type LocalizedMasseur = {
 	experienceLabel: string | null;
 	acceptsChildrenLabel: string | null;
 	servicePlaces: ServicePlaceId[];
+	professionLabels: ProfessionLabelId[];
 };
 
 type CityOption = {
@@ -136,6 +140,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					experienceLabel: yearsOfExperienceLabel(masseur.yearsOfExperience, locale),
 					acceptsChildrenLabel: masseur.acceptsChildren ? t.profileAcceptsChildren : null,
 					servicePlaces: masseur.servicePlaces,
+					professionLabels: masseur.professionLabels,
 				};
 			}),
 		[masseurs, locale, t.masseurFallbackName, t.profileAcceptsChildren],
@@ -276,6 +281,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 														{masseur.acceptsChildrenLabel}
 													</p>
 												) : null}
+												<ProfessionLabels labels={masseur.professionLabels} compact />
 												<ServicePlaceLabels places={masseur.servicePlaces} />
 												<p
 													className={`mt-1 text-left text-sm font-medium ${
@@ -347,6 +353,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 														{masseur.acceptsChildrenLabel}
 													</p>
 												) : null}
+												<ProfessionLabels labels={masseur.professionLabels} compact />
 												<ServicePlaceLabels places={masseur.servicePlaces} />
 											</td>
 											<td

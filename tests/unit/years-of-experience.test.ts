@@ -79,6 +79,7 @@ const publicProfile: PublicMasseurProfile = {
   yearsOfExperience: 5,
   acceptsChildren: false,
   servicePlaces: [],
+  professionLabels: [],
   galleryImages: [],
 };
 

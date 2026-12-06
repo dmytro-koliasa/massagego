@@ -34,6 +34,7 @@ import type { CanonicalCity } from '@/lib/city';
 import { deviceTimeZone } from '@/lib/timezone';
 import { portalRequestHeaders } from '@/lib/portals';
 import { masseurProfileSchema, zodErrorCode } from '@/lib/validation';
+import type { ProfessionLabelId } from '@/lib/profession-labels';
 import {
 	MAX_ADDRESSES,
 	placesRequireAddress,
@@ -70,6 +71,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		profile.yearsOfExperience == null ? '' : String(profile.yearsOfExperience),
 	);
 	const [acceptsChildren, setAcceptsChildren] = useState(profile.acceptsChildren);
+	const [professionLabels, setProfessionLabels] = useState<ProfessionLabelId[]>(
+		profile.professionLabels,
+	);
 	const [customMassageType, setCustomMassageType] = useState('');
 	const [savedCity, setSavedCity] = useState(initialCityLabel);
 	const [savedCityObj, setSavedCityObj] = useState<CanonicalCity | null>(initialCity);
@@ -146,6 +150,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		setSavedAddresses(user.addresses);
 		setAddresses(user.addresses.length > 0 ? user.addresses : ['']);
 		setServicePlaces(user.servicePlaces);
+		setProfessionLabels(user.professionLabels);
 		setPhone(user.phone ?? undefined);
 		setTimezone(user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE);
 	}
@@ -163,6 +168,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			massageTypes,
 			yearsOfExperience: yearsPayload(yearsOfExperience),
 			acceptsChildren,
+			professionLabels,
 			city: cityObj,
 			servicePlaces,
 			addresses: linesToSave(addressLines),
@@ -174,6 +180,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 	function saveErrorText(code: string | undefined, cityMissing: boolean) {
 		if (code === 'service_place_required') return t.profileServicePlaceRequired;
+		if (
+			code === 'profession_label_required' ||
+			code === 'invalid_profession_label'
+		) {
+			return t.profileProfessionRequired;
+		}
 		if (code === 'too_many_addresses') return t.profileTooManyAddresses;
 		if (code === 'address_required' || code === 'invalid_type' || cityMissing) {
 			return t.profileAddressRequired;
@@ -182,6 +194,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		if (code === 'phone_country_excluded') return t.authPhoneCountryExcluded;
 		if (code === 'invalid_phone') return t.authInvalidPhone;
 		return t.profileSaveError;
+	}
+
+	function toggleProfession(id: ProfessionLabelId) {
+		setProfessionLabels(current =>
+			current.includes(id) ? current.filter(item => item !== id) : [...current, id],
+		);
 	}
 
 	function toggleServicePlace(id: ServicePlaceId) {
@@ -268,6 +286,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				data.user.yearsOfExperience == null ? '' : String(data.user.yearsOfExperience),
 			);
 			setAcceptsChildren(data.user.acceptsChildren);
+			setProfessionLabels(data.user.professionLabels);
 			syncProfileCityFields(data.user);
 			setVisibilityReload(key => key + 1);
 			setEditingAddress(false);
@@ -508,6 +527,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onYearsOfExperienceChange={setYearsOfExperience}
 					acceptsChildren={acceptsChildren}
 					onAcceptsChildrenChange={setAcceptsChildren}
+					professionLabels={professionLabels}
+					onToggleProfession={toggleProfession}
 					massageTypes={massageTypes}
 					onToggleMassageType={toggleMassageType}
 					customMassageType={customMassageType}

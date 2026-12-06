@@ -11,6 +11,7 @@ import { mainContentProps } from "@/lib/main-content";
 import { getMassageTypeLabel } from "@/lib/massage-types";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
+import { ProfessionLabels } from "@/components/profession-labels";
 import { ServicePlaceLabels } from "@/components/service-place-labels";
 import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 import { NearestFreeTime } from "@/components/nearest-free-time";
@@ -180,6 +181,10 @@ export function PublicMasseurView({
               ) : null}
               {profile.acceptsChildren ? (
                 <p className="text-sm font-medium text-foreground">{t.profileAcceptsChildren}</p>
+              ) : null}
+              <ProfessionLabels labels={profile.professionLabels} emphasis />
+              {profile.professionLabels.length > 0 ? (
+                <p className="text-xs text-muted">{t.professionStatedBySpecialist}</p>
               ) : null}
               <ServicePlaceLabels places={profile.servicePlaces} emphasis />
 
