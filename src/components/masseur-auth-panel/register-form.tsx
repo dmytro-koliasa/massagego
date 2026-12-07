@@ -1,7 +1,9 @@
 import type { Country } from "react-phone-number-input/max";
+import Link from "next/link";
 import { CityAutocomplete } from "@/components/city-autocomplete";
 import { PasswordField, TextField } from "@/components/form-fields";
 import type { Dictionary } from "@/lib/i18n";
+import { isLocale, localizeMarketingPath } from "@/lib/i18n/routing";
 import type { CanonicalCity } from "@/lib/city";
 import type { createNativeValidationHandlers } from "@/lib/native-validation";
 import { EMAIL_MAX, NAME_MAX, PASSWORD_MAX, PASSWORD_MIN } from "@/lib/validation";
@@ -152,19 +154,25 @@ export function RegisterFormFooter({
       />
 
       <p className="text-center text-xs text-muted">
-        <a
-          href="/privacy"
+        <Link
+          href={localizeMarketingPath(
+            "/privacy",
+            isLocale(locale) ? locale : "uk",
+          )}
           className="text-accent underline underline-offset-2"
         >
           {t.telegramPrivacyLink}
-        </a>
+        </Link>
         {" · "}
-        <a
-          href="/terms"
+        <Link
+          href={localizeMarketingPath(
+            "/terms",
+            isLocale(locale) ? locale : "uk",
+          )}
           className="text-accent underline underline-offset-2"
         >
           {t.telegramTermsLink}
-        </a>
+        </Link>
       </p>
     </>
   );
