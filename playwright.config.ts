@@ -36,6 +36,11 @@ const baseURL = process.env.BASE_URL ?? `http://127.0.0.1:${port}`;
 /** Production server in CI (#208 AD-4); `next dev` stays the local default. */
 const useProdServer = process.env.E2E_SERVER === "start";
 
+// Shared by Playwright helpers and the Next webServer (ISR bust after DB edits).
+if (!process.env.E2E_REVALIDATE_SECRET) {
+  process.env.E2E_REVALIDATE_SECRET = "e2e-revalidate-local-only";
+}
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -76,6 +81,9 @@ export default defineConfig({
       ...(process.env.TEST_DATABASE_URL
         ? { DATABASE_URL: process.env.TEST_DATABASE_URL }
         : {}),
+      // Bust ISR after Prisma-only public-card toggles in E2E (#272).
+      E2E_REVALIDATE_SECRET:
+        process.env.E2E_REVALIDATE_SECRET ?? "e2e-revalidate-local-only",
     },
   },
 });

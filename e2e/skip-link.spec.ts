@@ -3,6 +3,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { dictionaries } from "../src/lib/i18n";
+import { localizeMarketingPath } from "../src/lib/i18n/routing";
 import { signInAsAdmin } from "./helpers/admin-auth";
 import { scanPageWcagAa } from "./helpers/axe";
 import { signInAsClient } from "./helpers/client-auth";
@@ -29,7 +30,7 @@ async function setPreferences(
 async function expectSkipLink(
   page: Page,
   route: string,
-  locale: "en" | "uk" = "en",
+  locale: "en" | "uk" = "uk",
 ) {
   await test.step(route, async () => {
     await page.goto(route, { waitUntil: "networkidle" });
@@ -57,7 +58,7 @@ async function expectSkipLink(
 
     // The start of the content is not covered by the sticky header (the home
     // hero deliberately runs underneath it).
-    if (route !== "/") {
+    if (route !== "/" && route !== "/en") {
       const header = await page.getByRole("banner").boundingBox();
       const heading = await page
         .getByRole("heading", { level: 1 })
@@ -83,12 +84,14 @@ for (const locale of ["en", "uk"] as const) {
         page,
       }) => {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto("/terms");
+        const termsPath = localizeMarketingPath("/terms", locale);
+        const privacyPath = localizeMarketingPath("/privacy", locale);
+        await page.goto(termsPath);
         await setPreferences(page, locale, theme);
-        await expectSkipLink(page, "/privacy", locale);
+        await expectSkipLink(page, privacyPath, locale);
 
         // The visible link meets contrast requirements.
-        await page.goto("/privacy", { waitUntil: "networkidle" });
+        await page.goto(privacyPath, { waitUntil: "networkidle" });
         await page.keyboard.press("Tab");
         const scan = await scanPageWcagAa(page, "skip link");
         expect(

@@ -4,17 +4,18 @@ import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { StatusScreen, statusPrimaryClass } from "@/components/status-screen";
 
-/** A masseur profile that does not exist (#226); keeps the portal shell. */
+/** Generic unmatched URL under /client (#226 / #272). */
 export default function ClientNotFound() {
   const { t } = useLanguage();
 
   return (
     <StatusScreen
-      title={t.masseurNotFoundTitle}
-      message={t.masseurNotFoundText}
+      eyebrow="MassageGo"
+      title={t.notFoundTitle}
+      message={t.notFoundText}
     >
-      <Link href="/client" className={statusPrimaryClass}>
-        {t.masseurNotFoundAction}
+      <Link href="/" className={statusPrimaryClass}>
+        {t.statusHomeLink}
       </Link>
     </StatusScreen>
   );

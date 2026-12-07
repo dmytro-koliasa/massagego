@@ -3,6 +3,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { dictionaries } from "../src/lib/i18n";
+import { localizeMarketingPath } from "../src/lib/i18n/routing";
 import { scanPageWcagAa } from "./helpers/axe";
 import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
@@ -62,14 +63,18 @@ for (const locale of ["en", "uk"] as const) {
       page,
     }) => {
       test.setTimeout(120_000);
-      await page.goto("/privacy");
+      await page.goto(localizeMarketingPath("/privacy", locale));
       await setPreferences(page, locale, theme);
 
-      await checkNotFoundPage(page, "/no-such-page", {
-        title: t.notFoundTitle,
-        action: t.statusHomeLink,
-        href: "/",
-      });
+      await checkNotFoundPage(
+        page,
+        localizeMarketingPath("/no-such-page", locale),
+        {
+          title: t.notFoundTitle,
+          action: t.statusHomeLink,
+          href: localizeMarketingPath("/", locale),
+        },
+      );
     });
 
     test(`unknown portal URLs show 404 pages (${locale}, ${theme})`, async ({

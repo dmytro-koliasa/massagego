@@ -18,8 +18,11 @@ describe("revalidatePublicMasseurPaths (#272)", () => {
     revalidatePublicMasseurPaths("olena");
     expect(revalidatePath.mock.calls.map((call) => call[0]).sort()).toEqual([
       "/en/masseur/olena",
+      "/en/masseur/olena/preview",
       "/masseur/olena",
+      "/masseur/olena/preview",
       "/uk/masseur/olena",
+      "/uk/masseur/olena/preview",
     ]);
   });
 

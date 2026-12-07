@@ -26,12 +26,18 @@ export function revalidatePublicMasseurPaths(slug: string | null | undefined) {
   const trimmed = slug?.trim();
   if (!trimmed) return;
 
+  const publicUk = publicMasseurPath(trimmed, "uk");
+  const publicEn = publicMasseurPath(trimmed, "en");
   const paths = new Set([
-    publicMasseurPath(trimmed, "uk"),
-    publicMasseurPath(trimmed, "en"),
+    publicUk,
+    publicEn,
+    `${publicUk}/preview`,
+    `${publicEn}/preview`,
     // Internal App Router paths after proxy rewrite.
     `/uk/masseur/${trimmed}`,
     `/en/masseur/${trimmed}`,
+    `/uk/masseur/${trimmed}/preview`,
+    `/en/masseur/${trimmed}/preview`,
   ]);
 
   for (const path of paths) {

@@ -112,6 +112,8 @@ jobs:
       # Isolated CI-only admin bootstrap for massage_test (not a production account).
       ADMIN_BOOTSTRAP_EMAIL: admin-ci@massage.test
       ADMIN_BOOTSTRAP_PASSWORD: CiAdminE2e-NotProd-2026!
+      # Enables /api/e2e/revalidate-public-masseur for ISR busts after DB toggles.
+      E2E_REVALIDATE_SECRET: ci-e2e-revalidate-not-for-production
 
     steps:
       - name: Checkout
