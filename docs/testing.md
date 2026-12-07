@@ -117,7 +117,8 @@ Local smoke still defaults to `next dev` unless you set `E2E_SERVER=start` after
 ## E2E (Playwright)
 
 - Config: `playwright.config.ts`
-- Starts `next dev` on port **3001** via `webServer` (or reuses an already running server when not in CI)
+- Starts the app on port **3001** via `webServer` (or reuses an already running server when not in CI): `next dev --webpack` locally; `next start` when `E2E_SERVER=start` (CI)
+- CI uses **2** Playwright workers; local uses Playwright’s CPU default
 - Uses `TEST_DATABASE_URL` as `DATABASE_URL` for the app process when set
 - Forces `EMAIL_PROVIDER=log` in the Playwright `webServer` so booking notifications do not hit Resend
 - Smoke / public specs:
