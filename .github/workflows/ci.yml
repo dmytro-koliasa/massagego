@@ -2,6 +2,9 @@ name: CI
 
 # Runs once per change, on the pull request. Not again after the merge into
 # master (#260); start it by hand from the Actions tab when needed.
+#
+# #296: independent checks run as parallel jobs; one production build is
+# uploaded and reused by E2E (no second `next build`).
 on:
   pull_request:
   workflow_dispatch:
@@ -18,9 +21,80 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CI: true
+  AUTH_SECRET: ci-test-secret-not-for-production
+  EMAIL_PROVIDER: log
+  # Required for `prisma generate` during `npm ci` postinstall (no live DB needed).
+  DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
+  TEST_DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
+
 jobs:
-  lint-and-test:
-    name: Lint and test
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Knip
+        run: npm run knip
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript
+        run: npm run typecheck
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm run test:unit
+
+  integration:
+    name: Integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -40,10 +114,7 @@ jobs:
           --health-retries 10
 
     env:
-      CI: true
-      AUTH_SECRET: ci-test-secret-not-for-production
       AUTH_URL: http://localhost:3000
-      EMAIL_PROVIDER: log
       DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
       TEST_DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
 
@@ -65,23 +136,66 @@ jobs:
       - name: Migrate test database
         run: npm run db:migrate:test
 
-      - name: Lint
-        run: npm run lint
+      - name: Integration tests
+        run: npm run test:integration
 
-      - name: Knip
-        run: npm run knip
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
-      - name: TypeScript
-        run: npm run typecheck
+    # next build collects page data (sitemap / public cards) and needs Postgres.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: massage
+          POSTGRES_PASSWORD: massage
+          POSTGRES_DB: massage_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U massage -d massage_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Migrate test database
+        run: npm run db:migrate:test
 
       - name: Production build
         run: npm run build
+        env:
+          AUTH_URL: http://localhost:3000
 
-      - name: Unit and integration tests
-        run: npm test
+      # Reused by E2E so Playwright does not rebuild (#296).
+      # `.next` is a hidden path — include-hidden-files is required.
+      - name: Upload Next.js build
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: .next
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 6
 
   e2e-smoke:
     name: E2E smoke
+    needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -101,12 +215,9 @@ jobs:
           --health-retries 10
 
     env:
-      CI: true
       E2E_SERVER: start
-      AUTH_SECRET: ci-test-secret-not-for-production
       AUTH_URL: http://127.0.0.1:3001
       BASE_URL: http://127.0.0.1:3001
-      EMAIL_PROVIDER: log
       DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
       TEST_DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
       # Isolated CI-only admin bootstrap for massage_test (not a production account).
@@ -131,10 +242,11 @@ jobs:
       - name: Migrate test database
         run: npm run db:migrate:test
 
-      # Production server for Playwright (#208 AD-4) — avoids next-dev compile
-      # storms and allows parallel workers.
-      - name: Production build
-        run: npm run build
+      - name: Download Next.js build
+        uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -147,3 +259,33 @@ jobs:
           else
             npm run test:e2e:smoke
           fi
+
+  # Single rollup check for PR status (#296). Fails if any required job failed
+  # or was cancelled/skipped after a dependency failure.
+  ci:
+    name: CI
+    if: always()
+    needs:
+      - quality
+      - typecheck
+      - unit
+      - integration
+      - e2e-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all jobs to succeed
+        run: |
+          results=(
+            "${{ needs.quality.result }}"
+            "${{ needs.typecheck.result }}"
+            "${{ needs.unit.result }}"
+            "${{ needs.integration.result }}"
+            "${{ needs.e2e-smoke.result }}"
+          )
+          for result in "${results[@]}"; do
+            if [ "$result" != "success" ]; then
+              echo "Required job result was: $result"
+              exit 1
+            fi
+          done
+          echo "All required jobs succeeded."
