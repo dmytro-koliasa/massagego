@@ -5,6 +5,14 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      e2e_suite:
+        description: "Playwright suite (smoke on PRs; full optional by hand)"
+        type: choice
+        options:
+          - smoke
+          - full
+        default: smoke
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -75,7 +83,7 @@ jobs:
   e2e-smoke:
     name: E2E smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     services:
       postgres:
@@ -94,6 +102,7 @@ jobs:
 
     env:
       CI: true
+      E2E_SERVER: start
       AUTH_SECRET: ci-test-secret-not-for-production
       AUTH_URL: http://127.0.0.1:3001
       BASE_URL: http://127.0.0.1:3001
@@ -120,8 +129,19 @@ jobs:
       - name: Migrate test database
         run: npm run db:migrate:test
 
+      # Production server for Playwright (#208 AD-4) — avoids next-dev compile
+      # storms and allows parallel workers.
+      - name: Production build
+        run: npm run build
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run full Playwright E2E suite
-        run: npx playwright test
+      - name: Run Playwright suite
+        run: |
+          suite="${{ github.event_name == 'workflow_dispatch' && inputs.e2e_suite || 'smoke' }}"
+          if [ "$suite" = "full" ]; then
+            npx playwright test
+          else
+            npm run test:e2e:smoke
+          fi

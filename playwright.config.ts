@@ -33,14 +33,17 @@ const port = Number(process.env.E2E_PORT ?? "3001");
 // localhost vs 127.0.0.1 breaks session cookies for local E2E (#216).
 const baseURL = process.env.BASE_URL ?? `http://127.0.0.1:${port}`;
 
+/** Production server in CI (#208 AD-4); `next dev` stays the local default. */
+const useProdServer = process.env.E2E_SERVER === "start";
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  // One `next dev` server compiles routes on demand; parallel workers on a CI
-  // runner trigger overlapping rebuilds (fallback allowed by #208 AD-3).
-  workers: process.env.CI ? 1 : undefined,
+  // With `next start` parallel workers are safe. Keep a modest CI count on
+  // free 2-vCPU runners; local Playwright picks a default from CPU count.
+  workers: process.env.CI ? 2 : undefined,
   reporter: "list",
   use: {
     baseURL,
@@ -56,10 +59,12 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npx next dev --webpack -p ${port}`,
+    command: useProdServer
+      ? `npx next start -p ${port}`
+      : `npx next dev --webpack -p ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: useProdServer ? 60_000 : 120_000,
     env: {
       ...process.env,
       // Force after spreading process.env so a developer .env AUTH_URL cannot

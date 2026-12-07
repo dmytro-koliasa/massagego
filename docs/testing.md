@@ -84,24 +84,26 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 | Runner | Free `ubuntu-latest` |
 | Database | Postgres 16 service container → `massage_test` |
 | Job `lint-and-test` | `npm ci` → `db:migrate:test` → `lint` → `knip` → `typecheck` → `build` (no migrate; #112) → `npm test` |
-| Job `e2e-smoke` | `npm ci` → `db:migrate:test` → `playwright install --with-deps chromium` → **full** `npx playwright test` (all of `e2e/`, including admin) |
-| Not in CI | Paid runners, Firefox/WebKit, Blob token |
+| Job `e2e-smoke` | `npm ci` → `db:migrate:test` → `npm run build` → `playwright install chromium` → **smoke** `npm run test:e2e:smoke` (`e2e/smoke-specs.txt`) against `next start` (`E2E_SERVER=start`, 2 workers) |
+| Not in CI by default | Full `e2e/` suite (run locally or via Actions `workflow_dispatch` with `e2e_suite=full`), paid runners, Firefox/WebKit, Blob token |
 
 Dummy `AUTH_SECRET` / `EMAIL_PROVIDER=log` are set in both jobs. `e2e-smoke` sets `AUTH_URL` / `BASE_URL` to `http://127.0.0.1:3001` (Playwright `webServer`). It does **not** set `BLOB_READ_WRITE_TOKEN` (gallery uses local disk uploads). Isolated CI-only `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` are set for `massage_test` admin upserts (not production accounts).
 
 ### CI E2E (`e2e-smoke`)
 
-Runs the full Playwright suite:
+Pull requests run the **smoke** list (home, legal, logins, booking happy path, public masseur card, security headers, skip-link, error pages). The app is a production `next build` + `next start` so workers can run in parallel (#208 AD-4).
 
 ```bash
-npx playwright test
+npm run test:e2e:smoke
 ```
 
-Local equivalent (DB up, `TEST_DATABASE_URL` and admin bootstrap env set):
+Full suite (local, or Actions → Run workflow → `e2e_suite=full`):
 
 ```bash
 npm run test:e2e
 ```
+
+Local smoke still defaults to `next dev` unless you set `E2E_SERVER=start` after a build.
 
 ## Accessibility (axe / #208)
 
