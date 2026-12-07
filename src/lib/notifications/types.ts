@@ -37,6 +37,8 @@ export type NotificationPayload = {
   timeZone: string;
   timeZoneLabel: string;
   massageType: string | null;
+  servicePlace?: string | null;
+  clientAddress?: string | null;
   otherPartyName: string;
   cancelReasonKey?: string | null;
   cancelReasonText?: string | null;

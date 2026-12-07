@@ -395,6 +395,8 @@ type BookingNotifySource = {
   id: string;
   slotStart: Date | null;
   massageType: string | null;
+  servicePlace: string;
+  clientAddress: string | null;
   clientName: string;
   cancelReason?: string | null;
   cancelReasonText?: string | null;
@@ -423,6 +425,8 @@ function bookingSelect() {
     id: true,
     slotStart: true,
     massageType: true,
+    servicePlace: true,
+    clientAddress: true,
     clientName: true,
     cancelReason: true,
     cancelReasonText: true,
@@ -472,6 +476,8 @@ function buildPayload(options: {
     timeZone,
     timeZoneLabel: formatTimeZoneOffsetLabel(timeZone, slot),
     massageType: options.booking.massageType,
+    servicePlace: options.booking.servicePlace,
+    clientAddress: options.booking.clientAddress,
     otherPartyName: options.otherPartyName,
     cancelReasonKey: options.booking.cancelReason ?? null,
     cancelReasonText: options.booking.cancelReasonText ?? null,

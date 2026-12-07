@@ -63,6 +63,7 @@ describeDb("booking cancel race (#82)", () => {
     const response = await clientPost(
       post("/api/bookings", {
         masseurId,
+        servicePlace: "private_office",
         slotStarts: [start.toISOString()],
       }),
     );

@@ -12,12 +12,17 @@ import {
 	nationalPhoneInsert,
 } from '@/lib/phone';
 import { getMassageTypeLabel, type MassageTypeValue } from '@/lib/massage-types';
-import { NAME_MAX } from '@/lib/validation';
+import { ADDRESS_MAX, NAME_MAX } from '@/lib/validation';
 import { SLOT_MS } from '@/lib/booking-constants';
 import { formatHourRange } from '@/lib/calendar-time';
 import { displayBookingClientName } from '@/lib/deleted-user';
 import { isWithinClientBookingWindow } from '@/lib/masseur-time';
 import type { Dictionary, Locale } from '@/lib/i18n';
+import { servicePlaceLabel } from '@/components/service-place-labels';
+import {
+	isServicePlaceId,
+	type ServicePlaceId,
+} from '@/lib/service-places';
 import { ClientTags } from './client-tags';
 import { isSlotExpired } from './helpers';
 import type { SlotActionState } from './types';
@@ -34,7 +39,12 @@ export type SlotActionDialogProps = {
 	setBookPhoneCountry: Dispatch<SetStateAction<Country>>;
 	bookMassageType: string;
 	setBookMassageType: Dispatch<SetStateAction<string>>;
+	bookServicePlace: string;
+	setBookServicePlace: Dispatch<SetStateAction<string>>;
+	bookClientAddress: string;
+	setBookClientAddress: Dispatch<SetStateAction<string>>;
 	massageTypes: MassageTypeValue[];
+	servicePlaces: ServicePlaceId[];
 	locale: Locale;
 	t: Dictionary;
 	timeZone: string;
@@ -60,7 +70,12 @@ export function SlotActionDialog({
 	setBookPhoneCountry,
 	bookMassageType,
 	setBookMassageType,
+	bookServicePlace,
+	setBookServicePlace,
+	bookClientAddress,
+	setBookClientAddress,
 	massageTypes,
+	servicePlaces,
 	locale,
 	t,
 	timeZone,
@@ -71,6 +86,10 @@ export function SlotActionDialog({
 	setSlotAction,
 	setReportBookingId,
 }: SlotActionDialogProps) {
+	const bookedPlace =
+		slotAction.servicePlace && isServicePlaceId(slotAction.servicePlace)
+			? slotAction.servicePlace
+			: null;
 	return (
 		<ModalDialog
 			open
@@ -140,6 +159,17 @@ export function SlotActionDialog({
 									<p>
 										{t.bookingMassageType}:{' '}
 										{getMassageTypeLabel(slotAction.massageType, locale)}
+									</p>
+								) : null}
+								{bookedPlace ? (
+									<p>
+										{t.bookingServicePlace}: {servicePlaceLabel(t, bookedPlace)}
+									</p>
+								) : null}
+								{bookedPlace === 'home_visit' &&
+								slotAction.clientAddress?.trim() ? (
+									<p>
+										{t.bookingClientAddress}: {slotAction.clientAddress.trim()}
 									</p>
 								) : null}
 								{slotAction.clientPhone?.trim() ? (
@@ -268,6 +298,44 @@ export function SlotActionDialog({
 									</option>
 								))}
 							</select>
+						</label>
+					) : null}
+
+					{servicePlaces.length > 0 ? (
+						<label className='block text-left'>
+							<span className='mb-1.5 block text-sm text-muted'>
+								{t.bookingServicePlace}
+							</span>
+							<select
+								required
+								value={bookServicePlace}
+								onChange={event => setBookServicePlace(event.target.value)}
+								className='h-11 w-full text-foreground'
+							>
+								<option value=''>{t.bookingServicePlacePlaceholder}</option>
+								{servicePlaces.map(id => (
+									<option key={id} value={id}>
+										{servicePlaceLabel(t, id)}
+									</option>
+								))}
+							</select>
+						</label>
+					) : null}
+
+					{bookServicePlace === 'home_visit' ? (
+						<label className='block text-left'>
+							<span className='mb-1.5 block text-sm text-muted'>
+								{t.bookingClientAddress}
+							</span>
+							<input
+								required
+								type='text'
+								value={bookClientAddress}
+								maxLength={ADDRESS_MAX}
+								onChange={event => setBookClientAddress(event.target.value)}
+								placeholder={t.bookingClientAddressPlaceholder}
+								className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							/>
 						</label>
 					) : null}
 

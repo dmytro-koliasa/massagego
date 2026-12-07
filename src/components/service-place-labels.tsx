@@ -4,7 +4,7 @@ import { useLanguage } from "@/components/language-provider";
 import type { Dictionary } from "@/lib/i18n";
 import type { ServicePlaceId } from "@/lib/service-places";
 
-function servicePlaceLabel(t: Dictionary, place: ServicePlaceId): string {
+export function servicePlaceLabel(t: Dictionary, place: ServicePlaceId): string {
   switch (place) {
     case "home_visit":
       return t.servicePlaceHomeVisit;

@@ -1,4 +1,5 @@
 import type { MassageTypeValue } from '@/lib/massage-types';
+import type { ServicePlaceId } from '@/lib/service-places';
 
 export type AvailabilityCalendarHandle = {
 	save: () => Promise<boolean>;
@@ -24,6 +25,8 @@ export type AvailabilitySlot = {
 	clientPhone?: string | null;
 	clientPhoneConfirmed?: boolean;
 	massageType?: string | null;
+	servicePlace?: string | null;
+	clientAddress?: string | null;
 	bookingId?: string | null;
 	clientUserId?: string | null;
 	lastCancellation?: LastCancellation | null;
@@ -36,6 +39,8 @@ export type SlotActionState = {
 	clientPhone?: string | null;
 	clientPhoneConfirmed?: boolean;
 	massageType?: string | null;
+	servicePlace?: string | null;
+	clientAddress?: string | null;
 	bookingId?: string | null;
 	clientUserId?: string | null;
 	lastCancellation?: LastCancellation | null;
@@ -43,4 +48,5 @@ export type SlotActionState = {
 
 export type AvailabilityCalendarProps = {
 	massageTypes?: MassageTypeValue[];
+	servicePlaces?: ServicePlaceId[];
 };

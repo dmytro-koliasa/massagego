@@ -29,12 +29,19 @@ import {
 } from "@/lib/client-booking-rules";
 import { resolveTimeZone, timeZoneLabel } from "@/lib/masseur-time";
 import { getMassageTypeLabel } from "@/lib/massage-types";
+import { servicePlaceLabel } from "@/components/service-place-labels";
+import {
+  isServicePlaceId,
+  type ServicePlaceId,
+} from "@/lib/service-places";
 
 type ClientSession = {
   id: string;
   start: string;
   end: string;
   massageType: string | null;
+  servicePlace?: string | null;
+  clientAddress?: string | null;
   masseur: {
     id: string;
     name: string | null;
@@ -59,6 +66,8 @@ type SessionActionTarget = {
   startIso: string;
   masseurTimeZone: string;
   massageType: string | null;
+  servicePlace: ServicePlaceId | null;
+  clientAddress: string | null;
   masseurPhone: string | null;
   cancelCutoffHours: number;
 };
@@ -138,6 +147,13 @@ export function ClientSessionsCalendar() {
         const massageTypeLabel = session.massageType
           ? getMassageTypeLabel(session.massageType, locale)
           : null;
+        const place =
+          session.servicePlace && isServicePlaceId(session.servicePlace)
+            ? session.servicePlace
+            : null;
+        const placeLabel = place ? servicePlaceLabel(t, place) : null;
+        const address =
+          place === "home_visit" ? session.clientAddress?.trim() || null : null;
         const baseHint = fillTimeHint(
           t.bookingBookedSlotHint,
           hours.start,
@@ -150,6 +166,8 @@ export function ClientSessionsCalendar() {
           massageTypeLabel
             ? `${t.bookingMassageType}: ${massageTypeLabel}`
             : null,
+          placeLabel ? `${t.bookingServicePlace}: ${placeLabel}` : null,
+          address ? `${t.bookingClientAddress}: ${address}` : null,
           ...restHint,
         ]
           .filter(Boolean)
@@ -170,6 +188,8 @@ export function ClientSessionsCalendar() {
             masseurName,
             masseurTimeZone: zone,
             massageType: session.massageType,
+            servicePlace: place,
+            clientAddress: address,
             masseurPhone: session.masseur.phone?.trim() || null,
             cancelCutoffHours:
               session.masseur.cancelCutoffHours ?? DEFAULT_CANCEL_CUTOFF_HOURS,
@@ -180,9 +200,12 @@ export function ClientSessionsCalendar() {
     [
       sessions,
       locale,
+      t,
       t.masseurFallbackName,
       t.bookingBookedSlotHint,
       t.bookingMassageType,
+      t.bookingServicePlace,
+      t.bookingClientAddress,
     ],
   );
 
@@ -453,6 +476,15 @@ export function ClientSessionsCalendar() {
                 typeof props.massageType === "string"
                   ? props.massageType
                   : null,
+              servicePlace:
+                typeof props.servicePlace === "string" &&
+                isServicePlaceId(props.servicePlace)
+                  ? props.servicePlace
+                  : null,
+              clientAddress:
+                typeof props.clientAddress === "string"
+                  ? props.clientAddress
+                  : null,
               masseurPhone:
                 typeof props.masseurPhone === "string"
                   ? props.masseurPhone
@@ -491,6 +523,28 @@ export function ClientSessionsCalendar() {
         >
           {t.sessionActionsTitle}
         </h2>
+        {sessionAction?.servicePlace || sessionAction?.massageType ? (
+          <div className="mt-3 space-y-0.5 text-sm text-muted">
+            {sessionAction.massageType ? (
+              <p>
+                {t.bookingMassageType}:{" "}
+                {getMassageTypeLabel(sessionAction.massageType, locale)}
+              </p>
+            ) : null}
+            {sessionAction.servicePlace ? (
+              <p>
+                {t.bookingServicePlace}:{" "}
+                {servicePlaceLabel(t, sessionAction.servicePlace)}
+              </p>
+            ) : null}
+            {sessionAction.servicePlace === "home_visit" &&
+            sessionAction.clientAddress ? (
+              <p>
+                {t.bookingClientAddress}: {sessionAction.clientAddress}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <div className="mt-5 flex flex-col gap-2">
           <button
             type="button"

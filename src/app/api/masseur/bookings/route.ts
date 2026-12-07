@@ -7,6 +7,7 @@ import {
   isBookingConflictError,
   lockMasseurBookings,
 } from "@/lib/booking-conflict";
+import { resolveBookingPlaceFields } from "@/lib/booking-place";
 import { SLOT_MS } from "@/lib/booking-constants";
 import {
   enforceIpAccountRateLimit,
@@ -53,8 +54,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const { clientName, clientPhone, note, massageType: massageTypeRaw } =
-      parsed.data;
+    const {
+      clientName,
+      clientPhone,
+      note,
+      massageType: massageTypeRaw,
+      servicePlace: servicePlaceRaw,
+      clientAddress: clientAddressRaw,
+    } = parsed.data;
     // Prefer the client-provided instant as-is (already aligned hour ISO from calendar).
     const slotStartRaw = new Date(parsed.data.slotStart);
     if (Number.isNaN(slotStartRaw.getTime())) {
@@ -67,10 +74,24 @@ export async function POST(request: Request) {
         deletedAt: null,
         blockedAt: null,
       },
-      select: { id: true, massageTypes: true, timezone: true },
+      select: {
+        id: true,
+        massageTypes: true,
+        timezone: true,
+        servicePlaces: true,
+      },
     });
     if (!masseur) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+
+    const place = resolveBookingPlaceFields({
+      servicePlace: servicePlaceRaw,
+      clientAddress: clientAddressRaw,
+      masseurPlacesRaw: masseur.servicePlaces,
+    });
+    if (!place.ok) {
+      return NextResponse.json({ error: place.error }, { status: 400 });
     }
 
     const timeZone = resolveTimeZone(masseur.timezone);
@@ -153,6 +174,8 @@ export async function POST(request: Request) {
           clientUserId: null,
           clientName,
           clientPhone,
+          servicePlace: place.servicePlace,
+          clientAddress: place.clientAddress,
           slotStart,
           massageType,
           note: note || null,

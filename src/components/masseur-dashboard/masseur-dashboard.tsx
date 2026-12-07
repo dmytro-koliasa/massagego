@@ -605,6 +605,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<MasseurAvailabilityCalendar
 					ref={availabilityRef}
 					massageTypes={massageTypes}
+					servicePlaces={servicePlaces}
 				/>
 				<Suspense fallback={null}>
 					<MasseurSlotDeepLink calendarRef={availabilityRef} />

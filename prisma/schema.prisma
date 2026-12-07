@@ -212,6 +212,10 @@ model Booking {
   clientUserId     String?
   clientName       String
   clientPhone      String
+  /// Where the session happens (#283); one of ServicePlaceId.
+  servicePlace     String              @default("private_office")
+  /// Client street for home_visit only (#283); null otherwise.
+  clientAddress    String?
   slotStart        DateTime?
   massageType      String?
   note             String?
