@@ -120,6 +120,7 @@ export function RegisterForm({
 
 type RegisterFormFooterProps = {
   t: Dictionary;
+  locale: string;
   passwordConfirm: string;
   setPasswordConfirm: (value: string) => void;
   showPasswordConfirm: boolean;
@@ -129,6 +130,7 @@ type RegisterFormFooterProps = {
 
 export function RegisterFormFooter({
   t,
+  locale,
   passwordConfirm,
   setPasswordConfirm,
   showPasswordConfirm,

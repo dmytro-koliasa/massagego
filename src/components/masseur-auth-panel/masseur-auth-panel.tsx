@@ -524,6 +524,7 @@ export function MasseurAuthPanel({
           ) : (
             <RegisterFormFooter
               t={t}
+              locale={locale}
               passwordConfirm={passwordConfirm}
               setPasswordConfirm={setPasswordConfirm}
               showPasswordConfirm={showPasswordConfirm}
