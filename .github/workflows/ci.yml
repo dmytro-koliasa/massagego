@@ -182,13 +182,14 @@ jobs:
           AUTH_URL: http://localhost:3000
 
       # Reused by E2E so Playwright does not rebuild (#296).
+      # `.next` is a hidden path — include-hidden-files is required.
       - name: Upload Next.js build
         uses: actions/upload-artifact@v4
         with:
           name: next-build
-          path: |
-            .next
-            !.next/cache
+          path: .next
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
           compression-level: 6
 
