@@ -90,6 +90,8 @@ model User {
   complaintsResolved Complaint[] @relation("ComplaintResolver")
   reviewsReceived    MasseurReview[] @relation("MasseurReviewsReceived")
   reviewsWritten     MasseurReview[] @relation("MasseurReviewsWritten")
+  reviewLikes        MasseurReviewLike[]
+  replyLikes         MasseurReviewReplyLike[]
   clientFeedbackGiven ClientFeedback[] @relation("MasseurClientFeedback")
   clientFeedbackAbout ClientFeedback[] @relation("ClientFeedbackAbout")
   createdAt      DateTime  @default(now())
@@ -398,6 +400,7 @@ model MasseurReview {
   author     User               @relation("MasseurReviewsWritten", fields: [authorId], references: [id], onDelete: Restrict)
   reply      MasseurReviewReply?
   complaints Complaint[]
+  likes      MasseurReviewLike[]
 
   @@index([masseurId, listedAt])
   @@index([authorId, masseurId])
@@ -414,6 +417,35 @@ model MasseurReviewReply {
   editedAt   DateTime?
 
   review MasseurReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  likes  MasseurReviewReplyLike[]
+}
+
+/// One like per user on a review (#293).
+model MasseurReviewLike {
+  id        String   @id @default(cuid())
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  review MasseurReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, userId])
+  @@index([userId])
+}
+
+/// One like per user on a review reply (#293).
+model MasseurReviewReplyLike {
+  id        String   @id @default(cuid())
+  replyId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  reply MasseurReviewReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  user  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([replyId, userId])
+  @@index([userId])
 }
 
 /// Private ready-made tags a masseur keeps about a client (#284). Not a review.

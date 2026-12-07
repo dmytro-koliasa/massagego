@@ -57,6 +57,8 @@ const scriptReview: ReviewListDto = {
       createdAt: "2026-12-06T10:00:00.000Z",
       editedAt: null,
       mine: false,
+      likeCount: 0,
+      likedByMe: false,
       reply: null,
     },
   ],
@@ -129,10 +131,14 @@ describe("review rules (#284)", () => {
         {
           ...scriptReview.items[0],
           reply: {
+            id: "reply-1",
             authorName: "Olena",
             body: "Thank you",
             createdAt: "2026-12-06T11:00:00.000Z",
             editedAt: null,
+            mine: false,
+            likeCount: 0,
+            likedByMe: false,
           },
         },
       ],
@@ -151,10 +157,17 @@ describe("review rules (#284)", () => {
       );
     expect(wrap("public", bare)).not.toContain(">Reply<");
     expect(wrap("public", bare)).not.toContain(">Report<");
+    expect(wrap("public", bare)).toContain('aria-label="Like. 0 likes"');
     expect(wrap("masseur", bare)).toContain(">Reply<");
     expect(wrap("masseur", bare)).toContain(">Report<");
     expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).not.toContain(
       ">Report<",
+    );
+    expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).not.toContain(
+      'aria-label="Like',
+    );
+    expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).toContain(
+      ">0<",
     );
     const withReply = wrap("masseur", answered);
     expect(withReply).not.toContain(">Reply<");

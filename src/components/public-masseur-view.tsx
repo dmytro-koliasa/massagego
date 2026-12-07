@@ -254,7 +254,12 @@ export function PublicMasseurView({
           <MasseurGallery initialImages={profile.galleryImages} />
         ) : null}
 
-        <ReviewSection mode="public" masseurId="" initial={reviews} />
+        <ReviewSection
+          mode="public"
+          masseurId=""
+          slug={profile.slug}
+          initial={reviews}
+        />
 
         <section
           aria-labelledby="public-masseur-book"
