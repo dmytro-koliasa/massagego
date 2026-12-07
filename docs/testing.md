@@ -83,7 +83,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 | Triggers | `pull_request` (all branches), and by hand (`workflow_dispatch`, Actions tab). Not on `push` to `master`: the pull request run already checks the merge (#260) |
 | Runner | Free `ubuntu-latest` |
 | Database | Postgres 16 service container → `massage_test` (only on jobs that need it) |
-| Parallel jobs (#296) | `Quality` (lint + knip), `Typecheck`, `Unit tests`, `Integration tests` (migrate + Vitest integration), `Production build` (uploads `.next` artifact), `E2E smoke` (downloads that artifact — no second build) |
+| Parallel jobs (#296) | `Quality` (lint + knip), `Typecheck`, `Unit tests`, `Integration tests` (migrate + Vitest integration), `Production build` (Postgres + migrate — page data collection — then uploads `.next`), `E2E smoke` (downloads that artifact — no second build) |
 | Rollup | Job `CI` succeeds only when every required job above succeeded |
 | Not in CI by default | Full `e2e/` suite (run locally or via Actions `workflow_dispatch` with `e2e_suite=full`), paid runners, Firefox/WebKit, Blob token, Vitest unit shards (not worth it while the suite is small) |
 
