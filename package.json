@@ -13,6 +13,7 @@
     "test:unit": "node scripts/vitest.mjs run --config vitest.config.ts",
     "test:integration": "node scripts/vitest.mjs run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
+    "test:e2e:smoke": "node scripts/run-e2e-smoke.mjs",
     "test:e2e:install": "playwright install chromium",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",

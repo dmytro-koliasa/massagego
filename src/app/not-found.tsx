@@ -1,24 +1,44 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import {
+  documentFontClassName,
+  themeInitScript,
+} from "@/components/app-document-shell";
 import { StatusScreen, statusPrimaryClass } from "@/components/status-screen";
 import { dictionaries } from "@/lib/i18n";
-import { readLocaleCookie } from "@/lib/seo/public-metadata";
+import { DEFAULT_LOCALE } from "@/lib/i18n/routing";
+import "./globals.css";
 
-/** Unknown URLs (#226). */
-export default async function NotFound() {
-  const cookieStore = await cookies();
-  const locale = readLocaleCookie(cookieStore.get("serein-locale")?.value);
-  const t = dictionaries[locale];
+/**
+ * Global unmatched URLs with multiple root layouts (#226 / #272).
+ * Must define its own html/body. Defaults to Ukrainian copy.
+ */
+export default function NotFound() {
+  const t = dictionaries[DEFAULT_LOCALE];
 
   return (
-    <StatusScreen
-      eyebrow="MassageGo"
-      title={t.notFoundTitle}
-      message={t.notFoundText}
+    <html
+      lang="uk"
+      suppressHydrationWarning
+      className={documentFontClassName()}
+      style={{ colorScheme: "light" }}
     >
-      <Link href="/" className={statusPrimaryClass}>
-        {t.statusHomeLink}
-      </Link>
-    </StatusScreen>
+      <head>
+        <script
+          id="serein-theme-init"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+      </head>
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
+        <StatusScreen
+          eyebrow="MassageGo"
+          title={t.notFoundTitle}
+          message={t.notFoundText}
+        >
+          <Link href="/" className={statusPrimaryClass}>
+            {t.statusHomeLink}
+          </Link>
+        </StatusScreen>
+      </body>
+    </html>
   );
 }

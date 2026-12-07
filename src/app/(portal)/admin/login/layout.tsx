@@ -9,6 +9,6 @@ export const metadata: Metadata = {
 
 export default function AdminLoginLayout({
 	children,
-}: LayoutProps<"/admin/login">) {
+}: { children: React.ReactNode }) {
 	return children;
 }

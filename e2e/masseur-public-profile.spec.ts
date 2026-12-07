@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { createE2EPrismaClient } from "./helpers/prisma";
+import { revalidatePublicMasseurCard } from "./helpers/revalidate-public-masseur";
 
 /**
  * #235 — the public card /masseur/<slug>: who can open it, what it shows, and
@@ -50,11 +51,13 @@ async function signInAfterRedirect(page: Page, phone: string, password: string) 
 
 test("a guest sees the card, never the phone or address, and can go on to book", async ({
   page,
+  request,
 }) => {
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("publicProfile");
   await setMasseur(fixture.masseurEmail, { publicProfileEnabled: true });
   const path = `/masseur/${fixture.masseurSlug}`;
+  await revalidatePublicMasseurCard(request, fixture.masseurSlug);
 
   await page.goto(path, { waitUntil: "domcontentloaded" });
   await expect(
@@ -172,12 +175,13 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   ).toBeVisible();
 });
 
-test("the card is a 404 when it must not be shown", async ({ page }) => {
+test("the card is a 404 when it must not be shown", async ({ page, request }) => {
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("publicProfile");
   const path = `/masseur/${fixture.masseurSlug}`;
 
   async function expectNotFound() {
+    await revalidatePublicMasseurCard(request, fixture.masseurSlug);
     const response = await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(404);
     // The preview image of a page that is not shown is not shown either.
@@ -188,6 +192,7 @@ test("the card is a 404 when it must not be shown", async ({ page }) => {
   await expectNotFound();
 
   await setMasseur(fixture.masseurEmail, { publicProfileEnabled: true });
+  await revalidatePublicMasseurCard(request, fixture.masseurSlug);
   const shown = await page.goto(path, { waitUntil: "domcontentloaded" });
   expect(shown?.status()).toBe(200);
   // The sitemap lists it while it is shown and not after switching off.

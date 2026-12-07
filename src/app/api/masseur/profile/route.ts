@@ -293,6 +293,11 @@ export async function PATCH(request: Request) {
       });
     });
 
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(user.slug);
+
     return NextResponse.json({
       user: toProfileResponse(user, locale),
     });
@@ -340,6 +345,11 @@ export async function POST(request: Request) {
 
     await deleteUpload(current?.image);
 
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(user.slug);
+
     const locale = current?.preferredLocale === "uk" ? "uk" : "en";
     return NextResponse.json({ user: toProfileResponse(user, locale) });
   } catch (error) {
@@ -371,6 +381,11 @@ export async function DELETE(request: Request) {
     });
 
     await deleteUpload(current?.image);
+
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(user.slug);
 
     const locale = current?.preferredLocale === "uk" ? "uk" : "en";
     return NextResponse.json({ user: toProfileResponse(user, locale) });

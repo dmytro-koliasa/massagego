@@ -3,6 +3,12 @@ import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { createPortalCookies } from "@/auth/portal-config";
 import {
+  DEFAULT_LOCALE,
+  internalLocalePath,
+  isNonMarketingPath,
+  isPrefixedLocale,
+} from "@/lib/i18n/routing";
+import {
   isPortalLoginPath,
   portalHomePath,
   type Portal,
@@ -17,6 +23,11 @@ async function readPortalToken(req: NextRequest, portal: Portal) {
   });
 }
 
+/**
+ * Edge/Node proxy (#272 + portal auth gates).
+ * Marketing: rewrite unprefixed URLs to `/uk/...`, 301 `/uk/...` away, pass `/en/...`.
+ * Portals: require the matching session cookie.
+ */
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
@@ -70,19 +81,36 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  return NextResponse.next();
+  if (isNonMarketingPath(path)) {
+    return NextResponse.next();
+  }
+
+  // Legacy / mistaken `/uk` prefix → canonical unprefixed URL.
+  if (path === "/uk" || path.startsWith("/uk/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = path === "/uk" ? "/" : path.slice("/uk".length) || "/";
+    return NextResponse.redirect(url, 301);
+  }
+
+  if (path === "/en" || path.startsWith("/en/")) {
+    const maybe = path.slice(1).split("/")[0] ?? "";
+    if (isPrefixedLocale(maybe)) {
+      return NextResponse.next();
+    }
+  }
+
+  if (
+    path === `/${DEFAULT_LOCALE}` ||
+    path.startsWith(`/${DEFAULT_LOCALE}/`)
+  ) {
+    return NextResponse.next();
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = internalLocalePath(path, DEFAULT_LOCALE);
+  return NextResponse.rewrite(url);
 }
 
 export const config = {
-  matcher: [
-    "/masseur/login",
-    "/masseur/login/:path*",
-    "/masseur/dashboard/:path*",
-    "/masseur/notifications",
-    "/masseur/notifications/:path*",
-    "/client",
-    "/client/:path*",
-    "/admin",
-    "/admin/:path*",
-  ],
+  matcher: ["/((?!_next/static|_next/image|.*\\..*$).*)"],
 };

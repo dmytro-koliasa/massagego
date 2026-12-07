@@ -9,6 +9,6 @@ export const metadata: Metadata = {
 
 export default function MasseurLoginLayout({
 	children,
-}: LayoutProps<"/masseur/login">) {
+}: { children: React.ReactNode }) {
 	return children;
 }

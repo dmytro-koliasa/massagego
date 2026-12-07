@@ -54,9 +54,21 @@ describe("publicMasseurMetadata (#235)", () => {
     expect(meta.alternates?.canonical).toBe(
       "https://massage.example/masseur/olena-kovalenko",
     );
+    expect(meta.alternates?.languages).toEqual({
+      uk: "https://massage.example/masseur/olena-kovalenko",
+      en: "https://massage.example/en/masseur/olena-kovalenko",
+      "x-default": "https://massage.example/masseur/olena-kovalenko",
+    });
     expect(meta.openGraph).toMatchObject({
       url: "https://massage.example/masseur/olena-kovalenko",
     });
+  });
+
+  it("uses the /en canonical for the English locale (#272)", () => {
+    const meta = publicMasseurMetadata(profile, "en", withOrigin);
+    expect(meta.alternates?.canonical).toBe(
+      "https://massage.example/en/masseur/olena-kovalenko",
+    );
   });
 
   it("uses the generated preview when there is no photo", () => {

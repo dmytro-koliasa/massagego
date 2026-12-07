@@ -6,7 +6,14 @@ import { RESERVED_SLUGS, isReservedSlug } from "@/lib/reserved-slugs";
 /** The cabinet pages and the public card share the /masseur URL space. */
 const MASSEUR_FOLDERS = [
   path.join(process.cwd(), "src", "app", "(portal)", "masseur"),
-  path.join(process.cwd(), "src", "app", "(marketing)", "masseur"),
+  path.join(
+    process.cwd(),
+    "src",
+    "app",
+    "(marketing)",
+    "[locale]",
+    "masseur",
+  ),
 ];
 
 describe("reserved slugs (#235)", () => {

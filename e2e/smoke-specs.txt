@@ -1,0 +1,14 @@
+# PR CI smoke set (#272 E2E speed). One relative path per line.
+# Full suite: npm run test:e2e (local) or workflow_dispatch e2e_suite=full.
+e2e/home.spec.ts
+e2e/legal.spec.ts
+e2e/client-login.spec.ts
+e2e/client-login-success.spec.ts
+e2e/masseur-login.spec.ts
+e2e/masseur-login-success.spec.ts
+e2e/admin-login.spec.ts
+e2e/booking-happy-path.spec.ts
+e2e/masseur-public-profile.spec.ts
+e2e/security-headers.spec.ts
+e2e/skip-link.spec.ts
+e2e/error-pages.spec.ts

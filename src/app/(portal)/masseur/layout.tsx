@@ -7,6 +7,6 @@ export const metadata: Metadata = {
 	robots: portalRobots,
 };
 
-export default function MasseurLayout({ children }: LayoutProps<"/masseur">) {
+export default function MasseurLayout({ children }: { children: React.ReactNode }) {
 	return children;
 }

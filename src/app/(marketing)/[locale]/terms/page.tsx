@@ -1,16 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { cookies } from 'next/headers';
-import {
-  publicPageMetadata,
-  readLocaleCookie,
-} from '@/lib/seo/public-metadata';
+import { notFound } from 'next/navigation';
+import { isLocale, localizeMarketingPath } from '@/lib/i18n/routing';
+import { publicPageMetadata } from '@/lib/seo/public-metadata';
 import { mainContentProps } from '@/lib/main-content';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const cookieStore = await cookies();
-  const locale = readLocaleCookie(cookieStore.get('serein-locale')?.value);
-  return publicPageMetadata('/terms', locale);
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) return {};
+  return publicPageMetadata('/terms', raw);
 }
 
 const copy = {
@@ -114,9 +118,10 @@ const copy = {
   },
 } as const;
 
-export default async function TermsPage() {
-  const cookieStore = await cookies();
-  const locale = readLocaleCookie(cookieStore.get('serein-locale')?.value);
+export default async function TermsPage({ params }: PageProps) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw;
   const c = copy[locale];
 
   return (
@@ -135,7 +140,10 @@ export default async function TermsPage() {
         ))}
       </div>
       <p className="mt-10">
-        <Link href="/" className="text-sm text-accent underline-offset-2 hover:underline">
+        <Link
+          href={localizeMarketingPath('/', locale)}
+          className="text-sm text-accent underline-offset-2 hover:underline"
+        >
           {c.back}
         </Link>
       </p>
