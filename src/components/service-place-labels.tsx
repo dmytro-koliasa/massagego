@@ -89,7 +89,7 @@ export function ServicePlaceLabels({
     ? "text-sm font-medium text-foreground"
     : "text-sm text-muted";
   return (
-    <ul>
+    <ul data-testid="service-place-labels">
       {places.map((place) => (
         <li key={place} className={`mt-1 flex items-center gap-1.5 text-left ${text}`}>
           <ServicePlaceIcon place={place} />

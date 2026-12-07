@@ -80,7 +80,9 @@ test("a guest sees the card, never the phone or address, and can go on to book",
     page.getByText(/Sign-in is required to book|Для запису потрібен вхід/),
   ).toBeVisible();
   await expect(
-    page.getByText(/Private office|Приватний кабінет/),
+    page
+      .getByTestId("service-place-labels")
+      .getByText(/Private office|Приватний кабінет/),
   ).toBeVisible();
 
   // The page has no `noindex` (the cabinet pages keep theirs).
@@ -170,8 +172,15 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   ).toBeVisible();
   await expect(page.getByText(availabilityText, { exact: true })).toBeVisible();
   await expect(page.getByText("1 E2E Street")).toBeVisible();
+  // Scope to the profile labels — the booking form also lists the same place
+  // in a <select>, which makes a bare getByText() a strict-mode collision (#283).
   await expect(
-    page.getByText(/Private office|Приватний кабінет/),
+    page
+      .getByTestId("service-place-labels")
+      .getByText(/Private office|Приватний кабінет/),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel(/Place of service|Місце сеансу/),
   ).toBeVisible();
 });
 
