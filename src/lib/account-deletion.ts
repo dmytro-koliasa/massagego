@@ -210,6 +210,7 @@ export async function deleteOwnAccount(options: {
           data: {
             clientName: DELETED_USER_NAME_KEY,
             clientPhone: "",
+            clientAddress: null,
           },
         });
         await tx.masseurReview.updateMany({

@@ -31,6 +31,7 @@ import {
   isMassageTypeValue,
   parseMassageTypes,
 } from "@/lib/massage-types";
+import { resolveBookingPlaceFields } from "@/lib/booking-place";
 import { notifyBookingCreated } from "@/lib/notifications/outbox";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, RATE_LIMITS, rateLimitKey } from "@/lib/rate-limit";
@@ -89,6 +90,8 @@ export async function GET(request: Request) {
         slotStart: true,
         massageType: true,
         status: true,
+        servicePlace: true,
+        clientAddress: true,
         masseur: {
           select: {
             id: true,
@@ -110,6 +113,8 @@ export async function GET(request: Request) {
         end: new Date(booking.slotStart!.getTime() + SLOT_MS).toISOString(),
         massageType: booking.massageType,
         status: booking.status,
+        servicePlace: booking.servicePlace,
+        clientAddress: booking.clientAddress,
         masseur: {
           id: booking.masseur.id,
           name: booking.masseur.name,
@@ -162,6 +167,8 @@ export async function POST(request: Request) {
       note,
       massageType: massageTypeRaw,
       slotStarts: rawStarts,
+      servicePlace: servicePlaceRaw,
+      clientAddress: clientAddressRaw,
     } = parsed.data;
 
     const account = await prisma.user.findUnique({
@@ -234,6 +241,15 @@ export async function POST(request: Request) {
         { error: "MASSEUR_NOT_READY" },
         { status: 409 },
       );
+    }
+
+    const place = resolveBookingPlaceFields({
+      servicePlace: servicePlaceRaw,
+      clientAddress: clientAddressRaw,
+      masseurPlacesRaw: masseur.servicePlaces,
+    });
+    if (!place.ok) {
+      return NextResponse.json({ error: place.error }, { status: 400 });
     }
 
     const timeZone = resolveTimeZone(masseur.timezone);
@@ -371,6 +387,8 @@ export async function POST(request: Request) {
             clientUserId: client.userId,
             clientName,
             clientPhone,
+            servicePlace: place.servicePlace,
+            clientAddress: place.clientAddress,
             slotStart,
             massageType,
             note: note || null,

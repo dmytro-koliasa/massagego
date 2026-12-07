@@ -51,6 +51,7 @@ describeDb("booking status and cancellation data (database)", () => {
     const response = await clientPost(
       post("/api/bookings", {
         masseurId,
+        servicePlace: "private_office",
         slotStarts: [start.toISOString()],
       }),
     );
@@ -110,6 +111,7 @@ describeDb("booking status and cancellation data (database)", () => {
       post("/api/masseur/bookings", {
         clientName: "Walk-in",
         clientPhone: "+380501234567",
+        servicePlace: "private_office",
         slotStart: base.toISOString(),
       }),
     );
@@ -169,6 +171,7 @@ describeDb("booking status and cancellation data (database)", () => {
     const again = await clientPost(
       post("/api/bookings", {
         masseurId,
+        servicePlace: "private_office",
         slotStarts: [base.toISOString()],
       }),
     );

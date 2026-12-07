@@ -41,6 +41,7 @@
 | **Implemented** ([#4](https://github.com/dmytro-koliasa/massagego/pull/4)): removed `preferredDate`, `preferredTime`, `clientEmail`; `clientUserId` comment fixed | C-8 |
 | **Implemented** ([#19](https://github.com/dmytro-koliasa/massagego/pull/19)): `hasRetentionHold` (cleanup skips `true`) | [BR-011](decisions.md#br-011), [BR-018](decisions.md#br-018) |
 | **Implemented** ([#27](https://github.com/dmytro-koliasa/massagego/pull/27)): `reminderSentAt` | [BR-009](decisions.md#br-009) |
+| **Implemented** (#283): `servicePlace` (string, default `private_office`) + nullable `clientAddress`; home visit requires address; cleared on client account delete; migration `20261207180000_booking_service_place` | #283 |
 
 ### `AvailabilitySlot`
 

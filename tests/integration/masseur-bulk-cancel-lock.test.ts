@@ -49,6 +49,7 @@ describeDb("masseur bulk-cancel lock (#130)", () => {
       method: "POST",
       body: JSON.stringify({
         masseurId,
+        servicePlace: "private_office",
         slotStarts: [start.toISOString()],
       }),
     });

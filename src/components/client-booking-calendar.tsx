@@ -36,6 +36,11 @@ import {
 	resolveTimeZone,
 } from '@/lib/masseur-time';
 import { getMassageTypeLabel } from '@/lib/massage-types';
+import { servicePlaceLabel } from '@/components/service-place-labels';
+import {
+	isServicePlaceId,
+	type ServicePlaceId,
+} from '@/lib/service-places';
 
 type SlotStatus = 'available' | 'booked';
 
@@ -47,6 +52,8 @@ type AvailabilitySlot = {
 	mine: boolean;
 	bookingId: string | null;
 	massageType: string | null;
+	servicePlace: ServicePlaceId | null;
+	clientAddress: string | null;
 };
 
 type CancelTarget = {
@@ -204,6 +211,20 @@ export function ClientBookingCalendar({
 							`${t.bookingMassageType}: ${getMassageTypeLabel(slot.massageType, locale)}`,
 						);
 					}
+					if (slot.servicePlace) {
+						lines.splice(
+							slot.massageType ? 3 : 2,
+							0,
+							`${t.bookingServicePlace}: ${servicePlaceLabel(t, slot.servicePlace)}`,
+						);
+					}
+					if (slot.servicePlace === 'home_visit' && slot.clientAddress) {
+						lines.splice(
+							(slot.massageType ? 3 : 2) + (slot.servicePlace ? 1 : 0),
+							0,
+							`${t.bookingClientAddress}: ${slot.clientAddress}`,
+						);
+					}
 					return lines.join('\n');
 				})();
 				return {
@@ -227,6 +248,8 @@ export function ClientBookingCalendar({
 						startIso: slot.start,
 						bookingId: slot.bookingId,
 						massageType: slot.massageType,
+						servicePlace: slot.servicePlace,
+						clientAddress: slot.clientAddress,
 						hint,
 					},
 				};
@@ -236,12 +259,15 @@ export function ClientBookingCalendar({
 			selectedSet,
 			locale,
 			timeZone,
+			t,
 			t.availabilitySlotLabel,
 			t.availabilityBookedSlotLabel,
 			t.bookingSlotSelected,
 			t.bookingBookedSlotHint,
 			t.bookingBookedByOtherHint,
 			t.bookingMassageType,
+			t.bookingServicePlace,
+			t.bookingClientAddress,
 		],
 	);
 
@@ -289,6 +315,8 @@ export function ClientBookingCalendar({
 						mine?: boolean;
 						bookingId?: string | null;
 						massageType?: string | null;
+						servicePlace?: string | null;
+						clientAddress?: string | null;
 					}>;
 				};
 				if (typeof data.timezone === 'string') {
@@ -323,6 +351,15 @@ export function ClientBookingCalendar({
 						massageType:
 							typeof slot.massageType === 'string' && slot.massageType.trim()
 								? slot.massageType
+								: null,
+						servicePlace:
+							typeof slot.servicePlace === 'string' &&
+							isServicePlaceId(slot.servicePlace)
+								? slot.servicePlace
+								: null,
+						clientAddress:
+							typeof slot.clientAddress === 'string' && slot.clientAddress.trim()
+								? slot.clientAddress.trim()
 								: null,
 					})),
 				);

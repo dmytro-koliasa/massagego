@@ -41,6 +41,7 @@ describeDb("masseur account deletion race (#83)", () => {
       method: "POST",
       body: JSON.stringify({
         masseurId,
+        servicePlace: "private_office",
         slotStarts: [start.toISOString()],
       }),
     });

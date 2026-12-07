@@ -16,6 +16,7 @@ import {
   THAI_MASSAGE_TYPE,
 } from "@/lib/thai-hints";
 import {
+  ADDRESS_MAX,
   bookingCreateSchema,
   NOTE_MAX,
   zodErrorCode,
@@ -31,7 +32,10 @@ import { NearestFreeTime } from "@/components/nearest-free-time";
 import { ProfessionLabels } from "@/components/profession-labels";
 import { ReviewSection } from "@/components/reviews/review-section";
 import type { ReviewListDto } from "@/lib/reviews/types";
-import { ServicePlaceLabels } from "@/components/service-place-labels";
+import {
+  ServicePlaceLabels,
+  servicePlaceLabel,
+} from "@/components/service-place-labels";
 import type { ProfessionLabelId } from "@/lib/profession-labels";
 import type { ServicePlaceId } from "@/lib/service-places";
 
@@ -85,6 +89,10 @@ export function MasseurBookingView({
   const profileComplete = Boolean(accountName && accountPhone);
   const bookingEnabled = listed && profileComplete;
   const [massageType, setMassageType] = useState("");
+  const [servicePlace, setServicePlace] = useState<ServicePlaceId | "">(
+    masseur.servicePlaces.length === 1 ? masseur.servicePlaces[0] : "",
+  );
+  const [clientAddress, setClientAddress] = useState("");
   const [selectedSlotStarts, setSelectedSlotStarts] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
@@ -105,6 +113,8 @@ export function MasseurBookingView({
     .filter(Boolean);
   const clientVisiblePhone = listed ? masseur.phone?.trim() || "" : "";
   const hasMassageTypes = masseur.massageTypes.length > 0;
+  const hasServicePlaces = masseur.servicePlaces.length > 0;
+  const homeVisitSelected = servicePlace === "home_visit";
 
   const showNonCancellableNotice = useMemo(() => {
     if (selectedSlotStarts.length === 0) return false;
@@ -147,6 +157,8 @@ export function MasseurBookingView({
       masseurId: masseur.id,
       massageType: hasMassageTypes ? massageType : undefined,
       slotStarts: selectedSlotStarts,
+      servicePlace,
+      clientAddress: homeVisitSelected ? clientAddress : undefined,
       note,
     });
 
@@ -159,6 +171,13 @@ export function MasseurBookingView({
         parsed.error.issues.some((i) => i.path[0] === "massageType")
       ) {
         toast.error(t.bookingMassageTypeRequired);
+      } else if (
+        code === "client_address_required" ||
+        parsed.error.issues.some((i) => i.path[0] === "clientAddress")
+      ) {
+        toast.error(t.bookingClientAddressRequired);
+      } else if (parsed.error.issues.some((i) => i.path[0] === "servicePlace")) {
+        toast.error(t.bookingServicePlaceRequired);
       } else {
         toast.error(t.bookingMissingFields);
       }
@@ -180,6 +199,8 @@ export function MasseurBookingView({
           masseurId: parsed.data.masseurId,
           massageType: hasMassageTypes ? parsed.data.massageType : undefined,
           slotStarts: parsed.data.slotStarts,
+          servicePlace: parsed.data.servicePlace,
+          clientAddress: parsed.data.clientAddress || undefined,
           note: parsed.data.note,
         }),
       });
@@ -193,6 +214,10 @@ export function MasseurBookingView({
           toast.error(data.message || t.authRateLimited.replace("{n}", "1"));
         } else if (data.error === "missing_fields") {
           toast.error(t.bookingMissingFields);
+        } else if (data.error === "client_address_required") {
+          toast.error(t.bookingClientAddressRequired);
+        } else if (data.error === "invalid_service_place") {
+          toast.error(t.bookingServicePlaceRequired);
         } else if (data.error === "CLIENT_PROFILE_INCOMPLETE") {
           toast.error(t.bookingProfileIncomplete);
         } else if (data.error === "MASSEUR_NOT_READY") {
@@ -389,6 +414,50 @@ export function MasseurBookingView({
                         </option>
                       ))}
                     </select>
+                  </label>
+                ) : null}
+
+                {hasServicePlaces ? (
+                  <label className="block text-left">
+                    <span className="mb-1.5 block text-sm text-muted">
+                      {t.bookingServicePlace}
+                    </span>
+                    <select
+                      required
+                      value={servicePlace}
+                      onChange={(event) =>
+                        setServicePlace(
+                          event.target.value as ServicePlaceId | "",
+                        )
+                      }
+                      className="h-12 w-full text-foreground"
+                    >
+                      <option value="">
+                        {t.bookingServicePlacePlaceholder}
+                      </option>
+                      {masseur.servicePlaces.map((id) => (
+                        <option key={id} value={id}>
+                          {servicePlaceLabel(t, id)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+
+                {homeVisitSelected ? (
+                  <label className="block text-left">
+                    <span className="mb-1.5 block text-sm text-muted">
+                      {t.bookingClientAddress}
+                    </span>
+                    <input
+                      required
+                      type="text"
+                      value={clientAddress}
+                      maxLength={ADDRESS_MAX}
+                      onChange={(event) => setClientAddress(event.target.value)}
+                      placeholder={t.bookingClientAddressPlaceholder}
+                      className="h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+                    />
                   </label>
                 ) : null}
 

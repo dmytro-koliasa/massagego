@@ -3,12 +3,36 @@ import { MAX_ACTIVE_FUTURE_BOOKINGS_PER_CLIENT } from "@/lib/booking-constants";
 import {
   CLIENT_CANCEL_REASON_KEYS,
 } from "@/lib/client-booking-rules";
+import { SERVICE_PLACE_IDS } from "@/lib/service-places";
 import {
+  ADDRESS_MAX,
   NAME_MAX,
   NOTE_MAX,
   phoneSchema,
   requiredText,
 } from "@/lib/validation/common";
+
+const servicePlaceSchema = z.enum(SERVICE_PLACE_IDS);
+
+const clientAddressSchema = z
+  .string()
+  .trim()
+  .max(ADDRESS_MAX)
+  .optional()
+  .transform((value) => value ?? "");
+
+function refineHomeVisitAddress(
+  value: { servicePlace: string; clientAddress: string },
+  ctx: z.RefinementCtx,
+) {
+  if (value.servicePlace === "home_visit" && !value.clientAddress) {
+    ctx.addIssue({
+      code: "custom",
+      message: "client_address_required",
+      path: ["clientAddress"],
+    });
+  }
+}
 
 const isoLikeDate = z
   .string()
@@ -32,6 +56,8 @@ export const bookingCreateSchema = z
     // older clients that still send the fields do not fail validation.
     clientName: z.string().trim().max(NAME_MAX).optional(),
     clientPhone: z.string().trim().optional(),
+    servicePlace: servicePlaceSchema,
+    clientAddress: clientAddressSchema,
     note: z
       .string()
       .trim()
@@ -48,6 +74,7 @@ export const bookingCreateSchema = z
     slotStart: isoLikeDate.optional(),
   })
   .superRefine((value, ctx) => {
+    refineHomeVisitAddress(value, ctx);
     const starts =
       value.slotStarts && value.slotStarts.length > 0
         ? value.slotStarts
@@ -76,6 +103,9 @@ export const bookingCreateSchema = z
       note: value.note,
       massageType: value.massageType?.trim() || "",
       slotStarts: starts,
+      servicePlace: value.servicePlace,
+      clientAddress:
+        value.servicePlace === "home_visit" ? value.clientAddress : "",
     };
   });
 
@@ -121,18 +151,30 @@ export const bookingCancelSchema = z.union([
 ]);
 
 /** Masseur books a slot on behalf of a walk-in / phone client. */
-export const masseurBookingCreateSchema = z.object({
-  clientName: requiredText(NAME_MAX),
-  clientPhone: phoneSchema,
-  slotStart: isoLikeDate,
-  note: z
-    .string()
-    .trim()
-    .max(NOTE_MAX)
-    .optional()
-    .transform((value) => value ?? ""),
-  massageType: z.string().trim().optional(),
-});
+export const masseurBookingCreateSchema = z
+  .object({
+    clientName: requiredText(NAME_MAX),
+    clientPhone: phoneSchema,
+    slotStart: isoLikeDate,
+    servicePlace: servicePlaceSchema,
+    clientAddress: clientAddressSchema,
+    note: z
+      .string()
+      .trim()
+      .max(NOTE_MAX)
+      .optional()
+      .transform((value) => value ?? ""),
+    massageType: z.string().trim().optional(),
+  })
+  .superRefine((value, ctx) => {
+    refineHomeVisitAddress(value, ctx);
+  })
+  .transform((value) => ({
+    ...value,
+    massageType: value.massageType?.trim() || "",
+    clientAddress:
+      value.servicePlace === "home_visit" ? value.clientAddress : "",
+  }));
 
 /** Cancel a booking and leave the hour available or free. */
 export const masseurBookingResolveSchema = z.object({

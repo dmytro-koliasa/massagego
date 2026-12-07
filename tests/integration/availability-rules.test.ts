@@ -47,7 +47,11 @@ describeDb("availability rules (database)", () => {
     ({ POST: masseurPost } = await import("@/app/api/masseur/bookings/route"));
 
     const masseur = await prisma.user.create({
-      data: { email: "avail-rules@test.local", portal: "masseur" },
+      data: {
+        email: "avail-rules@test.local",
+        portal: "masseur",
+        servicePlaces: '["private_office"]',
+      },
     });
     masseurId = masseur.id;
     session.masseurId = masseur.id;
@@ -116,6 +120,7 @@ describeDb("availability rules (database)", () => {
           {
             clientName: "Walk-in",
             clientPhone: "+380501234567",
+            servicePlace: "private_office",
             slotStart: utc("2031-07-15T01:00:00").toISOString(),
           },
           "/api/masseur/bookings",
@@ -301,6 +306,7 @@ describeDb("availability rules (database)", () => {
           {
             clientName: "Walk-in",
             clientPhone: "+380501234567",
+            servicePlace: "private_office",
             slotStart: utc("2031-07-15T07:00:00").toISOString(), // 10:00 Kyiv
           },
           "/api/masseur/bookings",

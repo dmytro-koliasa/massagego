@@ -56,8 +56,9 @@ test("masseur saves place types and a second address", async ({ page }) => {
   await page.goto(`/masseur/${fixture.masseurSlug}`, {
     waitUntil: "domcontentloaded",
   });
-  const sportsLabel = page.getByText(/Sports center|Спортивний центр/);
-  const officeLabel = page.getByText(/Private office|Приватний кабінет/);
+  const placeLabels = page.getByTestId("service-place-labels");
+  const sportsLabel = placeLabels.getByText(/Sports center|Спортивний центр/);
+  const officeLabel = placeLabels.getByText(/Private office|Приватний кабінет/);
   await expect(sportsLabel).toBeVisible({ timeout: 20_000 });
   await expect(officeLabel).toBeVisible();
 

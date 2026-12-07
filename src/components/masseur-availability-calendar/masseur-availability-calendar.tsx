@@ -63,7 +63,10 @@ import {
 export const MasseurAvailabilityCalendar = forwardRef<
 	AvailabilityCalendarHandle,
 	AvailabilityCalendarProps
->(function MasseurAvailabilityCalendar({ massageTypes = [] }, ref) {
+>(function MasseurAvailabilityCalendar(
+	{ massageTypes = [], servicePlaces = [] },
+	ref,
+) {
 		const { t, locale } = useLanguage();
 		const calendarRef = useRef<FullCalendar | null>(null);
 		const [serverSlots, setServerSlots] = useState<AvailabilitySlot[]>([]);
@@ -85,6 +88,10 @@ export const MasseurAvailabilityCalendar = forwardRef<
 	const [bookPhone, setBookPhone] = useState<string | undefined>();
 	const [bookPhoneCountry, setBookPhoneCountry] = useState<Country>('UA');
 	const [bookMassageType, setBookMassageType] = useState('');
+	const [bookServicePlace, setBookServicePlace] = useState(
+		servicePlaces.length === 1 ? servicePlaces[0] : '',
+	);
+	const [bookClientAddress, setBookClientAddress] = useState('');
 	const [bookPending, setBookPending] = useState(false);
 	const [resolvePending, setResolvePending] = useState(false);
 	const [reportBookingId, setReportBookingId] = useState<string | null>(null);
@@ -233,6 +240,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							clientPhone: slot.clientPhone ?? null,
 							clientPhoneConfirmed: Boolean(slot.clientPhoneConfirmed),
 							massageType: slot.massageType ?? null,
+							servicePlace: slot.servicePlace ?? null,
+							clientAddress: slot.clientAddress ?? null,
 							booked,
 							beyondClientWindow,
 						},
@@ -275,6 +284,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							clientPhone?: string | null;
 							clientPhoneConfirmed?: boolean;
 							massageType?: string | null;
+							servicePlace?: string | null;
+							clientAddress?: string | null;
 							bookingId?: string | null;
 							clientUserId?: string | null;
 							lastCancellation?: LastCancellation | null;
@@ -293,6 +304,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							clientPhone: slot.clientPhone ?? null,
 							clientPhoneConfirmed: Boolean(slot.clientPhoneConfirmed),
 							massageType: slot.massageType ?? null,
+							servicePlace: slot.servicePlace ?? null,
+							clientAddress: slot.clientAddress ?? null,
 							bookingId: slot.bookingId ?? null,
 							clientUserId: slot.clientUserId ?? null,
 							lastCancellation: slot.lastCancellation ?? null,
@@ -344,6 +357,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 			setBookPhone(undefined);
 			setBookPhoneCountry('UA');
 			setBookMassageType('');
+			setBookServicePlace(servicePlaces.length === 1 ? servicePlaces[0] : '');
+			setBookClientAddress('');
 			const slot = slotsRef.current.find(item => item.start === startIso);
 			setSlotAction({
 				startIso,
@@ -366,6 +381,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 				clientPhone: slot?.clientPhone ?? null,
 				clientPhoneConfirmed: Boolean(slot?.clientPhoneConfirmed),
 				massageType: slot?.massageType ?? null,
+				servicePlace: slot?.servicePlace ?? null,
+				clientAddress: slot?.clientAddress ?? null,
 				bookingId: slot?.bookingId ?? null,
 				clientUserId: slot?.clientUserId ?? null,
 				lastCancellation: slot?.lastCancellation ?? null,
@@ -382,6 +399,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 					clientPhone: slot.clientPhone ?? null,
 					clientPhoneConfirmed: Boolean(slot.clientPhoneConfirmed),
 					massageType: slot.massageType ?? null,
+					servicePlace: slot.servicePlace ?? null,
+					clientAddress: slot.clientAddress ?? null,
 					bookingId: slot.bookingId ?? null,
 					clientUserId: slot.clientUserId ?? null,
 					lastCancellation: slot.lastCancellation ?? null,
@@ -392,6 +411,8 @@ export const MasseurAvailabilityCalendar = forwardRef<
 			setBookPhone(undefined);
 			setBookPhoneCountry('UA');
 			setBookMassageType('');
+			setBookServicePlace(servicePlaces.length === 1 ? servicePlaces[0] : '');
+			setBookClientAddress('');
 			setSlotAction({
 				startIso,
 				mode: 'choose',
@@ -546,6 +567,9 @@ export const MasseurAvailabilityCalendar = forwardRef<
 				clientPhone: bookPhone ?? '',
 				slotStart: slotAction.startIso,
 				massageType: massageTypes.length > 0 ? bookMassageType : undefined,
+				servicePlace: bookServicePlace,
+				clientAddress:
+					bookServicePlace === 'home_visit' ? bookClientAddress : undefined,
 			});
 			if (!parsed.success) {
 				const code = zodErrorCode(parsed.error);
@@ -555,6 +579,13 @@ export const MasseurAvailabilityCalendar = forwardRef<
 					toast.error(t.bookingInvalidPhone);
 				} else if (code === 'invalid_massage_type' || massageTypes.length > 0 && !bookMassageType) {
 					toast.error(t.bookingMassageTypeRequired);
+				} else if (
+					code === 'client_address_required' ||
+					parsed.error.issues.some(i => i.path[0] === 'clientAddress')
+				) {
+					toast.error(t.bookingClientAddressRequired);
+				} else if (parsed.error.issues.some(i => i.path[0] === 'servicePlace')) {
+					toast.error(t.bookingServicePlaceRequired);
 				} else {
 					toast.error(t.availabilityBookClientNameRequired);
 				}
@@ -584,6 +615,10 @@ export const MasseurAvailabilityCalendar = forwardRef<
 						toast.error(t.bookingInvalidPhone);
 					} else if (data.error === 'invalid_massage_type') {
 						toast.error(t.bookingMassageTypeRequired);
+					} else if (data.error === 'client_address_required') {
+						toast.error(t.bookingClientAddressRequired);
+					} else if (data.error === 'invalid_service_place') {
+						toast.error(t.bookingServicePlaceRequired);
 					} else if (
 						data.error === 'unauthorized' ||
 						data.error === 'forbidden'
@@ -979,7 +1014,12 @@ export const MasseurAvailabilityCalendar = forwardRef<
 						setBookPhoneCountry={setBookPhoneCountry}
 						bookMassageType={bookMassageType}
 						setBookMassageType={setBookMassageType}
+						bookServicePlace={bookServicePlace}
+						setBookServicePlace={setBookServicePlace}
+						bookClientAddress={bookClientAddress}
+						setBookClientAddress={setBookClientAddress}
 						massageTypes={massageTypes}
+						servicePlaces={servicePlaces}
 						locale={locale}
 						t={t}
 						timeZone={timeZone}

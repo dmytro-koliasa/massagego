@@ -8,6 +8,7 @@ e2e/masseur-login.spec.ts
 e2e/masseur-login-success.spec.ts
 e2e/admin-login.spec.ts
 e2e/booking-happy-path.spec.ts
+e2e/booking-home-visit.spec.ts
 e2e/masseur-public-profile.spec.ts
 e2e/security-headers.spec.ts
 e2e/skip-link.spec.ts

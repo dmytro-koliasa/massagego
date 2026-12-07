@@ -185,6 +185,15 @@ export function zodErrorCode(error: z.ZodError): string {
     if (path === "address" || issue.message === "address_required") {
       return "address_required";
     }
+    if (
+      path === "clientAddress" ||
+      issue.message === "client_address_required"
+    ) {
+      return "client_address_required";
+    }
+    if (path === "servicePlace" || issue.message === "invalid_service_place") {
+      return "invalid_service_place";
+    }
     if (path === "servicePlaces" || path.startsWith("servicePlaces.")) {
       return issue.message === "invalid_service_place"
         ? "invalid_service_place"

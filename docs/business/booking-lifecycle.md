@@ -47,25 +47,26 @@ stateDiagram-v2
 
 | From | To | Trigger | Constraints |
 |---|---|---|---|
-| (none) | `confirmed` | Client creates booking | Authenticated client with complete profile; masseur listed; slot published and free; outside lead time and within 120 days (masseur TZ); no client overlap; ≤30 active future bookings; name/phone from account |
-| (none) | `confirmed` | Masseur creates walk-in | Slot not started; within working hours 05:00–23:00 (masseur TZ); no active booking; availability row created if missing |
+| (none) | `confirmed` | Client creates booking | Authenticated client with complete profile; masseur listed; slot published and free; outside lead time and within 120 days (masseur TZ); no client overlap; ≤30 active future bookings; name/phone from account; place of service from masseur places; address required for home visit |
+| (none) | `confirmed` | Masseur creates walk-in | Slot not started; within working hours 05:00–23:00 (masseur TZ); no active booking; availability row created if missing; same place/address rules as client create |
 | `confirmed` | `cancelled` | Client cancels own booking | `clientUserId` matches; reason from list (`other` needs text ≤200); `now ≤ slotStart − cancelCutoffHours`; own already-cancelled → success; missing/foreign → same `404` |
 | `confirmed` | `cancelled` | Masseur resolves a booking | Own calendar; `slotStart > now`; chooses keep availability or remove it |
 | `confirmed` | `cancelled` | Client deletes account | Future bookings only; reason `client_account_deleted`; masseurs notified (event 4) |
 | `cancelled` | any | - | **Not possible.** Rebooking inserts a new row |
-| `confirmed` | other fields | - | No endpoint edits time, note, type, or status after create |
+| `confirmed` | other fields | - | No endpoint edits time, note, type, place, address, or status after create |
 
 ## 4. Creation - Implemented
 
 1. Authenticate and authorise the actor (client or masseur portal).
-2. Validate input with Zod (slots, massage type when required, note).
+2. Validate input with Zod (slots, massage type when required, note, place of service; client address required for `home_visit`).
 3. Align each start to the hour in the **masseur time zone**; reject lead-time / window / working-hours / past violations with stable codes (`BOOKING_LEAD_TIME`, `BOOKING_WINDOW_EXCEEDED`, `out_of_hours`, `slot_in_past`, …).
 4. Client path: copy `name` + `phone` from the account; refuse incomplete profile (`CLIENT_PROFILE_INCOMPLETE`); refuse unlisted masseur (`MASSEUR_NOT_READY`).
-5. In one transaction: take the per-masseur advisory lock; check availability and absence of an active booking; enforce client overlap + cap 30; insert `confirmed`.
-6. Conflicts surface as `409 slot_taken` (masseur exclusion constraint) or client codes (`CLIENT_SLOT_OVERLAP`, `CLIENT_BOOKING_LIMIT`).
-7. Notifications: enqueue event 1 (new booking → masseur) and confirmation to the client when applicable ([AR-14](business-rules.md#approved-rules)).
+5. Re-check place against the masseur's `servicePlaces`; store `servicePlace` + `clientAddress` (null unless home visit) (#283).
+6. In one transaction: take the per-masseur advisory lock; check availability and absence of an active booking; enforce client overlap + cap 30; insert `confirmed`.
+7. Conflicts surface as `409 slot_taken` (masseur exclusion constraint) or client codes (`CLIENT_SLOT_OVERLAP`, `CLIENT_BOOKING_LIMIT`).
+8. Notifications: enqueue event 1 (new booking → masseur) and confirmation to the client when applicable ([AR-14](business-rules.md#approved-rules)); place (and home-visit address) are included in the payload (#283).
 
-Multi-hour client requests create **one booking row per hour**, atomically; there is no booking group id — rows cancel independently. Thai multi-slot is a UX hint only ([BR-014](decisions.md#br-014)), not enforcement.
+Multi-hour client requests create **one booking row per hour**, atomically; there is no booking group id — rows cancel independently. Thai multi-slot is a UX hint only ([BR-014](decisions.md#br-014)), not enforcement. Place/address are the same on every hour of a multi-slot create and are not editable after create.
 
 ## 5. Cancellation behavior - Implemented
 

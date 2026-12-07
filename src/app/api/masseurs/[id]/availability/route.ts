@@ -122,6 +122,8 @@ export async function GET(request: Request, context: RouteContext) {
           slotStart: true,
           clientUserId: true,
           massageType: true,
+          servicePlace: true,
+          clientAddress: true,
         },
       }),
     ]);
@@ -138,6 +140,8 @@ export async function GET(request: Request, context: RouteContext) {
               mine,
               // Only expose details for the client's own booking.
               massageType: mine ? booking.massageType : null,
+              servicePlace: mine ? booking.servicePlace : null,
+              clientAddress: mine ? booking.clientAddress : null,
             },
           ] as const;
         }),
@@ -158,6 +162,8 @@ export async function GET(request: Request, context: RouteContext) {
             // Expose booking id only for the owner (cancel by id; no leak of others).
             bookingId: booked?.mine ? booked.bookingId : null,
             massageType: booked?.mine ? booked.massageType : null,
+            servicePlace: booked?.mine ? booked.servicePlace : null,
+            clientAddress: booked?.mine ? booked.clientAddress : null,
           },
         ] as const;
       }),
@@ -175,6 +181,8 @@ export async function GET(request: Request, context: RouteContext) {
         mine: booked.mine,
         bookingId: booked.mine ? booked.bookingId : null,
         massageType: booked.mine ? booked.massageType : null,
+        servicePlace: booked.mine ? booked.servicePlace : null,
+        clientAddress: booked.mine ? booked.clientAddress : null,
       });
     }
 
