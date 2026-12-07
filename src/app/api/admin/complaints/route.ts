@@ -25,6 +25,15 @@ export async function GET(request: Request) {
       status: true,
       adminNote: true,
       bookingId: true,
+      review: {
+        select: {
+          id: true,
+          stars: true,
+          body: true,
+          hiddenAt: true,
+          reply: { select: { body: true } },
+        },
+      },
       createdAt: true,
       resolvedAt: true,
       reporter: {
@@ -56,6 +65,15 @@ export async function GET(request: Request) {
       ...row,
       createdAt: row.createdAt.toISOString(),
       resolvedAt: row.resolvedAt?.toISOString() ?? null,
+      review: row.review
+        ? {
+            id: row.review.id,
+            stars: row.review.stars,
+            body: row.review.body,
+            replyBody: row.review.reply?.body ?? null,
+            hiddenAt: row.review.hiddenAt?.toISOString() ?? null,
+          }
+        : null,
       target: {
         ...row.target,
         blockedAt: row.target.blockedAt?.toISOString() ?? null,

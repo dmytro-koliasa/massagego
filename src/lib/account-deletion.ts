@@ -209,6 +209,17 @@ export async function deleteOwnAccount(options: {
             clientPhone: "",
           },
         });
+        await tx.masseurReview.updateMany({
+          where: { authorId: user.id },
+          data: { authorName: DELETED_USER_NAME_KEY },
+        });
+      }
+
+      if (options.portal === "masseur") {
+        await tx.masseurReviewReply.updateMany({
+          where: { review: { masseurId: user.id } },
+          data: { authorName: DELETED_USER_NAME_KEY },
+        });
       }
 
       await tx.masseurAddress.deleteMany({ where: { userId: user.id } });

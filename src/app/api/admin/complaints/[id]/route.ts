@@ -26,6 +26,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       status: true,
       targetId: true,
       bookingId: true,
+      reviewId: true,
       adminNote: true,
     },
   });
@@ -55,6 +56,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
   }
 
+  if (parsed.data.hideReview !== undefined && !existing.reviewId) {
+    return NextResponse.json({ error: "no_review" }, { status: 400 });
+  }
+
   const statusChanged =
     parsed.data.status !== undefined &&
     parsed.data.status !== existing.status;
@@ -63,18 +68,42 @@ export async function PATCH(request: Request, context: RouteContext) {
     (parsed.data.adminNote ?? null) !== (existing.adminNote ?? null);
 
   const updated = await prisma.$transaction(async (tx) => {
-    const row = await tx.complaint.update({
-      where: { id },
-      data,
-      select: {
-        id: true,
-        status: true,
-        adminNote: true,
-        resolvedAt: true,
-      },
-    });
+    const complaintSelect = {
+      id: true,
+      status: true,
+      adminNote: true,
+      resolvedAt: true,
+    } as const;
+    const row =
+      Object.keys(data).length === 0
+        ? await tx.complaint.findUniqueOrThrow({
+            where: { id },
+            select: complaintSelect,
+          })
+        : await tx.complaint.update({
+            where: { id },
+            data,
+            select: complaintSelect,
+          });
     if (existing.bookingId && statusChanged) {
       await syncBookingRetentionHold(tx, existing.bookingId);
+    }
+    if (parsed.data.hideReview !== undefined && existing.reviewId) {
+      await tx.masseurReview.update({
+        where: { id: existing.reviewId },
+        data: { hiddenAt: parsed.data.hideReview ? new Date() : null },
+      });
+      await writeAdminAuditLog(
+        {
+          actorUserId: gate.userId,
+          action: parsed.data.hideReview
+            ? "complaint.hide_review"
+            : "complaint.show_review",
+          targetUserId: existing.targetId,
+          meta: { complaintId: id, reviewId: existing.reviewId },
+        },
+        tx,
+      );
     }
     if (statusChanged) {
       await writeAdminAuditLog(

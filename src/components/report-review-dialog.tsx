@@ -1,0 +1,160 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { toast } from "sonner";
+import { useLanguage } from "@/components/language-provider";
+import { ModalDialog } from "@/components/modal-dialog";
+import { REVIEW_REPORT_CATEGORIES } from "@/lib/complaints-shared";
+import {
+  portalRequestHeaders,
+  type PublicPortal,
+} from "@/lib/portals";
+
+type ReportReviewDialogProps = {
+  reviewId: string | null;
+  portal: PublicPortal;
+  open: boolean;
+  onClose: () => void;
+};
+
+export function ReportReviewDialog({
+  reviewId,
+  portal,
+  open,
+  onClose,
+}: ReportReviewDialogProps) {
+  const { t } = useLanguage();
+  const [category, setCategory] =
+    useState<(typeof REVIEW_REPORT_CATEGORIES)[number]>("spam");
+  const [body, setBody] = useState("");
+  const [pending, setPending] = useState(false);
+
+  if (!open || !reviewId) return null;
+
+  function categoryLabel(value: (typeof REVIEW_REPORT_CATEGORIES)[number]) {
+    if (value === "rude") return t.complaintCategoryRude;
+    if (value === "spam") return t.complaintCategorySpam;
+    return t.complaintCategoryOther;
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (pending || !reviewId) return;
+    const trimmed = body.trim();
+    if (!trimmed) {
+      toast.error(t.complaintBodyRequired);
+      return;
+    }
+    setPending(true);
+    try {
+      const response = await fetch("/api/complaints", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...portalRequestHeaders(portal),
+        },
+        body: JSON.stringify({
+          reviewId,
+          category,
+          body: trimmed,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        message?: string;
+      } | null;
+      if (!response.ok) {
+        if (response.status === 429 || data?.error === "rate_limited") {
+          toast.error(data?.message || t.authRateLimited.replace("{n}", "1"));
+        } else if (data?.error === "already_reported") {
+          toast.error(t.reviewReportDuplicate);
+        } else {
+          toast.error(t.complaintSubmitError);
+        }
+        return;
+      }
+      toast.success(t.complaintSubmitSuccess);
+      setBody("");
+      setCategory("spam");
+      onClose();
+    } catch {
+      toast.error(t.complaintSubmitError);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      closeDisabled={pending}
+      labelledBy="report-review-title"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+      panelClassName="w-full max-w-sm rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
+    >
+      <h2
+        id="report-review-title"
+        className="text-base font-medium text-foreground"
+      >
+        {t.reviewReportTitle}
+      </h2>
+      <p className="mt-1 text-sm text-muted">{t.complaintDialogSupport}</p>
+      <form className="mt-4 space-y-3" onSubmit={onSubmit} noValidate>
+        <label className="block text-left">
+          <span className="mb-1.5 block text-sm text-muted">
+            {t.complaintCategoryLabel}
+          </span>
+          <select
+            value={category}
+            onChange={(event) =>
+              setCategory(
+                event.target.value as (typeof REVIEW_REPORT_CATEGORIES)[number],
+              )
+            }
+            className="h-11 w-full text-foreground"
+            disabled={pending}
+          >
+            {REVIEW_REPORT_CATEGORIES.map((value) => (
+              <option key={value} value={value}>
+                {categoryLabel(value)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-left">
+          <span className="mb-1.5 block text-sm text-muted">
+            {t.complaintBodyLabel}
+          </span>
+          <textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            maxLength={500}
+            rows={4}
+            required
+            disabled={pending}
+            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2 text-sm text-foreground"
+            placeholder={t.complaintBodyPlaceholder}
+          />
+        </label>
+        <div className="flex flex-col gap-2 pt-1">
+          <button
+            type="submit"
+            disabled={pending}
+            className="flex h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
+          >
+            {pending ? t.authPleaseWait : t.complaintSubmit}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onClose}
+            className="flex h-10 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60"
+          >
+            {t.complaintCancel}
+          </button>
+        </div>
+      </form>
+    </ModalDialog>
+  );
+}

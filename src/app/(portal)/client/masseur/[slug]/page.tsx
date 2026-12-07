@@ -12,6 +12,7 @@ import { parseServicePlaces } from "@/lib/service-places";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
+import { listMasseurReviews } from "@/lib/reviews/queries";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -118,15 +119,23 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     _count,
   });
 
-  const clientUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: {
-      name: true,
-      nameEn: true,
-      nameUk: true,
-      phone: true,
-    },
-  });
+  const [clientUser, reviews] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        name: true,
+        nameEn: true,
+        nameUk: true,
+        phone: true,
+        blockedAt: true,
+        deletedAt: true,
+      },
+    }),
+    listMasseurReviews(masseur.id, {
+      timeZone: timezone,
+      viewerId: session.user.id,
+    }),
+  ]);
 
   return (
     <MasseurBookingView
@@ -146,6 +155,8 @@ export default async function MasseurBookingPage({ params }: PageProps) {
         nameUk: clientUser?.nameUk ?? null,
         phone: clientUser?.phone ?? null,
       }}
+      reviews={reviews}
+      canWrite={!clientUser?.blockedAt && !clientUser?.deletedAt}
     />
   );
 }

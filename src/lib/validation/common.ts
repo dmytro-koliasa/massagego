@@ -150,6 +150,9 @@ export function zodErrorCode(error: z.ZodError): string {
     if (issue.message === "invalid_timezone") {
       return "invalid_timezone";
     }
+    if (issue.message === "invalid_complaint_target") {
+      return "invalid_complaint_target";
+    }
     if (
       issue.message === "invalid_phone" ||
       path === "clientPhone" ||

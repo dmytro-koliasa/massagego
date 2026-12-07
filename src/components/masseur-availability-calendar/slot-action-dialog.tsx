@@ -18,6 +18,7 @@ import { formatHourRange } from '@/lib/calendar-time';
 import { displayBookingClientName } from '@/lib/deleted-user';
 import { isWithinClientBookingWindow } from '@/lib/masseur-time';
 import type { Dictionary, Locale } from '@/lib/i18n';
+import { ClientTags } from './client-tags';
 import { isSlotExpired } from './helpers';
 import type { SlotActionState } from './types';
 
@@ -174,6 +175,9 @@ export function SlotActionDialog({
 
 			{slotAction.mode === 'booked' ? (
 				<div className='mt-5 flex flex-col gap-2'>
+					{slotAction.clientUserId ? (
+						<ClientTags clientId={slotAction.clientUserId} t={t} />
+					) : null}
 					<button
 						type='button'
 						disabled={resolvePending || isSlotExpired(slotAction.startIso)}
