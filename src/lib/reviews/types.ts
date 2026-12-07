@@ -1,8 +1,13 @@
 export type ReviewReplyDto = {
+  id: string;
   authorName: string;
   body: string;
   createdAt: string;
   editedAt: string | null;
+  /** True when the viewer is the masseur who owns this reply. */
+  mine: boolean;
+  likeCount: number;
+  likedByMe: boolean;
 };
 
 export type ReviewDto = {
@@ -13,6 +18,8 @@ export type ReviewDto = {
   createdAt: string;
   editedAt: string | null;
   mine: boolean;
+  likeCount: number;
+  likedByMe: boolean;
   reply: ReviewReplyDto | null;
 };
 

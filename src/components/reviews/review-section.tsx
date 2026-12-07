@@ -4,16 +4,29 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
+import { ReviewLikeControl } from "@/components/reviews/review-like";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
 import { useLanguage } from "@/components/language-provider";
 import { displayBookingClientName } from "@/lib/deleted-user";
 import { initialsFromName } from "@/lib/initials";
 import { formatReviewDateTime } from "@/lib/reviews/format";
 import { reviewComposerKey } from "@/lib/reviews/keys";
+import {
+  clearPendingLike,
+  elementIdForLike,
+  focusParamForLike,
+  readPendingLike,
+  writePendingLike,
+  type PendingLike,
+} from "@/lib/reviews/pending-like";
 import { REVIEW_CAP } from "@/lib/reviews/score";
 import { REVIEW_TEXT_MAX } from "@/lib/reviews/text";
 import type { ReviewDto, ReviewListDto } from "@/lib/reviews/types";
-import { portalRequestHeaders, type PublicPortal } from "@/lib/portals";
+import {
+  portalHomePath,
+  portalRequestHeaders,
+  type PublicPortal,
+} from "@/lib/portals";
 
 type Editor =
   | { kind: "review"; id: string; stars: number; body: string }
@@ -80,18 +93,23 @@ export function ReviewSection({
   masseurId,
   initial,
   canWrite = false,
+  slug = "",
 }: {
   mode: "public" | "client" | "masseur";
   masseurId: string;
   initial: ReviewListDto;
   canWrite?: boolean;
+  /** Public page slug for guest sign-in return (#293). */
+  slug?: string;
 }) {
   const { t, locale } = useLanguage();
   const headingId = useId();
   const returnFocusId = useRef<string | null>(null);
+  const pendingLikeStarted = useRef(false);
   const [list, setList] = useState(initial);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [pending, setPending] = useState(false);
+  const [likePendingKey, setLikePendingKey] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [reportReviewId, setReportReviewId] = useState<string | null>(null);
   const [newStars, setNewStars] = useState(0);
@@ -110,6 +128,102 @@ export function ReviewSection({
     returnFocusId.current = null;
     document.getElementById(id)?.focus();
   }, [editor]);
+
+  function patchLike(
+    target: PendingLike,
+    likeCount: number,
+    likedByMe: boolean,
+  ) {
+    setList((current) => ({
+      ...current,
+      items: current.items.map((item) => {
+        if (target.kind === "review" && item.id === target.id) {
+          return { ...item, likeCount, likedByMe };
+        }
+        if (target.kind === "reply" && item.reply?.id === target.id) {
+          return {
+            ...item,
+            reply: { ...item.reply, likeCount, likedByMe },
+          };
+        }
+        return item;
+      }),
+    }));
+  }
+
+  async function sendLike(target: PendingLike, portal: PublicPortal) {
+    const response = await fetch("/api/reviews/like", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...portalRequestHeaders(portal),
+      },
+      body: JSON.stringify(target),
+    });
+    const data = (await response.json().catch(() => null)) as {
+      likeCount?: number;
+      likedByMe?: boolean;
+    } | null;
+    if (
+      !response.ok ||
+      typeof data?.likeCount !== "number" ||
+      typeof data.likedByMe !== "boolean"
+    ) {
+      return false;
+    }
+    patchLike(target, data.likeCount, data.likedByMe);
+    return true;
+  }
+
+  async function onLike(target: PendingLike) {
+    if (mode === "public") {
+      if (!slug) return;
+      writePendingLike(target);
+      const focus = focusParamForLike(target);
+      const next = `/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(focus)}`;
+      window.location.assign(
+        `${portalHomePath("client")}?next=${encodeURIComponent(next)}`,
+      );
+      return;
+    }
+    const portal: PublicPortal = mode === "masseur" ? "masseur" : "client";
+    const key = `${target.kind}:${target.id}`;
+    setLikePendingKey(key);
+    try {
+      await sendLike(target, portal);
+    } finally {
+      setLikePendingKey(null);
+    }
+  }
+
+  useEffect(() => {
+    if (mode !== "client" || pendingLikeStarted.current) return;
+    pendingLikeStarted.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const focus = params.get("focus");
+    if (focus) {
+      document.getElementById(focus)?.scrollIntoView({ block: "center" });
+      const url = new URL(window.location.href);
+      url.searchParams.delete("focus");
+      const next = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState({}, "", next);
+    }
+
+    const pendingLike = readPendingLike();
+    if (!pendingLike) return;
+    clearPendingLike();
+    void (async () => {
+      const ok = await sendLike(pendingLike, "client");
+      if (ok) {
+        document
+          .getElementById(elementIdForLike(pendingLike))
+          ?.scrollIntoView({ block: "center" });
+      }
+    })();
+    // Apply once on the client page after guest sign-in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only intent
+  }, [mode]);
 
   const mineCount = list.items.filter((item) => item.mine).length;
   const showNewForm = mode === "client" && canWrite && mineCount < REVIEW_CAP;
@@ -221,12 +335,14 @@ export function ReviewSection({
               locale={locale}
               editor={editor}
               pending={pending}
+              likePendingKey={likePendingKey}
               fieldRef={fieldRef}
               onEditKeyDown={onEditKeyDown}
               onClose={closeEditor}
               onStart={(next) => setEditor(next)}
               onDelete={setPendingDelete}
               onReport={setReportReviewId}
+              onLike={onLike}
               onSaveReview={(id, stars, body) =>
                 run(`/api/client/reviews/${id}`, "PATCH", "client", { stars, body })
               }
@@ -314,12 +430,14 @@ function ReviewRow({
   locale,
   editor,
   pending,
+  likePendingKey,
   fieldRef,
   onEditKeyDown,
   onClose,
   onStart,
   onDelete,
   onReport,
+  onLike,
   onSaveReview,
   onSaveReply,
   labels,
@@ -331,12 +449,14 @@ function ReviewRow({
   locale: "en" | "uk";
   editor: Editor | null;
   pending: boolean;
+  likePendingKey: string | null;
   fieldRef: RefObject<HTMLTextAreaElement | null>;
   onEditKeyDown: (event: KeyboardEvent<HTMLFormElement>, cancel: () => void) => void;
   onClose: (focusId: string | null) => void;
   onStart: (editor: Editor) => void;
   onDelete: (target: PendingDelete) => void;
   onReport: (reviewId: string) => void;
+  onLike: (target: PendingLike) => void;
   onSaveReview: (id: string, stars: number, body: string) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
@@ -347,6 +467,10 @@ function ReviewRow({
     reviewCancel: string;
     reviewReply: string;
     reviewReport: string;
+    reviewLike: string;
+    reviewUnlike: string;
+    reviewLikeCount: string;
+    reviewLikeCountOne: string;
     reviewStarsLabel: string;
     reviewTextLabel: string;
     reviewShortcut: string;
@@ -356,9 +480,10 @@ function ReviewRow({
   const editing = editor?.kind === "review" && editor.id === review.id;
   const showOwn = mode === "client" && canWrite && review.mine && !editing;
   const editId = `review-edit-${review.id}`;
+  const likeInteractive = mode === "public" || !review.mine;
 
   return (
-    <li className="space-y-3">
+    <li id={`review-${review.id}`} className="space-y-3">
       <div className="flex gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-medium text-accent">
           {initialsFromName(name)}
@@ -463,6 +588,14 @@ function ReviewRow({
               locale={locale}
               editedWord={labels.reviewEdited}
             />
+            <ReviewLikeControl
+              likeCount={review.likeCount}
+              likedByMe={review.likedByMe}
+              interactive={likeInteractive}
+              pending={likePendingKey === `review:${review.id}`}
+              onToggle={() => onLike({ kind: "review", id: review.id })}
+              t={labels}
+            />
             {mode !== "public" && !review.mine ? (
               <button
                 type="button"
@@ -493,11 +626,13 @@ function ReviewRow({
           locale={locale}
           editor={editor}
           pending={pending}
+          likePendingKey={likePendingKey}
           fieldRef={fieldRef}
           onEditKeyDown={onEditKeyDown}
           onClose={onClose}
           onStart={onStart}
           onDelete={onDelete}
+          onLike={onLike}
           onSaveReply={onSaveReply}
           labels={labels}
         />
@@ -526,11 +661,13 @@ function ReplyRow({
   locale,
   editor,
   pending,
+  likePendingKey,
   fieldRef,
   onEditKeyDown,
   onClose,
   onStart,
   onDelete,
+  onLike,
   onSaveReply,
   labels,
 }: {
@@ -541,11 +678,13 @@ function ReplyRow({
   locale: "en" | "uk";
   editor: Editor | null;
   pending: boolean;
+  likePendingKey: string | null;
   fieldRef: RefObject<HTMLTextAreaElement | null>;
   onEditKeyDown: (event: KeyboardEvent<HTMLFormElement>, cancel: () => void) => void;
   onClose: (focusId: string | null) => void;
   onStart: (editor: Editor) => void;
   onDelete: (target: PendingDelete) => void;
+  onLike: (target: PendingLike) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
     reviewEdit: string;
@@ -553,6 +692,10 @@ function ReplyRow({
     reviewEdited: string;
     reviewSave: string;
     reviewCancel: string;
+    reviewLike: string;
+    reviewUnlike: string;
+    reviewLikeCount: string;
+    reviewLikeCountOne: string;
     reviewTextLabel: string;
     reviewShortcut: string;
   };
@@ -560,9 +703,14 @@ function ReplyRow({
   const name = displayBookingClientName(reply.authorName, locale);
   const editing = editor?.kind === "reply" && editor.id === reviewId;
   const editId = `reply-edit-${reviewId}`;
+  const likeInteractive = mode === "public" || !reply.mine;
 
   return (
-    <div data-review-reply="" className="ml-8 border-l border-surface-border pl-4">
+    <div
+      id={`reply-${reply.id}`}
+      data-review-reply=""
+      className="ml-8 border-l border-surface-border pl-4"
+    >
       <div className="flex gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent">
           {initialsFromName(name)}
@@ -610,13 +758,21 @@ function ReplyRow({
               {reply.body}
             </p>
           )}
-          <div className="mt-2">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <DateLine
               iso={reply.editedAt ?? reply.createdAt}
               edited={reply.editedAt !== null}
               timeZone={timeZone}
               locale={locale}
               editedWord={labels.reviewEdited}
+            />
+            <ReviewLikeControl
+              likeCount={reply.likeCount}
+              likedByMe={reply.likedByMe}
+              interactive={likeInteractive}
+              pending={likePendingKey === `reply:${reply.id}`}
+              onToggle={() => onLike({ kind: "reply", id: reply.id })}
+              t={labels}
             />
           </div>
         </div>

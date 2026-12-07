@@ -8,17 +8,23 @@ import type { ReviewDto, ReviewListDto } from "@/lib/reviews/types";
 
 type ReviewRow = {
   id: string;
+  masseurId: string;
   authorId: string;
   authorName: string;
   stars: number;
   body: string;
   createdAt: Date;
   editedAt: Date | null;
+  _count: { likes: number };
+  likes: { id: string }[];
   reply: {
+    id: string;
     authorName: string;
     body: string;
     createdAt: Date;
     editedAt: Date | null;
+    _count: { likes: number };
+    likes: { id: string }[];
   } | null;
 };
 
@@ -35,12 +41,18 @@ function toList(
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
     mine: viewerId !== null && row.authorId === viewerId,
+    likeCount: row._count.likes,
+    likedByMe: row.likes.length > 0,
     reply: row.reply
       ? {
+          id: row.reply.id,
           authorName: row.reply.authorName,
           body: row.reply.body,
           createdAt: row.reply.createdAt.toISOString(),
           editedAt: row.reply.editedAt?.toISOString() ?? null,
+          mine: viewerId !== null && row.masseurId === viewerId,
+          likeCount: row.reply._count.likes,
+          likedByMe: row.reply.likes.length > 0,
         }
       : null,
   }));
@@ -59,23 +71,35 @@ function toList(
   };
 }
 
-const reviewSelect = {
-  id: true,
-  authorId: true,
-  authorName: true,
-  stars: true,
-  body: true,
-  createdAt: true,
-  editedAt: true,
-  reply: {
-    select: {
-      authorName: true,
-      body: true,
-      createdAt: true,
-      editedAt: true,
+function reviewSelect(viewerId: string | null) {
+  const likeFilter = viewerId
+    ? { where: { userId: viewerId }, select: { id: true }, take: 1 as const }
+    : { where: { userId: "__none__" }, select: { id: true }, take: 1 as const };
+
+  return {
+    id: true,
+    masseurId: true,
+    authorId: true,
+    authorName: true,
+    stars: true,
+    body: true,
+    createdAt: true,
+    editedAt: true,
+    _count: { select: { likes: true } },
+    likes: likeFilter,
+    reply: {
+      select: {
+        id: true,
+        authorName: true,
+        body: true,
+        createdAt: true,
+        editedAt: true,
+        _count: { select: { likes: true } },
+        likes: likeFilter,
+      },
     },
-  },
-} as const;
+  } as const;
+}
 
 /** Reviews of one masseur, newest edit or creation first. `authorId` is not returned. */
 export async function listMasseurReviews(
@@ -85,7 +109,7 @@ export async function listMasseurReviews(
   const rows = await prisma.masseurReview.findMany({
     where: { masseurId, hiddenAt: null },
     orderBy: [{ listedAt: "desc" }, { id: "desc" }],
-    select: reviewSelect,
+    select: reviewSelect(options.viewerId),
   });
   return toList(rows, options.timeZone, options.viewerId);
 }

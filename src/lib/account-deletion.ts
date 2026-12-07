@@ -190,6 +190,8 @@ export async function deleteOwnAccount(options: {
       await tx.notificationPreference.deleteMany({ where: { userId: user.id } });
       await tx.notificationOutbox.deleteMany({ where: { userId: user.id } });
       await tx.inAppNotification.deleteMany({ where: { userId: user.id } });
+      await tx.masseurReviewLike.deleteMany({ where: { userId: user.id } });
+      await tx.masseurReviewReplyLike.deleteMany({ where: { userId: user.id } });
       await tx.verificationToken.deleteMany({
         where: {
           OR: [
