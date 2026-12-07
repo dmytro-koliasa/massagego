@@ -82,16 +82,16 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 |---|---|
 | Triggers | `pull_request` (all branches), and by hand (`workflow_dispatch`, Actions tab). Not on `push` to `master`: the pull request run already checks the merge (#260) |
 | Runner | Free `ubuntu-latest` |
-| Database | Postgres 16 service container → `massage_test` |
-| Job `lint-and-test` | `npm ci` → `db:migrate:test` → `lint` → `knip` → `typecheck` → `build` (no migrate; #112) → `npm test` |
-| Job `e2e-smoke` | `npm ci` → `db:migrate:test` → `npm run build` → `playwright install chromium` → **smoke** `npm run test:e2e:smoke` (`e2e/smoke-specs.txt`) against `next start` (`E2E_SERVER=start`, 2 workers) |
-| Not in CI by default | Full `e2e/` suite (run locally or via Actions `workflow_dispatch` with `e2e_suite=full`), paid runners, Firefox/WebKit, Blob token |
+| Database | Postgres 16 service container → `massage_test` (only on jobs that need it) |
+| Parallel jobs (#296) | `Quality` (lint + knip), `Typecheck`, `Unit tests`, `Integration tests` (migrate + Vitest integration), `Production build` (uploads `.next` artifact), `E2E smoke` (downloads that artifact — no second build) |
+| Rollup | Job `CI` succeeds only when every required job above succeeded |
+| Not in CI by default | Full `e2e/` suite (run locally or via Actions `workflow_dispatch` with `e2e_suite=full`), paid runners, Firefox/WebKit, Blob token, Vitest unit shards (not worth it while the suite is small) |
 
-Dummy `AUTH_SECRET` / `EMAIL_PROVIDER=log` are set in both jobs. `e2e-smoke` sets `AUTH_URL` / `BASE_URL` to `http://127.0.0.1:3001` (Playwright `webServer`). It does **not** set `BLOB_READ_WRITE_TOKEN` (gallery uses local disk uploads). Isolated CI-only `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` are set for `massage_test` admin upserts (not production accounts).
+Dummy `AUTH_SECRET` / `EMAIL_PROVIDER=log` are set workflow-wide. `e2e-smoke` sets `AUTH_URL` / `BASE_URL` to `http://127.0.0.1:3001` (Playwright `webServer`). It does **not** set `BLOB_READ_WRITE_TOKEN` (gallery uses local disk uploads). Isolated CI-only `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` are set for `massage_test` admin upserts (not production accounts). Build still does **not** migrate (#112).
 
 ### CI E2E (`e2e-smoke`)
 
-Pull requests run the **smoke** list (home, legal, logins, booking happy path, public masseur card, security headers, skip-link, error pages). The app is a production `next build` + `next start` so workers can run in parallel (#208 AD-4).
+Pull requests run the **smoke** list (home, legal, logins, booking happy path, public masseur card, security headers, skip-link, error pages). The app is a production `next build` (from the `Production build` job) + `next start` so workers can run in parallel (#208 AD-4).
 
 ```bash
 npm run test:e2e:smoke
