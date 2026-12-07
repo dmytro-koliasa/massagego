@@ -27,6 +27,15 @@ export async function DELETE(_request: Request, context: RouteContext) {
     await prisma.galleryImage.delete({ where: { id: image.id } });
     await deleteUpload(image.url);
 
+    const masseur = await prisma.user.findUnique({
+      where: { id: gate.userId },
+      select: { slug: true },
+    });
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(masseur?.slug);
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     logRouteError("masseur/gallery/[id]", error);

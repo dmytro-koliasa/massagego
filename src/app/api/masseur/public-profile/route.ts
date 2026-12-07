@@ -44,11 +44,16 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id: gate.userId },
       data: { publicProfileEnabled: parsed.data.enabled },
-      select: { id: true },
+      select: { id: true, slug: true },
     });
+
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(updated.slug);
 
     const state = await getOwnPublicProfileState(gate.userId);
     return NextResponse.json({ state });

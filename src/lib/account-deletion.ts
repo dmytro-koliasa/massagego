@@ -91,10 +91,11 @@ export async function deleteOwnAccount(options: {
 }): Promise<DeleteAccountResult> {
   const user = await prisma.user.findFirst({
     where: { id: options.userId, portal: options.portal },
-    select: { id: true, deletedAt: true, portal: true },
+    select: { id: true, deletedAt: true, portal: true, slug: true },
   });
   if (!user) return { ok: false, error: "not_found" };
   if (user.deletedAt) return { ok: false, error: "already_deleted" };
+  const publicSlug = options.portal === "masseur" ? user.slug : null;
 
   const uploads = await collectUploadUrls(user.id, options.portal);
   let cancelledIds: string[] = [];
@@ -276,6 +277,13 @@ export async function deleteOwnAccount(options: {
     } catch {
       console.error("[account-deletion] notify failed", bookingId);
     }
+  }
+
+  if (publicSlug) {
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(publicSlug);
   }
 
   return { ok: true };

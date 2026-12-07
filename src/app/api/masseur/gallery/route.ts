@@ -96,6 +96,15 @@ export async function POST(request: Request) {
       },
     });
 
+    const masseur = await prisma.user.findUnique({
+      where: { id: gate.userId },
+      select: { slug: true },
+    });
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(masseur?.slug);
+
     return NextResponse.json({ image });
   } catch (error) {
     if (error instanceof ImageProcessError) {

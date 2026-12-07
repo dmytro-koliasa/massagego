@@ -1,12 +1,39 @@
 "use client";
 
-import { useLanguage } from "@/components/language-provider";
+import { useRouter, usePathname } from "next/navigation";
+import {
+  persistLanguagePreference,
+  useLanguage,
+} from "@/components/language-provider";
+import type { Locale } from "@/lib/i18n";
+import { pairedMarketingPath } from "@/lib/i18n/routing";
 
 type Tone = "default" | "onDark";
+type Mode = "cookie" | "url";
 
-export function LanguageSwitcher({ tone = "default" }: { tone?: Tone }) {
+export function LanguageSwitcher({
+  tone = "default",
+  mode = "cookie",
+}: {
+  tone?: Tone;
+  mode?: Mode;
+}) {
   const { locale, setLocale, t } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname() || "/";
   const onDark = tone === "onDark";
+
+  function select(next: Locale) {
+    if (mode === "url") {
+      persistLanguagePreference(next);
+      const href = pairedMarketingPath(pathname, next);
+      if (href !== pathname) {
+        router.push(href);
+      }
+      return;
+    }
+    setLocale(next);
+  }
 
   return (
     <div
@@ -21,13 +48,13 @@ export function LanguageSwitcher({ tone = "default" }: { tone?: Tone }) {
       <LangOption
         active={locale === "uk"}
         label={t.ukrainian}
-        onSelect={() => setLocale("uk")}
+        onSelect={() => select("uk")}
         onDark={onDark}
       />
       <LangOption
         active={locale === "en"}
         label={t.english}
-        onSelect={() => setLocale("en")}
+        onSelect={() => select("en")}
         onDark={onDark}
       />
     </div>

@@ -67,9 +67,9 @@ describe("error pages (#226)", () => {
       }),
     );
 
-    expect(html).toMatch(/^<html lang="en"/);
-    expect(html).toContain(dictionaries.en.errorTitle);
-    expect(html).toContain(dictionaries.en.errorRetry);
+    expect(html).toMatch(/^<html lang="uk"/);
+    expect(html).toContain(dictionaries.uk.errorTitle);
+    expect(html).toContain(dictionaries.uk.errorRetry);
     expect(html).not.toContain(SECRET);
   });
 });

@@ -24,6 +24,11 @@ describe("publicPageMetadata social tags (#211)", () => {
       url: "https://www.example.com/privacy",
       images: [{ url: "https://www.example.com/media/hero.jpg" }],
     });
+    expect(metadata.alternates?.languages).toEqual({
+      uk: "https://www.example.com/privacy",
+      en: "https://www.example.com/en/privacy",
+      "x-default": "https://www.example.com/privacy",
+    });
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
       title: metadata.title,

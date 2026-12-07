@@ -30,7 +30,8 @@ export default function GlobalError({
   error: unknown;
   retry: () => void;
 }) {
-  const locale = useCookie("serein-locale") === "uk" ? "uk" : "en";
+  const raw = useCookie("serein-locale");
+  const locale = raw === "en" ? "en" : "uk";
   const dark = useCookie(THEME_STORAGE_KEY) === "dark";
   const t = dictionaries[locale];
 

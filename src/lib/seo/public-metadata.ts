@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import {
+	DEFAULT_LOCALE,
+	hreflangLanguages,
+	localizeMarketingPath,
+	readLocaleCookie,
+} from "@/lib/i18n/routing";
+import {
 	buildPublicSiteUrl,
 	resolvePublicSiteOrigin,
 } from "@/lib/seo/site-origin";
 
 export type PublicPath = "/" | "/privacy" | "/terms";
+
+export { readLocaleCookie };
 
 const pages = {
 	"/": {
@@ -61,17 +69,13 @@ const SOCIAL_IMAGE = {
 
 const openGraphLocales = { en: "en_US", uk: "uk_UA" } as const;
 
-export function readLocaleCookie(value: string | undefined): Locale {
-	return value === "uk" || value === "en" ? value : "en";
-}
-
 export function publicPageCopy(path: PublicPath, locale: Locale) {
 	return pages[path][locale];
 }
 
-/** Root layout defaults (English marketing). Route pages override via generateMetadata. */
+/** Fallback metadata when a layout has no route override (#272: Ukrainian default). */
 export function rootMetadata(): Metadata {
-	const home = pages["/"]["en"];
+	const home = pages["/"][DEFAULT_LOCALE];
 	const origin = resolvePublicSiteOrigin();
 	return {
 		...(origin.ok ? { metadataBase: new URL(origin.origin) } : {}),
@@ -81,15 +85,33 @@ export function rootMetadata(): Metadata {
 	};
 }
 
+function absolutizeLanguages(
+	origin: string | null,
+	languages: Record<string, string>,
+): Record<string, string> {
+	if (!origin) return languages;
+	return Object.fromEntries(
+		Object.entries(languages).map(([key, path]) => [
+			key,
+			buildPublicSiteUrl(origin, path),
+		]),
+	);
+}
+
 export function publicPageMetadata(
 	path: PublicPath,
 	locale: Locale,
 ): Metadata {
 	const copy = publicPageCopy(path, locale);
 	const origin = resolvePublicSiteOrigin();
+	const localizedPath = localizeMarketingPath(path, locale);
 	const canonical = origin.ok
-		? buildPublicSiteUrl(origin.origin, path)
-		: path;
+		? buildPublicSiteUrl(origin.origin, localizedPath)
+		: localizedPath;
+	const languages = absolutizeLanguages(
+		origin.ok ? origin.origin : null,
+		hreflangLanguages(path),
+	);
 	// Social images must be absolute; without a configured origin, omit them.
 	const images = origin.ok
 		? [
@@ -105,7 +127,7 @@ export function publicPageMetadata(
 	return {
 		title: copy.title,
 		description: copy.description,
-		alternates: { canonical },
+		alternates: { canonical, languages },
 		openGraph: {
 			type: "website",
 			siteName: SITE_NAME,

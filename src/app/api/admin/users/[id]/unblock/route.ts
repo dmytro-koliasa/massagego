@@ -17,6 +17,7 @@ export async function POST(_request: Request, context: RouteContext) {
       portal: true,
       blockedAt: true,
       deletedAt: true,
+      slug: true,
     },
   });
 
@@ -48,6 +49,13 @@ export async function POST(_request: Request, context: RouteContext) {
       tx,
     );
   });
+
+  if (target.portal === "masseur") {
+    const { revalidatePublicMasseurPaths } = await import(
+      "@/lib/seo/revalidate-public-masseur"
+    );
+    revalidatePublicMasseurPaths(target.slug);
+  }
 
   return NextResponse.json({ ok: true, blockedAt: null });
 }

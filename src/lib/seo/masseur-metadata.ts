@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { cityDisplayName } from "@/lib/city";
 import { dictionaries, type Locale } from "@/lib/i18n";
+import {
+  DEFAULT_LOCALE,
+  hreflangLanguages,
+  publicMasseurPath,
+} from "@/lib/i18n/routing";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { SITE_NAME } from "@/lib/seo/public-metadata";
 import {
@@ -9,14 +14,12 @@ import {
   type SiteOriginEnv,
 } from "@/lib/seo/site-origin";
 
+export { publicMasseurPath };
+
 /** Link previews use the card's own social size (see `initials-preview.tsx`). */
 const PREVIEW = { width: 1200, height: 630 } as const;
 const OPEN_GRAPH_LOCALES = { en: "en_US", uk: "uk_UA" } as const;
 const DESCRIPTION_MAX = 160;
-
-export function publicMasseurPath(slug: string) {
-  return `/masseur/${slug}`;
-}
 
 /** The name in the page language, else the other language, else a fallback. */
 export function masseurDisplayName(
@@ -40,10 +43,22 @@ function clip(text: string) {
   return `${(space > 80 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
+function absolutizeLanguages(
+  origin: string | null,
+  languages: Record<string, string>,
+): Record<string, string> {
+  if (!origin) return languages;
+  return Object.fromEntries(
+    Object.entries(languages).map(([key, path]) => [
+      key,
+      buildPublicSiteUrl(origin, path),
+    ]),
+  );
+}
+
 /**
- * Metadata of the public masseur page (#235). The language is a parameter, not
- * read from a cookie: link bots and Google send none. For now the page calls it
- * with `"uk"` for everyone; #272 will pass the language of the URL.
+ * Metadata of the public masseur page (#235 / #272). Language comes from the
+ * URL locale parameter, never from a cookie.
  *
  * Only public fields are used: nothing here can contain a phone or an address.
  */
@@ -69,9 +84,14 @@ export function publicMasseurMetadata(
         .replace("{role}", role)
         .replace("{city}", city || SITE_NAME);
 
-  const path = publicMasseurPath(profile.slug);
+  const path = publicMasseurPath(profile.slug, locale);
+  const unprefixed = publicMasseurPath(profile.slug, DEFAULT_LOCALE);
   const origin = resolvePublicSiteOrigin(env);
   const canonical = origin.ok ? buildPublicSiteUrl(origin.origin, path) : path;
+  const languages = absolutizeLanguages(
+    origin.ok ? origin.origin : null,
+    hreflangLanguages(unprefixed),
+  );
 
   // Preview images must be absolute; without a configured origin, omit them.
   let images:
@@ -91,7 +111,10 @@ export function publicMasseurMetadata(
         ]
       : [
           {
-            url: buildPublicSiteUrl(origin.origin, `${path}/preview`),
+            url: buildPublicSiteUrl(
+              origin.origin,
+              `${publicMasseurPath(profile.slug, DEFAULT_LOCALE)}/preview`,
+            ),
             ...PREVIEW,
             alt: name,
           },
@@ -101,7 +124,7 @@ export function publicMasseurMetadata(
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
@@ -117,7 +140,6 @@ export function publicMasseurMetadata(
       description,
       ...(images ? { images } : {}),
     },
-    // The portal pages next to it are `noindex`; this card is meant to be found.
     robots: { index: true, follow: true },
   };
 }

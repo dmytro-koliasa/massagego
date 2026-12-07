@@ -4,13 +4,27 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/components/language-provider';
 import { useTheme } from '@/components/theme-provider';
+import {
+	isNonMarketingPath,
+	localeFromPathname,
+	localizeMarketingPath,
+} from '@/lib/i18n/routing';
 
 export function SiteFooter() {
 	const { t } = useLanguage();
 	const { theme } = useTheme();
-	const pathname = usePathname();
-	const isHome = pathname === '/';
+	const pathname = usePathname() || '/';
+	const isHome = pathname === '/' || pathname === '/en';
 	const homeOnDark = isHome && theme === 'dark';
+	const locale = localeFromPathname(pathname);
+	const useLocalizedLegal = !isNonMarketingPath(pathname);
+
+	const privacyHref = useLocalizedLegal
+		? localizeMarketingPath('/privacy', locale)
+		: '/privacy';
+	const termsHref = useLocalizedLegal
+		? localizeMarketingPath('/terms', locale)
+		: '/terms';
 
 	return (
 		<footer
@@ -32,7 +46,7 @@ export function SiteFooter() {
 				}`}
 			>
 				<Link
-					href='/privacy'
+					href={privacyHref}
 					className={`underline-offset-2 transition hover:underline ${
 						homeOnDark
 							? 'hover:text-white'
@@ -44,7 +58,7 @@ export function SiteFooter() {
 					{t.footerPrivacy}
 				</Link>
 				<Link
-					href='/terms'
+					href={termsHref}
 					className={`underline-offset-2 transition hover:underline ${
 						homeOnDark
 							? 'hover:text-white'

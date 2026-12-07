@@ -46,7 +46,7 @@ export function SiteHeaderMarketing() {
 	const { t } = useLanguage();
 	const { theme } = useTheme();
 	const pathname = usePathname();
-	const isHome = pathname === "/";
+	const isHome = pathname === "/" || pathname === "/en";
 	const homeOnDark = isHome && theme === "dark";
 	const showPortalNav = !isHome;
 
@@ -63,7 +63,7 @@ export function SiteHeaderMarketing() {
 			{/* Below lg the portal links wrap to a second row (#236). */}
 			<div className="mx-auto flex min-h-[4.25rem] w-full max-w-6xl flex-wrap items-center gap-x-4 px-[15px] lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
 					<Link
-						href="/"
+						href={pathname?.startsWith("/en") ? "/en" : "/"}
 						className={`my-3 inline-flex min-h-11 shrink-0 items-center font-display text-[1.35rem] leading-none sm:text-[1.65rem] lg:my-0 tracking-[-0.03em] transition hover:opacity-80 ${
 							homeOnDark
 								? "text-white"
@@ -96,7 +96,10 @@ export function SiteHeaderMarketing() {
 					) : null}
 
 				<div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-					<LanguageSwitcher tone={homeOnDark ? "onDark" : "default"} />
+					<LanguageSwitcher
+						mode="url"
+						tone={homeOnDark ? "onDark" : "default"}
+					/>
 					<ThemeToggle tone={homeOnDark ? "onDark" : "default"} />
 				</div>
 			</div>
