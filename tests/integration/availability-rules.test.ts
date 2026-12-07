@@ -47,7 +47,11 @@ describeDb("availability rules (database)", () => {
     ({ POST: masseurPost } = await import("@/app/api/masseur/bookings/route"));
 
     const masseur = await prisma.user.create({
-      data: { email: "avail-rules@test.local", portal: "masseur" },
+      data: {
+        email: "avail-rules@test.local",
+        portal: "masseur",
+        servicePlaces: '["private_office"]',
+      },
     });
     masseurId = masseur.id;
     session.masseurId = masseur.id;
