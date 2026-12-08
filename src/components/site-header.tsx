@@ -185,7 +185,7 @@ export function SiteHeader() {
             {showPortalNav ? (
               <nav
                 aria-label={t.roleGroupLabel}
-                className="order-last mt-1.5 hidden w-full items-center gap-1 pb-2 sm:gap-2 md:flex md:w-auto lg:order-none lg:mt-1.5 lg:pb-0"
+                className="order-last mt-0 hidden w-full items-center gap-1 pb-2 sm:gap-2 md:flex md:w-auto lg:order-none lg:mt-0 lg:pb-0"
               >
                 <HeaderNavLink
                   href="/masseur/login"

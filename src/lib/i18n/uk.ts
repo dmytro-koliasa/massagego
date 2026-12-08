@@ -376,6 +376,7 @@ export const uk = {
 		reviewEmpty: 'Ще немає відгуків',
 		reviewAdd: 'Додати відгук',
 		reviewStarsLabel: 'Зірки',
+		reviewRateMe: 'Оцініть мене',
 		reviewTextLabel: 'Текст',
 		reviewSave: 'Зберегти',
 		reviewCancel: 'Скасувати',

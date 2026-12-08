@@ -369,6 +369,7 @@ export const en = {
 		reviewEmpty: 'No reviews yet',
 		reviewAdd: 'Add a review',
 		reviewStarsLabel: 'Stars',
+		reviewRateMe: 'Rate me',
 		reviewTextLabel: 'Text',
 		reviewSave: 'Save',
 		reviewCancel: 'Cancel',
