@@ -86,6 +86,11 @@ export function MasseurGallery({
     [images],
   );
 
+  // Read-only viewers (public / client profile) hide an empty gallery entirely.
+  if (!editable && images.length === 0) {
+    return null;
+  }
+
   async function handleSave(payload: {
     blob: Blob;
     width: number;
