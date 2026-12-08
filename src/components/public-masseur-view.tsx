@@ -7,6 +7,7 @@ import Link from "next/link";
 import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import { useLanguage } from "@/components/language-provider";
 import { MasseurGallery } from "@/components/masseur-gallery";
+import { DAY_END_HOUR, DAY_START_HOUR } from "@/lib/booking-constants";
 import { cityDisplayName } from "@/lib/city";
 import { mainContentProps } from "@/lib/main-content";
 import { getMassageTypeLabel } from "@/lib/massage-types";
@@ -88,10 +89,15 @@ function BlurredMask({ mask }: { mask: string }) {
   return <span aria-hidden="true" data-placeholder="" className={`${MASK_BASE} ${mask}`} />;
 }
 
-/** A schematic week of free time: blurred empty cells, CSS only. */
-const MONTH_MASK = {
-  uk: "before:content-['Хххххххх_20ХХ']",
-  en: "before:content-['Xxxxxxxx_20XX']",
+/** Schematic week chrome: CSS content only, no real schedule in the DOM. */
+const WEEK_TITLE_MASK = {
+  uk: "before:content-['Хх_Ххх_–_Хх_Ххх_20ХХ']",
+  en: "before:content-['Xx_Xxx_–_Xx_Xxx_20XX']",
+} as const;
+
+const TODAY_MASK = {
+  uk: "before:content-['Сьогодні']",
+  en: "before:content-['Today']",
 } as const;
 
 const WEEKDAY_MASKS = {
@@ -115,57 +121,111 @@ const WEEKDAY_MASKS = {
   ],
 } as const;
 
-/** The month starts on a Tuesday: one empty cell, 31 days, three empty cells. */
-const CALENDAR_LEAD = 1;
-const CALENDAR_DAYS = 31;
-const CALENDAR_CELLS = 35;
-/** Days drawn as free time, so the mask reads like a booking calendar. */
-const FREE_DAYS = new Set([3, 4, 8, 10, 11, 15, 17, 18, 22, 24, 25, 29, 31]);
+const HOUR_COUNT = DAY_END_HOUR - DAY_START_HOUR;
+/** Fake free slots: day index 0–6 × hour offset from DAY_START_HOUR (18 rows). */
+const FREE_SLOTS = new Set([
+  "1-3",
+  "1-4",
+  "1-12",
+  "2-2",
+  "2-5",
+  "2-14",
+  "3-6",
+  "3-7",
+  "3-15",
+  "4-3",
+  "4-8",
+  "4-11",
+  "5-4",
+  "5-5",
+  "5-16",
+  "6-2",
+  "6-9",
+  "6-13",
+]);
 
 /**
- * A schematic month: a blurred title, weekday names and numbered days. Like
- * the other masks, every label is CSS generated content and the day numbers
- * come from a CSS counter, so the DOM holds no text and no real schedule.
+ * Blurred stand-in for the client booking timegrid: week nav, 7 day columns,
+ * and working-hour rows — same chrome shape, no real data. Book CTA stays clear.
  */
 function BlurredCalendar({ locale }: { locale: "uk" | "en" }) {
   return (
     <div
       aria-hidden="true"
       data-placeholder=""
-      className="select-none space-y-3 blur-[2px]"
+      className="select-none space-y-4 blur-[2.75px]"
     >
-      <span
-        className={`block text-base font-semibold text-foreground/60 ${MONTH_MASK[locale]}`}
-      />
-      <div className="grid grid-cols-7 gap-2 [counter-reset:day]">
-        {WEEKDAY_MASKS[locale].map((mask, index) => (
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="AvailabilityCalendarNavBtn pointer-events-none">
+            ‹
+          </span>
+          <span className="AvailabilityCalendarNavBtn pointer-events-none">
+            ›
+          </span>
           <span
-            key={mask}
-            className={`text-center text-sm font-medium ${
-              index >= 5 ? "text-foreground/75" : "text-foreground/50"
-            } ${mask}`}
+            className={`AvailabilityCalendarNavBtn AvailabilityCalendarNavBtnWide pointer-events-none ${TODAY_MASK[locale]}`}
           />
-        ))}
-        {Array.from({ length: CALENDAR_CELLS }, (_, index) => {
-          const day = index - CALENDAR_LEAD + 1;
-          if (day < 1 || day > CALENDAR_DAYS) {
-            return <span key={index} className="h-12 rounded-lg bg-foreground/5" />;
-          }
-          const weekend = index % 7 >= 5;
-          const free = FREE_DAYS.has(day);
-          return (
+        </div>
+        <div className="pt-1 text-right">
+          <span
+            className={`block text-base font-bold text-foreground/70 sm:text-lg ${WEEK_TITLE_MASK[locale]}`}
+          />
+          <span className="mt-0.5 block text-xs text-muted before:content-['UTC+02:00']" />
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-surface-border">
+        <div
+          className="grid border-b border-surface-border bg-background/40"
+          style={{ gridTemplateColumns: "2.75rem repeat(7, minmax(0, 1fr))" }}
+        >
+          <span className="border-r border-surface-border" />
+          {WEEKDAY_MASKS[locale].map((mask, index) => (
             <span
-              key={index}
-              className={`flex h-12 items-start justify-end rounded-lg p-1.5 text-xs font-semibold [counter-increment:day] before:content-[counter(day)] ${
-                free
-                  ? "bg-accent/30 text-accent"
-                  : weekend
-                    ? "bg-foreground/25 text-foreground/70"
-                    : "bg-foreground/10 text-foreground/50"
-              }`}
+              key={mask}
+              className={`border-r border-surface-border px-1 py-2 text-center text-xs font-medium last:border-r-0 ${
+                index >= 5 ? "text-foreground/70" : "text-foreground/45"
+              } ${mask}`}
             />
-          );
-        })}
+          ))}
+        </div>
+
+        <div>
+          {Array.from({ length: HOUR_COUNT }, (_, hourOffset) => {
+            const hour = DAY_START_HOUR + hourOffset;
+            const label = `${String(hour).padStart(2, "0")}:00`;
+            return (
+              <div
+                key={hour}
+                className="grid border-b border-surface-border/70 last:border-b-0"
+                style={{
+                  gridTemplateColumns: "2.75rem repeat(7, minmax(0, 1fr))",
+                }}
+              >
+                <span className="flex h-[2.1rem] items-start justify-end border-r border-surface-border pr-1.5 pt-0.5 text-[0.65rem] text-foreground/40">
+                  {label}
+                </span>
+                {Array.from({ length: 7 }, (_, day) => {
+                  const free = FREE_SLOTS.has(`${day}-${hourOffset}`);
+                  const weekend = day >= 5;
+                  return (
+                    <span
+                      key={day}
+                      className={`h-[2.1rem] border-r border-surface-border/60 last:border-r-0 ${
+                        free
+                          ? "bg-accent/35"
+                          : weekend
+                            ? "bg-foreground/[0.07]"
+                            : "bg-transparent"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
