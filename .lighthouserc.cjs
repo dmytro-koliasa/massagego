@@ -12,7 +12,8 @@ module.exports = {
 	ci: {
 		collect: {
 			numberOfRuns: 3,
-			url: ["http://127.0.0.1:3002/en", "http://127.0.0.1:3002/uk"],
+			// Default locale (uk) is unprefixed; `/uk` 301s away (see src/proxy.ts).
+			url: ["http://127.0.0.1:3002/", "http://127.0.0.1:3002/en"],
 			// Server is started by scripts/run-lighthouse-ci.mjs (health-checked).
 			settings: {
 				onlyCategories: ["performance"],
