@@ -22,18 +22,17 @@ export const sansFont = Manrope({
   display: "swap",
 });
 
+/** Class toggled on <html> to lock scroll on the home landing (no body inline style). */
+export const HOME_SCROLL_LOCK_CLASS = "home-scroll-lock";
+
 /** Client theme bootstrap only — does not set language from storage on marketing. */
 export const themeInitScript = `
 (() => {
   try {
     const isHome = location.pathname === "/" || location.pathname === "/en";
     if (isHome) {
-      document.documentElement.style.overflow = "hidden";
-      const lockBody = () => {
-        if (document.body) document.body.style.overflow = "hidden";
-      };
-      lockBody();
-      document.addEventListener("DOMContentLoaded", lockBody, { once: true });
+      // Class + CSS (not body style) so React hydration of <body> stays clean (#302).
+      document.documentElement.classList.add("${HOME_SCROLL_LOCK_CLASS}");
     }
 
     const storedTheme = localStorage.getItem("${THEME_STORAGE_KEY}");

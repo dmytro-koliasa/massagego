@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { HOME_SCROLL_LOCK_CLASS } from '@/components/app-document-shell';
 import { useLanguage } from '@/components/language-provider';
 
 /** Self-hosted hero (#205): avoid Unsplash hop via `/_next/image` on LCP path. */
@@ -16,14 +17,16 @@ export function HomeHero() {
 	const [heroMotion, setHeroMotion] = useState(false);
 
 	// Keep home scroll locked for client navigations; clear on leave so other routes can scroll.
+	// Class on <html> (CSS), not body inline style — avoids hydration mismatch with the layout body (#302).
 	useEffect(() => {
 		const html = document.documentElement;
 		const body = document.body;
-		html.style.overflow = 'hidden';
-		body.style.overflow = 'hidden';
+		html.classList.add(HOME_SCROLL_LOCK_CLASS);
+		// Drop legacy inline locks from older builds / HMR so hydration stays clean.
+		html.style.overflow = '';
+		body.style.overflow = '';
 		return () => {
-			html.style.overflow = '';
-			body.style.overflow = '';
+			html.classList.remove(HOME_SCROLL_LOCK_CLASS);
 		};
 	}, []);
 
