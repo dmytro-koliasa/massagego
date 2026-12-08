@@ -9,7 +9,7 @@ import { NavigationPreloader } from "@/components/navigation-preloader";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeaderMarketing } from "@/components/site-header-marketing";
 import { SkipLink } from "@/components/skip-link";
-import type { Locale } from "@/lib/i18n";
+import { dictionaries, type Locale } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/routing";
 import { serializeJsonLd, siteJsonLd } from "@/lib/seo/json-ld";
 import { rootMetadata } from "@/lib/seo/public-metadata";
@@ -48,7 +48,10 @@ export default async function MarketingLocaleLayout({
         />
       </head>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
-        <MarketingDocumentProviders locale={locale}>
+        <MarketingDocumentProviders
+          locale={locale}
+          dictionary={dictionaries[locale]}
+        >
           <SkipLink />
           {jsonLd ? (
             <script

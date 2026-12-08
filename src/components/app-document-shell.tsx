@@ -1,29 +1,29 @@
 import { Manrope, Unbounded } from "next/font/google";
+import { MarketingLanguageProvider } from "@/components/language-provider-marketing";
 import { LanguageProvider } from "@/components/language-provider";
 import { ThemeProvider } from "@/components/theme-provider";
-import type { Locale } from "@/lib/i18n";
+import type { Dictionary, Locale } from "@/lib/i18n";
 import { DEFAULT_LOCALE } from "@/lib/i18n/routing";
+import { HOME_SCROLL_LOCK_CLASS } from "@/lib/home-media";
 import {
   THEME_STORAGE_KEY,
   type Theme,
 } from "@/lib/theme-prefs";
 
+/** Variable fonts → fewer files than discrete weight lists (#302 C7). */
 export const displayFont = Unbounded({
   variable: "--font-display-family",
   subsets: ["latin", "cyrillic"],
-  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
 export const sansFont = Manrope({
   variable: "--font-sans-family",
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-/** Class toggled on <html> to lock scroll on the home landing (no body inline style). */
-export const HOME_SCROLL_LOCK_CLASS = "home-scroll-lock";
+export { HOME_SCROLL_LOCK_CLASS };
 
 /** Client theme bootstrap only — does not set language from storage on marketing. */
 export const themeInitScript = `
@@ -79,17 +79,23 @@ export function documentFontClassName() {
 export function MarketingDocumentProviders({
   children,
   locale,
+  dictionary,
   initialTheme = "light",
 }: {
   children: React.ReactNode;
   locale: Locale;
+  /** Current-locale dictionary from the server — avoids shipping both en+uk (#302 A2). */
+  dictionary: Dictionary;
   initialTheme?: Theme;
 }) {
   return (
     <ThemeProvider initialTheme={initialTheme}>
-      <LanguageProvider initialLocale={locale} syncFrom="prop">
+      <MarketingLanguageProvider
+        initialLocale={locale}
+        dictionary={dictionary}
+      >
         {children}
-      </LanguageProvider>
+      </MarketingLanguageProvider>
     </ThemeProvider>
   );
 }
@@ -105,7 +111,7 @@ export function PortalDocumentProviders({
 }) {
   return (
     <ThemeProvider initialTheme={initialTheme}>
-      <LanguageProvider initialLocale={initialLocale} syncFrom="storage">
+      <LanguageProvider initialLocale={initialLocale}>
         {children}
       </LanguageProvider>
     </ThemeProvider>

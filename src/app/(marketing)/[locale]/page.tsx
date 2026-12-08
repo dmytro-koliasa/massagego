@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HomeHero } from "@/components/home-hero";
+import { preload } from "react-dom";
+import { HomeLanding } from "@/components/home-landing";
+import { homeLandingCopy } from "@/lib/home-landing-copy";
+import { HOME_HERO_IMAGE } from "@/lib/home-media";
 import { isLocale } from "@/lib/i18n/routing";
 import { mainContentProps } from "@/lib/main-content";
 import { publicPageMetadata } from "@/lib/seo/public-metadata";
@@ -21,12 +24,14 @@ export default async function Home({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  preload(HOME_HERO_IMAGE, { as: "image", type: "image/webp" });
+
   return (
     <main
       {...mainContentProps}
       className="relative -mt-[4.25rem] h-dvh overflow-hidden bg-[var(--landing-bg)]"
     >
-      <HomeHero />
+      <HomeLanding copy={homeLandingCopy(locale)} />
     </main>
   );
 }
