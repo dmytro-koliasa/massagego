@@ -12,7 +12,6 @@ export type HomeLandingCopy = {
   clientTitle: string;
   clientDescription: string;
   pathCardEnter: string;
-  authPleaseWait: string;
 };
 
 const HOME_COPY_KEYS = [
@@ -26,7 +25,6 @@ const HOME_COPY_KEYS = [
   "clientTitle",
   "clientDescription",
   "pathCardEnter",
-  "authPleaseWait",
 ] as const satisfies readonly (keyof Dictionary)[];
 
 export function homeLandingCopy(locale: Locale): HomeLandingCopy {

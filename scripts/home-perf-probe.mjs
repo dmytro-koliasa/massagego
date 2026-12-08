@@ -39,13 +39,10 @@ async function measure() {
   });
 
   const cardsReadyMs = await waitMs(() => {
-    const imgs = [...document.querySelectorAll("img[data-home-card]")];
+    const imgs = [...document.images].filter((i) =>
+      /masseur-card|client-card/.test(i.currentSrc || i.src),
+    );
     return imgs.length >= 2 && imgs.every((i) => i.complete && i.naturalWidth > 0);
-  });
-
-  const overlayGoneMs = await waitMs(() => {
-    const el = document.getElementById("home-media-preloader");
-    return !el || el.hidden === true;
   });
 
   await page.waitForTimeout(2500);
@@ -116,11 +113,6 @@ async function measure() {
       navCommitMs,
       heroReadyMs,
       cardsReadyMs,
-      overlayGoneMs,
-      gapCardsToOverlayMs:
-        cardsReadyMs != null && overlayGoneMs != null
-          ? overlayGoneMs - cardsReadyMs
-          : null,
     },
     perf,
   };

@@ -3,18 +3,16 @@ import {
   HomeLandingMotion,
   HOME_HERO_PHOTO_ID,
 } from "@/components/home-landing-motion";
-import { Preloader } from "@/components/preloader";
 import type { HomeLandingCopy } from "@/lib/home-landing-copy";
 import {
   HOME_CLIENT_CARD_IMAGE,
   HOME_HERO_IMAGE,
   HOME_MASSEUR_CARD_IMAGE,
-  HOME_MEDIA_PRELOADER_ID,
 } from "@/lib/home-media";
 
 /**
  * Server-rendered home landing (#302 A1/B/D): copy + static WebP imgs in HTML.
- * Client island only for Ken Burns / scroll-lock; preloader dismiss is inline JS.
+ * Client island only for Ken Burns / scroll-lock.
  */
 export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
   return (
@@ -95,17 +93,6 @@ export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
           />
         </div>
       </div>
-
-      {/* Dismissed by HomeLandingMotion (soft nav + hydrate). No inline <script> — React 19. */}
-      <div
-        id={HOME_MEDIA_PRELOADER_ID}
-        className="fixed inset-x-0 bottom-0 top-[4.25rem] z-40 flex items-center justify-center bg-[color-mix(in_srgb,var(--landing-bg)_92%,transparent)] backdrop-blur-md"
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <Preloader label={copy.authPleaseWait} />
-      </div>
     </section>
   );
 }
@@ -133,7 +120,6 @@ function PathCard({
       <div className="relative h-40 w-full overflow-hidden sm:h-44">
         {/* eslint-disable-next-line @next/next/no-img-element -- static WebP cards (#302 B4) */}
         <img
-          data-home-card
           src={imageSrc}
           alt={imageAlt}
           width={640}
