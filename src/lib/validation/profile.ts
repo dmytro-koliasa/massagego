@@ -59,7 +59,7 @@ export const masseurProfileSchema = z.object({
   /** Travel note pair (#298). Omitted leaves stored; empty clears to null. */
   homeVisitTravelNoteEn: nullableText(DESCRIPTION_MAX),
   homeVisitTravelNoteUk: nullableText(DESCRIPTION_MAX),
-  city: canonicalCitySchema;
+  city: canonicalCitySchema,
   /** Omitted leaves the stored place types (#282). */
   servicePlaces: z
     .array(z.string())
