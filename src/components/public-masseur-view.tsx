@@ -42,7 +42,7 @@ function ProfilePhoto({
 }) {
   return (
     <div
-      className="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:mx-0 sm:w-auto sm:max-w-[min(45%,24rem)] sm:shrink-0"
+      className="relative aspect-square w-full overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:w-auto sm:max-w-[min(45%,24rem)] sm:shrink-0"
       style={
         size != null && size > 0
           ? { width: size, height: size, maxWidth: "none" }
@@ -54,7 +54,7 @@ function ProfilePhoto({
           src={image}
           alt={name}
           fill
-          sizes="(max-width: 639px) 16rem, 40vw"
+          sizes="(max-width: 639px) 100vw, 40vw"
           className="object-cover"
           unoptimized={shouldSkipImageOptimization(image)}
         />
