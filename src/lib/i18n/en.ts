@@ -367,6 +367,7 @@ export const en = {
 			'Save your name in the profile to get a link to your page.',
 		reviewTitle: 'Reviews',
 		reviewEmpty: 'No reviews yet',
+		reviewAdd: 'Add a review',
 		reviewStarsLabel: 'Stars',
 		reviewTextLabel: 'Text',
 		reviewSave: 'Save',

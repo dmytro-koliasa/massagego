@@ -374,6 +374,7 @@ export const uk = {
 			'Збережіть ім’я в профілі, щоб з’явилося посилання на сторінку.',
 		reviewTitle: 'Відгуки',
 		reviewEmpty: 'Ще немає відгуків',
+		reviewAdd: 'Додати відгук',
 		reviewStarsLabel: 'Зірки',
 		reviewTextLabel: 'Текст',
 		reviewSave: 'Зберегти',

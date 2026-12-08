@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
@@ -27,6 +28,9 @@ import {
   portalRequestHeaders,
   type PublicPortal,
 } from "@/lib/portals";
+
+/** Client return target after guest “Add a review” (#306). */
+const NEW_REVIEW_FOCUS_ID = "new-review";
 
 type Editor =
   | { kind: "review"; id: string; stars: number; body: string }
@@ -322,7 +326,17 @@ export function ReviewSection({
       </h2>
       <ReviewSummary summary={list.summary} />
       {list.items.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{t.reviewEmpty}</p>
+        <div className="mt-3 space-y-4">
+          <p className="text-base leading-relaxed text-muted">{t.reviewEmpty}</p>
+          {mode === "public" && slug ? (
+            <Link
+              href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
+              className="inline-flex h-12 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+            >
+              {t.reviewAdd}
+            </Link>
+          ) : null}
+        </div>
       ) : (
         <ul className="mt-4 space-y-5">
           {list.items.map((review) => (
@@ -357,6 +371,7 @@ export function ReviewSection({
 
       {showNewForm ? (
         <form
+          id={NEW_REVIEW_FOCUS_ID}
           className="mt-6 space-y-3"
           onSubmit={(event) => void submitNew(event)}
           onKeyDown={(event) => {

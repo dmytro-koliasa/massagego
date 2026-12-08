@@ -91,6 +91,16 @@ function ExperienceIcon() {
   );
 }
 
+/** Thin accent rule between profile field groups (text column width). */
+function ProfileSectionRule() {
+  return (
+    <div
+      role="presentation"
+      className="h-px w-full bg-[color-mix(in_srgb,var(--accent)_34%,transparent)]"
+    />
+  );
+}
+
 /** Child silhouette for “accepts children” — same stroke weight as nearby labels. */
 function AcceptsChildrenIcon() {
   return (
@@ -303,6 +313,10 @@ export function PublicMasseurView({
   const city = cityDisplayName(profile, locale);
   const initials = initialsFromName(name);
   const experience = yearsOfExperienceLabel(profile.yearsOfExperience, locale);
+  const hasSpecialization = profile.professionLabels.length > 0;
+  const hasLocation = profile.servicePlaces.length > 0;
+  const hasOther = Boolean(experience || profile.acceptsChildren);
+  const hasDescription = Boolean(description);
   const rowRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const [photoSize, setPhotoSize] = useState<number | null>(null);
@@ -381,11 +395,11 @@ export function PublicMasseurView({
                 {name}
               </h1>
               {city ? (
-                <p className="text-[20px] font-semibold text-foreground">{city}</p>
+                <p className="text-[22px] font-semibold text-foreground">{city}</p>
               ) : null}
 
               <div className="space-y-1.5">
-                <p className="text-base font-semibold text-foreground">
+                <p className="text-[17px] font-semibold text-foreground">
                   {t.profileContacts}
                 </p>
                 <div className="space-y-3">
@@ -406,27 +420,40 @@ export function PublicMasseurView({
                 </div>
               </div>
 
-              {profile.professionLabels.length > 0 ? (
+              {hasSpecialization || hasLocation || hasOther || hasDescription ? (
+                <ProfileSectionRule />
+              ) : null}
+
+              {hasSpecialization ? (
                 <div className="space-y-1.5">
-                  <p className="text-base font-semibold text-foreground">
+                  <p className="text-[17px] font-semibold text-foreground">
                     {t.profileSpecialization}
                   </p>
                   <ProfessionLabels labels={profile.professionLabels} emphasis />
                   <p className="text-sm text-muted">{t.professionStatedBySpecialist}</p>
                 </div>
               ) : null}
-              {profile.servicePlaces.length > 0 ? (
+
+              {hasSpecialization && (hasLocation || hasOther || hasDescription) ? (
+                <ProfileSectionRule />
+              ) : null}
+
+              {hasLocation ? (
                 <div className="space-y-1.5">
-                  <p className="text-base font-semibold text-foreground">
+                  <p className="text-[17px] font-semibold text-foreground">
                     {t.profileLocation}
                   </p>
                   <ServicePlaceLabels places={profile.servicePlaces} emphasis />
                 </div>
               ) : null}
 
-              {experience || profile.acceptsChildren ? (
+              {hasLocation && (hasOther || hasDescription) ? (
+                <ProfileSectionRule />
+              ) : null}
+
+              {hasOther ? (
                 <div className="space-y-1.5">
-                  <p className="text-base font-semibold text-foreground">
+                  <p className="text-[17px] font-semibold text-foreground">
                     {t.profileOther}
                   </p>
                   <div className="space-y-1">
@@ -446,9 +473,11 @@ export function PublicMasseurView({
                 </div>
               ) : null}
 
-              {description ? (
+              {hasOther && hasDescription ? <ProfileSectionRule /> : null}
+
+              {hasDescription ? (
                 <div className="space-y-1.5">
-                  <p className="text-base font-semibold text-foreground">
+                  <p className="text-[17px] font-semibold text-foreground">
                     {t.profileDescription}
                   </p>
                   <p className="max-w-2xl text-base leading-relaxed text-muted">
@@ -475,7 +504,7 @@ export function PublicMasseurView({
               {profile.massageTypes.map((type) => (
                 <li
                   key={type}
-                  className="rounded-full border border-surface-border bg-background/60 px-3 py-1 text-sm text-foreground"
+                  className="rounded-full border border-transparent bg-gradient-to-br from-[color-mix(in_srgb,var(--accent)_72%,white)] to-[color-mix(in_srgb,var(--accent)_78%,black)] px-3.5 py-1.5 text-sm font-semibold text-white dark:from-[color-mix(in_srgb,var(--accent)_55%,#2a1840)] dark:to-[color-mix(in_srgb,var(--accent)_22%,#0c0814)] dark:text-white/95"
                 >
                   {getMassageTypeLabel(type, locale)}
                 </li>
