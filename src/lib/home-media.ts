@@ -12,9 +12,53 @@ export const HOME_MEDIA_PRELOADER_ID = "home-media-preloader";
 /** Fail-open so a hung image cannot leave the overlay forever. */
 export const HOME_MEDIA_TIMEOUT_MS = 8_000;
 
+function hideHomeMediaPreloader(overlay: HTMLElement) {
+  overlay.hidden = true;
+  overlay.setAttribute("aria-busy", "false");
+}
+
+function homeCardImages(): HTMLImageElement[] {
+  return Array.prototype.slice.call(
+    document.querySelectorAll(HOME_CARD_IMAGE_SELECTOR),
+  );
+}
+
+function homeCardImagesReady(imgs: HTMLImageElement[]) {
+  return (
+    imgs.length >= 2 &&
+    imgs.every((img) => img.complete && img.naturalWidth > 0)
+  );
+}
+
+/**
+ * Hide the home media overlay once both card photos are decoded.
+ * Used on soft navigations (locale switch) where the inline script does not
+ * re-run — returns a cleanup for listeners / timeout (#302).
+ */
+export function watchHomeMediaPreloader(): () => void {
+  const overlay = document.getElementById(HOME_MEDIA_PRELOADER_ID);
+  if (!(overlay instanceof HTMLElement)) return () => {};
+
+  const hide = () => hideHomeMediaPreloader(overlay);
+  const tick = () => {
+    if (homeCardImagesReady(homeCardImages())) hide();
+  };
+  const imgs = homeCardImages();
+  for (const img of imgs) {
+    if (img.complete) tick();
+    else {
+      img.addEventListener("load", tick, { once: true });
+      img.addEventListener("error", tick, { once: true });
+    }
+  }
+  tick();
+  const timer = window.setTimeout(hide, HOME_MEDIA_TIMEOUT_MS);
+  return () => window.clearTimeout(timer);
+}
+
 /**
  * Runs after the home markup (inline). Hides the preloader when both card
- * photos are decoded — does not wait for React hydration (#302 D8).
+ * photos are decoded — does not wait for React hydration on full load (#302 D8).
  */
 export const homeMediaReadyScript = `
 (() => {
