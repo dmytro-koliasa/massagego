@@ -320,7 +320,10 @@ export function ReviewSection({
   }
 
   return (
-    <section aria-labelledby={headingId} className="mt-8 text-left">
+    <section
+      aria-labelledby={headingId}
+      className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 text-left sm:p-6"
+    >
       <h2 id={headingId} className="text-xl font-bold tracking-[-0.02em] text-foreground">
         {t.reviewTitle}
       </h2>
