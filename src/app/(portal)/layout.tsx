@@ -10,6 +10,7 @@ import { NavigationPreloader } from "@/components/navigation-preloader";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SkipLink } from "@/components/skip-link";
+import { dictionaries } from "@/lib/i18n";
 import { readLocaleCookie } from "@/lib/i18n/routing";
 import { rootMetadata } from "@/lib/seo/public-metadata";
 import {
@@ -37,6 +38,7 @@ export default async function PortalLayout({
   const initialTheme = readThemeCookie(
     cookieStore.get(THEME_STORAGE_KEY)?.value,
   );
+  const skipLabel = dictionaries[initialLocale].skipToContent;
 
   return (
     <html
@@ -59,7 +61,7 @@ export default async function PortalLayout({
           initialTheme={initialTheme}
         >
           <AuthSessionProvider>
-            <SkipLink />
+            <SkipLink label={skipLabel} />
             <NavigationPreloader />
             <SiteHeader />
             {children}

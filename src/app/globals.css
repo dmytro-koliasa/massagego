@@ -670,3 +670,10 @@ select:not(.PhoneInputCountrySelect):disabled {
 #main-content:focus {
   outline: none;
 }
+
+/* Home landing scroll lock (#302): class on <html>, set before paint + by HomeHero.
+   Avoids inline overflow on <body>, which mismatched React hydration. */
+html.home-scroll-lock,
+html.home-scroll-lock body {
+  overflow: hidden;
+}

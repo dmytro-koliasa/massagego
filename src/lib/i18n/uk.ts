@@ -9,6 +9,7 @@ export const uk = {
 		masseurDescription: 'Увійдіть, щоб відкрити свою особисту сторінку.',
 		clientTitle: 'Я Клієнт',
 		clientDescription: 'Переглядайте масажистів і бронюйте час.',
+		pathCardEnter: 'Увійти',
 		adminTitle: 'Я Адмін',
 		adminDescription: 'Увійдіть до панелі адміністрування.',
 		headerPortalAdmin: 'Адміністратор',

@@ -8,6 +8,7 @@ export const en = {
 		masseurDescription: 'Sign in to open your personal practice page.',
 		clientTitle: 'I am a Client',
 		clientDescription: 'Browse therapists and book quiet time.',
+		pathCardEnter: 'Enter',
 		adminTitle: 'I am an Admin',
 		adminDescription: 'Sign in to the administration panel.',
 		headerPortalAdmin: 'Administrator',
