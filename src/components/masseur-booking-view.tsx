@@ -32,7 +32,7 @@ import {
 } from "@/lib/massage-types";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
-import { ReviewSection } from "@/components/reviews/review-section";
+import { MasseurReviews } from "@/components/masseur-reviews";
 import type { ReviewListDto } from "@/lib/reviews/types";
 import { servicePlaceLabel } from "@/components/service-place-labels";
 import type { ProfessionLabelId } from "@/lib/profession-labels";
@@ -530,8 +530,7 @@ export function MasseurBookingView({
             </form>
           </>
         )}
-        <ReviewSection
-          mode="client"
+        <MasseurReviews
           masseurId={masseur.id}
           initial={reviews}
           canWrite={canWrite}

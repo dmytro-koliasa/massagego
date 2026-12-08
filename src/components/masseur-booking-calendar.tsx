@@ -1,6 +1,6 @@
 "use client";
 
-import { ClientBookingCalendar } from "@/components/client-booking-calendar";
+import { MasseurAvailabilityCalendarForClient } from "@/components/masseur-availability-calendar-for-client";
 import { useLanguage } from "@/components/language-provider";
 
 type MasseurBookingCalendarProps = {
@@ -37,7 +37,7 @@ export function MasseurBookingCalendar({
         <p className="mt-1 text-sm text-muted">{t.bookingSelectSlotSupport}</p>
       </div>
 
-      <ClientBookingCalendar
+      <MasseurAvailabilityCalendarForClient
         masseurId={masseurId}
         selectedStarts={selectedStarts}
         onChangeSelected={onChangeSelected}

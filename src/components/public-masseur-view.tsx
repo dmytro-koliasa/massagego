@@ -177,13 +177,6 @@ export function PublicMasseurView({
 
         <MasseurGallery initialImages={profile.galleryImages} />
 
-        <ReviewSection
-          mode="public"
-          masseurId=""
-          slug={profile.slug}
-          initial={reviews}
-        />
-
         <section
           aria-labelledby="public-masseur-book"
           className="mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
@@ -212,6 +205,13 @@ export function PublicMasseurView({
           </div>
           <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
         </section>
+
+        <ReviewSection
+          mode="public"
+          masseurId=""
+          slug={profile.slug}
+          initial={reviews}
+        />
       </div>
     </main>
   );
