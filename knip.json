@@ -17,7 +17,8 @@
     "tests/shims/server-only.ts"
   ],
   "ignoreDependencies": [
-    "tailwindcss"
+    "tailwindcss",
+    "@lhci/cli"
   ],
   "ignoreIssues": {
     "src/auth/admin.ts": ["exports"],

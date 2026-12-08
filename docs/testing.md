@@ -52,6 +52,7 @@ TEST_DATABASE_URL="postgresql://massage:massage@localhost:5432/massage_test?sche
 
 Related ops notes: [client IP trust](ops/client-ip.md), [cron](ops/cron.md), [email local](ops/email-local.md).
 | `npm run test:e2e` | Playwright specs in `e2e/` |
+| `npm run test:perf:ci` | Lighthouse CI on `/` + `/en` (needs production `.next`; warn-only LCP/CLS — #242) |
 | `npm run db:test:prepare` | Create/migrate `massage_test` |
 | `npm run db:migrate:test` | Migrate `massage_test` only |
 
@@ -83,7 +84,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 | Triggers | `pull_request` (all branches), and by hand (`workflow_dispatch`, Actions tab). Not on `push` to `master`: the pull request run already checks the merge (#260) |
 | Runner | Free `ubuntu-latest` |
 | Database | Postgres 16 service container → `massage_test` (only on jobs that need it) |
-| Parallel jobs (#296) | `Quality` (lint + knip), `Typecheck`, `Unit tests`, `Integration tests` (migrate + Vitest integration), `Production build` (Postgres + migrate — page data collection — then uploads `.next`), `E2E smoke` (downloads that artifact — no second build) |
+| Parallel jobs (#296) | `Quality` (lint + knip), `Typecheck`, `Unit tests`, `Integration tests` (migrate + Vitest integration), `Production build` (Postgres + migrate — page data collection — then uploads `.next`), `E2E smoke` (downloads that artifact — no second build), `Lighthouse (public)` (#242; same `.next` artifact) |
 | Rollup | Job `CI` succeeds only when every required job above succeeded |
 | Not in CI by default | Full `e2e/` suite (run locally or via Actions `workflow_dispatch` with `e2e_suite=full`), paid runners, Firefox/WebKit, Blob token, Vitest unit shards (not worth it while the suite is small) |
 
@@ -104,6 +105,19 @@ npm run test:e2e
 ```
 
 Local smoke still defaults to `next dev` unless you set `E2E_SERVER=start` after a build.
+
+### CI Lighthouse (`lighthouse` / #242)
+
+Measures lab **LCP** and **CLS** on public home `/en` against the production build (`next start` on port 3002). Config: [`.lighthouserc.cjs`](../.lighthouserc.cjs). Dev dependency: `@lhci/cli` 0.14 (Node 20, same as the Production build artifact).
+
+```bash
+npm run build
+npm run test:perf:ci
+```
+
+`npm run test:perf:ci` runs `scripts/run-lighthouse-ci.mjs` (starts `next start`, health-checks `/en`, then `lhci autorun`). Unprefixed uk home `/` is **not** in v1: headless Chrome/LHCI and Node `fetch` hit a redirect loop there (Playwright still loads `/` in e2e). Re-add `/` after that loop is fixed.
+
+Assertions are **warn-only** for now (LCP ≤ 8 s, CLS ≤ 0.1, median of 3 runs): warnings print in the job log and reports upload as the `lighthouse-reports` artifact, but they do not fail the job. Flip `warn` → `error` in `.lighthouserc.cjs` after GHA baselines look stable.
 
 ## Accessibility (axe / #208)
 
