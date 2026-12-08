@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "test:e2e:smoke": "node scripts/run-e2e-smoke.mjs",
     "test:e2e:install": "playwright install chromium",
-    "test:perf:ci": "lhci autorun",
+    "test:perf:ci": "node scripts/run-lighthouse-ci.mjs",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",

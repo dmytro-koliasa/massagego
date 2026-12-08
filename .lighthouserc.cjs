@@ -13,8 +13,7 @@ module.exports = {
 		collect: {
 			numberOfRuns: 3,
 			url: ["http://127.0.0.1:3002/en", "http://127.0.0.1:3002/uk"],
-			startServerCommand: "npx next start -H 127.0.0.1 -p 3002",
-			startServerReadyPattern: "Ready",
+			// Server is started by scripts/run-lighthouse-ci.mjs (health-checked).
 			settings: {
 				onlyCategories: ["performance"],
 				chromeFlags: "--no-sandbox --disable-dev-shm-usage",

@@ -115,6 +115,8 @@ npm run build
 npm run test:perf:ci
 ```
 
+`npm run test:perf:ci` runs `scripts/run-lighthouse-ci.mjs` (starts `next start` on port 3002, health-checks `/en` and `/uk`, then `lhci autorun`). The Lighthouse CI job uses **Node 22** because `@lhci/cli` 0.16 requires it; other jobs stay on Node 20.
+
 Assertions are **warn-only** for now (LCP ≤ 8 s, CLS ≤ 0.1, median of 3 runs): warnings print in the job log and reports upload as the `lighthouse-reports` artifact, but they do not fail the job. Flip `warn` → `error` in `.lighthouserc.cjs` after GHA baselines look stable.
 
 ## Accessibility (axe / #208)
