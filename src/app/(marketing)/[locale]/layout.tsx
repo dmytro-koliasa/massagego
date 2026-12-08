@@ -32,6 +32,7 @@ export default async function MarketingLocaleLayout({
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
 
+  const dictionary = dictionaries[locale];
   const jsonLd = siteJsonLd();
   const jsonLdText = jsonLd ? serializeJsonLd(jsonLd) : null;
 
@@ -43,12 +44,9 @@ export default async function MarketingLocaleLayout({
       style={{ colorScheme: "light" }}
     >
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
-        <MarketingDocumentProviders
-          locale={locale}
-          dictionary={dictionaries[locale]}
-        >
+        <MarketingDocumentProviders locale={locale} dictionary={dictionary}>
           <ServerInsertedScripts jsonLd={jsonLdText} />
-          <SkipLink />
+          <SkipLink label={dictionary.skipToContent} />
           <NavigationPreloader />
           <SiteHeaderMarketing />
           {children}
