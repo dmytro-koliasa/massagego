@@ -26,7 +26,7 @@ function HeaderNavLink({
 		<Link
 			href={href}
 			aria-current={active ? "page" : undefined}
-			className={`rounded-lg px-2.5 py-2 text-sm font-medium tracking-[0.02em] transition sm:px-3 ${
+			className={`rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
 				onDark
 					? active
 						? "bg-white/12 text-white"
@@ -241,7 +241,7 @@ export function SiteHeaderMarketing() {
 				{showPortalNav ? (
 					<nav
 						aria-label={t.roleGroupLabel}
-						className="mt-6 flex flex-col gap-2"
+						className="mt-[31px] flex flex-col gap-[13px]"
 					>
 						<HeaderNavLink
 							href="/masseur/login"
