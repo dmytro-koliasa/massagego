@@ -32,7 +32,13 @@ async function waitForUrl(url, deadline) {
 			}
 			log(`waiting ${url} → ${res.status}`);
 		} catch (err) {
-			log(`waiting ${url} → ${err instanceof Error ? err.message : err}`);
+			const cause =
+				err instanceof Error && err.cause instanceof Error
+					? err.cause.message
+					: "";
+			log(
+				`waiting ${url} → ${err instanceof Error ? err.message : err}${cause ? ` (${cause})` : ""}`,
+			);
 		}
 		await delay(1500);
 	}

@@ -52,7 +52,7 @@ TEST_DATABASE_URL="postgresql://massage:massage@localhost:5432/massage_test?sche
 
 Related ops notes: [client IP trust](ops/client-ip.md), [cron](ops/cron.md), [email local](ops/email-local.md).
 | `npm run test:e2e` | Playwright specs in `e2e/` |
-| `npm run test:perf:ci` | Lighthouse CI on `/en` + `/uk` (needs production `.next`; warn-only LCP/CLS — #242) |
+| `npm run test:perf:ci` | Lighthouse CI on `/` + `/en` (needs production `.next`; warn-only LCP/CLS — #242) |
 | `npm run db:test:prepare` | Create/migrate `massage_test` |
 | `npm run db:migrate:test` | Migrate `massage_test` only |
 
@@ -115,7 +115,7 @@ npm run build
 npm run test:perf:ci
 ```
 
-`npm run test:perf:ci` runs `scripts/run-lighthouse-ci.mjs` (starts `next start` on port 3002, health-checks `/` and `/en`, then `lhci autorun`). The Lighthouse CI job uses **Node 22** because `@lhci/cli` 0.16 requires it; other jobs stay on Node 20.
+`npm run test:perf:ci` runs `scripts/run-lighthouse-ci.mjs` (starts `next start` on port 3002, health-checks `/` and `/en`, then `lhci autorun`). Uses `@lhci/cli` 0.14 on **Node 20** so the job matches the Production build runtime (0.16 needs Node 22 and could not serve the Node 20 `.next` artifact).
 
 Assertions are **warn-only** for now (LCP ≤ 8 s, CLS ≤ 0.1, median of 3 runs): warnings print in the job log and reports upload as the `lighthouse-reports` artifact, but they do not fail the job. Flip `warn` → `error` in `.lighthouserc.cjs` after GHA baselines look stable.
 
