@@ -263,50 +263,60 @@ export function PublicMasseurView({
             />
 
             <div ref={textRef} className="min-w-0 flex-1 space-y-3 text-left">
-              <p className="text-sm uppercase tracking-[0.14em] text-muted">
-                {t.bookingEyebrow}
-              </p>
               <h1
                 id="public-masseur-name"
-                className="font-display text-4xl tracking-[-0.03em] text-foreground"
+                className="font-display text-4xl font-semibold tracking-[-0.03em] text-foreground"
               >
                 {name}
               </h1>
-              {city ? <p className="text-[18px] text-muted">{city}</p> : null}
-              {experience ? (
-                <p className="text-sm font-medium text-foreground">{experience}</p>
-              ) : null}
-              {profile.acceptsChildren ? (
-                <p className="text-sm font-medium text-foreground">{t.profileAcceptsChildren}</p>
+              {city ? (
+                <p className="text-[20px] font-semibold text-foreground">{city}</p>
               ) : null}
               <ProfessionLabels labels={profile.professionLabels} emphasis />
               {profile.professionLabels.length > 0 ? (
-                <p className="text-xs text-muted">{t.professionStatedBySpecialist}</p>
+                <p className="text-sm text-muted">{t.professionStatedBySpecialist}</p>
               ) : null}
               <ServicePlaceLabels places={profile.servicePlaces} emphasis />
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-foreground">{t.profileAddress}</p>
+                  <p className="text-base font-semibold text-foreground">
+                    {t.profileAddress}
+                  </p>
                   <div className="flex items-center gap-2">
-                    <LocationIcon className="size-4.5 shrink-0 text-muted" />
+                    <LocationIcon className="size-5 shrink-0 text-muted" />
                     <BlurredMask mask={ADDRESS_MASK[locale]} />
                   </div>
                   <p className="text-sm text-muted">{t.publicProfileAddressLocked}</p>
                 </div>
                 <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-foreground">{t.profilePhone}</p>
+                  <p className="text-base font-semibold text-foreground">
+                    {t.profilePhone}
+                  </p>
                   <div className="flex items-center gap-2">
-                    <PhoneIcon className="size-4.5 shrink-0 text-muted" />
+                    <PhoneIcon className="size-5 shrink-0 text-muted" />
                     <BlurredMask mask={PHONE_MASK} />
                   </div>
                   <p className="text-sm text-muted">{t.publicProfilePhoneLocked}</p>
                 </div>
               </div>
 
+              {experience ? (
+                <p className="text-base font-semibold text-foreground">
+                  {experience}
+                </p>
+              ) : null}
+              {profile.acceptsChildren ? (
+                <p className="text-base font-semibold text-foreground">
+                  {t.profileAcceptsChildren}
+                </p>
+              ) : null}
+
               {description ? (
                 <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-foreground">{t.profileDescription}</p>
+                  <p className="text-base font-semibold text-foreground">
+                    {t.profileDescription}
+                  </p>
                   <p className="max-w-2xl text-base leading-relaxed text-muted">
                     {description}
                   </p>
