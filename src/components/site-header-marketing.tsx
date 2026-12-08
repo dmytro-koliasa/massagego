@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useLanguage } from "@/components/language-provider";
+import { MassageGoLogo } from "@/components/massagego-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/components/theme-provider";
 
@@ -64,7 +65,7 @@ export function SiteHeaderMarketing() {
 			<div className="mx-auto flex min-h-[4.25rem] w-full max-w-6xl flex-wrap items-center gap-x-4 px-[15px] lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
 					<Link
 						href={pathname?.startsWith("/en") ? "/en" : "/"}
-						className={`my-3 inline-flex min-h-11 shrink-0 items-center font-display text-[1.35rem] leading-none sm:text-[1.65rem] lg:my-0 tracking-[-0.03em] transition hover:opacity-80 ${
+						className={`my-3 inline-flex min-h-11 shrink-0 items-center lg:my-0 transition hover:opacity-80 ${
 							homeOnDark
 								? "text-white"
 								: isHome
@@ -72,7 +73,7 @@ export function SiteHeaderMarketing() {
 									: "text-foreground"
 						}`}
 					>
-						MassageGo
+						<MassageGoLogo className="h-[1.35rem] w-auto sm:h-[1.65rem]" />
 					</Link>
 
 					{showPortalNav ? (

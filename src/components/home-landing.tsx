@@ -3,6 +3,7 @@ import {
   HomeLandingMotion,
   HOME_HERO_PHOTO_ID,
 } from "@/components/home-landing-motion";
+import { MassageGoLogo } from "@/components/massagego-logo";
 import type { HomeLandingCopy } from "@/lib/home-landing-copy";
 import {
   HOME_CLIENT_CARD_IMAGE,
@@ -47,10 +48,10 @@ export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
       <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col justify-center gap-10 px-[15px] pb-[calc(3.5rem+1.5rem)] pt-[calc(4.25rem+1.5rem)] sm:gap-12 sm:pb-[calc(4rem+2rem)] sm:pt-[calc(4.25rem+2rem)]">
         <div className="max-w-3xl space-y-5">
           <p
-            className="animate-fade-up font-display text-[clamp(3rem,9vw,5.75rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-[var(--landing-title)]"
+            className="animate-fade-up text-[var(--landing-title)]"
             style={{ animationDelay: "80ms" }}
           >
-            MassageGo
+            <MassageGoLogo className="h-[clamp(3rem,9vw,5.75rem)] w-auto" />
           </p>
           <h1
             className="animate-fade-up font-display text-[clamp(1.35rem,3.5vw,2.15rem)] font-medium leading-snug tracking-[-0.02em] text-[var(--landing-fg)]"

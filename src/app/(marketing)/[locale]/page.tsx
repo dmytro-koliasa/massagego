@@ -24,7 +24,7 @@ export default async function Home({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  preload(HOME_HERO_IMAGE, { as: "image", type: "image/webp" });
+  preload(HOME_HERO_IMAGE, { as: "image", type: "image/avif" });
 
   return (
     <main
