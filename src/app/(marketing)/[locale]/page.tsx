@@ -29,7 +29,7 @@ export default async function Home({ params }: PageProps) {
   return (
     <main
       {...mainContentProps}
-      className="relative -mt-[calc(30px+2.75rem)] h-dvh overflow-hidden bg-[var(--landing-bg)] min-[761px]:-mt-[4.25rem]"
+      className="relative -mt-[calc(30px+2.75rem)] h-dvh overflow-hidden bg-[var(--landing-bg)] md:-mt-[4.25rem]"
     >
       <HomeLanding copy={homeLandingCopy(locale)} />
     </main>

@@ -47,7 +47,7 @@ export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
 
       {/* Scroll between fixed header/footer; overflow auto so the bar appears only when needed (#306). */}
       <div className="relative z-10 h-full overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col justify-start gap-5 px-[15px] pb-[calc(3.5rem+1.5rem)] pt-[calc(30px+2.75rem+15px)] min-[500px]:justify-center min-[500px]:pt-[calc(30px+2.75rem+1.5rem)] md:gap-12 min-[761px]:pt-[calc(4.25rem+2rem)] sm:pb-[calc(4rem+2rem)]">
+        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col justify-start gap-5 px-[15px] pb-[calc(3.5rem+1.5rem)] pt-[calc(30px+2.75rem+15px)] min-[500px]:justify-center min-[500px]:pt-[calc(30px+2.75rem+1.5rem)] md:gap-12 md:pt-[calc(4.25rem+2rem)] sm:pb-[calc(4rem+2rem)]">
           <div className="max-w-3xl space-y-2.5 min-[500px]:space-y-5">
             <p
               className="animate-fade-up hidden text-[var(--landing-title)] min-[500px]:block"

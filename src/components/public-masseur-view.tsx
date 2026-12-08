@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { initialsFromName } from "@/lib/initials";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,6 +21,51 @@ import {
   EMPTY_REVIEW_LIST,
   type ReviewListDto,
 } from "@/lib/reviews/types";
+
+/** Matches `sm:gap-8` between photo and text. */
+const PROFILE_PHOTO_GAP_PX = 32;
+/** Keep enough room for the copy column on mid widths. */
+const PROFILE_TEXT_MIN_PX = 280;
+/** Photo never claims more than this share of the row. */
+const PROFILE_PHOTO_MAX_SHARE = 0.45;
+
+function ProfilePhoto({
+  image,
+  name,
+  initials,
+  size,
+}: {
+  image: string | null | undefined;
+  name: string;
+  initials: string;
+  size: number | null;
+}) {
+  return (
+    <div
+      className="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:mx-0 sm:w-auto sm:max-w-[min(45%,24rem)] sm:shrink-0"
+      style={
+        size != null && size > 0
+          ? { width: size, height: size, maxWidth: "none" }
+          : undefined
+      }
+    >
+      {image ? (
+        <Image
+          src={image}
+          alt={name}
+          fill
+          sizes="(max-width: 639px) 16rem, 40vw"
+          className="object-cover"
+          unoptimized={shouldSkipImageOptimization(image)}
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-3xl font-medium text-accent sm:text-5xl">
+          {initials}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * Blurred masks standing in for values a visitor may only see after signing
@@ -146,6 +192,53 @@ export function PublicMasseurView({
   const city = cityDisplayName(profile, locale);
   const initials = initialsFromName(name);
   const experience = yearsOfExperienceLabel(profile.yearsOfExperience, locale);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const [photoSize, setPhotoSize] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const text = textRef.current;
+    if (!row || !text) return;
+
+    let measuring = false;
+    const update = () => {
+      if (measuring) return;
+      if (!window.matchMedia("(min-width: 640px)").matches) {
+        setPhotoSize(null);
+        return;
+      }
+      const rowW = row.getBoundingClientRect().width;
+      const maxPhoto = Math.max(
+        0,
+        Math.min(
+          rowW - PROFILE_PHOTO_GAP_PX - PROFILE_TEXT_MIN_PX,
+          rowW * PROFILE_PHOTO_MAX_SHARE,
+        ),
+      );
+      const textWidth = Math.max(
+        PROFILE_TEXT_MIN_PX,
+        rowW - PROFILE_PHOTO_GAP_PX - maxPhoto,
+      );
+      measuring = true;
+      const prevWidth = text.style.width;
+      text.style.width = `${textWidth}px`;
+      const textH = text.scrollHeight;
+      text.style.width = prevWidth;
+      measuring = false;
+      setPhotoSize(Math.max(0, Math.round(Math.min(textH, maxPhoto))));
+    };
+
+    const ro = new ResizeObserver(update);
+    ro.observe(row);
+    ro.observe(text);
+    update();
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
@@ -154,25 +247,22 @@ export function PublicMasseurView({
           aria-labelledby="public-masseur-name"
           className="rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
         >
-          <div className="grid gap-8 sm:grid-cols-[200px_1fr]">
-            <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:mx-0">
-              {profile.image ? (
-                <Image
-                  src={profile.image}
-                  alt={name}
-                  fill
-                  sizes="176px"
-                  className="object-cover"
-                  unoptimized={shouldSkipImageOptimization(profile.image)}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-3xl font-medium text-accent">
-                  {initials}
-                </div>
-              )}
-            </div>
+          {/*
+            Section padding = equal top/left/bottom inset around the photo.
+            gap-8 = space between photo and copy. Photo size tracks text height.
+          */}
+          <div
+            ref={rowRef}
+            className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8"
+          >
+            <ProfilePhoto
+              image={profile.image}
+              name={name}
+              initials={initials}
+              size={photoSize}
+            />
 
-            <div className="space-y-3 text-left">
+            <div ref={textRef} className="min-w-0 flex-1 space-y-3 text-left">
               <p className="text-sm uppercase tracking-[0.14em] text-muted">
                 {t.bookingEyebrow}
               </p>
