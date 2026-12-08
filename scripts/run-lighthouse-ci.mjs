@@ -14,8 +14,9 @@ const lhciBin = require.resolve("@lhci/cli/src/cli.js");
 const host = process.env.PERF_HOST || "127.0.0.1";
 const port = process.env.PERF_PORT || "3002";
 const base = `http://${host}:${port}`;
-// uk is the default unprefixed locale; `/uk` is not a public URL (301 → `/`).
-const urls = [`${base}/`, `${base}/en`];
+// Prefer `/en` for readiness: Node fetch follows a redirect loop on `/`
+// (uk default) that Playwright/Lighthouse Chromium do not hit in practice.
+const readyUrls = [`${base}/en`];
 const readyTimeoutMs = Number(process.env.PERF_READY_TIMEOUT_MS || 90_000);
 
 function log(msg) {
