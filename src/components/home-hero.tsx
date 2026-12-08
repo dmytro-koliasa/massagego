@@ -94,7 +94,7 @@ export function HomeHero() {
 						href='/masseur/login'
 						title={t.masseurTitle}
 						description={t.masseurDescription}
-						tag={t.headerPortalMasseur}
+						tag={t.pathCardEnter}
 						imageAlt={t.heroAlt}
 						imageSrc={MASSEUR_CARD_IMAGE}
 					/>
@@ -102,7 +102,7 @@ export function HomeHero() {
 						href='/client/login'
 						title={t.clientTitle}
 						description={t.clientDescription}
-						tag={t.headerPortalClient}
+						tag={t.pathCardEnter}
 						imageAlt={t.heroAlt}
 						imageSrc={CLIENT_CARD_IMAGE}
 					/>
