@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import {
   MarketingDocumentProviders,
   documentFontClassName,
-  themeInitScript,
 } from "@/components/app-document-shell";
 import { AppToaster } from "@/components/app-toaster";
 import { NavigationPreloader } from "@/components/navigation-preloader";
+import { ServerInsertedScripts } from "@/components/server-inserted-scripts";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeaderMarketing } from "@/components/site-header-marketing";
 import { SkipLink } from "@/components/skip-link";
@@ -34,6 +33,7 @@ export default async function MarketingLocaleLayout({
   const locale: Locale = raw;
 
   const jsonLd = siteJsonLd();
+  const jsonLdText = jsonLd ? serializeJsonLd(jsonLd) : null;
 
   return (
     <html
@@ -42,28 +42,13 @@ export default async function MarketingLocaleLayout({
       className={documentFontClassName()}
       style={{ colorScheme: "light" }}
     >
-      <head>
-        {/* next/script: raw <script> in the tree errors on client navigations (React 19 / #302). */}
-        <Script
-          id="serein-theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeInitScript }}
-        />
-      </head>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
         <MarketingDocumentProviders
           locale={locale}
           dictionary={dictionaries[locale]}
         >
+          <ServerInsertedScripts jsonLd={jsonLdText} />
           <SkipLink />
-          {jsonLd ? (
-            <Script
-              id="massagego-site-jsonld"
-              type="application/ld+json"
-              strategy="afterInteractive"
-              dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-            />
-          ) : null}
           <NavigationPreloader />
           <SiteHeaderMarketing />
           {children}
