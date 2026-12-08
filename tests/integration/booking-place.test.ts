@@ -177,6 +177,7 @@ describeDb("booking place of service (#283)", () => {
         clientPhone: "+380501234567",
         servicePlace: "private_office",
         clientAddress: "should be ignored",
+        massageType: "classic",
         slotStart: base.toISOString(),
       }),
     );
