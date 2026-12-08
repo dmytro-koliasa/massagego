@@ -316,6 +316,10 @@ export const uk = {
 		profileProfessionsHint:
 			'Оберіть хоча б одну. Ці підписи кажуть, хто ви, а не який масаж ви робите.',
 		profileProfessionRequired: 'Оберіть хоча б одну професію.',
+		profileSpecialization: 'Спеціалізація',
+		profileLocation: 'Місцеположення',
+		profileContacts: 'Контакти',
+		profileOther: 'Інше',
 		professionMasseur: 'Масажист',
 		professionRehabilitation: 'Реабілітолог',
 		professionPhysiotherapist: 'Фізичний терапевт',

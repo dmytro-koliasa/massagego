@@ -310,6 +310,10 @@ export const en = {
 		profileProfessionsHint:
 			'Choose at least one. These labels say who you are, not which massage you offer.',
 		profileProfessionRequired: 'Choose at least one profession.',
+		profileSpecialization: 'Specialization',
+		profileLocation: 'Location',
+		profileContacts: 'Contacts',
+		profileOther: 'Other',
 		professionMasseur: 'Masseur',
 		professionRehabilitation: 'Rehabilitation specialist',
 		professionPhysiotherapist: 'Physiotherapist',

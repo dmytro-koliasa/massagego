@@ -68,6 +68,57 @@ function ProfilePhoto({
   );
 }
 
+/** Clock mark for years of experience — same stroke weight as profession / place icons. */
+function ExperienceIcon() {
+  return (
+    <svg
+      width={18}
+      height={18}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden
+      className="size-[1.125rem] shrink-0"
+    >
+      <circle cx="8" cy="8" r="5.4" stroke="currentColor" strokeWidth="1.2" />
+      <path
+        d="M8 5.2V8l2.1 1.4"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Child silhouette for “accepts children” — same stroke weight as nearby labels. */
+function AcceptsChildrenIcon() {
+  return (
+    <svg
+      width={18}
+      height={18}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden
+      className="size-[1.125rem] shrink-0"
+    >
+      <circle cx="8" cy="4.4" r="1.9" stroke="currentColor" strokeWidth="1.2" />
+      <path
+        d="M5.2 13.2V11a2.8 2.8 0 0 1 2.8-2.8h0A2.8 2.8 0 0 1 10.8 11v2.2"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.4 7.6c.6-.7 1.5-1.1 2.4-1.1M11.6 7.6c-.6-.7-1.5-1.1-2.4-1.1"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * Blurred masks standing in for values a visitor may only see after signing
  * in. Each mask is CSS generated content (`before:content-[...]`), not text in
@@ -332,44 +383,67 @@ export function PublicMasseurView({
               {city ? (
                 <p className="text-[20px] font-semibold text-foreground">{city}</p>
               ) : null}
-              <ProfessionLabels labels={profile.professionLabels} emphasis />
-              {profile.professionLabels.length > 0 ? (
-                <p className="text-sm text-muted">{t.professionStatedBySpecialist}</p>
-              ) : null}
-              <ServicePlaceLabels places={profile.servicePlaces} emphasis />
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <p className="text-base font-semibold text-foreground">
-                    {t.profileAddress}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <LocationIcon className="size-5 shrink-0 text-muted" />
-                    <BlurredMask mask={ADDRESS_MASK[locale]} />
+              <div className="space-y-1.5">
+                <p className="text-base font-semibold text-foreground">
+                  {t.profileContacts}
+                </p>
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <LocationIcon className="size-5 shrink-0 text-muted" />
+                      <BlurredMask mask={ADDRESS_MASK[locale]} />
+                    </div>
+                    <p className="text-sm text-muted">{t.publicProfileAddressLocked}</p>
                   </div>
-                  <p className="text-sm text-muted">{t.publicProfileAddressLocked}</p>
-                </div>
-                <div className="space-y-1.5">
-                  <p className="text-base font-semibold text-foreground">
-                    {t.profilePhone}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <PhoneIcon className="size-5 shrink-0 text-muted" />
-                    <BlurredMask mask={PHONE_MASK} />
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <PhoneIcon className="size-5 shrink-0 text-muted" />
+                      <BlurredMask mask={PHONE_MASK} />
+                    </div>
+                    <p className="text-sm text-muted">{t.publicProfilePhoneLocked}</p>
                   </div>
-                  <p className="text-sm text-muted">{t.publicProfilePhoneLocked}</p>
                 </div>
               </div>
 
-              {experience ? (
-                <p className="text-base font-semibold text-foreground">
-                  {experience}
-                </p>
+              {profile.professionLabels.length > 0 ? (
+                <div className="space-y-1.5">
+                  <p className="text-base font-semibold text-foreground">
+                    {t.profileSpecialization}
+                  </p>
+                  <ProfessionLabels labels={profile.professionLabels} emphasis />
+                  <p className="text-sm text-muted">{t.professionStatedBySpecialist}</p>
+                </div>
               ) : null}
-              {profile.acceptsChildren ? (
-                <p className="text-base font-semibold text-foreground">
-                  {t.profileAcceptsChildren}
-                </p>
+              {profile.servicePlaces.length > 0 ? (
+                <div className="space-y-1.5">
+                  <p className="text-base font-semibold text-foreground">
+                    {t.profileLocation}
+                  </p>
+                  <ServicePlaceLabels places={profile.servicePlaces} emphasis />
+                </div>
+              ) : null}
+
+              {experience || profile.acceptsChildren ? (
+                <div className="space-y-1.5">
+                  <p className="text-base font-semibold text-foreground">
+                    {t.profileOther}
+                  </p>
+                  <div className="space-y-1">
+                    {experience ? (
+                      <p className="flex items-center gap-1.5 text-base font-semibold text-foreground">
+                        <ExperienceIcon />
+                        <span>{experience}</span>
+                      </p>
+                    ) : null}
+                    {profile.acceptsChildren ? (
+                      <p className="flex items-center gap-1.5 text-base font-semibold text-foreground">
+                        <AcceptsChildrenIcon />
+                        <span>{t.profileAcceptsChildren}</span>
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
               ) : null}
 
               {description ? (
