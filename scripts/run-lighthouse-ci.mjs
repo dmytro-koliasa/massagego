@@ -78,7 +78,7 @@ server.on("exit", (code, signal) => {
 
 try {
 	const deadline = Date.now() + readyTimeoutMs;
-	for (const url of urls) {
+	for (const url of readyUrls) {
 		await waitForUrl(url, deadline);
 	}
 
