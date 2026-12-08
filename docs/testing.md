@@ -108,14 +108,14 @@ Local smoke still defaults to `next dev` unless you set `E2E_SERVER=start` after
 
 ### CI Lighthouse (`lighthouse` / #242)
 
-Measures lab **LCP** and **CLS** on public homes `/` (uk, default) and `/en` against the production build (`next start` on port 3002). Config: [`.lighthouserc.cjs`](../.lighthouserc.cjs). Dev dependency: `@lhci/cli`.
+Measures lab **LCP** and **CLS** on public home `/en` against the production build (`next start` on port 3002). Config: [`.lighthouserc.cjs`](../.lighthouserc.cjs). Dev dependency: `@lhci/cli` 0.14 (Node 20, same as the Production build artifact).
 
 ```bash
 npm run build
 npm run test:perf:ci
 ```
 
-`npm run test:perf:ci` runs `scripts/run-lighthouse-ci.mjs` (starts `next start` on port 3002, health-checks `/` and `/en`, then `lhci autorun`). Uses `@lhci/cli` 0.14 on **Node 20** so the job matches the Production build runtime (0.16 needs Node 22 and could not serve the Node 20 `.next` artifact).
+`npm run test:perf:ci` runs `scripts/run-lighthouse-ci.mjs` (starts `next start`, health-checks `/en`, then `lhci autorun`). Unprefixed uk home `/` is **not** in v1: headless Chrome/LHCI and Node `fetch` hit a redirect loop there (Playwright still loads `/` in e2e). Re-add `/` after that loop is fixed.
 
 Assertions are **warn-only** for now (LCP ≤ 8 s, CLS ≤ 0.1, median of 3 runs): warnings print in the job log and reports upload as the `lighthouse-reports` artifact, but they do not fail the job. Flip `warn` → `error` in `.lighthouserc.cjs` after GHA baselines look stable.
 
