@@ -1,3 +1,4 @@
+import type { HomeVisitMinHours } from '@/lib/home-visit-rules';
 import type { MassageTypeValue } from '@/lib/massage-types';
 import type { ServicePlaceId } from '@/lib/service-places';
 
@@ -49,4 +50,7 @@ export type SlotActionState = {
 export type AvailabilityCalendarProps = {
 	massageTypes?: MassageTypeValue[];
 	servicePlaces?: ServicePlaceId[];
+	homeVisitMinHours?: HomeVisitMinHours;
+	homeVisitTravelNoteEn?: string | null;
+	homeVisitTravelNoteUk?: string | null;
 };

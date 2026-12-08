@@ -3,6 +3,7 @@
  * (BR-010, #235, #282). No database access, so unit tests can use it directly.
  */
 
+import { hasHomeVisitTravelNotes } from "@/lib/home-visit-rules";
 import { parseProfessionLabels } from "@/lib/profession-labels";
 import {
   parseServicePlaces,
@@ -20,6 +21,9 @@ export type ListedMasseurProfileFields = {
   /** Address rows, plain strings, or a count. Any one of them is enough. */
   addresses?: readonly ({ text?: string | null } | string)[] | null;
   addressCount?: number;
+  /** Home-visit travel notes (#298). Both required when places include home_visit. */
+  homeVisitTravelNoteEn?: string | null;
+  homeVisitTravelNoteUk?: string | null;
   phone?: string | null;
   /** Required for catalog publication (#78); login still allowed when null. */
   emailVerified?: Date | string | null;
@@ -35,6 +39,7 @@ export type ListingGap =
   | "service_place"
   | "profession"
   | "address"
+  | "home_visit_travel_note"
   | "phone"
   | "email"
   | "availability";
@@ -70,6 +75,15 @@ export function masseurListingGaps(user: ListingInput): ListingGap[] {
   if (places.length === 0) gaps.push("service_place");
   else if (placesRequireAddress(places) && !hasListedAddress(user)) {
     gaps.push("address");
+  }
+  if (
+    places.includes("home_visit") &&
+    !hasHomeVisitTravelNotes(
+      user.homeVisitTravelNoteEn,
+      user.homeVisitTravelNoteUk,
+    )
+  ) {
+    gaps.push("home_visit_travel_note");
   }
   if (!user.phone?.trim()) gaps.push("phone");
   if (!user.emailVerified) gaps.push("email");

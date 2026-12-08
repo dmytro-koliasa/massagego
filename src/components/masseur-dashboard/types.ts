@@ -23,6 +23,9 @@ export type Profile = {
 	yearsOfExperience: number | null;
 	acceptsChildren: boolean;
 	servicePlaces: ServicePlaceId[];
+	homeVisitMinHours?: number;
+	homeVisitTravelNoteEn?: string | null;
+	homeVisitTravelNoteUk?: string | null;
 	professionLabels: ProfessionLabelId[];
 	addresses: string[];
 	city: string | null;

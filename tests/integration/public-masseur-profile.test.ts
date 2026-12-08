@@ -183,7 +183,11 @@ describeDb("public masseur profile query (#235)", () => {
   it("lists a home-visit-only masseur with no address (#282)", async () => {
     await reset();
     await prisma.masseurAddress.deleteMany({ where: { userId: masseurId } });
-    await setState({ servicePlaces: '["home_visit"]' });
+    await setState({
+      servicePlaces: '["home_visit"]',
+      homeVisitTravelNoteEn: "Call about travel",
+      homeVisitTravelNoteUk: "Зателефонуйте щодо дороги",
+    });
     const profile = await getPublicMasseurProfile(slug);
     expect(profile?.servicePlaces).toEqual(["home_visit"]);
     expect(JSON.stringify(profile)).not.toContain(ADDRESS);

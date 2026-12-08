@@ -32,6 +32,7 @@ import {
   parseMassageTypes,
 } from "@/lib/massage-types";
 import { resolveBookingPlaceFields } from "@/lib/booking-place";
+import { homeVisitCreateRequirementsOk } from "@/lib/home-visit-rules";
 import { notifyBookingCreated } from "@/lib/notifications/outbox";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, RATE_LIMITS, rateLimitKey } from "@/lib/rate-limit";
@@ -222,6 +223,9 @@ export async function POST(request: Request) {
         nameUk: true,
         cityPlaceId: true,
         servicePlaces: true,
+        homeVisitMinHours: true,
+        homeVisitTravelNoteEn: true,
+        homeVisitTravelNoteUk: true,
         professionLabels: true,
         phone: true,
         emailVerified: true,
@@ -290,6 +294,17 @@ export async function POST(request: Request) {
         );
       }
       massageType = massageTypeRaw;
+    }
+
+    if (place.servicePlace === "home_visit") {
+      const homeVisit = homeVisitCreateRequirementsOk({
+        massageType,
+        slotStarts: parsedSlots.starts,
+        minHours: masseur.homeVisitMinHours,
+      });
+      if (!homeVisit.ok) {
+        return NextResponse.json({ error: homeVisit.error }, { status: 400 });
+      }
     }
 
     const bookings = await prisma.$transaction(async (tx) => {

@@ -349,6 +349,19 @@ export function ClientSessionsCalendar() {
         );
       } else if (data?.neighborHint?.type === "thai_neighbor") {
         showPersistentThaiHint(t.bookingThaiCancelNeighborHint);
+      } else if (data?.neighborHint?.type === "home_visit_cutoff") {
+        const phone =
+          data.neighborHint.masseurPhone ?? cancelTarget.masseurPhone;
+        showPersistentThaiHint(
+          phone
+            ? t.bookingHomeVisitNeighborCutoffWithPhone.replace(
+                "{phone}",
+                phone,
+              )
+            : t.bookingHomeVisitNeighborCutoff,
+        );
+      } else if (data?.neighborHint?.type === "home_visit_neighbor") {
+        showPersistentThaiHint(t.bookingHomeVisitCancelNeighborHint);
       }
       setCancelTarget(null);
       if (range) {

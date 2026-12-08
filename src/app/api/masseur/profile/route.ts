@@ -16,6 +16,10 @@ import {
   serializeProfessionLabels,
 } from "@/lib/profession-labels";
 import {
+  hasHomeVisitTravelNotes,
+  parseHomeVisitMinHours,
+} from "@/lib/home-visit-rules";
+import {
   cleanAddresses,
   parseServicePlaces,
   placesRequireAddress,
@@ -68,6 +72,9 @@ const profileSelect = {
   cityLat: true,
   cityLon: true,
   servicePlaces: true,
+  homeVisitMinHours: true,
+  homeVisitTravelNoteEn: true,
+  homeVisitTravelNoteUk: true,
   professionLabels: true,
   addresses: {
     orderBy: { sortOrder: "asc" },
@@ -103,6 +110,9 @@ function toProfileResponse(
     cityLat: number | null;
     cityLon: number | null;
     servicePlaces: string;
+    homeVisitMinHours: number;
+    homeVisitTravelNoteEn: string | null;
+    homeVisitTravelNoteUk: string | null;
     professionLabels: string;
     addresses: { text: string }[];
     timezone: string;
@@ -113,7 +123,8 @@ function toProfileResponse(
   locale: "en" | "uk" = "en",
 ) {
   const settings = resolveBookingSettings(user);
-  const { addresses, servicePlaces, professionLabels, ...rest } = user;
+  const { addresses, servicePlaces, professionLabels, homeVisitMinHours, ...rest } =
+    user;
   return {
     ...rest,
     emailVerified: Boolean(user.emailVerified),
@@ -121,6 +132,7 @@ function toProfileResponse(
     massageTypes: parseMassageTypes(user.massageTypes),
     servicePlaces: parseServicePlaces(servicePlaces),
     professionLabels: parseProfessionLabels(professionLabels),
+    homeVisitMinHours: parseHomeVisitMinHours(homeVisitMinHours),
     addresses: addresses.map((row) => row.text),
     bookingLeadHours: settings.bookingLeadHours,
     cancelCutoffHours: settings.cancelCutoffHours,
@@ -163,6 +175,9 @@ export async function PATCH(request: Request) {
       nameUk,
       descriptionEn,
       descriptionUk,
+      homeVisitMinHours,
+      homeVisitTravelNoteEn,
+      homeVisitTravelNoteUk,
       city,
       servicePlaces,
       addresses,
@@ -190,6 +205,15 @@ export async function PATCH(request: Request) {
     if (nameUk !== undefined) data.nameUk = nameUk;
     if (descriptionEn !== undefined) data.descriptionEn = descriptionEn;
     if (descriptionUk !== undefined) data.descriptionUk = descriptionUk;
+    if (homeVisitMinHours !== undefined) {
+      data.homeVisitMinHours = homeVisitMinHours;
+    }
+    if (homeVisitTravelNoteEn !== undefined) {
+      data.homeVisitTravelNoteEn = homeVisitTravelNoteEn;
+    }
+    if (homeVisitTravelNoteUk !== undefined) {
+      data.homeVisitTravelNoteUk = homeVisitTravelNoteUk;
+    }
     if (massageTypes !== undefined) {
       data.massageTypes = serializeMassageTypes(massageTypes);
     }
@@ -220,6 +244,8 @@ export async function PATCH(request: Request) {
         phone: true,
         phoneConfirmedAt: true,
         servicePlaces: true,
+        homeVisitTravelNoteEn: true,
+        homeVisitTravelNoteUk: true,
         addresses: {
           orderBy: { sortOrder: "asc" },
           select: { text: true },
@@ -235,6 +261,14 @@ export async function PATCH(request: Request) {
       addresses !== undefined
         ? cleanAddresses(addresses)
         : (current?.addresses.map((row) => row.text) ?? []);
+    const nextNoteEn =
+      homeVisitTravelNoteEn !== undefined
+        ? homeVisitTravelNoteEn
+        : (current?.homeVisitTravelNoteEn ?? null);
+    const nextNoteUk =
+      homeVisitTravelNoteUk !== undefined
+        ? homeVisitTravelNoteUk
+        : (current?.homeVisitTravelNoteUk ?? null);
 
     if (servicePlaces !== undefined && nextPlaces.length === 0) {
       return NextResponse.json(
@@ -248,6 +282,18 @@ export async function PATCH(request: Request) {
       nextAddresses.length === 0
     ) {
       return NextResponse.json({ error: "address_required" }, { status: 400 });
+    }
+    if (
+      nextPlaces.includes("home_visit") &&
+      (servicePlaces !== undefined ||
+        homeVisitTravelNoteEn !== undefined ||
+        homeVisitTravelNoteUk !== undefined) &&
+      !hasHomeVisitTravelNotes(nextNoteEn, nextNoteUk)
+    ) {
+      return NextResponse.json(
+        { error: "home_visit_travel_note_required" },
+        { status: 400 },
+      );
     }
     if (servicePlaces !== undefined) {
       data.servicePlaces = serializeServicePlaces(nextPlaces);

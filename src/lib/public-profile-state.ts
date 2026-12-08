@@ -28,6 +28,8 @@ export async function getOwnPublicProfileState(
       cityPlaceId: true,
       servicePlaces: true,
       professionLabels: true,
+      homeVisitTravelNoteEn: true,
+      homeVisitTravelNoteUk: true,
       phone: true,
       emailVerified: true,
       blockedAt: true,

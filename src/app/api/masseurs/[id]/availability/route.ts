@@ -53,6 +53,8 @@ export async function GET(request: Request, context: RouteContext) {
         nameUk: true,
         cityPlaceId: true,
         servicePlaces: true,
+        homeVisitTravelNoteEn: true,
+        homeVisitTravelNoteUk: true,
         professionLabels: true,
         timezone: true,
         bookingLeadHours: true,

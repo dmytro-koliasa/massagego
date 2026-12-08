@@ -159,6 +159,19 @@ export const en = {
 			'The neighbouring Thai slot can no longer be cancelled in the app. Please contact the masseur directly.',
 		bookingThaiNeighborCutoffWithPhone:
 			'The neighbouring Thai slot can no longer be cancelled in the app. Please call the masseur: {phone}.',
+		bookingHomeVisitCallNotice:
+			'Home visit: please call the masseur to agree travel time. The hours you book cover road and session together.',
+		bookingHomeVisitMinHoursLabel:
+			'Minimum {n} consecutive hours (road + session).',
+		bookingHomeVisitTravelNoteLabel: 'Travel note from the masseur',
+		bookingHomeVisitMinHoursError:
+			'Select at least {n} consecutive hours for a home visit.',
+		bookingHomeVisitCancelNeighborHint:
+			'You cancelled one home-visit hour. Consider cancelling the neighbouring hour too.',
+		bookingHomeVisitNeighborCutoff:
+			'The neighbouring home-visit hour can no longer be cancelled in the app. Please contact the masseur directly.',
+		bookingHomeVisitNeighborCutoffWithPhone:
+			'The neighbouring home-visit hour can no longer be cancelled in the app. Please call the masseur: {phone}.',
 		bookingClientEmail: 'Email (optional)',
 		bookingDate: 'Preferred date',
 		bookingTime: 'Preferred time',
@@ -332,6 +345,7 @@ export const en = {
 		publicProfileGapAddress: 'address',
 		publicProfileGapServicePlace: 'where you work',
 		publicProfileGapProfession: 'profession',
+		publicProfileGapHomeVisitTravelNote: 'home-visit travel note (EN and UK)',
 		publicProfileGapPhone: 'phone',
 		publicProfileGapEmail: 'verified email',
 		publicProfileGapAvailability: 'at least one availability slot',
@@ -393,6 +407,13 @@ export const en = {
 		profileServicePlacesHint:
 			'An address is required unless you only visit clients at home.',
 		profileServicePlaceRequired: 'Choose at least one place where you work.',
+		profileHomeVisitTravelNoteRequired:
+			'Add a home-visit travel note in English and Ukrainian.',
+		profileHomeVisitMinHours: 'Home visit: minimum hours (road + session)',
+		profileHomeVisitTravelNoteEn: 'Home-visit travel note (English)',
+		profileHomeVisitTravelNoteUk: 'Home-visit travel note (Ukrainian)',
+		profileHomeVisitTravelNotePlaceholder:
+			'e.g. Call me to agree travel time; city centre ~1 hour.',
 		profileTooManyAddresses: 'You can save up to 5 addresses.',
 		servicePlaceHomeVisit: 'Home visit',
 		servicePlacePrivateOffice: 'Private office',

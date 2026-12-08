@@ -31,6 +31,10 @@ import {
 import { resolveBookingSettings } from '@/lib/booking-settings';
 import type { ResolvedReminderHours } from '@/lib/booking-reminder';
 import type { CanonicalCity } from '@/lib/city';
+import {
+	parseHomeVisitMinHours,
+	type HomeVisitMinHours,
+} from '@/lib/home-visit-rules';
 import { deviceTimeZone } from '@/lib/timezone';
 import { portalRequestHeaders } from '@/lib/portals';
 import { masseurProfileSchema, zodErrorCode } from '@/lib/validation';
@@ -85,6 +89,15 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	);
 	const [servicePlaces, setServicePlaces] = useState<ServicePlaceId[]>(
 		profile.servicePlaces,
+	);
+	const [homeVisitMinHours, setHomeVisitMinHours] = useState<HomeVisitMinHours>(
+		parseHomeVisitMinHours(profile.homeVisitMinHours),
+	);
+	const [homeVisitTravelNoteEn, setHomeVisitTravelNoteEn] = useState(
+		profile.homeVisitTravelNoteEn ?? '',
+	);
+	const [homeVisitTravelNoteUk, setHomeVisitTravelNoteUk] = useState(
+		profile.homeVisitTravelNoteUk ?? '',
 	);
 	const [phone, setPhone] = useState<string | undefined>(profile.phone ?? undefined);
 	const [phoneCountry, setPhoneCountry] = useState<Country>('UA');
@@ -150,6 +163,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		setSavedAddresses(user.addresses);
 		setAddresses(user.addresses.length > 0 ? user.addresses : ['']);
 		setServicePlaces(user.servicePlaces);
+		setHomeVisitMinHours(parseHomeVisitMinHours(user.homeVisitMinHours));
+		setHomeVisitTravelNoteEn(user.homeVisitTravelNoteEn ?? '');
+		setHomeVisitTravelNoteUk(user.homeVisitTravelNoteUk ?? '');
 		setProfessionLabels(user.professionLabels);
 		setPhone(user.phone ?? undefined);
 		setTimezone(user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE);
@@ -171,6 +187,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			professionLabels,
 			city: cityObj,
 			servicePlaces,
+			homeVisitMinHours,
+			homeVisitTravelNoteEn,
+			homeVisitTravelNoteUk,
 			addresses: linesToSave(addressLines),
 			phone: phone ?? '',
 			timezone,
@@ -180,6 +199,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 	function saveErrorText(code: string | undefined, cityMissing: boolean) {
 		if (code === 'service_place_required') return t.profileServicePlaceRequired;
+		if (code === 'home_visit_travel_note_required') {
+			return t.profileHomeVisitTravelNoteRequired;
+		}
 		if (
 			code === 'profession_label_required' ||
 			code === 'invalid_profession_label'
@@ -556,6 +578,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onSelectCity={applyCitySelection}
 					servicePlaces={servicePlaces}
 					onToggleServicePlace={toggleServicePlace}
+					homeVisitMinHours={homeVisitMinHours}
+					onHomeVisitMinHoursChange={setHomeVisitMinHours}
+					homeVisitTravelNoteEn={homeVisitTravelNoteEn}
+					onHomeVisitTravelNoteEnChange={setHomeVisitTravelNoteEn}
+					homeVisitTravelNoteUk={homeVisitTravelNoteUk}
+					onHomeVisitTravelNoteUkChange={setHomeVisitTravelNoteUk}
 					addresses={addresses}
 					onAddressChange={(index, value) =>
 						setAddresses(current =>
@@ -606,6 +634,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					ref={availabilityRef}
 					massageTypes={massageTypes}
 					servicePlaces={servicePlaces}
+					homeVisitMinHours={homeVisitMinHours}
+					homeVisitTravelNoteEn={homeVisitTravelNoteEn}
+					homeVisitTravelNoteUk={homeVisitTravelNoteUk}
 				/>
 				<Suspense fallback={null}>
 					<MasseurSlotDeepLink calendarRef={availabilityRef} />

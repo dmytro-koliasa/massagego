@@ -35,6 +35,11 @@ model User {
   cityLon        Float?
   /// Where the masseur works (#282). JSON array of service place ids, same shape as massageTypes.
   servicePlaces  String    @default("[]")
+  /// Home-visit total block length in hours (road + session). Only 2|3 in Zod (#298).
+  homeVisitMinHours Int @default(2)
+  /// Travel expectations shown when booking a home visit (en/uk). Both required when home_visit is enabled (#298).
+  homeVisitTravelNoteEn String?
+  homeVisitTravelNoteUk String?
   /// IANA time zone of a masseur (slots, working hours and "today" are
   /// evaluated in it). Unused for clients. Keep the default in sync with
   /// DEFAULT_MASSEUR_TIME_ZONE in src/lib/booking-constants.ts.

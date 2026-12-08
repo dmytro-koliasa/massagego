@@ -164,6 +164,19 @@ export const uk = {
 			'Сусідній слот тайського масажу вже не можна скасувати в застосунку. Зв’яжіться з масажистом напряму.',
 		bookingThaiNeighborCutoffWithPhone:
 			'Сусідній слот тайського масажу вже не можна скасувати в застосунку. Зателефонуйте масажисту: {phone}.',
+		bookingHomeVisitCallNotice:
+			'Виїзд: будь ласка, зателефонуйте масажисту, щоб узгодити час у дорозі. Години в записі покривають дорогу і сеанс разом.',
+		bookingHomeVisitMinHoursLabel:
+			'Мінімум {n} години підряд (дорога + сеанс).',
+		bookingHomeVisitTravelNoteLabel: 'Нотатка масажиста про виїзд',
+		bookingHomeVisitMinHoursError:
+			'Для виїзду оберіть щонайменше {n} години підряд.',
+		bookingHomeVisitCancelNeighborHint:
+			'Ви скасували одну годину виїзду. Рекомендуємо скасувати й сусідню годину.',
+		bookingHomeVisitNeighborCutoff:
+			'Сусідню годину виїзду вже не можна скасувати в застосунку. Зв’яжіться з масажистом напряму.',
+		bookingHomeVisitNeighborCutoffWithPhone:
+			'Сусідню годину виїзду вже не можна скасувати в застосунку. Зателефонуйте масажисту: {phone}.',
 		bookingClientEmail: 'Email (необов’язково)',
 		bookingDate: 'Бажана дата',
 		bookingTime: 'Бажаний час',
@@ -338,6 +351,8 @@ export const uk = {
 		publicProfileGapAddress: 'адреса',
 		publicProfileGapServicePlace: 'де ви працюєте',
 		publicProfileGapProfession: 'професія',
+		publicProfileGapHomeVisitTravelNote:
+			'нотатка про виїзд (EN і UK)',
 		publicProfileGapPhone: 'телефон',
 		publicProfileGapEmail: 'підтверджений email',
 		publicProfileGapAvailability: 'хоча б один слот доступності',
@@ -399,6 +414,13 @@ export const uk = {
 		profileServicePlacesHint:
 			'Адреса потрібна, якщо це не лише виїзд до клієнта.',
 		profileServicePlaceRequired: 'Оберіть хоча б одне місце, де ви працюєте.',
+		profileHomeVisitTravelNoteRequired:
+			'Додайте нотатку про виїзд англійською та українською.',
+		profileHomeVisitMinHours: 'Виїзд: мінімум годин (дорога + сеанс)',
+		profileHomeVisitTravelNoteEn: 'Нотатка про виїзд (англійською)',
+		profileHomeVisitTravelNoteUk: 'Нотатка про виїзд (українською)',
+		profileHomeVisitTravelNotePlaceholder:
+			'напр. Зателефонуйте, щоб узгодити час у дорозі; центр ~1 год.',
 		profileTooManyAddresses: 'Можна зберегти не більше 5 адрес.',
 		servicePlaceHomeVisit: 'Виїзд до клієнта',
 		servicePlacePrivateOffice: 'Приватний кабінет',

@@ -23,6 +23,7 @@
 | **Implemented** (#279): `acceptsChildren` (boolean, default `false`; migration `20261206160000_accepts_children`; label only when true) | masseur | #279 |
 | **Implemented** (#282): `servicePlaces` (JSON text, default `[]`) replaces the single `address` column with `MasseurAddress` (up to 5, migration `20261206170000_service_places`). An address is required unless the only place is a home visit | masseur | #282 |
 | **Implemented** (#285): `professionLabels` (JSON text, default `[]`; migration `20261206180000_profession_labels`). At least one ready-made label is required. Existing rows stay `[]` and are not listed until a label is chosen | masseur | #285 |
+| **Implemented** (#298): `homeVisitMinHours` (int, default 2; Zod 2\|3) + `homeVisitTravelNoteEn` / `homeVisitTravelNoteUk`; both notes required when `home_visit` is offered; listing gap otherwise; migration `20261208120000_home_visit_travel_buffer` | masseur | #298 |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `phoneConfirmedAt` (optional Telegram contact share) | both | [BR-023](decisions.md#br-023) |
 | **Implemented** ([#27](https://github.com/dmytro-koliasa/massagego/pull/27)): `reminderHours` (null = Off; else 2/4/12/24, default 24) | masseur | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#20](https://github.com/dmytro-koliasa/massagego/pull/20)): `blockedAt` | both (not admin) | [BR-021](decisions.md#br-021) |
@@ -42,6 +43,7 @@
 | **Implemented** ([#19](https://github.com/dmytro-koliasa/massagego/pull/19)): `hasRetentionHold` (cleanup skips `true`) | [BR-011](decisions.md#br-011), [BR-018](decisions.md#br-018) |
 | **Implemented** ([#27](https://github.com/dmytro-koliasa/massagego/pull/27)): `reminderSentAt` | [BR-009](decisions.md#br-009) |
 | **Implemented** (#283): `servicePlace` (string, default `private_office`) + nullable `clientAddress`; home visit requires address; cleared on client account delete; migration `20261207180000_booking_service_place` | #283 |
+| **Implemented** (#298): home-visit create also requires massage type + ≥ `User.homeVisitMinHours` consecutive hours (total road+session block); walk-in same rule | #298 |
 
 ### `AvailabilitySlot`
 

@@ -60,6 +60,10 @@ describeDb("booking place of service (#283)", () => {
         email: `place-m-${suffix}@test.local`,
         phone: `+38050${String(Date.now()).slice(-7)}`,
         servicePlaces: '["home_visit","private_office"]',
+        massageTypes: '["classic"]',
+        homeVisitMinHours: 2,
+        homeVisitTravelNoteEn: "Call about travel",
+        homeVisitTravelNoteUk: "Зателефонуйте щодо дороги",
       }),
     });
     const client = await prisma.user.create({
@@ -78,12 +82,19 @@ describeDb("booking place of service (#283)", () => {
   beforeEach(async () => {
     await prisma.booking.deleteMany({ where: { masseurId } });
     await prisma.availabilitySlot.deleteMany({ where: { masseurId } });
-    await prisma.availabilitySlot.create({
-      data: {
-        masseurId,
-        start: base,
-        end: new Date(base.getTime() + HOUR),
-      },
+    await prisma.availabilitySlot.createMany({
+      data: [
+        {
+          masseurId,
+          start: base,
+          end: new Date(base.getTime() + HOUR),
+        },
+        {
+          masseurId,
+          start: new Date(base.getTime() + HOUR),
+          end: new Date(base.getTime() + 2 * HOUR),
+        },
+      ],
     });
   });
 
@@ -125,12 +136,14 @@ describeDb("booking place of service (#283)", () => {
   });
 
   it("stores home visit address and returns it on own availability", async () => {
+    const second = new Date(base.getTime() + HOUR);
     const response = await clientPost(
       post("/api/bookings", {
         masseurId,
         servicePlace: "home_visit",
         clientAddress: "12 Home Street, apt 3",
-        slotStarts: [base.toISOString()],
+        massageType: "classic",
+        slotStarts: [base.toISOString(), second.toISOString()],
       }),
     );
     expect(response.status).toBe(201);
@@ -164,6 +177,7 @@ describeDb("booking place of service (#283)", () => {
         clientPhone: "+380501234567",
         servicePlace: "private_office",
         clientAddress: "should be ignored",
+        massageType: "classic",
         slotStart: base.toISOString(),
       }),
     );

@@ -4,6 +4,7 @@ import {
   isMasseurListed,
   nearestAvailabilityForMasseur,
 } from "@/lib/masseur-catalog";
+import { parseHomeVisitMinHours } from "@/lib/home-visit-rules";
 import { portalHomePath } from "@/lib/portals";
 import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
@@ -30,6 +31,9 @@ const masseurSelect = {
   city: true,
   cityPlaceId: true,
   servicePlaces: true,
+  homeVisitMinHours: true,
+  homeVisitTravelNoteEn: true,
+  homeVisitTravelNoteUk: true,
   professionLabels: true,
   addresses: {
     orderBy: { sortOrder: "asc" },
@@ -100,11 +104,28 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     professionLabels,
     ...profile
   } = masseur;
-  const availability = await nearestAvailabilityForMasseur({
-    id: masseur.id,
-    timezone,
-    bookingLeadHours,
-  });
+  const homeVisitMinHours = parseHomeVisitMinHours(masseur.homeVisitMinHours);
+  const offersHomeVisit = parseServicePlaces(servicePlaces).includes(
+    "home_visit",
+  );
+  const [availability, homeVisitAvailability] = await Promise.all([
+    nearestAvailabilityForMasseur({
+      id: masseur.id,
+      timezone,
+      bookingLeadHours,
+    }),
+    offersHomeVisit
+      ? nearestAvailabilityForMasseur(
+          {
+            id: masseur.id,
+            timezone,
+            bookingLeadHours,
+          },
+          new Date(),
+          homeVisitMinHours,
+        )
+      : Promise.resolve(null),
+  ]);
   const listed = isMasseurListed({
     nameEn: masseur.nameEn,
     nameUk: masseur.nameUk,
@@ -112,6 +133,8 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     servicePlaces: masseur.servicePlaces,
     professionLabels: masseur.professionLabels,
     addresses: masseur.addresses,
+    homeVisitTravelNoteEn: masseur.homeVisitTravelNoteEn,
+    homeVisitTravelNoteUk: masseur.homeVisitTravelNoteUk,
     phone: masseur.phone,
     emailVerified,
     blockedAt,
@@ -146,9 +169,13 @@ export default async function MasseurBookingPage({ params }: PageProps) {
         professionLabels: parseProfessionLabels(professionLabels),
         addresses: addresses.map((row) => row.text),
         galleryImages,
+        homeVisitMinHours,
+        homeVisitTravelNoteEn: masseur.homeVisitTravelNoteEn,
+        homeVisitTravelNoteUk: masseur.homeVisitTravelNoteUk,
       }}
       listed={listed}
       availability={availability}
+      homeVisitAvailability={homeVisitAvailability}
       clientProfile={{
         name: clientUser?.name ?? null,
         nameEn: clientUser?.nameEn ?? null,

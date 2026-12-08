@@ -12,6 +12,7 @@ import {
 	nationalPhoneInsert,
 } from '@/lib/phone';
 import { getMassageTypeLabel, type MassageTypeValue } from '@/lib/massage-types';
+import type { HomeVisitMinHours } from '@/lib/home-visit-rules';
 import { ADDRESS_MAX, NAME_MAX } from '@/lib/validation';
 import { SLOT_MS } from '@/lib/booking-constants';
 import { formatHourRange } from '@/lib/calendar-time';
@@ -45,6 +46,8 @@ export type SlotActionDialogProps = {
 	setBookClientAddress: Dispatch<SetStateAction<string>>;
 	massageTypes: MassageTypeValue[];
 	servicePlaces: ServicePlaceId[];
+	homeVisitMinHours: HomeVisitMinHours;
+	homeVisitTravelNote: string;
 	locale: Locale;
 	t: Dictionary;
 	timeZone: string;
@@ -76,6 +79,8 @@ export function SlotActionDialog({
 	setBookClientAddress,
 	massageTypes,
 	servicePlaces,
+	homeVisitMinHours,
+	homeVisitTravelNote,
 	locale,
 	t,
 	timeZone,
@@ -90,6 +95,7 @@ export function SlotActionDialog({
 		slotAction.servicePlace && isServicePlaceId(slotAction.servicePlace)
 			? slotAction.servicePlace
 			: null;
+	const homeVisitSelected = bookServicePlace === 'home_visit';
 	return (
 		<ModalDialog
 			open
@@ -280,7 +286,7 @@ export function SlotActionDialog({
 				</div>
 			) : (
 				<form onSubmit={submitClientBooking} className='mt-5 space-y-3' noValidate>
-					{massageTypes.length > 0 ? (
+					{massageTypes.length > 0 || homeVisitSelected ? (
 						<label className='block text-left'>
 							<span className='mb-1.5 block text-sm text-muted'>
 								{t.bookingMassageType}
@@ -322,21 +328,43 @@ export function SlotActionDialog({
 						</label>
 					) : null}
 
-					{bookServicePlace === 'home_visit' ? (
-						<label className='block text-left'>
-							<span className='mb-1.5 block text-sm text-muted'>
-								{t.bookingClientAddress}
-							</span>
-							<input
-								required
-								type='text'
-								value={bookClientAddress}
-								maxLength={ADDRESS_MAX}
-								onChange={event => setBookClientAddress(event.target.value)}
-								placeholder={t.bookingClientAddressPlaceholder}
-								className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
-							/>
-						</label>
+					{homeVisitSelected ? (
+						<div className='space-y-3 text-left'>
+							<p
+								role='status'
+								className='rounded-lg border border-accent/40 bg-accent-soft/40 px-3 py-2 text-sm text-foreground'
+							>
+								{t.bookingHomeVisitCallNotice}
+							</p>
+							<p className='text-sm text-muted'>
+								{t.bookingHomeVisitMinHoursLabel.replace(
+									'{n}',
+									String(homeVisitMinHours),
+								)}
+							</p>
+							{homeVisitTravelNote ? (
+								<div>
+									<p className='mb-1 text-sm text-muted'>
+										{t.bookingHomeVisitTravelNoteLabel}
+									</p>
+									<p className='text-sm text-foreground'>{homeVisitTravelNote}</p>
+								</div>
+							) : null}
+							<label className='block'>
+								<span className='mb-1.5 block text-sm text-muted'>
+									{t.bookingClientAddress}
+								</span>
+								<input
+									required
+									type='text'
+									value={bookClientAddress}
+									maxLength={ADDRESS_MAX}
+									onChange={event => setBookClientAddress(event.target.value)}
+									placeholder={t.bookingClientAddressPlaceholder}
+									className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+								/>
+							</label>
+						</div>
 					) : null}
 
 					<label className='block text-left'>

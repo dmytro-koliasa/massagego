@@ -11,6 +11,11 @@ import { DEFAULT_CANCEL_CUTOFF_HOURS } from "@/lib/booking-constants";
 import { isNonCancellableAtBookingTime } from "@/lib/client-booking-rules";
 import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import {
+  hasConsecutiveHourRun,
+  parseHomeVisitMinHours,
+  type HomeVisitMinHours,
+} from "@/lib/home-visit-rules";
+import {
   hasConsecutiveHourPair,
   showPersistentThaiHint,
   THAI_MASSAGE_TYPE,
@@ -53,12 +58,20 @@ type MasseurProfile = {
   /** Shown to signed-in clients on listed profiles (BR-004, #134); never on the public page (#235). */
   phone: string | null;
   massageTypes: MassageTypeValue[];
+  homeVisitMinHours?: number;
+  homeVisitTravelNoteEn?: string | null;
+  homeVisitTravelNoteUk?: string | null;
   galleryImages: {
     id: string;
     url: string;
     width: number;
     height: number;
   }[];
+};
+
+type NearestAvailability = {
+  hasFreeTime: boolean;
+  labels: { en: string; uk: string };
 };
 
 type ClientBookingProfile = {
@@ -73,13 +86,15 @@ export function MasseurBookingView({
   listed = true,
   clientProfile,
   availability,
+  homeVisitAvailability = null,
   reviews,
   canWrite = false,
 }: {
   masseur: MasseurProfile;
   listed?: boolean;
   clientProfile?: ClientBookingProfile;
-  availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
+  availability: NearestAvailability;
+  homeVisitAvailability?: NearestAvailability | null;
   reviews: ReviewListDto;
   canWrite?: boolean;
 }) {
@@ -115,6 +130,23 @@ export function MasseurBookingView({
   const hasMassageTypes = masseur.massageTypes.length > 0;
   const hasServicePlaces = masseur.servicePlaces.length > 0;
   const homeVisitSelected = servicePlace === "home_visit";
+  const homeVisitMinHours: HomeVisitMinHours = parseHomeVisitMinHours(
+    masseur.homeVisitMinHours,
+  );
+  const homeVisitTravelNote =
+    (locale === "uk"
+      ? masseur.homeVisitTravelNoteUk
+      : masseur.homeVisitTravelNoteEn
+    )?.trim() ||
+    (locale === "uk"
+      ? masseur.homeVisitTravelNoteEn
+      : masseur.homeVisitTravelNoteUk
+    )?.trim() ||
+    "";
+  const plaque =
+    homeVisitSelected && homeVisitAvailability
+      ? homeVisitAvailability
+      : availability;
 
   const showNonCancellableNotice = useMemo(() => {
     if (selectedSlotStarts.length === 0) return false;
@@ -185,8 +217,25 @@ export function MasseurBookingView({
       return;
     }
 
-    if (hasMassageTypes && !parsed.data.massageType) {
+    if (
+      (hasMassageTypes || homeVisitSelected) &&
+      !parsed.data.massageType
+    ) {
       toast.error(t.bookingMassageTypeRequired);
+      setPending(false);
+      return;
+    }
+
+    if (
+      homeVisitSelected &&
+      !hasConsecutiveHourRun(parsed.data.slotStarts, homeVisitMinHours)
+    ) {
+      toast.error(
+        t.bookingHomeVisitMinHoursError.replace(
+          "{n}",
+          String(homeVisitMinHours),
+        ),
+      );
       setPending(false);
       return;
     }
@@ -222,8 +271,18 @@ export function MasseurBookingView({
           toast.error(t.bookingProfileIncomplete);
         } else if (data.error === "MASSEUR_NOT_READY") {
           toast.error(t.masseurProfileNotReady);
-        } else if (data.error === "invalid_massage_type") {
+        } else if (
+          data.error === "invalid_massage_type" ||
+          data.error === "massage_type_required"
+        ) {
           toast.error(t.bookingMassageTypeRequired);
+        } else if (data.error === "HOME_VISIT_MIN_HOURS") {
+          toast.error(
+            t.bookingHomeVisitMinHoursError.replace(
+              "{n}",
+              String(homeVisitMinHours),
+            ),
+          );
         } else if (data.error === "unauthorized" || data.error === "forbidden") {
           toast.error(t.bookingUnauthorized);
         } else if (data.error === "slot_unavailable") {
@@ -386,15 +445,15 @@ export function MasseurBookingView({
                     {t.bookingTitle}
                   </h2>
                   <NearestFreeTime
-                    hasFreeTime={availability.hasFreeTime}
-                    label={availability.labels[locale]}
+                    hasFreeTime={plaque.hasFreeTime}
+                    label={plaque.labels[locale]}
                   />
                 </div>
                 <p className="mt-1 text-sm text-muted">{t.bookingSupport}</p>
               </div>
 
               <div className="space-y-4">
-                {hasMassageTypes ? (
+                {hasMassageTypes || homeVisitSelected ? (
                   <label className="block text-left">
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingMassageType}
@@ -445,20 +504,46 @@ export function MasseurBookingView({
                 ) : null}
 
                 {homeVisitSelected ? (
-                  <label className="block text-left">
-                    <span className="mb-1.5 block text-sm text-muted">
-                      {t.bookingClientAddress}
-                    </span>
-                    <input
-                      required
-                      type="text"
-                      value={clientAddress}
-                      maxLength={ADDRESS_MAX}
-                      onChange={(event) => setClientAddress(event.target.value)}
-                      placeholder={t.bookingClientAddressPlaceholder}
-                      className="h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
-                    />
-                  </label>
+                  <div className="space-y-3 text-left">
+                    <p
+                      role="status"
+                      className="rounded-lg border border-accent/40 bg-accent-soft/40 px-4 py-3 text-sm text-foreground"
+                    >
+                      {t.bookingHomeVisitCallNotice}
+                    </p>
+                    <p className="text-sm text-muted">
+                      {t.bookingHomeVisitMinHoursLabel.replace(
+                        "{n}",
+                        String(homeVisitMinHours),
+                      )}
+                    </p>
+                    {homeVisitTravelNote ? (
+                      <div>
+                        <p className="mb-1 text-sm text-muted">
+                          {t.bookingHomeVisitTravelNoteLabel}
+                        </p>
+                        <p className="text-sm text-foreground">
+                          {homeVisitTravelNote}
+                        </p>
+                      </div>
+                    ) : null}
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm text-muted">
+                        {t.bookingClientAddress}
+                      </span>
+                      <input
+                        required
+                        type="text"
+                        value={clientAddress}
+                        maxLength={ADDRESS_MAX}
+                        onChange={(event) =>
+                          setClientAddress(event.target.value)
+                        }
+                        placeholder={t.bookingClientAddressPlaceholder}
+                        className="h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+                      />
+                    </label>
+                  </div>
                 ) : null}
 
                 <div className="grid gap-4 sm:grid-cols-2">

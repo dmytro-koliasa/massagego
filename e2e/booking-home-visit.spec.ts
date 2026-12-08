@@ -12,14 +12,7 @@ test.afterAll(async () => {
 
 test("client can book a home visit with an address", async ({ page }) => {
   test.setTimeout(180_000);
-  const fixture = await ensureBookingFixture("book");
-
-  await prisma.user.update({
-    where: {
-      email_portal: { email: fixture.masseurEmail, portal: "masseur" },
-    },
-    data: { servicePlaces: '["home_visit","private_office"]' },
-  });
+  const fixture = await ensureBookingFixture("homeVisitTravel");
 
   await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
 
@@ -32,13 +25,15 @@ test("client can book a home visit with an address", async ({ page }) => {
     await goToNextWeek(page);
   }
 
-  const available = page.locator(".fc-event-available").first();
-  await expect(available).toBeVisible({ timeout: 15_000 });
-  await available.click();
+  const available = page.locator(".fc-event-available");
+  await expect(available.first()).toBeVisible({ timeout: 15_000 });
+  await available.nth(0).click();
+  await available.nth(1).click();
 
   await page
     .getByLabel(/Place of service|Місце сеансу/)
     .selectOption("home_visit");
+  await page.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
   await page
     .getByLabel(/Your address|Ваша адреса/)
     .fill("42 Home Visit Lane");

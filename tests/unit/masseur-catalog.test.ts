@@ -5,6 +5,7 @@ import {
   cachedNearestFreeSlot,
   clearNearestFreeSlotCache,
   compareMasseurCatalogOrder,
+  firstBookableConsecutiveRun,
   firstBookableSlot,
   formatNearestLabel,
   formatNoFreeTimeLabel,
@@ -54,8 +55,17 @@ describe("listed masseur predicate", () => {
         ...complete,
         servicePlaces: ["home_visit"],
         addresses: [],
+        homeVisitTravelNoteEn: "Call about travel",
+        homeVisitTravelNoteUk: "Зателефонуйте щодо дороги",
       }),
     ).toBe(true);
+    expect(
+      isCompleteMasseurProfile({
+        ...complete,
+        servicePlaces: ["home_visit"],
+        addresses: [],
+      }),
+    ).toBe(false);
     expect(isCompleteMasseurProfile({ ...complete, phone: "" })).toBe(false);
     expect(
       isCompleteMasseurProfile({ ...complete, professionLabels: [] }),
@@ -103,6 +113,50 @@ describe("listed masseur predicate", () => {
         deletedAt: new Date("2030-01-01T00:00:00.000Z"),
       }),
     ).toBe(false);
+  });
+});
+
+describe("firstBookableConsecutiveRun (#298)", () => {
+  const zone = "Europe/Kyiv";
+  // Tuesday 10:00 Kyiv; lead 1h ⇒ earliest bookable after 11:00 Kyiv (= 09:00Z).
+  const now = new Date("2027-01-12T08:00:00.000Z");
+  const hour = (h: number) =>
+    new Date(`2027-01-12T${String(h).padStart(2, "0")}:00:00.000Z`);
+
+  it("returns the start of the first free N-hour run", () => {
+    expect(
+      firstBookableConsecutiveRun(
+        [hour(10), hour(11), hour(12)],
+        new Set(),
+        zone,
+        1,
+        now,
+        2,
+      )?.toISOString(),
+    ).toBe(hour(10).toISOString());
+    expect(
+      firstBookableConsecutiveRun(
+        [hour(10), hour(12), hour(13)],
+        new Set(),
+        zone,
+        1,
+        now,
+        2,
+      )?.toISOString(),
+    ).toBe(hour(12).toISOString());
+  });
+
+  it("skips booked hours inside a potential run", () => {
+    expect(
+      firstBookableConsecutiveRun(
+        [hour(10), hour(11), hour(12)],
+        new Set([hour(11).toISOString()]),
+        zone,
+        1,
+        now,
+        2,
+      ),
+    ).toBeNull();
   });
 });
 

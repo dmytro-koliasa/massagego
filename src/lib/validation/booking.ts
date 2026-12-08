@@ -150,12 +150,17 @@ export const bookingCancelSchema = z.union([
   ),
 ]);
 
-/** Masseur books a slot on behalf of a walk-in / phone client. */
+/** Masseur books slot(s) on behalf of a walk-in / phone client. */
 export const masseurBookingCreateSchema = z
   .object({
     clientName: requiredText(NAME_MAX),
     clientPhone: phoneSchema,
-    slotStart: isoLikeDate,
+    /** Preferred for home-visit multi-hour blocks (#298). */
+    slotStarts: z
+      .array(isoLikeDate)
+      .max(MAX_ACTIVE_FUTURE_BOOKINGS_PER_CLIENT)
+      .optional(),
+    slotStart: isoLikeDate.optional(),
     servicePlace: servicePlaceSchema,
     clientAddress: clientAddressSchema,
     note: z
@@ -168,13 +173,40 @@ export const masseurBookingCreateSchema = z
   })
   .superRefine((value, ctx) => {
     refineHomeVisitAddress(value, ctx);
+    const starts =
+      value.slotStarts && value.slotStarts.length > 0
+        ? value.slotStarts
+        : value.slotStart
+          ? [value.slotStart]
+          : [];
+    if (starts.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "missing_fields",
+        path: ["slotStarts"],
+      });
+    }
   })
-  .transform((value) => ({
-    ...value,
-    massageType: value.massageType?.trim() || "",
-    clientAddress:
-      value.servicePlace === "home_visit" ? value.clientAddress : "",
-  }));
+  .transform((value) => {
+    const starts =
+      value.slotStarts && value.slotStarts.length > 0
+        ? value.slotStarts
+        : value.slotStart
+          ? [value.slotStart]
+          : [];
+    return {
+      clientName: value.clientName,
+      clientPhone: value.clientPhone,
+      note: value.note,
+      massageType: value.massageType?.trim() || "",
+      servicePlace: value.servicePlace,
+      clientAddress:
+        value.servicePlace === "home_visit" ? value.clientAddress : "",
+      slotStarts: starts,
+      /** First start — kept for callers that still read a single slot. */
+      slotStart: starts[0]!,
+    };
+  });
 
 /** Cancel a booking and leave the hour available or free. */
 export const masseurBookingResolveSchema = z.object({

@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { DateTime } from "luxon";
+import { SLOT_MS } from "@/lib/booking-constants";
 import { resolveBookingLeadHours } from "@/lib/booking-settings";
 import { dictionaries } from "@/lib/i18n";
 import {
@@ -64,6 +65,19 @@ export const listedMasseurWhere: Prisma.UserWhereInput = {
       OR: [
         { addresses: { some: {} } },
         { servicePlaces: HOME_VISIT_ONLY_JSON },
+      ],
+    },
+    {
+      OR: [
+        { NOT: { servicePlaces: { contains: '"home_visit"' } } },
+        {
+          AND: [
+            { homeVisitTravelNoteEn: { not: null } },
+            { homeVisitTravelNoteEn: { not: "" } },
+            { homeVisitTravelNoteUk: { not: null } },
+            { homeVisitTravelNoteUk: { not: "" } },
+          ],
+        },
       ],
     },
     { AND: [{ phone: { not: null } }, { phone: { not: "" } }] },
@@ -164,12 +178,59 @@ export function firstBookableSlot(
 }
 
 /**
+ * Earliest start of a contiguous free run of `minHours` client-bookable hours
+ * (#298 home-visit path). `starts` must be ascending.
+ */
+export function firstBookableConsecutiveRun(
+  starts: readonly Date[],
+  bookedStarts: ReadonlySet<string>,
+  timezone: string | null,
+  bookingLeadHours: number | null,
+  now: Date,
+  minHours: number,
+): Date | null {
+  const needed = Math.max(1, Math.floor(minHours));
+  if (needed <= 1) {
+    return firstBookableSlot(
+      starts,
+      bookedStarts,
+      timezone,
+      bookingLeadHours,
+      now,
+    );
+  }
+
+  const zone = resolveTimeZone(timezone);
+  const leadHours = resolveBookingLeadHours(bookingLeadHours);
+  const freeTimes: number[] = [];
+  for (const start of starts) {
+    if (bookedStarts.has(start.toISOString())) continue;
+    if (!isClientBookableSlot(start, zone, leadHours, now)) continue;
+    freeTimes.push(start.getTime());
+  }
+
+  for (let i = 0; i < freeTimes.length; i += 1) {
+    let run = 1;
+    for (let j = i + 1; j < freeTimes.length && run < needed; j += 1) {
+      if (freeTimes[j]! - freeTimes[j - 1]! !== SLOT_MS) break;
+      run += 1;
+    }
+    if (run >= needed) {
+      return new Date(freeTimes[i]!);
+    }
+  }
+  return null;
+}
+
+/**
  * Nearest client-bookable free slot per masseur within the 120-day window
  * and outside that masseur's lead time. Returns `null` when none.
+ * Pass `minConsecutiveHours` > 1 for the home-visit book path (#298).
  */
 export async function findNearestFreeSlots(
   masseurs: MasseurNearestContext[],
   now: Date = new Date(),
+  minConsecutiveHours = 1,
 ): Promise<Map<string, Date | null>> {
   const result = new Map<string, Date | null>();
   if (masseurs.length === 0) return result;
@@ -222,16 +283,28 @@ export async function findNearestFreeSlots(
     else bookedByMasseur.set(booking.masseurId, new Set([booking.slotStart.toISOString()]));
   }
 
+  const runHours = Math.max(1, Math.floor(minConsecutiveHours));
   for (const masseur of masseurs) {
+    const starts = startsByMasseur.get(masseur.id) ?? [];
+    const booked = bookedByMasseur.get(masseur.id) ?? NO_BOOKED_STARTS;
     result.set(
       masseur.id,
-      firstBookableSlot(
-        startsByMasseur.get(masseur.id) ?? [],
-        bookedByMasseur.get(masseur.id) ?? NO_BOOKED_STARTS,
-        masseur.timezone,
-        masseur.bookingLeadHours,
-        now,
-      ),
+      runHours > 1
+        ? firstBookableConsecutiveRun(
+            starts,
+            booked,
+            masseur.timezone,
+            masseur.bookingLeadHours,
+            now,
+            runHours,
+          )
+        : firstBookableSlot(
+            starts,
+            booked,
+            masseur.timezone,
+            masseur.bookingLeadHours,
+            now,
+          ),
     );
   }
 
@@ -296,8 +369,14 @@ export async function cachedNearestFreeSlot(
 export async function nearestAvailabilityForMasseur(
   masseur: MasseurNearestContext,
   now: Date = new Date(),
+  minConsecutiveHours = 1,
 ): Promise<NearestAvailability> {
-  const nearest = await cachedNearestFreeSlot(masseur, now);
+  const nearest =
+    minConsecutiveHours > 1
+      ? ((await findNearestFreeSlots([masseur], now, minConsecutiveHours)).get(
+          masseur.id,
+        ) ?? null)
+      : await cachedNearestFreeSlot(masseur, now);
   return {
     hasFreeTime: nearest !== null,
     labels: {
