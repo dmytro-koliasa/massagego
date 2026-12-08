@@ -10,7 +10,6 @@ import {
   HOME_HERO_IMAGE,
   HOME_MASSEUR_CARD_IMAGE,
   HOME_MEDIA_PRELOADER_ID,
-  homeMediaReadyScript,
 } from "@/lib/home-media";
 
 /**
@@ -97,22 +96,16 @@ export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
         </div>
       </div>
 
-      {/*
-        Inline script may set hidden/aria-busy before hydrate (D8). Suppress so that
-        intentional DOM tweak does not trip a hydration mismatch (#302).
-      */}
+      {/* Dismissed by HomeLandingMotion (soft nav + hydrate). No inline <script> — React 19. */}
       <div
         id={HOME_MEDIA_PRELOADER_ID}
         className="fixed inset-x-0 bottom-0 top-[4.25rem] z-40 flex items-center justify-center bg-[color-mix(in_srgb,var(--landing-bg)_92%,transparent)] backdrop-blur-md"
         role="status"
         aria-live="polite"
         aria-busy="true"
-        suppressHydrationWarning
       >
         <Preloader label={copy.authPleaseWait} />
       </div>
-
-      <script dangerouslySetInnerHTML={{ __html: homeMediaReadyScript }} />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import {
   MarketingDocumentProviders,
   documentFontClassName,
@@ -42,8 +43,10 @@ export default async function MarketingLocaleLayout({
       style={{ colorScheme: "light" }}
     >
       <head>
-        <script
+        {/* next/script: raw <script> in the tree errors on client navigations (React 19 / #302). */}
+        <Script
           id="serein-theme-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
       </head>
@@ -54,8 +57,10 @@ export default async function MarketingLocaleLayout({
         >
           <SkipLink />
           {jsonLd ? (
-            <script
+            <Script
+              id="massagego-site-jsonld"
               type="application/ld+json"
+              strategy="afterInteractive"
               dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
             />
           ) : null}
