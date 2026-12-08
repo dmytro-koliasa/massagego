@@ -260,6 +260,68 @@ jobs:
             npm run test:e2e:smoke
           fi
 
+  # #242: LCP/CLS lab check on public homes. Assertions are warn-only until
+  # thresholds are calibrated on GHA; the job still must succeed (tooling/smoke).
+  lighthouse:
+    name: Lighthouse (public)
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: massage
+          POSTGRES_PASSWORD: massage
+          POSTGRES_DB: massage_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U massage -d massage_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      AUTH_URL: http://127.0.0.1:3002
+      DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
+      TEST_DATABASE_URL: postgresql://massage:massage@localhost:5432/massage_test?schema=public
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Migrate test database
+        run: npm run db:migrate:test
+
+      - name: Download Next.js build
+        uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+
+      - name: Lighthouse CI (warn LCP/CLS)
+        run: npm run test:perf:ci
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Single rollup check for PR status (#296). Fails if any required job failed
   # or was cancelled/skipped after a dependency failure.
   ci:
@@ -271,6 +333,7 @@ jobs:
       - unit
       - integration
       - e2e-smoke
+      - lighthouse
     runs-on: ubuntu-latest
     steps:
       - name: Require all jobs to succeed
@@ -281,6 +344,7 @@ jobs:
             "${{ needs.unit.result }}"
             "${{ needs.integration.result }}"
             "${{ needs.e2e-smoke.result }}"
+            "${{ needs.lighthouse.result }}"
           )
           for result in "${results[@]}"; do
             if [ "$result" != "success" ]; then
