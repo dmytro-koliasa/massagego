@@ -16,6 +16,10 @@ import {
 import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
 import { ADDRESS_MAX } from '@/lib/validation';
 import {
+	HOME_VISIT_MIN_HOURS_OPTIONS,
+	type HomeVisitMinHours,
+} from '@/lib/home-visit-rules';
+import {
 	MAX_ADDRESSES,
 	SERVICE_PLACE_IDS,
 	type ServicePlaceId,
@@ -52,6 +56,12 @@ export type ProfileAddressSectionProps = {
 	onSelectCity: (city: CanonicalCity | null) => void;
 	servicePlaces: ServicePlaceId[];
 	onToggleServicePlace: (id: ServicePlaceId) => void;
+	homeVisitMinHours: HomeVisitMinHours;
+	onHomeVisitMinHoursChange: (value: HomeVisitMinHours) => void;
+	homeVisitTravelNoteEn: string;
+	onHomeVisitTravelNoteEnChange: (value: string) => void;
+	homeVisitTravelNoteUk: string;
+	onHomeVisitTravelNoteUkChange: (value: string) => void;
 	addresses: string[];
 	onAddressChange: (index: number, value: string) => void;
 	onAddAddress: () => void;
@@ -83,6 +93,12 @@ export function ProfileAddressSection({
 	onSelectCity,
 	servicePlaces,
 	onToggleServicePlace,
+	homeVisitMinHours,
+	onHomeVisitMinHoursChange,
+	homeVisitTravelNoteEn,
+	onHomeVisitTravelNoteEnChange,
+	homeVisitTravelNoteUk,
+	onHomeVisitTravelNoteUkChange,
 	addresses,
 	onAddressChange,
 	onAddAddress,
@@ -95,6 +111,7 @@ export function ProfileAddressSection({
 	onCancelEditAddress,
 	onStartEditAddress,
 }: ProfileAddressSectionProps) {
+	const homeVisitSelected = servicePlaces.includes('home_visit');
 	return (
 		<section className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'>
 			<div className='mb-6 text-left'>
@@ -185,6 +202,65 @@ export function ProfileAddressSection({
 					))}
 				</div>
 			</fieldset>
+
+			{homeVisitSelected ? (
+				<div className='mb-6 space-y-5 text-left'>
+					<label className='block'>
+						<span className='mb-1.5 block text-sm text-muted'>
+							{t.profileHomeVisitMinHours}
+						</span>
+						<select
+							value={homeVisitMinHours}
+							onChange={event =>
+								onHomeVisitMinHoursChange(
+									Number(event.target.value) === 3 ? 3 : 2,
+								)
+							}
+							className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						>
+							{HOME_VISIT_MIN_HOURS_OPTIONS.map(hours => (
+								<option key={hours} value={hours}>
+									{hours}
+								</option>
+							))}
+						</select>
+					</label>
+					<label className='block'>
+						<span className='mb-1.5 block text-sm text-muted'>
+							{t.profileHomeVisitTravelNoteEn}
+							<span className='text-accent' aria-hidden>
+								{' '}
+								*
+							</span>
+						</span>
+						<textarea
+							value={homeVisitTravelNoteEn}
+							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
+							rows={3}
+							maxLength={200}
+							placeholder={t.profileHomeVisitTravelNotePlaceholder}
+							className='w-full rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						/>
+					</label>
+					<label className='block'>
+						<span className='mb-1.5 block text-sm text-muted'>
+							{t.profileHomeVisitTravelNoteUk}
+							<span className='text-accent' aria-hidden>
+								{' '}
+								*
+							</span>
+						</span>
+						<textarea
+							value={homeVisitTravelNoteUk}
+							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
+							rows={3}
+							maxLength={200}
+							placeholder={t.profileHomeVisitTravelNotePlaceholder}
+							className='w-full rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						/>
+					</label>
+				</div>
+			) : null}
 
 			{showAddressForm ? (
 				<div className='space-y-5'>

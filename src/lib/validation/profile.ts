@@ -4,6 +4,7 @@ import {
   CANCEL_CUTOFF_HOURS_OPTIONS,
   REMINDER_HOURS_OPTIONS,
 } from "@/lib/booking-constants";
+import { HOME_VISIT_MIN_HOURS_OPTIONS } from "@/lib/home-visit-rules";
 import { isMassageTypeValue } from "@/lib/massage-types";
 import {
   isProfessionLabelId,
@@ -21,6 +22,15 @@ import {
   realEmailSchema,
   timeZoneSchema,
 } from "@/lib/validation/common";
+
+const homeVisitMinHoursSchema = z
+  .number()
+  .int()
+  .refine(
+    (value) =>
+      (HOME_VISIT_MIN_HOURS_OPTIONS as readonly number[]).includes(value),
+    { message: "invalid_home_visit_min_hours" },
+  );
 
 const bookingLeadHoursSchema = z
   .number()
@@ -44,7 +54,12 @@ export const masseurProfileSchema = z.object({
   nameUk: nullableText(NAME_MAX),
   descriptionEn: nullableText(DESCRIPTION_MAX),
   descriptionUk: nullableText(DESCRIPTION_MAX),
-  city: canonicalCitySchema,
+  /** Home-visit total block hours (#298). Omitted leaves the stored value. */
+  homeVisitMinHours: homeVisitMinHoursSchema.optional(),
+  /** Travel note pair (#298). Omitted leaves stored; empty clears to null. */
+  homeVisitTravelNoteEn: nullableText(DESCRIPTION_MAX),
+  homeVisitTravelNoteUk: nullableText(DESCRIPTION_MAX),
+  city: canonicalCitySchema;
   /** Omitted leaves the stored place types (#282). */
   servicePlaces: z
     .array(z.string())

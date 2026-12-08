@@ -39,7 +39,8 @@ export type BookingFixtureSuite =
   | "yearsOfExperience"
   | "acceptsChildren"
   | "servicePlaces"
-  | "professionLabels";
+  | "professionLabels"
+  | "homeVisitTravel";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -236,6 +237,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000104",
     slug: "e2e-professions-masseur",
   },
+  homeVisitTravel: {
+    clientEmail: "e2e-client-home-visit-travel@test.local",
+    clientPhone: "+380501000105",
+    masseurEmail: "e2e-masseur-home-visit-travel@test.local",
+    masseurPhone: "+380501000106",
+    slug: "e2e-home-visit-travel-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -307,6 +315,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "acceptsChildren") return "E2E Children Masseur";
   if (suite === "servicePlaces") return "E2E Places Masseur";
   if (suite === "professionLabels") return "E2E Professions Masseur";
+  if (suite === "homeVisitTravel") return "E2E Home Visit Travel Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
@@ -496,7 +505,11 @@ export async function ensureBookingFixture(
         ? { start: thaiPair.start, needsNextWeek: thaiPair.needsNextWeek }
         : pickBookableSlotStart();
   const { start, needsNextWeek } = picked;
-  const neighborStart = thaiPair?.neighbor;
+  const neighborStart =
+    thaiPair?.neighbor ??
+    (suite === "homeVisitTravel"
+      ? new Date(start.getTime() + SLOT_MS)
+      : undefined);
   const end = new Date(start.getTime() + SLOT_MS);
   const masseurName = suiteMasseurName(suite);
   const cancelCutoffHours =
@@ -504,7 +517,15 @@ export async function ensureBookingFixture(
       ? CUTOFF_HOURS
       : (thaiCutoffPair?.cancelCutoffHours ?? LEAD_HOURS);
   const massageTypes =
-    suite === "thai" || suite === "thaiCutoff" ? '["thai"]' : "[]";
+    suite === "thai" || suite === "thaiCutoff"
+      ? '["thai"]'
+      : suite === "homeVisitTravel"
+        ? '["classic"]'
+        : "[]";
+  const servicePlaces =
+    suite === "homeVisitTravel"
+      ? '["home_visit","private_office"]'
+      : '["private_office"]';
 
   try {
     const client = await prisma.user.upsert({
@@ -553,12 +574,19 @@ export async function ensureBookingFixture(
         cityCountryCode: "UA",
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
-        servicePlaces: '["private_office"]',
+        servicePlaces,
         professionLabels: '["masseur"]',
         timezone: ZONE,
         bookingLeadHours: LEAD_HOURS,
         cancelCutoffHours,
         massageTypes,
+        homeVisitMinHours: 2,
+        homeVisitTravelNoteEn:
+          suite === "homeVisitTravel" ? "Call me about travel time" : null,
+        homeVisitTravelNoteUk:
+          suite === "homeVisitTravel"
+            ? "Зателефонуйте щодо часу в дорозі"
+            : null,
         preferredLocale: "en",
       },
       update: {
@@ -572,12 +600,19 @@ export async function ensureBookingFixture(
         cityCountryCode: "UA",
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
-        servicePlaces: '["private_office"]',
+        servicePlaces,
         professionLabels: '["masseur"]',
         timezone: ZONE,
         bookingLeadHours: LEAD_HOURS,
         cancelCutoffHours,
         massageTypes,
+        homeVisitMinHours: 2,
+        homeVisitTravelNoteEn:
+          suite === "homeVisitTravel" ? "Call me about travel time" : null,
+        homeVisitTravelNoteUk:
+          suite === "homeVisitTravel"
+            ? "Зателефонуйте щодо часу в дорозі"
+            : null,
         deletedAt: null,
         blockedAt: null,
         publicProfileEnabled: false,

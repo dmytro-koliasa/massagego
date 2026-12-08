@@ -56,11 +56,29 @@ export async function POST(request: Request) {
     const reasonText =
       cancelReason === "other" ? cancelReasonText || null : null;
 
+    const bookingSelect = {
+      id: true,
+      status: true,
+      slotStart: true,
+      massageType: true,
+      servicePlace: true,
+      masseurId: true,
+      masseur: {
+        select: {
+          phone: true,
+          timezone: true,
+          cancelCutoffHours: true,
+          bookingLeadHours: true,
+        },
+      },
+    } as const;
+
     let booking: {
       id: string;
       status: "confirmed" | "cancelled";
       slotStart: Date | null;
       massageType: string | null;
+      servicePlace: string;
       masseurId: string;
       masseur: {
         phone: string | null;
@@ -76,21 +94,7 @@ export async function POST(request: Request) {
           id: parsed.data.bookingId,
           clientUserId: client.userId,
         },
-        select: {
-          id: true,
-          status: true,
-          slotStart: true,
-          massageType: true,
-          masseurId: true,
-          masseur: {
-            select: {
-              phone: true,
-              timezone: true,
-              cancelCutoffHours: true,
-              bookingLeadHours: true,
-            },
-          },
-        },
+        select: bookingSelect,
       });
     } else {
       const requested = new Date(parsed.data.slotStart);
@@ -106,21 +110,7 @@ export async function POST(request: Request) {
             slotStart: alignToHour(requested, timeZone),
             clientUserId: client.userId,
           },
-          select: {
-            id: true,
-            status: true,
-            slotStart: true,
-            massageType: true,
-            masseurId: true,
-            masseur: {
-              select: {
-                phone: true,
-                timezone: true,
-                cancelCutoffHours: true,
-                bookingLeadHours: true,
-              },
-            },
-          },
+          select: bookingSelect,
         });
       }
     }
@@ -186,24 +176,38 @@ export async function POST(request: Request) {
     let neighborHint:
       | { type: "thai_cutoff"; masseurPhone: string | null }
       | { type: "thai_neighbor" }
+      | { type: "home_visit_cutoff"; masseurPhone: string | null }
+      | { type: "home_visit_neighbor" }
       | undefined;
 
-    if (booking.massageType === "thai") {
+    if (booking.massageType === "thai" || booking.servicePlace === "home_visit") {
       const neighbourStarts = neighbouringSlotStarts(booking.slotStart);
       const neighbour = await prisma.booking.findFirst({
         where: {
           clientUserId: client.userId,
           masseurId: booking.masseurId,
-          massageType: "thai",
           status: { not: "cancelled" },
           slotStart: { in: neighbourStarts },
+          ...(booking.servicePlace === "home_visit"
+            ? { servicePlace: "home_visit" }
+            : { massageType: "thai" }),
         },
         select: { slotStart: true },
       });
       if (neighbour?.slotStart) {
-        if (
-          !isWithinClientCancelWindow(neighbour.slotStart, cutoffHours, now)
-        ) {
+        const pastCutoff = !isWithinClientCancelWindow(
+          neighbour.slotStart,
+          cutoffHours,
+          now,
+        );
+        if (booking.servicePlace === "home_visit") {
+          neighborHint = pastCutoff
+            ? {
+                type: "home_visit_cutoff",
+                masseurPhone: booking.masseur.phone?.trim() || null,
+              }
+            : { type: "home_visit_neighbor" };
+        } else if (pastCutoff) {
           neighborHint = {
             type: "thai_cutoff",
             masseurPhone: booking.masseur.phone?.trim() || null,

@@ -46,6 +46,9 @@ export default async function MasseurDashboardPage() {
       cityLat: true,
       cityLon: true,
       servicePlaces: true,
+      homeVisitMinHours: true,
+      homeVisitTravelNoteEn: true,
+      homeVisitTravelNoteUk: true,
       professionLabels: true,
       addresses: {
         orderBy: { sortOrder: "asc" },

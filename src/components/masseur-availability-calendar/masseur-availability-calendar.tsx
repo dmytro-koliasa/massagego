@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { useLanguage } from '@/components/language-provider';
 import { ReportUserDialog } from '@/components/report-user-dialog';
 import { getMassageTypeLabel } from '@/lib/massage-types';
+import { parseHomeVisitMinHours } from '@/lib/home-visit-rules';
 import { masseurBookingCreateSchema, zodErrorCode } from '@/lib/validation';
 import {
 	CALENDAR_SLOT_DURATION,
@@ -64,9 +65,16 @@ export const MasseurAvailabilityCalendar = forwardRef<
 	AvailabilityCalendarHandle,
 	AvailabilityCalendarProps
 >(function MasseurAvailabilityCalendar(
-	{ massageTypes = [], servicePlaces = [] },
+	{
+		massageTypes = [],
+		servicePlaces = [],
+		homeVisitMinHours: homeVisitMinHoursProp,
+		homeVisitTravelNoteEn = null,
+		homeVisitTravelNoteUk = null,
+	},
 	ref,
 ) {
+		const homeVisitMinHours = parseHomeVisitMinHours(homeVisitMinHoursProp);
 		const { t, locale } = useLanguage();
 		const calendarRef = useRef<FullCalendar | null>(null);
 		const [serverSlots, setServerSlots] = useState<AvailabilitySlot[]>([]);
@@ -562,14 +570,24 @@ export const MasseurAvailabilityCalendar = forwardRef<
 			event.preventDefault();
 			if (!slotAction) return;
 
+			const homeVisit = bookServicePlace === 'home_visit';
+			const baseMs = new Date(slotAction.startIso).getTime();
+			const slotStarts = homeVisit
+				? Array.from({ length: homeVisitMinHours }, (_, index) =>
+						new Date(baseMs + index * SLOT_MS).toISOString(),
+					)
+				: [slotAction.startIso];
+
 			const parsed = masseurBookingCreateSchema.safeParse({
 				clientName: bookName,
 				clientPhone: bookPhone ?? '',
-				slotStart: slotAction.startIso,
-				massageType: massageTypes.length > 0 ? bookMassageType : undefined,
+				slotStarts,
+				massageType:
+					massageTypes.length > 0 || homeVisit
+						? bookMassageType
+						: undefined,
 				servicePlace: bookServicePlace,
-				clientAddress:
-					bookServicePlace === 'home_visit' ? bookClientAddress : undefined,
+				clientAddress: homeVisit ? bookClientAddress : undefined,
 			});
 			if (!parsed.success) {
 				const code = zodErrorCode(parsed.error);
@@ -577,7 +595,10 @@ export const MasseurAvailabilityCalendar = forwardRef<
 					toast.error(t.bookingPhoneCountryExcluded);
 				} else if (code === 'invalid_phone') {
 					toast.error(t.bookingInvalidPhone);
-				} else if (code === 'invalid_massage_type' || massageTypes.length > 0 && !bookMassageType) {
+				} else if (
+					code === 'invalid_massage_type' ||
+					((massageTypes.length > 0 || homeVisit) && !bookMassageType)
+				) {
 					toast.error(t.bookingMassageTypeRequired);
 				} else if (
 					code === 'client_address_required' ||
@@ -597,7 +618,15 @@ export const MasseurAvailabilityCalendar = forwardRef<
 				const response = await fetch('/api/masseur/bookings', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(parsed.data),
+					body: JSON.stringify({
+						clientName: parsed.data.clientName,
+						clientPhone: parsed.data.clientPhone,
+						slotStarts: parsed.data.slotStarts,
+						massageType: parsed.data.massageType || undefined,
+						servicePlace: parsed.data.servicePlace,
+						clientAddress: parsed.data.clientAddress || undefined,
+						note: parsed.data.note || undefined,
+					}),
 				});
 				if (!response.ok) {
 					const data = (await response.json().catch(() => ({}))) as {
@@ -613,8 +642,18 @@ export const MasseurAvailabilityCalendar = forwardRef<
 						toast.error(t.bookingPhoneCountryExcluded);
 					} else if (data.error === 'invalid_phone') {
 						toast.error(t.bookingInvalidPhone);
-					} else if (data.error === 'invalid_massage_type') {
+					} else if (
+						data.error === 'invalid_massage_type' ||
+						data.error === 'massage_type_required'
+					) {
 						toast.error(t.bookingMassageTypeRequired);
+					} else if (data.error === 'HOME_VISIT_MIN_HOURS') {
+						toast.error(
+							t.bookingHomeVisitMinHoursError.replace(
+								'{n}',
+								String(homeVisitMinHours),
+							),
+						);
 					} else if (data.error === 'client_address_required') {
 						toast.error(t.bookingClientAddressRequired);
 					} else if (data.error === 'invalid_service_place') {
@@ -1020,6 +1059,18 @@ export const MasseurAvailabilityCalendar = forwardRef<
 						setBookClientAddress={setBookClientAddress}
 						massageTypes={massageTypes}
 						servicePlaces={servicePlaces}
+						homeVisitMinHours={homeVisitMinHours}
+						homeVisitTravelNote={
+							(locale === 'uk'
+								? homeVisitTravelNoteUk
+								: homeVisitTravelNoteEn
+							)?.trim() ||
+							(locale === 'uk'
+								? homeVisitTravelNoteEn
+								: homeVisitTravelNoteUk
+							)?.trim() ||
+							''
+						}
 						locale={locale}
 						t={t}
 						timeZone={timeZone}

@@ -62,6 +62,8 @@ describe("masseurListingGaps (#235)", () => {
         ...listed,
         servicePlaces: ["home_visit"],
         addresses: [],
+        homeVisitTravelNoteEn: "Call about travel",
+        homeVisitTravelNoteUk: "Зателефонуйте щодо дороги",
       }),
     ).toEqual([]);
     expect(
@@ -69,6 +71,35 @@ describe("masseurListingGaps (#235)", () => {
         ...listed,
         servicePlaces: ["home_visit", "clinic"],
         addresses: ["2 Clinic Lane"],
+        homeVisitTravelNoteEn: "Call about travel",
+        homeVisitTravelNoteUk: "Зателефонуйте щодо дороги",
+      }),
+    ).toEqual([]);
+  });
+
+  it("requires both travel notes when home visit is offered (#298)", () => {
+    expect(
+      masseurListingGaps({
+        ...listed,
+        servicePlaces: ["home_visit"],
+        addresses: [],
+      }),
+    ).toEqual(["home_visit_travel_note"]);
+    expect(
+      masseurListingGaps({
+        ...listed,
+        servicePlaces: ["home_visit"],
+        addresses: [],
+        homeVisitTravelNoteEn: "Call me",
+        homeVisitTravelNoteUk: " ",
+      }),
+    ).toEqual(["home_visit_travel_note"]);
+    expect(
+      masseurListingGaps({
+        ...listed,
+        servicePlaces: ["private_office"],
+        homeVisitTravelNoteEn: null,
+        homeVisitTravelNoteUk: null,
       }),
     ).toEqual([]);
   });

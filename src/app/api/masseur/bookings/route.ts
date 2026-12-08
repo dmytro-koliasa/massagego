@@ -9,6 +9,7 @@ import {
 } from "@/lib/booking-conflict";
 import { resolveBookingPlaceFields } from "@/lib/booking-place";
 import { SLOT_MS } from "@/lib/booking-constants";
+import { homeVisitCreateRequirementsOk } from "@/lib/home-visit-rules";
 import {
   enforceIpAccountRateLimit,
   resolveRequestLocale,
@@ -61,12 +62,9 @@ export async function POST(request: Request) {
       massageType: massageTypeRaw,
       servicePlace: servicePlaceRaw,
       clientAddress: clientAddressRaw,
+      slotStarts: slotStartsRaw,
     } = parsed.data;
-    // Prefer the client-provided instant as-is (already aligned hour ISO from calendar).
-    const slotStartRaw = new Date(parsed.data.slotStart);
-    if (Number.isNaN(slotStartRaw.getTime())) {
-      return NextResponse.json({ error: "invalid_slot" }, { status: 400 });
-    }
+
     const masseur = await prisma.user.findFirst({
       where: {
         id: gate.userId,
@@ -79,6 +77,7 @@ export async function POST(request: Request) {
         massageTypes: true,
         timezone: true,
         servicePlaces: true,
+        homeVisitMinHours: true,
       },
     });
     if (!masseur) {
@@ -95,34 +94,49 @@ export async function POST(request: Request) {
     }
 
     const timeZone = resolveTimeZone(masseur.timezone);
-    const slotStart = alignToHour(slotStartRaw, timeZone);
-
-    if (!isWithinWorkingHours(slotStart, timeZone)) {
-      return NextResponse.json({ error: "out_of_hours" }, { status: 400 });
-    }
-
-    if (isSlotExpired(slotStart)) {
-      return NextResponse.json({ error: "slot_unavailable" }, { status: 409 });
+    const slotStarts: Date[] = [];
+    for (const raw of slotStartsRaw) {
+      const slotStartRaw = new Date(raw);
+      if (Number.isNaN(slotStartRaw.getTime())) {
+        return NextResponse.json({ error: "invalid_slot" }, { status: 400 });
+      }
+      const slotStart = alignToHour(slotStartRaw, timeZone);
+      if (!isWithinWorkingHours(slotStart, timeZone)) {
+        return NextResponse.json({ error: "out_of_hours" }, { status: 400 });
+      }
+      if (isSlotExpired(slotStart)) {
+        return NextResponse.json({ error: "slot_unavailable" }, { status: 409 });
+      }
+      slotStarts.push(slotStart);
     }
 
     const offeredTypes = parseMassageTypes(masseur.massageTypes);
     let massageType: string | null = null;
     if (offeredTypes.length > 0) {
       if (
-        !isMassageTypeValue(massageTypeRaw ?? "") ||
-        !offeredTypes.includes(massageTypeRaw as (typeof offeredTypes)[number])
+        !isMassageTypeValue(massageTypeRaw) ||
+        !offeredTypes.includes(massageTypeRaw)
       ) {
         return NextResponse.json(
           { error: "invalid_massage_type" },
           { status: 400 },
         );
       }
-      massageType = massageTypeRaw!;
+      massageType = massageTypeRaw;
     }
 
-    const slotEnd = new Date(slotStart.getTime() + SLOT_MS);
+    if (place.servicePlace === "home_visit") {
+      const homeVisit = homeVisitCreateRequirementsOk({
+        massageType,
+        slotStarts,
+        minHours: masseur.homeVisitMinHours,
+      });
+      if (!homeVisit.ok) {
+        return NextResponse.json({ error: homeVisit.error }, { status: 400 });
+      }
+    }
 
-    const booking = await prisma.$transaction(async (tx) => {
+    const bookings = await prisma.$transaction(async (tx) => {
       await lockMasseurBookings(tx, gate.userId);
 
       // Refuse walk-ins if this account is deleted or blocked (#83).
@@ -139,58 +153,70 @@ export async function POST(request: Request) {
         throw new Error("forbidden");
       }
 
-      const existingBooking = await tx.booking.findFirst({
-        where: {
-          masseurId: gate.userId,
-          slotStart,
-          status: { not: "cancelled" },
-        },
-        select: { id: true },
-      });
-      if (existingBooking) {
-        throw new Error("slot_taken");
-      }
+      const created: { id: string; slotStart: Date | null }[] = [];
 
-      await tx.availabilitySlot.upsert({
-        where: {
-          masseurId_start: {
+      for (const slotStart of slotStarts) {
+        const existingBooking = await tx.booking.findFirst({
+          where: {
+            masseurId: gate.userId,
+            slotStart,
+            status: { not: "cancelled" },
+          },
+          select: { id: true },
+        });
+        if (existingBooking) {
+          throw new Error("slot_taken");
+        }
+
+        const slotEnd = new Date(slotStart.getTime() + SLOT_MS);
+        await tx.availabilitySlot.upsert({
+          where: {
+            masseurId_start: {
+              masseurId: gate.userId,
+              start: slotStart,
+            },
+          },
+          create: {
             masseurId: gate.userId,
             start: slotStart,
+            end: slotEnd,
           },
-        },
-        create: {
-          masseurId: gate.userId,
-          start: slotStart,
-          end: slotEnd,
-        },
-        update: {
-          end: slotEnd,
-        },
-      });
+          update: {
+            end: slotEnd,
+          },
+        });
 
-      return tx.booking.create({
-        data: {
-          masseurId: gate.userId,
-          clientUserId: null,
-          clientName,
-          clientPhone,
-          servicePlace: place.servicePlace,
-          clientAddress: place.clientAddress,
-          slotStart,
-          massageType,
-          note: note || null,
-          status: "confirmed",
-        },
-        select: { id: true, slotStart: true },
-      });
+        created.push(
+          await tx.booking.create({
+            data: {
+              masseurId: gate.userId,
+              clientUserId: null,
+              clientName,
+              clientPhone,
+              servicePlace: place.servicePlace,
+              clientAddress: place.clientAddress,
+              slotStart,
+              massageType,
+              note: note || null,
+              status: "confirmed",
+            },
+            select: { id: true, slotStart: true },
+          }),
+        );
+      }
+
+      return created;
     });
+
+    const mapped = bookings.map((booking) => ({
+      id: booking.id,
+      slotStart: booking.slotStart?.toISOString() ?? null,
+    }));
 
     return NextResponse.json(
       {
-        booking: {
-          id: booking.id,
-          slotStart: booking.slotStart?.toISOString() ?? null,
-        },
+        booking: mapped[0],
+        bookings: mapped,
       },
       { status: 201 },
     );
@@ -198,10 +224,10 @@ export async function POST(request: Request) {
     if (error instanceof Error && error.message === "forbidden") {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
-    if (
-      isBookingConflictError(error) ||
-      (error instanceof Error && error.message === "slot_taken")
-    ) {
+    if (error instanceof Error && error.message === "slot_taken") {
+      return NextResponse.json({ error: "slot_taken" }, { status: 409 });
+    }
+    if (isBookingConflictError(error)) {
       return NextResponse.json({ error: "slot_taken" }, { status: 409 });
     }
     logRouteError("masseur/bookings", error);
