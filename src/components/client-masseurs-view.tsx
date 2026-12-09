@@ -290,11 +290,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											<div className='mt-[5px]'>
 												<ProfessionLabels labels={masseur.professionLabels} />
 											</div>
-											<div className='mt-[5px]'>
+											<div className='mt-[10px]'>
 												<ServicePlaceLabels places={masseur.servicePlaces} />
 											</div>
 											<p
-												className={`mt-1 text-left text-sm font-medium ${
+												className={`mt-[9px] text-left text-sm font-medium ${
 													masseur.hasFreeTime
 														? 'text-[color:var(--accent)]'
 														: 'text-red-700 dark:text-red-400'
@@ -309,7 +309,14 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 						</ul>
 					) : (
 						<div className='overflow-x-auto rounded-lg border border-surface-border'>
-							<table className='min-w-full border-collapse text-left'>
+							{/* h-px: row cells stretch so the photo can fill full row height */}
+							<table className='h-px min-w-full table-fixed border-collapse text-left'>
+								<colgroup>
+									<col className='w-[calc(8.5rem+10px)]' />
+									<col />
+									<col className='w-[12rem]' />
+									<col />
+								</colgroup>
 								<thead className='bg-accent-soft/60'>
 									<tr>
 										<th className='px-4 py-3 text-xs font-medium uppercase tracking-[0.08em] text-muted'>
@@ -332,12 +339,23 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											key={masseur.id}
 											className='border-t border-surface-border transition hover:bg-accent-soft/30'
 										>
-											<td className='px-4 py-3'>
+											<td className='h-full p-0'>
+												{/* relative + min-h: short rows still size the absolute photo */}
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
-													className='inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+													className='group relative block h-full min-h-[calc(8.5rem+10px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
-													<Avatar name={masseur.name} image={masseur.image} />
+													<CardPhoto
+														name={masseur.name}
+														image={masseur.image}
+														variant='table'
+														badges={[
+															masseur.experienceLabel,
+															masseur.acceptsChildrenLabel,
+														].filter((label): label is string =>
+															Boolean(label),
+														)}
+													/>
 												</Link>
 											</td>
 											<td className='px-4 py-3 font-display text-lg tracking-[-0.02em] text-foreground'>
@@ -347,19 +365,16 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												>
 													{masseur.name}
 												</Link>
-												<ReviewSummary summary={masseur.rating} />
-												{masseur.experienceLabel ? (
-													<p className='mt-1 text-sm font-normal text-muted'>
-														{masseur.experienceLabel}
-													</p>
-												) : null}
-												{masseur.acceptsChildrenLabel ? (
-													<p className='mt-1 text-sm font-normal text-muted'>
-														{masseur.acceptsChildrenLabel}
-													</p>
-												) : null}
-												<ProfessionLabels labels={masseur.professionLabels} />
-												<ServicePlaceLabels places={masseur.servicePlaces} />
+												<ReviewSummary
+													summary={masseur.rating}
+													starSizeClass='size-[calc(1.8rem-3px)]'
+												/>
+												<div className='mt-[5px]'>
+													<ProfessionLabels labels={masseur.professionLabels} />
+												</div>
+												<div className='mt-[10px]'>
+													<ServicePlaceLabels places={masseur.servicePlaces} />
+												</div>
 											</td>
 											<td
 												className={`px-4 py-3 text-sm font-medium ${
@@ -482,26 +497,47 @@ function CardPhoto({
 	name,
 	image,
 	badges = [],
+	variant = 'grid',
 }: {
 	name: string | null;
 	image: string | null;
 	badges?: string[];
+	/**
+	 * `table`: absolute fill of the (relative) cell link — avoids h-full=0 when
+	 * the row is only as tall as min-height (percentage height does not resolve).
+	 */
+	variant?: 'grid' | 'table';
 }) {
 	const initials = initialsFromName(name);
+	const isTable = variant === 'table';
 
 	return (
-		<div className='relative aspect-square w-full shrink-0 overflow-hidden bg-accent-soft'>
+		<div
+			className={
+				isTable
+					? 'absolute inset-0 overflow-hidden bg-accent-soft'
+					: 'relative aspect-square w-full shrink-0 overflow-hidden bg-accent-soft'
+			}
+		>
 			{image ? (
 				<Image
 					src={image}
 					alt={name || 'Masseur'}
 					fill
-					sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+					sizes={
+						isTable
+							? '146px'
+							: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+					}
 					className='object-cover transition duration-300 group-hover:scale-[1.02]'
 					unoptimized={shouldSkipImageOptimization(image)}
 				/>
 			) : (
-				<div className='flex h-full w-full items-center justify-center font-display text-4xl font-medium text-accent'>
+				<div
+					className={`flex h-full w-full items-center justify-center font-display font-medium text-accent ${
+						isTable ? 'text-2xl' : 'text-4xl'
+					}`}
+				>
 					{initials}
 				</div>
 			)}
@@ -517,31 +553,6 @@ function CardPhoto({
 					))}
 				</div>
 			) : null}
-		</div>
-	);
-}
-
-function Avatar({ name, image }: { name: string | null; image: string | null }) {
-	const initials = initialsFromName(name);
-
-	if (image) {
-		return (
-			<div className='relative h-14 w-14 shrink-0 overflow-hidden rounded-[10px] bg-accent-soft'>
-				<Image
-					src={image}
-					alt={name || 'Masseur'}
-					fill
-					sizes='56px'
-					className='object-cover'
-					unoptimized={shouldSkipImageOptimization(image)}
-				/>
-			</div>
-		);
-	}
-
-	return (
-		<div className='flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-sm font-medium text-accent'>
-			{initials}
 		</div>
 	);
 }
