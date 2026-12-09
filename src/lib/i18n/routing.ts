@@ -103,14 +103,21 @@ export function isNonMarketingPath(pathname: string): boolean {
   }
 
   // Masseur portal: `/masseur` and reserved segments only. Public cards stay marketing.
-  if (pathname === "/masseur" || pathname === "/masseur/") return true;
-  if (pathname.startsWith("/masseur/")) {
-    const segment = pathname.slice("/masseur/".length).split("/")[0] ?? "";
-    if (RESERVED_SLUGS.includes(segment)) return true;
-  }
+  if (isMasseurPortalPath(pathname)) return true;
 
   // Prefixed portal would be wrong; `/en/client` is not a product URL — leave as 404 via app.
   return false;
+}
+
+/**
+ * Masseur portal chrome only (login/dashboard/…), not public `/masseur/[slug]` cards (#306).
+ */
+export function isMasseurPortalPath(pathname: string): boolean {
+  const path = stripLocalePrefix(pathname);
+  if (path === "/masseur" || path === "/masseur/") return true;
+  if (!path.startsWith("/masseur/")) return false;
+  const segment = path.slice("/masseur/".length).split("/")[0] ?? "";
+  return RESERVED_SLUGS.includes(segment);
 }
 
 /** Internal app path used after rewrite (`/uk/...` or `/en/...`). */

@@ -41,13 +41,13 @@ export function SiteFooter() {
 			}`}
 		>
 			<div
-				className={`mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-4 px-[15px] text-sm ${
+				className={`mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-4 px-[15px] ${
 					isHome ? 'h-14 sm:h-16' : 'py-6'
 				}`}
 			>
 				<Link
 					href={privacyHref}
-					className={`underline-offset-2 transition hover:underline ${
+					className={`text-[15px] font-semibold underline-offset-2 transition hover:underline ${
 						homeOnDark
 							? 'hover:text-white'
 							: isHome
@@ -59,7 +59,7 @@ export function SiteFooter() {
 				</Link>
 				<Link
 					href={termsHref}
-					className={`underline-offset-2 transition hover:underline ${
+					className={`text-[15px] font-semibold underline-offset-2 transition hover:underline ${
 						homeOnDark
 							? 'hover:text-white'
 							: isHome

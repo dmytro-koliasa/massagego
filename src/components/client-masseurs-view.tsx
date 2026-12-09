@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { BackNavLink } from '@/components/back-nav-link';
 import { ClientProfileCard } from '@/components/client-profile-card';
+import { DeleteAccountSection } from '@/components/delete-account-section';
 import { useLanguage } from '@/components/language-provider';
 import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
@@ -469,6 +470,8 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					</div>
 					<ClientSessionsCalendar />
 				</section>
+
+				<DeleteAccountSection portal='client' />
 
 				<BackNavLink href='/' className='mt-10'>
 					{t.backHome}

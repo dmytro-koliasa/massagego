@@ -7,7 +7,7 @@ type LikeLabels = {
   reviewLikeCountOne: string;
 };
 
-function ThumbIcon({ filled }: { filled: boolean }) {
+function HeartIcon({ filled }: { filled: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -16,12 +16,10 @@ function ThumbIcon({ filled }: { filled: boolean }) {
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M7 22V11m0 0H5.2A1.2 1.2 0 0 0 4 12.2v7.6A1.2 1.2 0 0 0 5.2 21H7m0-10 3.4-6.2A1.8 1.8 0 0 1 12 4c.9 0 1.6.7 1.6 1.6V9h4.7c1.4 0 2.4 1.3 2.1 2.6l-1.3 6.2A2 2 0 0 1 17.2 19H7"
-      />
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
     </svg>
   );
 }
@@ -53,10 +51,10 @@ export function ReviewLikeControl({
   if (!interactive) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 text-xs text-muted"
+        className="inline-flex items-center gap-1.5 text-sm text-muted"
         title={countText}
       >
-        <ThumbIcon filled={false} />
+        <HeartIcon filled={false} />
         <span>{likeCount}</span>
       </span>
     );
@@ -69,11 +67,11 @@ export function ReviewLikeControl({
       aria-pressed={likedByMe}
       disabled={pending}
       onClick={onToggle}
-      className={`inline-flex items-center gap-1.5 bg-transparent p-0 text-xs font-medium transition disabled:opacity-60 ${
+      className={`inline-flex items-center gap-1.5 bg-transparent p-0 text-sm font-medium transition disabled:opacity-60 ${
         likedByMe ? "text-accent" : "text-muted hover:text-foreground"
       }`}
     >
-      <ThumbIcon filled={likedByMe} />
+      <HeartIcon filled={likedByMe} />
       <span>{likeCount}</span>
     </button>
   );

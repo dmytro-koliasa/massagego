@@ -1,19 +1,13 @@
 "use client";
 
-import { initialsFromName } from "@/lib/initials";
-import Image from "next/image";
 import Link from "next/link";
-import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import { useLanguage } from "@/components/language-provider";
 import { MasseurGallery } from "@/components/masseur-gallery";
-import { cityDisplayName } from "@/lib/city";
+import { MasseurInfo } from "@/components/masseur-info";
+import { MasseurMassageTypes } from "@/components/masseur-massage-types";
+import { DAY_END_HOUR, DAY_START_HOUR } from "@/lib/booking-constants";
 import { mainContentProps } from "@/lib/main-content";
-import { getMassageTypeLabel } from "@/lib/massage-types";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
-import { shouldSkipImageOptimization } from "@/lib/upload-url";
-import { ProfessionLabels } from "@/components/profession-labels";
-import { ServicePlaceLabels } from "@/components/service-place-labels";
-import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 import { NearestFreeTime } from "@/components/nearest-free-time";
 import { ReviewSection } from "@/components/reviews/review-section";
 import {
@@ -21,31 +15,15 @@ import {
   type ReviewListDto,
 } from "@/lib/reviews/types";
 
-/**
- * Blurred masks standing in for values a visitor may only see after signing
- * in. Each mask is CSS generated content (`before:content-[...]`), not text in
- * the DOM: it holds nothing real, cannot be selected or copied, and is not
- * read by search engines or screen readers. Tailwind needs the full class
- * names written out, so the masks are literal strings, not built at runtime.
- */
-const MASK_BASE =
-  "block h-[1.2rem] select-none text-base leading-[1.2rem] font-semibold tracking-wide text-foreground/60 blur-[3px]";
-
-const PHONE_MASK = "before:content-['+380_(XXX)_XXX-XX-XX']";
-
-const ADDRESS_MASK = {
-  uk: "before:content-['вул._Хххххххххх,_12,_кв._34']",
-  en: "before:content-['12_Xxxxxxxxxx_St,_Apt_34']",
+/** Schematic week chrome: CSS content only, no real schedule in the DOM. */
+const WEEK_TITLE_MASK = {
+  uk: "before:content-['Хх_Ххх_–_Хх_Ххх_20ХХ']",
+  en: "before:content-['Xx_Xxx_–_Xx_Xxx_20XX']",
 } as const;
 
-function BlurredMask({ mask }: { mask: string }) {
-  return <span aria-hidden="true" data-placeholder="" className={`${MASK_BASE} ${mask}`} />;
-}
-
-/** A schematic week of free time: blurred empty cells, CSS only. */
-const MONTH_MASK = {
-  uk: "before:content-['Хххххххх_20ХХ']",
-  en: "before:content-['Xxxxxxxx_20XX']",
+const TODAY_MASK = {
+  uk: "before:content-['Сьогодні']",
+  en: "before:content-['Today']",
 } as const;
 
 const WEEKDAY_MASKS = {
@@ -69,57 +47,111 @@ const WEEKDAY_MASKS = {
   ],
 } as const;
 
-/** The month starts on a Tuesday: one empty cell, 31 days, three empty cells. */
-const CALENDAR_LEAD = 1;
-const CALENDAR_DAYS = 31;
-const CALENDAR_CELLS = 35;
-/** Days drawn as free time, so the mask reads like a booking calendar. */
-const FREE_DAYS = new Set([3, 4, 8, 10, 11, 15, 17, 18, 22, 24, 25, 29, 31]);
+const HOUR_COUNT = DAY_END_HOUR - DAY_START_HOUR;
+/** Fake free slots: day index 0–6 × hour offset from DAY_START_HOUR (18 rows). */
+const FREE_SLOTS = new Set([
+  "1-3",
+  "1-4",
+  "1-12",
+  "2-2",
+  "2-5",
+  "2-14",
+  "3-6",
+  "3-7",
+  "3-15",
+  "4-3",
+  "4-8",
+  "4-11",
+  "5-4",
+  "5-5",
+  "5-16",
+  "6-2",
+  "6-9",
+  "6-13",
+]);
 
 /**
- * A schematic month: a blurred title, weekday names and numbered days. Like
- * the other masks, every label is CSS generated content and the day numbers
- * come from a CSS counter, so the DOM holds no text and no real schedule.
+ * Blurred stand-in for the client booking timegrid: week nav, 7 day columns,
+ * and working-hour rows — same chrome shape, no real data. Book CTA stays clear.
  */
 function BlurredCalendar({ locale }: { locale: "uk" | "en" }) {
   return (
     <div
       aria-hidden="true"
       data-placeholder=""
-      className="select-none space-y-3 blur-[2px]"
+      className="select-none space-y-4 blur-[2.75px]"
     >
-      <span
-        className={`block text-base font-semibold text-foreground/60 ${MONTH_MASK[locale]}`}
-      />
-      <div className="grid grid-cols-7 gap-2 [counter-reset:day]">
-        {WEEKDAY_MASKS[locale].map((mask, index) => (
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="AvailabilityCalendarNavBtn pointer-events-none">
+            ‹
+          </span>
+          <span className="AvailabilityCalendarNavBtn pointer-events-none">
+            ›
+          </span>
           <span
-            key={mask}
-            className={`text-center text-sm font-medium ${
-              index >= 5 ? "text-foreground/75" : "text-foreground/50"
-            } ${mask}`}
+            className={`AvailabilityCalendarNavBtn AvailabilityCalendarNavBtnWide pointer-events-none ${TODAY_MASK[locale]}`}
           />
-        ))}
-        {Array.from({ length: CALENDAR_CELLS }, (_, index) => {
-          const day = index - CALENDAR_LEAD + 1;
-          if (day < 1 || day > CALENDAR_DAYS) {
-            return <span key={index} className="h-12 rounded-lg bg-foreground/5" />;
-          }
-          const weekend = index % 7 >= 5;
-          const free = FREE_DAYS.has(day);
-          return (
+        </div>
+        <div className="pt-1 text-right">
+          <span
+            className={`block text-base font-bold text-foreground/70 sm:text-lg ${WEEK_TITLE_MASK[locale]}`}
+          />
+          <span className="mt-0.5 block text-xs text-muted before:content-['UTC+02:00']" />
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-surface-border">
+        <div
+          className="grid border-b border-surface-border bg-background/40"
+          style={{ gridTemplateColumns: "2.75rem repeat(7, minmax(0, 1fr))" }}
+        >
+          <span className="border-r border-surface-border" />
+          {WEEKDAY_MASKS[locale].map((mask, index) => (
             <span
-              key={index}
-              className={`flex h-12 items-start justify-end rounded-lg p-1.5 text-xs font-semibold [counter-increment:day] before:content-[counter(day)] ${
-                free
-                  ? "bg-accent/30 text-accent"
-                  : weekend
-                    ? "bg-foreground/25 text-foreground/70"
-                    : "bg-foreground/10 text-foreground/50"
-              }`}
+              key={mask}
+              className={`border-r border-surface-border px-1 py-2 text-center text-xs font-medium last:border-r-0 ${
+                index >= 5 ? "text-foreground/70" : "text-foreground/45"
+              } ${mask}`}
             />
-          );
-        })}
+          ))}
+        </div>
+
+        <div>
+          {Array.from({ length: HOUR_COUNT }, (_, hourOffset) => {
+            const hour = DAY_START_HOUR + hourOffset;
+            const label = `${String(hour).padStart(2, "0")}:00`;
+            return (
+              <div
+                key={hour}
+                className="grid border-b border-surface-border/70 last:border-b-0"
+                style={{
+                  gridTemplateColumns: "2.75rem repeat(7, minmax(0, 1fr))",
+                }}
+              >
+                <span className="flex h-[2.1rem] items-start justify-end border-r border-surface-border pr-1.5 pt-0.5 text-[0.65rem] text-foreground/40">
+                  {label}
+                </span>
+                {Array.from({ length: 7 }, (_, day) => {
+                  const free = FREE_SLOTS.has(`${day}-${hourOffset}`);
+                  const weekend = day >= 5;
+                  return (
+                    <span
+                      key={day}
+                      className={`h-[2.1rem] border-r border-surface-border/60 last:border-r-0 ${
+                        free
+                          ? "bg-accent/35"
+                          : weekend
+                            ? "bg-foreground/[0.07]"
+                            : "bg-transparent"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -136,130 +168,14 @@ export function PublicMasseurView({
 }) {
   const { t, locale } = useLanguage();
 
-  const name =
-    (locale === "uk" ? profile.nameUk : profile.nameEn)?.trim() ||
-    (locale === "uk" ? profile.nameEn : profile.nameUk)?.trim() ||
-    t.masseurFallbackName;
-  const description =
-    (locale === "uk" ? profile.descriptionUk : profile.descriptionEn)?.trim() ||
-    "";
-  const city = cityDisplayName(profile, locale);
-  const initials = initialsFromName(name);
-  const experience = yearsOfExperienceLabel(profile.yearsOfExperience, locale);
-
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-6xl px-[15px]">
-        <section
-          aria-labelledby="public-masseur-name"
-          className="rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
-        >
-          <div className="grid gap-8 sm:grid-cols-[200px_1fr]">
-            <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:mx-0">
-              {profile.image ? (
-                <Image
-                  src={profile.image}
-                  alt={name}
-                  fill
-                  sizes="176px"
-                  className="object-cover"
-                  unoptimized={shouldSkipImageOptimization(profile.image)}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-3xl font-medium text-accent">
-                  {initials}
-                </div>
-              )}
-            </div>
+        <MasseurInfo profile={profile} />
 
-            <div className="space-y-3 text-left">
-              <p className="text-sm uppercase tracking-[0.14em] text-muted">
-                {t.bookingEyebrow}
-              </p>
-              <h1
-                id="public-masseur-name"
-                className="font-display text-4xl tracking-[-0.03em] text-foreground"
-              >
-                {name}
-              </h1>
-              {city ? <p className="text-[18px] text-muted">{city}</p> : null}
-              {experience ? (
-                <p className="text-sm font-medium text-foreground">{experience}</p>
-              ) : null}
-              {profile.acceptsChildren ? (
-                <p className="text-sm font-medium text-foreground">{t.profileAcceptsChildren}</p>
-              ) : null}
-              <ProfessionLabels labels={profile.professionLabels} emphasis />
-              {profile.professionLabels.length > 0 ? (
-                <p className="text-xs text-muted">{t.professionStatedBySpecialist}</p>
-              ) : null}
-              <ServicePlaceLabels places={profile.servicePlaces} emphasis />
+        <MasseurMassageTypes types={profile.massageTypes} />
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-foreground">{t.profileAddress}</p>
-                  <div className="flex items-center gap-2">
-                    <LocationIcon className="size-4.5 shrink-0 text-muted" />
-                    <BlurredMask mask={ADDRESS_MASK[locale]} />
-                  </div>
-                  <p className="text-sm text-muted">{t.publicProfileAddressLocked}</p>
-                </div>
-                <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-foreground">{t.profilePhone}</p>
-                  <div className="flex items-center gap-2">
-                    <PhoneIcon className="size-4.5 shrink-0 text-muted" />
-                    <BlurredMask mask={PHONE_MASK} />
-                  </div>
-                  <p className="text-sm text-muted">{t.publicProfilePhoneLocked}</p>
-                </div>
-              </div>
-
-              {description ? (
-                <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-foreground">{t.profileDescription}</p>
-                  <p className="max-w-2xl text-base leading-relaxed text-muted">
-                    {description}
-                  </p>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </section>
-
-        {profile.massageTypes.length > 0 ? (
-          <section
-            aria-labelledby="public-masseur-types"
-            className="mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
-          >
-            <h2
-              id="public-masseur-types"
-              className="text-xl font-bold tracking-[-0.02em] text-foreground"
-            >
-              {t.publicProfileTypesTitle}
-            </h2>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {profile.massageTypes.map((type) => (
-                <li
-                  key={type}
-                  className="rounded-full border border-surface-border bg-background/60 px-3 py-1 text-sm text-foreground"
-                >
-                  {getMassageTypeLabel(type, locale)}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {profile.galleryImages.length > 0 ? (
-          <MasseurGallery initialImages={profile.galleryImages} />
-        ) : null}
-
-        <ReviewSection
-          mode="public"
-          masseurId=""
-          slug={profile.slug}
-          initial={reviews}
-        />
+        <MasseurGallery initialImages={profile.galleryImages} />
 
         <section
           aria-labelledby="public-masseur-book"
@@ -289,6 +205,13 @@ export function PublicMasseurView({
           </div>
           <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
         </section>
+
+        <ReviewSection
+          mode="public"
+          masseurId=""
+          slug={profile.slug}
+          initial={reviews}
+        />
       </div>
     </main>
   );

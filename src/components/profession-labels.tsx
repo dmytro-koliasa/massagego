@@ -22,14 +22,21 @@ export function professionLabelText(
   }
 }
 
-function ProfessionIcon({ label }: { label: ProfessionLabelId }) {
+function ProfessionIcon({
+  label,
+  large = false,
+}: {
+  label: ProfessionLabelId;
+  large?: boolean;
+}) {
+  const px = large ? 18 : 16;
   const common = {
-    width: 16,
-    height: 16,
+    width: px,
+    height: px,
     viewBox: "0 0 16 16",
     fill: "none",
     "aria-hidden": true as const,
-    className: "size-4 shrink-0",
+    className: large ? "size-[1.125rem] shrink-0" : "size-4 shrink-0",
   };
   switch (label) {
     case "masseur":
@@ -118,13 +125,13 @@ export function ProfessionLabels({
   const shown = compact ? labels.slice(0, 1) : labels;
   const extra = labels.length - shown.length;
   const text = emphasis
-    ? "text-sm font-medium text-foreground"
+    ? "text-base font-semibold text-foreground"
     : "text-sm text-muted";
   return (
     <ul>
       {shown.map((label) => (
         <li key={label} className={`mt-1 flex items-center gap-1.5 text-left ${text}`}>
-          <ProfessionIcon label={label} />
+          <ProfessionIcon label={label} large={emphasis} />
           <span>{professionLabelText(t, label)}</span>
           {extra > 0 ? <span>+{extra}</span> : null}
         </li>
