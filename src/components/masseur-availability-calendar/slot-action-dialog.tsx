@@ -6,6 +6,7 @@ import PhoneInput from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
 import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { ModalDialog } from '@/components/modal-dialog';
 import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
 import {
@@ -292,11 +293,11 @@ export function SlotActionDialog({
 							<span className='mb-1.5 block text-sm text-muted'>
 								{t.bookingMassageType}
 							</span>
-							<select
+							<Select
 								required
+								fullWidth
 								value={bookMassageType}
 								onChange={event => setBookMassageType(event.target.value)}
-								className='h-11 w-full text-foreground'
 							>
 								<option value=''>{t.bookingMassageTypePlaceholder}</option>
 								{massageTypes.map(id => (
@@ -304,7 +305,7 @@ export function SlotActionDialog({
 										{getMassageTypeLabel(id, locale)}
 									</option>
 								))}
-							</select>
+							</Select>
 						</label>
 					) : null}
 
@@ -313,11 +314,11 @@ export function SlotActionDialog({
 							<span className='mb-1.5 block text-sm text-muted'>
 								{t.bookingServicePlace}
 							</span>
-							<select
+							<Select
 								required
+								fullWidth
 								value={bookServicePlace}
 								onChange={event => setBookServicePlace(event.target.value)}
-								className='h-11 w-full text-foreground'
 							>
 								<option value=''>{t.bookingServicePlacePlaceholder}</option>
 								{servicePlaces.map(id => (
@@ -325,7 +326,7 @@ export function SlotActionDialog({
 										{servicePlaceLabel(t, id)}
 									</option>
 								))}
-							</select>
+							</Select>
 						</label>
 					) : null}
 

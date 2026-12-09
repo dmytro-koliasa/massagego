@@ -9,6 +9,7 @@ import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
 import {
 	clampInternationalPhone,
@@ -210,21 +211,21 @@ export function ProfileAddressSection({
 						<span className='mb-1.5 block text-sm text-muted'>
 							{t.profileHomeVisitMinHours}
 						</span>
-						<select
+						<Select
+							fullWidth
 							value={homeVisitMinHours}
 							onChange={event =>
 								onHomeVisitMinHoursChange(
 									Number(event.target.value) === 3 ? 3 : 2,
 								)
 							}
-							className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						>
 							{HOME_VISIT_MIN_HOURS_OPTIONS.map(hours => (
 								<option key={hours} value={hours}>
 									{hours}
 								</option>
 							))}
-						</select>
+						</Select>
 					</label>
 					<label className='block'>
 						<span className='mb-1.5 block text-sm text-muted'>

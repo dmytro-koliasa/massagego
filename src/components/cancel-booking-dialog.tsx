@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
 import { ModalDialog } from '@/components/modal-dialog';
 import {
@@ -105,7 +106,8 @@ export function CancelBookingDialog({
 				<span className='mb-1.5 block text-sm text-muted'>
 					{t.bookingCancelReasonLabel}
 				</span>
-				<select
+				<Select
+					fullWidth
 					value={cancelReason}
 					disabled={pending}
 					onChange={event => {
@@ -114,7 +116,6 @@ export function CancelBookingDialog({
 						);
 						setLocalError(null);
 					}}
-					className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-3 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 				>
 					<option value=''>{t.bookingCancelReasonPlaceholder}</option>
 					{CLIENT_CANCEL_REASON_KEYS.map(key => (
@@ -122,7 +123,7 @@ export function CancelBookingDialog({
 							{reasonLabel(key, t)}
 						</option>
 					))}
-				</select>
+				</Select>
 			</label>
 
 			{cancelReason === 'other' ? (

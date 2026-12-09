@@ -22,6 +22,7 @@ import { BackNavLink } from '@/components/back-nav-link';
 import { ClientProfileCard } from '@/components/client-profile-card';
 import { DeleteAccountSection } from '@/components/delete-account-section';
 import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
 import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
@@ -191,14 +192,14 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 
 						{showToolbar ? (
 							<div className='flex flex-wrap items-center gap-3 self-start sm:self-auto'>
-								<select
+								<Select
 									value={cityFilter}
 									disabled={loading}
 									onChange={event => {
 										navigateCatalog(event.target.value, 1);
 									}}
 									aria-label={t.masseursCityFilterLabel}
-									className='h-11 min-w-[12rem] text-foreground'
+									className='min-w-[12rem]'
 								>
 									<option value='all'>{t.masseursCityFilterAll}</option>
 									{cities.map(city => (
@@ -206,7 +207,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											{city.label}
 										</option>
 									))}
-								</select>
+								</Select>
 
 								<SegmentedControl
 									ariaLabel={t.masseursViewLabel}

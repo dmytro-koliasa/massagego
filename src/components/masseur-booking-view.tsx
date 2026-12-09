@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
 import { Button } from "@/components/form/button";
+import { Select } from "@/components/form/select";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
 import { MasseurGallery } from "@/components/masseur-gallery";
 import { MasseurInfo } from "@/components/masseur-info";
@@ -375,13 +376,13 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingMassageType}
                     </span>
-                    <select
+                    <Select
                       required
+                      fullWidth
                       value={massageType}
                       onChange={(event) =>
                         handleMassageTypeChange(event.target.value)
                       }
-                      className="h-11 w-full text-foreground"
                     >
                       <option value="">{t.bookingMassageTypePlaceholder}</option>
                       {masseur.massageTypes.map((id) => (
@@ -389,7 +390,7 @@ export function MasseurBookingView({
                           {getMassageTypeLabel(id, locale)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 ) : null}
 
@@ -398,15 +399,15 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingServicePlace}
                     </span>
-                    <select
+                    <Select
                       required
+                      fullWidth
                       value={servicePlace}
                       onChange={(event) =>
                         setServicePlace(
                           event.target.value as ServicePlaceId | "",
                         )
                       }
-                      className="h-11 w-full text-foreground"
                     >
                       <option value="">
                         {t.bookingServicePlacePlaceholder}
@@ -416,7 +417,7 @@ export function MasseurBookingView({
                           {servicePlaceLabel(t, id)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 ) : null}
 

@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
 import { CompactLangTabs } from '@/components/masseur-dashboard/compact-lang-tabs';
@@ -508,16 +509,16 @@ export function ClientProfileCard() {
 						<span className='mb-1.5 block text-sm text-muted'>
 							{t.profilePreferredLanguage}
 						</span>
-						<select
+						<Select
+							fullWidth
 							value={preferredLocale}
 							onChange={event =>
 								void savePreferredLocale(event.target.value === 'uk' ? 'uk' : 'en')
 							}
-							className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						>
 							<option value='uk'>{t.ukrainian}</option>
 							<option value='en'>{t.english}</option>
-						</select>
+						</Select>
 					</label>
 
 					<Button disabled={pending} onClick={() => void saveName()}>

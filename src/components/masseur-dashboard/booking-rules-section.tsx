@@ -1,4 +1,5 @@
 import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import type { Dictionary } from '@/lib/i18n';
 import {
 	BOOKING_LEAD_HOURS_OPTIONS,
@@ -45,7 +46,8 @@ export function BookingRulesSection({
 			<div className='grid gap-5 sm:grid-cols-2'>
 				<label className='block text-left'>
 					<span className='mb-1.5 block text-sm text-muted'>{t.bookingLeadHoursLabel}</span>
-					<select
+					<Select
+						fullWidth
 						value={bookingLeadHours}
 						onChange={event => {
 							const next = Number(event.target.value) as BookingLeadHours;
@@ -54,25 +56,24 @@ export function BookingRulesSection({
 								onCancelCutoffHoursChange(next);
 							}
 						}}
-						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 					>
 						{BOOKING_LEAD_HOURS_OPTIONS.map(hours => (
 							<option key={hours} value={hours}>
 								{t.bookingRulesHours.replaceAll('{n}', String(hours))}
 							</option>
 						))}
-					</select>
+					</Select>
 					<span className='mt-1.5 block text-xs text-muted'>{t.bookingLeadHoursSupport}</span>
 				</label>
 
 				<label className='block text-left'>
 					<span className='mb-1.5 block text-sm text-muted'>{t.cancelCutoffHoursLabel}</span>
-					<select
+					<Select
+						fullWidth
 						value={cancelCutoffHours}
 						onChange={event =>
 							onCancelCutoffHoursChange(Number(event.target.value) as CancelCutoffHours)
 						}
-						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 					>
 						{CANCEL_CUTOFF_HOURS_OPTIONS.filter(hours => hours >= bookingLeadHours).map(
 							hours => (
@@ -81,13 +82,14 @@ export function BookingRulesSection({
 								</option>
 							),
 						)}
-					</select>
+					</Select>
 					<span className='mt-1.5 block text-xs text-muted'>{t.cancelCutoffHoursSupport}</span>
 				</label>
 
 				<label className='block text-left sm:col-span-2'>
 					<span className='mb-1.5 block text-sm text-muted'>{t.reminderHoursLabel}</span>
-					<select
+					<Select
+						fullWidth
 						value={reminderHours === null ? 'off' : String(reminderHours)}
 						onChange={event => {
 							const raw = event.target.value;
@@ -97,7 +99,7 @@ export function BookingRulesSection({
 							}
 							onReminderHoursChange(Number(raw) as ReminderHours);
 						}}
-						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)] sm:max-w-md'
+						className='sm:max-w-md'
 					>
 						<option value='off'>{t.reminderHoursOff}</option>
 						{REMINDER_HOURS_OPTIONS.map(hours => (
@@ -105,7 +107,7 @@ export function BookingRulesSection({
 								{t.bookingRulesHours.replaceAll('{n}', String(hours))}
 							</option>
 						))}
-					</select>
+					</Select>
 					<span className='mt-1.5 block text-xs text-muted'>{t.reminderHoursSupport}</span>
 				</label>
 			</div>

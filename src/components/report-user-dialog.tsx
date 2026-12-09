@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/form/button";
+import { Select } from "@/components/form/select";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import { COMPLAINT_CATEGORIES } from "@/lib/complaints-shared";
@@ -115,14 +116,14 @@ export function ReportUserDialog({
           <span className="mb-1.5 block text-sm text-muted">
             {t.complaintCategoryLabel}
           </span>
-          <select
+          <Select
+            fullWidth
             value={category}
             onChange={(event) =>
               setCategory(
                 event.target.value as (typeof COMPLAINT_CATEGORIES)[number],
               )
             }
-            className="h-11 w-full text-foreground"
             disabled={pending}
           >
             {COMPLAINT_CATEGORIES.map((value) => (
@@ -130,7 +131,7 @@ export function ReportUserDialog({
                 {categoryLabel(value)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="block text-left">
           <span className="mb-1.5 block text-sm text-muted">
