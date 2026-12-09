@@ -159,9 +159,8 @@ test("a guest sees the card, never the phone or address, and can go on to book",
       name: /Switch to dark theme|Перейти на темну тему|Switch to light theme|Перейти на світлу тему/,
     })
     .click();
-  await page
-    .getByRole("button", { name: /Close menu|Закрити меню/ })
-    .click();
+  // Escape: both the header burger and drawer close share "Close menu" when open.
+  await page.keyboard.press("Escape");
   await expectBookFits();
 
   // Book: sign-in with `next`, then straight to this masseur's booking page.
