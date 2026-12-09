@@ -1,13 +1,13 @@
 import type { Country } from "react-phone-number-input/max";
 import Link from "next/link";
 import { CityAutocomplete } from "@/components/city-autocomplete";
+import { Input } from "@/components/form/input";
 import { PasswordField, TextField } from "@/components/form-fields";
 import type { Dictionary } from "@/lib/i18n";
 import { isLocale, localizeMarketingPath } from "@/lib/i18n/routing";
 import type { CanonicalCity } from "@/lib/city";
 import type { createNativeValidationHandlers } from "@/lib/native-validation";
 import { EMAIL_MAX, NAME_MAX, PASSWORD_MAX, PASSWORD_MIN } from "@/lib/validation";
-import { formControlClassName } from "@/lib/ui-classes";
 import { ClientPhoneField } from "./client-phone-field";
 
 type RegisterFormProps = {
@@ -73,7 +73,7 @@ export function RegisterForm({
             <span className="mb-1.5 block text-sm text-muted">
               {t.authEmail}
             </span>
-            <input
+            <Input
               id="client-email"
               name="email"
               type="email"
@@ -84,7 +84,8 @@ export function RegisterForm({
               onInvalid={validation.onInvalid}
               onInput={validation.onInput}
               onChange={(event) => setEmail(event.target.value)}
-              className={formControlClassName}
+              fullWidth
+              className="rounded-none"
             />
             <span className="mt-1.5 block text-xs text-muted">
               {t.authEmailHint}

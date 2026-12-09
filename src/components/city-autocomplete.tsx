@@ -8,13 +8,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Button } from "@/components/form/button";
+import { Input } from "@/components/form/input";
 import { useLanguage } from "@/components/language-provider";
 import type { CanonicalCity } from "@/lib/city";
 import {
   portalRequestHeaders,
   type PublicPortal,
 } from "@/lib/portals";
-import { formControlClassName } from "@/lib/ui-classes";
 import { CITY_MAX, CITY_QUERY_MIN } from "@/lib/validation";
 
 type CitySuggestion = {
@@ -166,7 +166,7 @@ export function CityAutocomplete({
         ) : null}
       </span>
       <div className="flex items-center gap-2">
-        <input
+        <Input
           ref={inputRef}
           type="text"
           required={required}
@@ -196,10 +196,10 @@ export function CityAutocomplete({
           }}
           placeholder={placeholder}
           maxLength={CITY_MAX}
-          className={`${formControlClassName} min-w-0 flex-1`}
+          fullWidth
+          className="min-w-0 flex-1 rounded-none"
         />
         <Button
-          size="lg"
           data-testid="city-search-button"
           disabled={loading}
           onClick={() => {

@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
@@ -353,13 +354,13 @@ export function ClientProfileCard() {
 					<div className='mt-4 grid gap-4 sm:grid-cols-2'>
 						<label className='block text-left sm:col-span-2'>
 							<span className='mb-1.5 block text-sm text-muted'>{t.authEmail}</span>
-							<input
+							<Input
 								type='email'
 								value={email}
 								onChange={event => setEmail(event.target.value)}
 								maxLength={EMAIL_MAX}
 								required
-								className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+								fullWidth
 							/>
 							<span className='mt-1.5 block text-xs text-muted'>{t.authEmailHint}</span>
 						</label>
@@ -477,7 +478,7 @@ export function ClientProfileCard() {
 							enLabel={t.english}
 							ukLabel={t.ukrainian}
 						/>
-						<input
+						<Input
 							type='text'
 							value={nameLocale === 'en' ? nameEn : nameUk}
 							onChange={event =>
@@ -491,7 +492,8 @@ export function ClientProfileCard() {
 									? t.profileNamePlaceholderEn
 									: t.profileNamePlaceholderUk
 							}
-							className='mt-2 h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
+							className='mt-2'
 						/>
 					</div>
 

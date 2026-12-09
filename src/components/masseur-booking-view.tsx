@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
 import { Button } from "@/components/form/button";
+import { Input } from "@/components/form/input";
 import { Select } from "@/components/form/select";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
 import { MasseurGallery } from "@/components/masseur-gallery";
@@ -449,7 +450,7 @@ export function MasseurBookingView({
                       <span className="mb-1.5 block text-sm text-muted">
                         {t.bookingClientAddress}
                       </span>
-                      <input
+                      <Input
                         required
                         type="text"
                         value={clientAddress}
@@ -458,7 +459,7 @@ export function MasseurBookingView({
                           setClientAddress(event.target.value)
                         }
                         placeholder={t.bookingClientAddressPlaceholder}
-                        className="h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+                        fullWidth
                       />
                     </label>
                   </div>
@@ -469,12 +470,13 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingClientName}
                     </span>
-                    <input
+                    <Input
                       type="text"
                       name="name"
                       value={accountName}
                       readOnly
-                      className="h-11 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
+                      fullWidth
+                      className="bg-background/50!"
                     />
                   </label>
 
@@ -482,12 +484,13 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingClientPhone}
                     </span>
-                    <input
+                    <Input
                       type="tel"
                       name="tel"
                       value={accountPhone}
                       readOnly
-                      className="h-11 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
+                      fullWidth
+                      className="bg-background/50!"
                     />
                   </label>
                 </div>

@@ -99,9 +99,10 @@ WCAG 2 AA: 4.5:1 for text, 3:1 for large text and parts of the interface (border
 
 | What | Where | Use |
 |---|---|---|
-| Field and card classes | `src/lib/ui-classes.ts` | `formControlClassName`, `formCardClassName` |
+| Card classes | `src/lib/ui-classes.ts` | `formCardClassName` |
 | Shared buttons | `src/components/form/button.tsx` | `Button` (`xs` 28px / `md` 44px / `lg` 48px; variants primary, secondary, ghost, danger, dangerSolid) |
 | Shared selects | `src/components/form/select.tsx` | `Select` (same height tokens; chrome from global `select` styles; not phone country picker) |
+| Shared inputs | `src/components/form/input.tsx` | `Input` (same height tokens; plain `<input>` only, not textarea / PhoneInput) |
 | Text and password fields | `src/components/form-fields.tsx` | Labelled inputs with native validation messages |
 | Dialog | `src/components/modal-dialog.tsx` | Focus trap, Escape and overlay close; give it `labelledBy` or `label` |
 | Confirmation | `src/components/confirm-dialog.tsx` | Destructive or irreversible actions |

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
 import { ReviewSection } from '@/components/reviews/review-section';
 import type { Dictionary } from '@/lib/i18n';
 import type { ReviewListDto } from '@/lib/reviews/types';
@@ -169,13 +170,13 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 								<p className='mb-2 text-sm text-muted'>{t.publicProfileVisible}</p>
 							) : null}
 							<div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
-								<input
+								<Input
 									type='text'
 									readOnly
 									value={url}
 									aria-label={t.publicProfileLinkLabel}
 									onFocus={event => event.currentTarget.select()}
-									className='h-11 min-w-0 flex-1 rounded-lg border border-surface-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+									className='min-w-0 flex-1'
 								/>
 								<Button
 									variant='secondary'

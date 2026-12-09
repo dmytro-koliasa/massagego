@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/form/button";
+import { Input } from "@/components/form/input";
 import { useLanguage } from "@/components/language-provider";
 
 export function AdminPasswordForm() {
@@ -55,34 +56,34 @@ export function AdminPasswordForm() {
         <span className="text-sm text-foreground">
           {t.adminPasswordCurrent}
         </span>
-        <input
+        <Input
           name="currentPassword"
           type="password"
           autoComplete="current-password"
           required
-          className="h-11 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
+          fullWidth
         />
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm text-foreground">{t.adminPasswordNew}</span>
-        <input
+        <Input
           name="password"
           type="password"
           autoComplete="new-password"
           required
-          className="h-11 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
+          fullWidth
         />
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm text-foreground">
           {t.adminPasswordConfirm}
         </span>
-        <input
+        <Input
           name="passwordConfirm"
           type="password"
           autoComplete="new-password"
           required
-          className="h-11 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
+          fullWidth
         />
       </label>
       <Button type="submit" disabled={pending}>

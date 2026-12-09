@@ -6,6 +6,7 @@ import PhoneInput from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
 import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { ModalDialog } from '@/components/modal-dialog';
 import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
@@ -356,14 +357,14 @@ export function SlotActionDialog({
 								<span className='mb-1.5 block text-sm text-muted'>
 									{t.bookingClientAddress}
 								</span>
-								<input
+								<Input
 									required
 									type='text'
 									value={bookClientAddress}
 									maxLength={ADDRESS_MAX}
 									onChange={event => setBookClientAddress(event.target.value)}
 									placeholder={t.bookingClientAddressPlaceholder}
-									className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+									fullWidth
 								/>
 							</label>
 						</div>
@@ -373,13 +374,13 @@ export function SlotActionDialog({
 						<span className='mb-1.5 block text-sm text-muted'>
 							{t.availabilityBookClientName}
 						</span>
-						<input
+						<Input
 							required
 							type='text'
 							value={bookName}
 							maxLength={NAME_MAX}
 							onChange={event => setBookName(event.target.value)}
-							className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
 						/>
 					</label>
 

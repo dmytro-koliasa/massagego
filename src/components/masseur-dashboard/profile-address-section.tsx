@@ -9,6 +9,7 @@ import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
 import {
@@ -172,12 +173,12 @@ export function ProfileAddressSection({
 
 				<label className='block text-left'>
 					<span className='mb-1.5 block text-sm text-muted'>{t.profileTimezone}</span>
-					<input
+					<Input
 						type='text'
 						value={timezone}
 						onChange={event => onTimezoneChange(event.target.value)}
 						placeholder={DEFAULT_MASSEUR_TIME_ZONE}
-						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						fullWidth
 					/>
 					{showTimezoneMismatch ? (
 						<span className='mt-1.5 block text-xs text-muted'>
@@ -291,7 +292,7 @@ export function ProfileAddressSection({
 										) : null}
 									</span>
 									<div className='flex items-center gap-2'>
-										<input
+										<Input
 											type='text'
 											value={line}
 											onChange={event => onAddressChange(index, event.target.value)}
@@ -302,7 +303,7 @@ export function ProfileAddressSection({
 													? `${t.profileAddress} ${index + 1}`
 													: t.profileAddress
 											}
-											className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+											fullWidth
 										/>
 										{addresses.length > 1 ? (
 											<Button

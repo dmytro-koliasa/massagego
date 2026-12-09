@@ -72,7 +72,7 @@ export function ResetPasswordForm({
             maxLength={PASSWORD_MAX}
             validation={validation}
           />
-          <Button type="submit" size="lg" fullWidth disabled={pending}>
+          <Button type="submit" fullWidth disabled={pending}>
             {pending ? t.authPleaseWait : t.authResetPasswordSubmit}
           </Button>
         </form>
