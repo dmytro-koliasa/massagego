@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ModalDialog } from '@/components/modal-dialog';
 
@@ -46,7 +46,7 @@ export function ConfirmDialog({
 					type='button'
 					disabled={pending}
 					onClick={onCancel}
-					className='h-10 rounded-[var(--radius-control)] border border-surface-border px-4 text-sm text-foreground disabled:opacity-60'
+					className='h-11 rounded-[var(--radius-control)] border border-surface-border px-4 text-sm text-foreground disabled:opacity-60'
 				>
 					{cancelLabel}
 				</button>
@@ -54,7 +54,7 @@ export function ConfirmDialog({
 					type='button'
 					disabled={pending}
 					onClick={onConfirm}
-					className={`h-10 rounded-[var(--radius-control)] px-4 text-sm font-medium disabled:opacity-60 ${
+					className={`h-11 rounded-[var(--radius-control)] px-4 text-sm font-medium disabled:opacity-60 ${
 						danger
 							? 'bg-red-600 text-white hover:bg-red-700'
 							: 'bg-accent text-accent-foreground hover:opacity-90'

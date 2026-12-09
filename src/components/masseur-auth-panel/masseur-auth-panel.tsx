@@ -564,7 +564,7 @@ export function MasseurAuthPanel({
                 type="button"
                 onClick={handleGoogle}
                 disabled={pending}
-                className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] border border-surface-border bg-background text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] border border-surface-border bg-background text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <GoogleIcon />
                 {mode === "login" ? t.authContinueGoogle : t.authRegisterGoogle}

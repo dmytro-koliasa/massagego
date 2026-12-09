@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
@@ -168,7 +168,7 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 					type='button'
 					disabled={pending || loadingCount || count === 0}
 					onClick={() => void openDialog()}
-					className='h-10 shrink-0 rounded-[var(--radius-control)] border border-red-600/50 px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40'
+					className='h-11 shrink-0 rounded-[var(--radius-control)] border border-red-600/50 px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40'
 				>
 					{loadingCount ? t.authPleaseWait : t.bulkCancelButton}
 				</button>
@@ -225,7 +225,7 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 						type='button'
 						disabled={pending}
 						onClick={() => setOpen(false)}
-						className='h-10 rounded-[var(--radius-control)] border border-surface-border px-4 text-sm text-foreground disabled:opacity-60'
+						className='h-11 rounded-[var(--radius-control)] border border-surface-border px-4 text-sm text-foreground disabled:opacity-60'
 					>
 						{t.bulkCancelCancel}
 					</button>
@@ -233,7 +233,7 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 						type='button'
 						disabled={pending}
 						onClick={() => void confirm()}
-						className='h-10 rounded-[var(--radius-control)] bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60'
+						className='h-11 rounded-[var(--radius-control)] bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60'
 					>
 						{pending ? '…' : t.bulkCancelConfirmAction}
 					</button>

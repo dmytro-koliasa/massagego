@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import type { Country } from 'react-phone-number-input/max';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
@@ -249,7 +249,7 @@ export function SlotActionDialog({
 						type='button'
 						disabled={resolvePending}
 						onClick={closeSlotAction}
-						className='mt-1 flex h-10 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60'
+						className='mt-1 flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60'
 					>
 						{t.availabilityBookCancel}
 					</button>
@@ -279,7 +279,7 @@ export function SlotActionDialog({
 					<button
 						type='button'
 						onClick={closeSlotAction}
-						className='mt-1 flex h-10 w-full items-center justify-center text-sm text-muted transition hover:text-foreground'
+						className='mt-1 flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground'
 					>
 						{t.availabilityBookCancel}
 					</button>

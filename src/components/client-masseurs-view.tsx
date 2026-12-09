@@ -197,7 +197,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 										navigateCatalog(event.target.value, 1);
 									}}
 									aria-label={t.masseursCityFilterLabel}
-									className='h-12 min-w-[12rem] text-foreground'
+									className='h-11 min-w-[12rem] text-foreground'
 								>
 									<option value='all'>{t.masseursCityFilterAll}</option>
 									{cities.map(city => (
@@ -285,6 +285,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 													hasFreeTime={masseur.hasFreeTime}
 												/>
 											</p>
+											{/* Span (not nested <a>): whole card is already the link */}
+											<span className='mt-auto inline-flex items-center gap-2 pt-3 text-sm font-medium text-accent underline-offset-4 transition group-hover:underline'>
+												{t.masseursCardMore}
+												<ForwardIcon />
+											</span>
 										</div>
 									</Link>
 								</li>
@@ -396,7 +401,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								disabled={loading || page <= 1}
 								onClick={() => navigateCatalog(cityFilter, 1)}
 								aria-label={t.masseursPaginationFirst}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								«
 							</button>
@@ -407,7 +412,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									navigateCatalog(cityFilter, Math.max(1, page - 1))
 								}
 								aria-label={t.masseursPaginationPrev}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								‹
 							</button>
@@ -421,7 +426,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 										disabled={loading}
 										aria-current={active ? 'page' : undefined}
 										onClick={() => navigateCatalog(cityFilter, pageNumber)}
-										className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-medium tracking-[0.04em] transition disabled:cursor-not-allowed disabled:opacity-45 ${
+										className={`flex h-11 min-w-11 items-center justify-center rounded-lg border px-3 text-sm font-medium tracking-[0.04em] transition disabled:cursor-not-allowed disabled:opacity-45 ${
 											active
 												? 'border-accent bg-accent text-accent-foreground'
 												: 'border-surface-border bg-background text-foreground hover:border-accent'
@@ -439,7 +444,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									navigateCatalog(cityFilter, Math.min(totalPages, page + 1))
 								}
 								aria-label={t.masseursPaginationNext}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								›
 							</button>
@@ -448,7 +453,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								disabled={loading || page >= totalPages}
 								onClick={() => navigateCatalog(cityFilter, totalPages)}
 								aria-label={t.masseursPaginationLast}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								»
 							</button>
@@ -517,6 +522,26 @@ function AvailabilityLabelLines({
 				</>
 			) : null}
 		</>
+	);
+}
+
+/** Same stroke language as BackNavLink, mirrored for “forward”. */
+function ForwardIcon() {
+	return (
+		<svg
+			width='16'
+			height='16'
+			viewBox='0 0 24 24'
+			fill='none'
+			stroke='currentColor'
+			strokeWidth='1.9'
+			strokeLinecap='round'
+			strokeLinejoin='round'
+			aria-hidden
+		>
+			<path d='M9 6l6 6-6 6' />
+			<path d='M4 12h11' />
+		</svg>
 	);
 }
 

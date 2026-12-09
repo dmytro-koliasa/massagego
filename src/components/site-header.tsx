@@ -65,7 +65,7 @@ function HeaderNavLink({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
+      className={`inline-flex min-h-11 items-center rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
         onDark
           ? active
             ? "bg-white/12 text-white"
@@ -253,7 +253,7 @@ export function SiteHeader() {
                   aria-label={t.headerAccountMenu}
                   title={`${displayName} · ${portalLabel}`}
                   onClick={() => setAccountOpen((open) => !open)}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
                 >
                   <span className="hidden max-w-[9rem] truncate text-sm font-medium tracking-[0.01em] text-foreground md:inline">
                     {displayName}

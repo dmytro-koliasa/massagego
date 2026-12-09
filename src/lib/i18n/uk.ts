@@ -102,6 +102,7 @@ export const uk = {
 		masseursViewLabel: 'Режим відображення',
 		masseursViewGrid: 'Сітка',
 		masseursViewTable: 'Таблиця',
+		masseursCardMore: 'Детальніше',
 		masseursPaginationLabel: 'Сторінки масажистів',
 		masseursPaginationFirst: 'Перша сторінка',
 		masseursPaginationPrev: 'Попередня сторінка',

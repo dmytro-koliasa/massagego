@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
@@ -586,7 +586,7 @@ export function ClientSessionsCalendar() {
           <button
             type="button"
             onClick={() => setSessionAction(null)}
-            className="mt-1 flex h-10 w-full items-center justify-center text-sm text-muted transition hover:text-foreground"
+            className="mt-1 flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground"
           >
             {t.sessionActionsClose}
           </button>

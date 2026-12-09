@@ -357,7 +357,7 @@ export function ClientProfileCard() {
 								onChange={event => setEmail(event.target.value)}
 								maxLength={EMAIL_MAX}
 								required
-								className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+								className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 							/>
 							<span className='mt-1.5 block text-xs text-muted'>{t.authEmailHint}</span>
 						</label>
@@ -392,7 +392,7 @@ export function ClientProfileCard() {
 						type='button'
 						disabled={resendPending}
 						onClick={() => void resendVerification()}
-						className='h-10 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
+						className='h-11 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
 					>
 						{resendPending ? t.authPleaseWait : t.profileResendVerification}
 					</button>
@@ -492,7 +492,7 @@ export function ClientProfileCard() {
 									? t.profileNamePlaceholderEn
 									: t.profileNamePlaceholderUk
 							}
-							className='mt-2 h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='mt-2 h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
 					</div>
 
@@ -515,7 +515,7 @@ export function ClientProfileCard() {
 							onChange={event =>
 								void savePreferredLocale(event.target.value === 'uk' ? 'uk' : 'en')
 							}
-							className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						>
 							<option value='uk'>{t.ukrainian}</option>
 							<option value='en'>{t.english}</option>

@@ -98,6 +98,7 @@ export const en = {
 		masseursViewLabel: 'Display mode',
 		masseursViewGrid: 'Grid',
 		masseursViewTable: 'Table',
+		masseursCardMore: 'More',
 		masseursPaginationLabel: 'Masseurs pages',
 		masseursPaginationFirst: 'First page',
 		masseursPaginationPrev: 'Previous page',

@@ -55,7 +55,7 @@ export function ClientPhoneField({
           autoComplete: "tel",
           required: true,
           className:
-            "PhoneInputInput h-12 w-full rounded-none border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none",
+            "PhoneInputInput h-11 w-full rounded-none border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none",
           onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
             const inserted = (event.nativeEvent as InputEvent).data ?? "";
             const input = event.currentTarget;
