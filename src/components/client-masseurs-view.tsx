@@ -379,9 +379,15 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											<td className='max-w-xl px-4 py-3 align-top text-sm leading-relaxed text-muted'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
-													className='block hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+													className='group block hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
-													{masseur.description || '—'}
+													<span className='block'>
+														{masseur.description || '—'}
+													</span>
+													<span className='mt-2 flex items-center gap-2 text-sm font-medium text-accent underline-offset-4 transition group-hover:underline'>
+														{t.masseursCardMore}
+														<ForwardIcon />
+													</span>
 												</Link>
 											</td>
 										</tr>
