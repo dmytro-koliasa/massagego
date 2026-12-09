@@ -222,6 +222,7 @@ export function SiteHeaderMarketing() {
 							: "border-surface-border bg-background text-foreground"
 				}`}
 				aria-hidden={!menuOpen}
+				inert={!menuOpen ? true : undefined}
 			>
 				<div className="flex min-h-11 w-full items-center justify-between gap-3">
 					<div className="flex min-w-0 flex-1 items-center justify-start gap-3">
