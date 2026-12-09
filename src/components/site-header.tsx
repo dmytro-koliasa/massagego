@@ -252,11 +252,12 @@ export function SiteHeader() {
                   aria-expanded={accountOpen}
                   aria-controls={accountMenuId}
                   aria-haspopup="menu"
-                  aria-label={`${displayName} · ${t.headerAccountMenu}`}
                   title={`${displayName} · ${portalLabel}`}
                   onClick={() => setAccountOpen((open) => !open)}
                   className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
                 >
+                  {/* Name from content (not aria-label) so visible text matches a11y name. */}
+                  <span className="sr-only">{t.headerAccountMenu}</span>
                   <span className="hidden max-w-[9rem] truncate text-sm font-medium tracking-[0.01em] text-foreground md:inline">
                     {displayName}
                   </span>
@@ -274,7 +275,7 @@ export function SiteHeader() {
                         )}
                       />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground">
+                      <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground" aria-hidden>
                         {initialsFromName(
                           localizedName ||
                             session.user.name?.trim() ||
