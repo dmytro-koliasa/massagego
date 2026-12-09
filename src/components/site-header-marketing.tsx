@@ -11,6 +11,11 @@ import { useTheme } from "@/components/theme-provider";
 import { DESKTOP_MEDIA_QUERY } from "@/lib/breakpoints";
 import { isMasseurPortalPath } from "@/lib/i18n/routing";
 
+/**
+ * Portal login entry from marketing chrome: full document navigation (#311 follow-up).
+ * Soft `Link` to `/client/login` / `/masseur/login` can hang behind NavigationPreloader
+ * while the portal route group compiles in dev.
+ */
 function HeaderNavLink({
 	href,
 	label,
@@ -23,7 +28,7 @@ function HeaderNavLink({
 	onDark: boolean;
 }) {
 	return (
-		<Link
+		<a
 			href={href}
 			aria-current={active ? "page" : undefined}
 			className={`rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
@@ -37,7 +42,7 @@ function HeaderNavLink({
 			}`}
 		>
 			{label}
-		</Link>
+		</a>
 	);
 }
 
@@ -66,7 +71,8 @@ function MenuIcon({ open }: { open: boolean }) {
 /**
  * Marketing chrome (#206): no next-auth / useSession.
  * Portal header with session UI remains `SiteHeader`.
- * Home relies on hero CTAs for portal entry (#190); privacy/terms keep login nav.
+ * Home relies on hero CTAs for portal entry (#190); privacy/terms/about keep login nav
+ * via hard navigation (not soft Link) so portal login is not stuck behind the preloader.
  * ≤767px (Tailwind below `md`): centered logo + burger drawer (#306).
  */
 export function SiteHeaderMarketing() {
