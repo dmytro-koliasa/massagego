@@ -102,6 +102,13 @@ export function SiteHeader() {
   const [signingOut, setSigningOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [menusPathname, setMenusPathname] = useState(pathname);
+  // Close overlays on route change during render (avoid setState-in-effect).
+  if (menusPathname !== pathname) {
+    setMenusPathname(pathname);
+    setMenuOpen(false);
+    setAccountOpen(false);
+  }
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const accountMenuId = useId();
@@ -112,11 +119,6 @@ export function SiteHeader() {
     : locale === "uk"
       ? "Відкрити меню"
       : "Open menu";
-
-  useEffect(() => {
-    setMenuOpen(false);
-    setAccountOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;

@@ -83,6 +83,12 @@ export function SiteHeaderMarketing() {
 	const homeOnDark = isHome && theme === "dark";
 	const showPortalNav = !isHome;
 	const [menuOpen, setMenuOpen] = useState(false);
+	const [menuPathname, setMenuPathname] = useState(pathname);
+	// Close burger on route change during render (avoid setState-in-effect).
+	if (menuPathname !== pathname) {
+		setMenuPathname(pathname);
+		setMenuOpen(false);
+	}
 	const panelId = useId();
 	const tone = homeOnDark ? "onDark" : "default";
 	const menuLabel = menuOpen
@@ -92,10 +98,6 @@ export function SiteHeaderMarketing() {
 		: locale === "uk"
 			? "Відкрити меню"
 			: "Open menu";
-
-	useEffect(() => {
-		setMenuOpen(false);
-	}, [pathname]);
 
 	useEffect(() => {
 		if (!menuOpen) return;
