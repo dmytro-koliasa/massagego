@@ -269,43 +269,40 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								<li key={masseur.id}>
 									<Link
 										href={`/client/masseur/${masseur.slug || masseur.id}`}
-										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 									>
-										<div className='flex items-center gap-4'>
-											<Avatar name={masseur.name} image={masseur.image} />
-											<div className='min-w-0 flex-1'>
-												<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
-													{masseur.name}
-												</h3>
-												<ReviewSummary summary={masseur.rating} />
-												{masseur.experienceLabel ? (
-													<p className='mt-1 text-left text-sm text-muted'>
-														{masseur.experienceLabel}
-													</p>
-												) : null}
-												{masseur.acceptsChildrenLabel ? (
-													<p className='mt-1 text-left text-sm text-muted'>
-														{masseur.acceptsChildrenLabel}
-													</p>
-												) : null}
-												<ProfessionLabels labels={masseur.professionLabels} compact />
-												<ServicePlaceLabels places={masseur.servicePlaces} />
-												<p
-													className={`mt-1 text-left text-sm font-medium ${
-														masseur.hasFreeTime
-															? 'text-[color:var(--accent)]'
-															: 'text-red-700 dark:text-red-400'
-													}`}
-												>
-													{masseur.availabilityLabel}
-												</p>
+										<CardPhoto
+											name={masseur.name}
+											image={masseur.image}
+											badges={[
+												masseur.experienceLabel,
+												masseur.acceptsChildrenLabel,
+											].filter((label): label is string => Boolean(label))}
+										/>
+										<div className='flex min-w-0 flex-1 flex-col px-5 pb-5 pt-[15px]'>
+											<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
+												{masseur.name}
+											</h3>
+											<ReviewSummary
+												summary={masseur.rating}
+												starSizeClass='size-[calc(1.8rem-3px)]'
+											/>
+											<div className='mt-[5px]'>
+												<ProfessionLabels labels={masseur.professionLabels} />
 											</div>
-										</div>
-										{masseur.description ? (
-											<p className='mt-5 text-left text-sm leading-relaxed text-muted'>
-												{masseur.description}
+											<div className='mt-[5px]'>
+												<ServicePlaceLabels places={masseur.servicePlaces} />
+											</div>
+											<p
+												className={`mt-1 text-left text-sm font-medium ${
+													masseur.hasFreeTime
+														? 'text-[color:var(--accent)]'
+														: 'text-red-700 dark:text-red-400'
+												}`}
+											>
+												{masseur.availabilityLabel}
 											</p>
-										) : null}
+										</div>
 									</Link>
 								</li>
 							))}
@@ -361,7 +358,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 														{masseur.acceptsChildrenLabel}
 													</p>
 												) : null}
-												<ProfessionLabels labels={masseur.professionLabels} compact />
+												<ProfessionLabels labels={masseur.professionLabels} />
 												<ServicePlaceLabels places={masseur.servicePlaces} />
 											</td>
 											<td
@@ -478,6 +475,49 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 				</BackNavLink>
 			</div>
 		</main>
+	);
+}
+
+function CardPhoto({
+	name,
+	image,
+	badges = [],
+}: {
+	name: string | null;
+	image: string | null;
+	badges?: string[];
+}) {
+	const initials = initialsFromName(name);
+
+	return (
+		<div className='relative aspect-square w-full shrink-0 overflow-hidden bg-accent-soft'>
+			{image ? (
+				<Image
+					src={image}
+					alt={name || 'Masseur'}
+					fill
+					sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+					className='object-cover transition duration-300 group-hover:scale-[1.02]'
+					unoptimized={shouldSkipImageOptimization(image)}
+				/>
+			) : (
+				<div className='flex h-full w-full items-center justify-center font-display text-4xl font-medium text-accent'>
+					{initials}
+				</div>
+			)}
+			{badges.length > 0 ? (
+				<div className='absolute top-2.5 left-2.5 z-[1] flex max-w-[calc(100%-1.25rem)] flex-col items-start gap-1.5'>
+					{badges.map(badge => (
+						<span
+							key={badge}
+							className='rounded-md bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm'
+						>
+							{badge}
+						</span>
+					))}
+				</div>
+			) : null}
+		</div>
 	);
 }
 
