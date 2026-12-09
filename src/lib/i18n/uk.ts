@@ -620,6 +620,7 @@ export const uk = {
 		telegramTermsLink: 'Умови використання',
 		telegramAnd: 'та',
 		phoneConfirmedBadge: 'Підтверджено',
+		footerAbout: 'Про нас',
 		footerPrivacy: 'Конфіденційність',
 		footerTerms: 'Умови',
 		sessionsHistoryHint:

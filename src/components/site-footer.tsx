@@ -19,12 +19,23 @@ export function SiteFooter() {
 	const locale = localeFromPathname(pathname);
 	const useLocalizedLegal = !isNonMarketingPath(pathname);
 
+	const aboutHref = useLocalizedLegal
+		? localizeMarketingPath('/about', locale)
+		: '/about';
 	const privacyHref = useLocalizedLegal
 		? localizeMarketingPath('/privacy', locale)
 		: '/privacy';
 	const termsHref = useLocalizedLegal
 		? localizeMarketingPath('/terms', locale)
 		: '/terms';
+
+	const linkClass = `text-[15px] font-semibold underline-offset-2 transition hover:underline ${
+		homeOnDark
+			? 'hover:text-white'
+			: isHome
+				? 'hover:text-[var(--landing-title)]'
+				: 'hover:text-foreground'
+	}`;
 
 	return (
 		<footer
@@ -45,28 +56,13 @@ export function SiteFooter() {
 					isHome ? 'h-14 sm:h-16' : 'py-6'
 				}`}
 			>
-				<Link
-					href={privacyHref}
-					className={`text-[15px] font-semibold underline-offset-2 transition hover:underline ${
-						homeOnDark
-							? 'hover:text-white'
-							: isHome
-								? 'hover:text-[var(--landing-title)]'
-								: 'hover:text-foreground'
-					}`}
-				>
+				<Link href={aboutHref} className={linkClass}>
+					{t.footerAbout}
+				</Link>
+				<Link href={privacyHref} className={linkClass}>
 					{t.footerPrivacy}
 				</Link>
-				<Link
-					href={termsHref}
-					className={`text-[15px] font-semibold underline-offset-2 transition hover:underline ${
-						homeOnDark
-							? 'hover:text-white'
-							: isHome
-								? 'hover:text-[var(--landing-title)]'
-								: 'hover:text-foreground'
-					}`}
-				>
+				<Link href={termsHref} className={linkClass}>
 					{t.footerTerms}
 				</Link>
 			</div>
