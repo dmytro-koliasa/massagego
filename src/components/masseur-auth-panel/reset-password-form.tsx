@@ -1,12 +1,10 @@
 import { FormEvent } from "react";
+import { Button } from "@/components/form/button";
 import { PasswordField } from "@/components/form-fields";
 import type { Dictionary } from "@/lib/i18n";
 import type { createNativeValidationHandlers } from "@/lib/native-validation";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/validation";
-import {
-  formCardClassName,
-  formPrimaryButtonClassName,
-} from "@/lib/ui-classes";
+import { formCardClassName } from "@/lib/ui-classes";
 
 type ResetPasswordFormProps = {
   pending: boolean;
@@ -74,13 +72,9 @@ export function ResetPasswordForm({
             maxLength={PASSWORD_MAX}
             validation={validation}
           />
-          <button
-            type="submit"
-            disabled={pending}
-            className={formPrimaryButtonClassName}
-          >
+          <Button type="submit" fullWidth disabled={pending}>
             {pending ? t.authPleaseWait : t.authResetPasswordSubmit}
-          </button>
+          </Button>
         </form>
       </div>
     </div>

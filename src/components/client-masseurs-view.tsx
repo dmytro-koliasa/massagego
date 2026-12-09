@@ -21,6 +21,8 @@ import {
 import { BackNavLink } from '@/components/back-nav-link';
 import { ClientProfileCard } from '@/components/client-profile-card';
 import { DeleteAccountSection } from '@/components/delete-account-section';
+import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
 import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
@@ -190,14 +192,14 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 
 						{showToolbar ? (
 							<div className='flex flex-wrap items-center gap-3 self-start sm:self-auto'>
-								<select
+								<Select
 									value={cityFilter}
 									disabled={loading}
 									onChange={event => {
 										navigateCatalog(event.target.value, 1);
 									}}
 									aria-label={t.masseursCityFilterLabel}
-									className='h-11 min-w-[12rem] text-foreground'
+									className='min-w-[12rem]'
 								>
 									<option value='all'>{t.masseursCityFilterAll}</option>
 									{cities.map(city => (
@@ -205,7 +207,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											{city.label}
 										</option>
 									))}
-								</select>
+								</Select>
 
 								<SegmentedControl
 									ariaLabel={t.masseursViewLabel}
@@ -234,13 +236,13 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									: t.masseursFilterEmpty}
 							</p>
 							{cityFilter !== 'all' && totalAll > 0 ? (
-								<button
-									type='button'
+								<Button
+									variant='secondary'
+									className='mt-4'
 									onClick={() => navigateCatalog('all', 1)}
-									className='mt-4 h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
 								>
 									{t.masseursShowAllCities}
-								</button>
+								</Button>
 							) : null}
 						</div>
 					) : viewMode === 'grid' ? (
@@ -402,67 +404,63 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 							className='mt-6 flex items-center justify-center gap-1.5'
 							aria-label={t.masseursPaginationLabel}
 						>
-							<button
-								type='button'
+							<Button
+								variant='secondary'
 								disabled={loading || page <= 1}
 								onClick={() => navigateCatalog(cityFilter, 1)}
 								aria-label={t.masseursPaginationFirst}
-								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='w-11 px-0 text-base!'
 							>
 								«
-							</button>
-							<button
-								type='button'
+							</Button>
+							<Button
+								variant='secondary'
 								disabled={loading || page <= 1}
 								onClick={() =>
 									navigateCatalog(cityFilter, Math.max(1, page - 1))
 								}
 								aria-label={t.masseursPaginationPrev}
-								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='w-11 px-0 text-base!'
 							>
 								‹
-							</button>
+							</Button>
 
 							{pageNumbers.map(pageNumber => {
 								const active = pageNumber === page;
 								return (
-									<button
+									<Button
 										key={pageNumber}
-										type='button'
+										variant={active ? 'primary' : 'secondary'}
 										disabled={loading}
 										aria-current={active ? 'page' : undefined}
 										onClick={() => navigateCatalog(cityFilter, pageNumber)}
-										className={`flex h-11 min-w-11 items-center justify-center rounded-lg border px-3 text-sm font-medium tracking-[0.04em] transition disabled:cursor-not-allowed disabled:opacity-45 ${
-											active
-												? 'border-accent bg-accent text-accent-foreground'
-												: 'border-surface-border bg-background text-foreground hover:border-accent'
-										}`}
+										className='min-w-11 px-3 tracking-[0.04em]'
 									>
 										{pageNumber}
-									</button>
+									</Button>
 								);
 							})}
 
-							<button
-								type='button'
+							<Button
+								variant='secondary'
 								disabled={loading || page >= totalPages}
 								onClick={() =>
 									navigateCatalog(cityFilter, Math.min(totalPages, page + 1))
 								}
 								aria-label={t.masseursPaginationNext}
-								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='w-11 px-0 text-base!'
 							>
 								›
-							</button>
-							<button
-								type='button'
+							</Button>
+							<Button
+								variant='secondary'
 								disabled={loading || page >= totalPages}
 								onClick={() => navigateCatalog(cityFilter, totalPages)}
 								aria-label={t.masseursPaginationLast}
-								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='w-11 px-0 text-base!'
 							>
 								»
-							</button>
+							</Button>
 						</nav>
 					) : null}
 				</section>

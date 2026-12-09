@@ -5,6 +5,9 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import PhoneInput from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
+import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
+import { Select } from '@/components/form/select';
 import { ModalDialog } from '@/components/modal-dialog';
 import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
 import {
@@ -214,25 +217,25 @@ export function SlotActionDialog({
 					{slotAction.clientUserId ? (
 						<ClientTags clientId={slotAction.clientUserId} t={t} />
 					) : null}
-					<button
-						type='button'
+					<Button
+						fullWidth
 						disabled={resolvePending || isSlotExpired(slotAction.startIso)}
 						onClick={() => void resolveBookedSlot('available')}
-						className='flex h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
 					>
 						{resolvePending ? t.authPleaseWait : t.availabilityMakeAvailable}
-					</button>
-					<button
-						type='button'
+					</Button>
+					<Button
+						variant='secondary'
+						fullWidth
 						disabled={resolvePending || isSlotExpired(slotAction.startIso)}
 						onClick={() => void resolveBookedSlot('unavailable')}
-						className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 					>
 						{t.availabilityMakeUnavailable}
-					</button>
+					</Button>
 					{slotAction.bookingId && slotAction.clientUserId ? (
-						<button
-							type='button'
+						<Button
+							variant='secondary'
+							fullWidth
 							disabled={resolvePending}
 							onClick={() => {
 								const bookingId = slotAction.bookingId;
@@ -240,49 +243,49 @@ export function SlotActionDialog({
 								setSlotAction(null);
 								setReportBookingId(bookingId);
 							}}
-							className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 						>
 							{t.complaintReportAction}
-						</button>
+						</Button>
 					) : null}
-					<button
-						type='button'
+					<Button
+						variant='ghost'
+						fullWidth
+						className='mt-1'
 						disabled={resolvePending}
 						onClick={closeSlotAction}
-						className='mt-1 flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60'
 					>
 						{t.availabilityBookCancel}
-					</button>
+					</Button>
 				</div>
 			) : slotAction.mode === 'choose' ? (
 				<div className='mt-5 flex flex-col gap-2'>
-					<button
-						type='button'
+					<Button
+						variant='secondary'
+						fullWidth
 						disabled={isSlotExpired(slotAction.startIso)}
 						onClick={makeSlotUnavailable}
-						className='flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 					>
 						{t.availabilityMakeUnavailable}
-					</button>
-					<button
-						type='button'
+					</Button>
+					<Button
+						fullWidth
 						disabled={isSlotExpired(slotAction.startIso)}
 						onClick={() =>
 							setSlotAction(current =>
 								current ? { ...current, mode: 'book' } : current,
 							)
 						}
-						className='flex h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
 					>
 						{t.availabilityBookForClient}
-					</button>
-					<button
-						type='button'
+					</Button>
+					<Button
+						variant='ghost'
+						fullWidth
+						className='mt-1'
 						onClick={closeSlotAction}
-						className='mt-1 flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground'
 					>
 						{t.availabilityBookCancel}
-					</button>
+					</Button>
 				</div>
 			) : (
 				<form onSubmit={submitClientBooking} className='mt-5 space-y-3' noValidate>
@@ -291,11 +294,11 @@ export function SlotActionDialog({
 							<span className='mb-1.5 block text-sm text-muted'>
 								{t.bookingMassageType}
 							</span>
-							<select
+							<Select
 								required
+								fullWidth
 								value={bookMassageType}
 								onChange={event => setBookMassageType(event.target.value)}
-								className='h-11 w-full text-foreground'
 							>
 								<option value=''>{t.bookingMassageTypePlaceholder}</option>
 								{massageTypes.map(id => (
@@ -303,7 +306,7 @@ export function SlotActionDialog({
 										{getMassageTypeLabel(id, locale)}
 									</option>
 								))}
-							</select>
+							</Select>
 						</label>
 					) : null}
 
@@ -312,11 +315,11 @@ export function SlotActionDialog({
 							<span className='mb-1.5 block text-sm text-muted'>
 								{t.bookingServicePlace}
 							</span>
-							<select
+							<Select
 								required
+								fullWidth
 								value={bookServicePlace}
 								onChange={event => setBookServicePlace(event.target.value)}
-								className='h-11 w-full text-foreground'
 							>
 								<option value=''>{t.bookingServicePlacePlaceholder}</option>
 								{servicePlaces.map(id => (
@@ -324,7 +327,7 @@ export function SlotActionDialog({
 										{servicePlaceLabel(t, id)}
 									</option>
 								))}
-							</select>
+							</Select>
 						</label>
 					) : null}
 
@@ -354,14 +357,14 @@ export function SlotActionDialog({
 								<span className='mb-1.5 block text-sm text-muted'>
 									{t.bookingClientAddress}
 								</span>
-								<input
+								<Input
 									required
 									type='text'
 									value={bookClientAddress}
 									maxLength={ADDRESS_MAX}
 									onChange={event => setBookClientAddress(event.target.value)}
 									placeholder={t.bookingClientAddressPlaceholder}
-									className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+									fullWidth
 								/>
 							</label>
 						</div>
@@ -371,13 +374,13 @@ export function SlotActionDialog({
 						<span className='mb-1.5 block text-sm text-muted'>
 							{t.availabilityBookClientName}
 						</span>
-						<input
+						<Input
 							required
 							type='text'
 							value={bookName}
 							maxLength={NAME_MAX}
 							onChange={event => setBookName(event.target.value)}
-							className='h-11 w-full rounded-lg border border-surface-border bg-background px-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
 						/>
 					</label>
 
@@ -433,25 +436,20 @@ export function SlotActionDialog({
 					</label>
 
 					<div className='flex flex-wrap justify-end gap-2 pt-2'>
-						<button
-							type='button'
+						<Button
+							variant='secondary'
 							disabled={bookPending}
 							onClick={() =>
 								setSlotAction(current =>
 									current ? { ...current, mode: 'choose' } : current,
 								)
 							}
-							className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
 						>
 							{t.availabilityBookBack}
-						</button>
-						<button
-							type='submit'
-							disabled={bookPending}
-							className='h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
-						>
+						</Button>
+						<Button type='submit' disabled={bookPending}>
 							{bookPending ? t.authPleaseWait : t.availabilityBookSubmit}
-						</button>
+						</Button>
 					</div>
 				</form>
 			)}

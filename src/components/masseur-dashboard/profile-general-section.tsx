@@ -9,6 +9,8 @@ import {
 	CUSTOM_MASSAGE_TYPE_MAX_LENGTH,
 	type MassageTypeValue,
 } from '@/lib/massage-types';
+import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { PROFESSION_LABEL_IDS, type ProfessionLabelId } from '@/lib/profession-labels';
 import { professionLabelText } from '@/components/profession-labels';
@@ -136,23 +138,22 @@ export function ProfileGeneralSection({
 					</button>
 
 					<div className='flex w-full flex-col gap-2'>
-						<button
-							type='button'
+						<Button
+							fullWidth
 							disabled={photoPending}
 							onClick={() => onPhotoModalOpenChange(true)}
-							className='h-11 w-full rounded-lg bg-accent text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
 						>
 							{image ? t.profilePhotoChange : t.profilePhotoAdd}
-						</button>
+						</Button>
 						{image ? (
-							<button
-								type='button'
+							<Button
+								variant='secondary'
+								fullWidth
 								disabled={photoPending}
 								onClick={onDeletePhoto}
-								className='h-11 w-full rounded-lg border border-surface-border text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60'
 							>
 								{t.profilePhotoDelete}
-							</button>
+							</Button>
 						) : null}
 					</div>
 
@@ -181,7 +182,7 @@ export function ProfileGeneralSection({
 							enLabel={t.english}
 							ukLabel={t.ukrainian}
 						/>
-						<input
+						<Input
 							type='text'
 							value={nameLocale === 'en' ? nameEn : nameUk}
 							onChange={event =>
@@ -195,7 +196,8 @@ export function ProfileGeneralSection({
 									: t.profileNamePlaceholderUk
 							}
 							maxLength={NAME_MAX}
-							className='mt-2 h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
+							className='mt-2'
 						/>
 					</div>
 
@@ -230,7 +232,7 @@ export function ProfileGeneralSection({
 						<label htmlFor='years-of-experience' className='mb-1.5 block text-sm text-muted'>
 							{t.profileYearsOfExperience}
 						</label>
-						<input
+						<Input
 							id='years-of-experience'
 							type='number'
 							inputMode='numeric'
@@ -240,7 +242,8 @@ export function ProfileGeneralSection({
 							value={yearsOfExperience}
 							onChange={event => onYearsOfExperienceChange(event.target.value)}
 							aria-describedby='years-of-experience-hint'
-							className='h-11 w-full max-w-[8rem] rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
+							className='max-w-[8rem]'
 						/>
 						<p id='years-of-experience-hint' className='mt-1.5 text-xs text-muted'>
 							{t.profileYearsOfExperienceHint}
@@ -317,7 +320,7 @@ export function ProfileGeneralSection({
 						</div>
 
 						<div className='mt-3 flex flex-wrap gap-2'>
-							<input
+							<Input
 								type='text'
 								value={customMassageType}
 								maxLength={CUSTOM_MASSAGE_TYPE_MAX_LENGTH}
@@ -329,15 +332,11 @@ export function ProfileGeneralSection({
 										onAddCustomMassageType();
 									}
 								}}
-								className='h-11 min-w-[12rem] flex-1 rounded-lg border border-surface-border bg-background/70 px-4 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+								className='min-w-[12rem] flex-1'
 							/>
-							<button
-								type='button'
-								onClick={onAddCustomMassageType}
-								className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
-							>
+							<Button variant='secondary' onClick={onAddCustomMassageType}>
 								{t.profileMassageTypeCustomAdd}
-							</button>
+							</Button>
 						</div>
 					</div>
 

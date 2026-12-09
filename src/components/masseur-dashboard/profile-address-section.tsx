@@ -8,6 +8,9 @@ import type { Locale, Dictionary } from '@/lib/i18n';
 import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
+import { Button } from '@/components/form/button';
+import { Input } from '@/components/form/input';
+import { Select } from '@/components/form/select';
 import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
 import {
 	clampInternationalPhone,
@@ -170,12 +173,12 @@ export function ProfileAddressSection({
 
 				<label className='block text-left'>
 					<span className='mb-1.5 block text-sm text-muted'>{t.profileTimezone}</span>
-					<input
+					<Input
 						type='text'
 						value={timezone}
 						onChange={event => onTimezoneChange(event.target.value)}
 						placeholder={DEFAULT_MASSEUR_TIME_ZONE}
-						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						fullWidth
 					/>
 					{showTimezoneMismatch ? (
 						<span className='mt-1.5 block text-xs text-muted'>
@@ -209,21 +212,21 @@ export function ProfileAddressSection({
 						<span className='mb-1.5 block text-sm text-muted'>
 							{t.profileHomeVisitMinHours}
 						</span>
-						<select
+						<Select
+							fullWidth
 							value={homeVisitMinHours}
 							onChange={event =>
 								onHomeVisitMinHoursChange(
 									Number(event.target.value) === 3 ? 3 : 2,
 								)
 							}
-							className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						>
 							{HOME_VISIT_MIN_HOURS_OPTIONS.map(hours => (
 								<option key={hours} value={hours}>
 									{hours}
 								</option>
 							))}
-						</select>
+						</Select>
 					</label>
 					<label className='block'>
 						<span className='mb-1.5 block text-sm text-muted'>
@@ -289,7 +292,7 @@ export function ProfileAddressSection({
 										) : null}
 									</span>
 									<div className='flex items-center gap-2'>
-										<input
+										<Input
 											type='text'
 											value={line}
 											onChange={event => onAddressChange(index, event.target.value)}
@@ -300,16 +303,15 @@ export function ProfileAddressSection({
 													? `${t.profileAddress} ${index + 1}`
 													: t.profileAddress
 											}
-											className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+											fullWidth
 										/>
 										{addresses.length > 1 ? (
-											<button
-												type='button'
+											<Button
+												variant='secondary'
 												onClick={() => onRemoveAddress(index)}
-												className='h-11 shrink-0 rounded-lg border border-surface-border px-3 text-sm text-muted transition hover:border-accent hover:text-foreground'
 											>
 												{t.profileAddressRemove}
-											</button>
+											</Button>
 										) : null}
 									</div>
 								</div>
@@ -327,23 +329,17 @@ export function ProfileAddressSection({
 					</div>
 
 					<div className='flex flex-wrap items-center gap-3'>
-						<button
-							type='button'
-							disabled={addressPending}
-							onClick={onSaveAddress}
-							className='h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
-						>
+						<Button disabled={addressPending} onClick={onSaveAddress}>
 							{addressPending ? t.authPleaseWait : t.profileAddressSave}
-						</button>
+						</Button>
 						{hasSavedAddress && editingAddress ? (
-							<button
-								type='button'
+							<Button
+								variant='secondary'
 								disabled={addressPending}
 								onClick={onCancelEditAddress}
-								className='h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60'
 							>
 								{t.profileAddressCancel}
-							</button>
+							</Button>
 						) : null}
 					</div>
 				</div>
@@ -367,13 +363,9 @@ export function ProfileAddressSection({
 							<p className='mt-1 text-base text-foreground'>—</p>
 						)}
 					</div>
-					<button
-						type='button'
-						onClick={onStartEditAddress}
-						className='h-11 rounded-lg border border-surface-border px-5 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
-					>
+					<Button variant='secondary' onClick={onStartEditAddress}>
 						{t.profileAddressEdit}
-					</button>
+					</Button>
 				</div>
 			)}
 		</section>

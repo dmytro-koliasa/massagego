@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { getCroppedImageBlob } from "@/lib/crop-image";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import "react-easy-crop/react-easy-crop.css";
@@ -205,14 +206,12 @@ export function GalleryCropModal({
         {!imageSrc ? (
           <div className="flex flex-col items-start gap-3">
             <p className="text-sm text-muted">{pickHint}</p>
-            <button
-              type="button"
+            <Button
               disabled={busy || remainingSlots <= 0}
               onClick={() => fileInputRef.current?.click()}
-              className="h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
             >
               {pickButtonLabel}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -311,26 +310,19 @@ export function GalleryCropModal({
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-surface-border px-5 py-4">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleClose}
-          className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60"
-        >
+        <Button variant="secondary" disabled={busy} onClick={handleClose}>
           {t.galleryCropCancel}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           disabled={busy || !imageSrc || !croppedAreaPixels}
           onClick={() => void handleSave()}
-          className="h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
         >
           {busy
             ? t.authPleaseWait
             : isLast || queue.length <= 1
               ? t.galleryCropApply
               : t.galleryCropApplyNext}
-        </button>
+        </Button>
       </div>
     </ModalDialog>
   );
