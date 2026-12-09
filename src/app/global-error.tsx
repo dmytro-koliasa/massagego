@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { StatusScreen, statusPrimaryClass } from "@/components/status-screen";
+import { Button } from "@/components/form/button";
+import { StatusScreen } from "@/components/status-screen";
 import { dictionaries } from "@/lib/i18n";
 import { THEME_STORAGE_KEY } from "@/lib/theme-prefs";
 import "./globals.css";
@@ -44,9 +45,7 @@ export default function GlobalError({
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
         <title>{t.errorTitle}</title>
         <StatusScreen title={t.errorTitle} message={t.errorText}>
-          <button type="button" className={statusPrimaryClass} onClick={retry}>
-            {t.errorRetry}
-          </button>
+          <Button onClick={retry}>{t.errorRetry}</Button>
         </StatusScreen>
       </body>
     </html>

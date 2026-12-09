@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Button } from "@/components/form/button";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
 import { ReviewLikeControl } from "@/components/reviews/review-like";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
@@ -409,14 +410,14 @@ export function ReviewSection({
               </span>
             </div>
           </div>
-          <button
+          <Button
             type="submit"
             disabled={pending || newStars < 1}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+            className="gap-2"
           >
             <CheckIcon />
             {t.reviewSave}
-          </button>
+          </Button>
         </form>
       ) : null}
 
@@ -590,21 +591,17 @@ function ReviewRow({
           </label>
           <p className="text-sm text-muted">{labels.reviewShortcut}</p>
           <div className="flex gap-2">
-            <button
+            <Button
               type="submit"
               disabled={pending || editor.stars < 1}
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+              className="gap-2"
             >
               <CheckIcon />
               {labels.reviewSave}
-            </button>
-            <button
-              type="button"
-              onClick={() => onClose(editId)}
-              className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
-            >
+            </Button>
+            <Button variant="secondary" onClick={() => onClose(editId)}>
               {labels.reviewCancel}
-            </button>
+            </Button>
           </div>
         </form>
       ) : (
@@ -867,21 +864,17 @@ function ReplyForm({
       </label>
       <p className="text-sm text-muted">{labels.reviewShortcut}</p>
       <div className="flex gap-2">
-        <button
+        <Button
           type="submit"
           disabled={pending || body.trim().length === 0}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+          className="gap-2"
         >
           <CheckIcon />
           {labels.reviewSave}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
-        >
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           {labels.reviewCancel}
-        </button>
+        </Button>
       </div>
     </form>
   );

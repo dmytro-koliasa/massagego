@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Button } from "@/components/form/button";
 import { PasswordField, TextField } from "@/components/form-fields";
 import { useLanguage } from "@/components/language-provider";
 import {
@@ -11,10 +12,7 @@ import {
   AUTH_PORTAL_COOKIE,
   portalDefaultCallback,
 } from "@/lib/portals";
-import {
-  formCardClassName,
-  formPrimaryButtonClassName,
-} from "@/lib/ui-classes";
+import { formCardClassName } from "@/lib/ui-classes";
 import { loginSchema } from "@/lib/validation";
 
 function rateLimitedMessage(
@@ -97,13 +95,9 @@ export function AdminAuthPanel() {
           showLabel={t.authShowPassword}
           hideLabel={t.authHidePassword}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className={formPrimaryButtonClassName}
-        >
+        <Button type="submit" size="lg" fullWidth disabled={pending}>
           {pending ? t.authPleaseWait : t.adminSignIn}
-        </button>
+        </Button>
       </form>
     </div>
   );

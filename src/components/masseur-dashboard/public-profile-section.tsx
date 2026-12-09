@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { Button } from '@/components/form/button';
 import { ReviewSection } from '@/components/reviews/review-section';
 import type { Dictionary } from '@/lib/i18n';
 import type { ReviewListDto } from '@/lib/reviews/types';
@@ -176,18 +177,17 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 									onFocus={event => event.currentTarget.select()}
 									className='h-11 min-w-0 flex-1 rounded-lg border border-surface-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 								/>
-								<button
-									type='button'
+								<Button
+									variant='secondary'
 									onClick={() => {
 										void navigator.clipboard.writeText(url).then(
 											() => toast.success(t.publicProfileCopied),
 											() => toast.error(t.profileSaveError),
 										);
 									}}
-									className='h-11 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent'
 								>
 									{t.publicProfileCopy}
-								</button>
+								</Button>
 							</div>
 						</div>
 					)}

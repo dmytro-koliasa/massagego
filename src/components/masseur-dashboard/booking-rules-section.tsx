@@ -1,3 +1,4 @@
+import { Button } from '@/components/form/button';
 import type { Dictionary } from '@/lib/i18n';
 import {
 	BOOKING_LEAD_HOURS_OPTIONS,
@@ -110,14 +111,9 @@ export function BookingRulesSection({
 			</div>
 
 			<div className='mt-5'>
-				<button
-					type='button'
-					disabled={bookingRulesPending}
-					onClick={onSaveBookingRules}
-					className='h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
-				>
+				<Button disabled={bookingRulesPending} onClick={onSaveBookingRules}>
 					{bookingRulesPending ? t.authPleaseWait : t.bookingRulesSave}
-				</button>
+				</Button>
 			</div>
 		</section>
 	);

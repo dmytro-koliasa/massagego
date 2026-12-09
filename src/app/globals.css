@@ -24,6 +24,10 @@
   --ring: rgba(126, 34, 206, 0.65);
   /* Buttons and tabs that use rounded-[var(--radius-control)]; same as rounded-lg (#252). */
   --radius-control: 0.5rem;
+  /* Shared form control heights (#314). Default interactive chrome = 44px. */
+  --control-height-xs: 1.75rem; /* 28px */
+  --control-height: 2.75rem; /* 44px — default */
+  --control-height-lg: 3rem; /* 48px */
   /* Calendar slots. Free slots and nav buttons use --accent. */
   --calendar-selected: color-mix(in srgb, var(--accent) 70%, #000);
   --calendar-booked: color-mix(in srgb, var(--muted) 55%, #7a6a5a);

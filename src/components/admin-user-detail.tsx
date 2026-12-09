@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 import { Preloader } from "@/components/preloader";
 
@@ -175,18 +176,13 @@ export function AdminUserDetail({ userId }: { userId: string }) {
           </h2>
         </div>
         {canModerate ? (
-          <button
-            type="button"
+          <Button
+            variant={isBlocked ? "primary" : "dangerSolid"}
             disabled={pending}
             onClick={() => setConfirm(isBlocked ? "unblock" : "block")}
-            className={`h-11 rounded-[var(--radius-control)] px-4 text-sm font-medium disabled:opacity-60 ${
-              isBlocked
-                ? "bg-accent text-accent-foreground hover:opacity-90"
-                : "bg-red-600 text-white hover:bg-red-700"
-            }`}
           >
             {isBlocked ? t.adminUnblock : t.adminBlock}
-          </button>
+          </Button>
         ) : null}
       </div>
 

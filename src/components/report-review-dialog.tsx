@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import { REVIEW_REPORT_CATEGORIES } from "@/lib/complaints-shared";
@@ -138,21 +139,17 @@ export function ReportReviewDialog({
           />
         </label>
         <div className="flex flex-col gap-2 pt-1">
-          <button
-            type="submit"
-            disabled={pending}
-            className="flex h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
-          >
+          <Button type="submit" fullWidth disabled={pending}>
             {pending ? t.authPleaseWait : t.complaintSubmit}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            fullWidth
             disabled={pending}
             onClick={onClose}
-            className="flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60"
           >
             {t.complaintCancel}
-          </button>
+          </Button>
         </div>
       </form>
     </ModalDialog>

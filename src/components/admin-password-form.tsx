@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 
 export function AdminPasswordForm() {
@@ -84,13 +85,9 @@ export function AdminPasswordForm() {
           className="h-11 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
         />
       </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending}>
         {t.adminPasswordSubmit}
-      </button>
+      </Button>
     </form>
   );
 }

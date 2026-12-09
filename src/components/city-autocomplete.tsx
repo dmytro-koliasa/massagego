@@ -7,16 +7,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 import type { CanonicalCity } from "@/lib/city";
 import {
   portalRequestHeaders,
   type PublicPortal,
 } from "@/lib/portals";
-import {
-  formControlClassName,
-  formPrimaryButtonInlineClassName,
-} from "@/lib/ui-classes";
+import { formControlClassName } from "@/lib/ui-classes";
 import { CITY_MAX, CITY_QUERY_MIN } from "@/lib/validation";
 
 type CitySuggestion = {
@@ -200,17 +198,16 @@ export function CityAutocomplete({
           maxLength={CITY_MAX}
           className={`${formControlClassName} min-w-0 flex-1`}
         />
-        <button
-          type="button"
+        <Button
+          size="lg"
           data-testid="city-search-button"
           disabled={loading}
           onClick={() => {
             void runSearch();
           }}
-          className={formPrimaryButtonInlineClassName}
         >
           {loading ? t.authPleaseWait : t.citySearchAction}
-        </button>
+        </Button>
       </div>
       <p className="mt-1.5 text-xs text-muted">{t.citySearchHint}</p>
 

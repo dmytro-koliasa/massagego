@@ -11,6 +11,7 @@ import {
   cutoffPassedMessage,
   thaiNeighborCutoffMessage,
 } from "@/components/cancel-booking-dialog";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import { ReportUserDialog } from "@/components/report-user-dialog";
@@ -559,37 +560,37 @@ export function ClientSessionsCalendar() {
           </div>
         ) : null}
         <div className="mt-5 flex flex-col gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            fullWidth
             onClick={() => {
               const target = sessionAction;
               if (!target) return;
               setSessionAction(null);
               setReportBookingId(target.bookingId);
             }}
-            className="flex h-11 w-full items-center justify-center rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent"
           >
             {t.complaintReportAction}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            fullWidth
             onClick={() => {
               const target = sessionAction;
               if (!target) return;
               setSessionAction(null);
               requestCancel(target);
             }}
-            className="flex h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90"
           >
             {t.sessionActionsCancel}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            fullWidth
+            className="mt-1"
             onClick={() => setSessionAction(null)}
-            className="mt-1 flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground"
           >
             {t.sessionActionsClose}
-          </button>
+          </Button>
         </div>
       </ModalDialog>
 

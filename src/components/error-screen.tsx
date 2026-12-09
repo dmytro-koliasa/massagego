@@ -1,12 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
-import {
-  StatusScreen,
-  statusPrimaryClass,
-  statusSecondaryClass,
-} from "@/components/status-screen";
+import { StatusScreen, statusSecondaryClass } from "@/components/status-screen";
 
 /** Route error boundary content (#226). Never renders the thrown value. */
 export function ErrorScreen({
@@ -22,9 +19,7 @@ export function ErrorScreen({
 
   return (
     <StatusScreen title={t.errorTitle} message={t.errorText}>
-      <button type="button" className={statusPrimaryClass} onClick={retry}>
-        {t.errorRetry}
-      </button>
+      <Button onClick={retry}>{t.errorRetry}</Button>
       <Link href={backHref} className={statusSecondaryClass}>
         {backLabel}
       </Link>

@@ -1,13 +1,11 @@
 import { FormEvent } from "react";
 import type { Country } from "react-phone-number-input/max";
+import { Button } from "@/components/form/button";
 import { TextField } from "@/components/form-fields";
 import type { Dictionary } from "@/lib/i18n";
 import type { createNativeValidationHandlers } from "@/lib/native-validation";
 import { EMAIL_MAX } from "@/lib/validation";
-import {
-  formCardClassName,
-  formPrimaryButtonClassName,
-} from "@/lib/ui-classes";
+import { formCardClassName } from "@/lib/ui-classes";
 import { ClientPhoneField } from "./client-phone-field";
 
 type ForgotFormProps = {
@@ -65,13 +63,9 @@ export function ForgotForm({
               validation={validation}
             />
           )}
-          <button
-            type="submit"
-            disabled={pending}
-            className={formPrimaryButtonClassName}
-          >
+          <Button type="submit" size="lg" fullWidth disabled={pending}>
             {pending ? t.authPleaseWait : t.authForgotSubmit}
-          </button>
+          </Button>
           <button
             type="button"
             onClick={onBackToLogin}

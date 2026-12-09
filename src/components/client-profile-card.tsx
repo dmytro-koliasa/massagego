@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
+import { Button } from '@/components/form/button';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
 import { CompactLangTabs } from '@/components/masseur-dashboard/compact-lang-tabs';
@@ -374,28 +375,26 @@ export function ClientProfileCard() {
 							/>
 						</div>
 					</div>
-					<button
-						type='button'
+					<Button
+						className='mt-4'
 						disabled={completePending}
 						onClick={() => void saveProfileComplete()}
-						className='mt-4 h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
 					>
 						{completePending ? t.authPleaseWait : t.profileCompleteSave}
-					</button>
+					</Button>
 				</div>
 			) : null}
 
 			{showEmailUnverified ? (
 				<div className='mb-6 flex flex-col gap-3 rounded-xl border border-surface-border bg-background/50 p-4 text-left sm:flex-row sm:items-center sm:justify-between'>
 					<p className='text-sm text-muted'>{t.profileEmailUnverified}</p>
-					<button
-						type='button'
+					<Button
+						variant='secondary'
 						disabled={resendPending}
 						onClick={() => void resendVerification()}
-						className='h-11 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
 					>
 						{resendPending ? t.authPleaseWait : t.profileResendVerification}
-					</button>
+					</Button>
 				</div>
 			) : null}
 
@@ -433,23 +432,22 @@ export function ClientProfileCard() {
 					</button>
 
 					<div className='flex w-full flex-col gap-2'>
-						<button
-							type='button'
+						<Button
+							fullWidth
 							disabled={photoPending}
 							onClick={() => setPhotoModalOpen(true)}
-							className='h-11 w-full rounded-lg bg-accent text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
 						>
 							{image ? t.profilePhotoChange : t.profilePhotoAdd}
-						</button>
+						</Button>
 						{image ? (
-							<button
-								type='button'
+							<Button
+								variant='secondary'
+								fullWidth
 								disabled={photoPending}
 								onClick={() => void deletePhoto()}
-								className='h-11 w-full rounded-lg border border-surface-border text-sm font-medium text-muted transition hover:border-accent hover:text-foreground disabled:opacity-60'
 							>
 								{t.profilePhotoDelete}
-							</button>
+							</Button>
 						) : null}
 					</div>
 
@@ -522,14 +520,9 @@ export function ClientProfileCard() {
 						</select>
 					</label>
 
-					<button
-						type='button'
-						disabled={pending}
-						onClick={() => void saveName()}
-						className='h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
-					>
+					<Button disabled={pending} onClick={() => void saveName()}>
 						{pending ? t.authPleaseWait : t.profileSave}
-					</button>
+					</Button>
 				</div>
 			</div>
 		</section>

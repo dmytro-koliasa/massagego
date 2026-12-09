@@ -3,6 +3,7 @@
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
+import { Button } from "@/components/form/button";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
 import { MasseurGallery } from "@/components/masseur-gallery";
 import { MasseurInfo } from "@/components/masseur-info";
@@ -519,13 +520,9 @@ export function MasseurBookingView({
                   </p>
                 ) : null}
 
-                <button
-                  type="submit"
-                  disabled={pending || !bookingEnabled}
-                  className="h-11 rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
-                >
+                <Button type="submit" disabled={pending || !bookingEnabled}>
                   {pending ? t.authPleaseWait : t.bookingSubmit}
-                </button>
+                </Button>
               </div>
             </form>
           </>
