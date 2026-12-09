@@ -49,7 +49,7 @@ test("client can delete their account and cannot sign in again", async ({
 
   await expect(page).toHaveURL(/\/client\/login\/?/, { timeout: 15_000 });
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toHaveCount(0);
 
   await page.goto("/client/login", { waitUntil: "domcontentloaded" });
@@ -63,7 +63,7 @@ test("client can delete their account and cannot sign in again", async ({
 
   // Soft-deleted clients must not get a session (invalid credentials toast or stay logged out).
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toHaveCount(0, { timeout: 15_000 });
   await expect(page).toHaveURL(/\/client\/login/);
   await expect(

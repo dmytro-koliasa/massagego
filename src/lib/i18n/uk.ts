@@ -289,6 +289,8 @@ export const uk = {
 		authOAuthNotLinked:
 			'Для цієї пошти вже є акаунт із паролем. Увійдіть email і паролем. Прив’язка Google пізніше потребує підтвердження в увійденому акаунті.',
 		dashboardSignOut: 'Вийти',
+		headerGoToCabinet: 'Перейти в кабінет',
+		headerAccountMenu: 'Меню акаунта',
 		headerPortalMasseur: 'Масажист',
 		headerPortalClient: 'Клієнт',
 		profileNameEn: 'Ім’я (англійською)',

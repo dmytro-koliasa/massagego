@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useLanguage } from "@/components/language-provider";
 import { initialsFromName } from "@/lib/initials";
@@ -13,7 +13,11 @@ import { Preloader } from "@/components/preloader";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/components/theme-provider";
 import type { Portal } from "@/lib/portals";
-import { isPortalLoginPath, portalHomePath } from "@/lib/portals";
+import {
+  isPortalLoginPath,
+  portalDefaultCallback,
+  portalHomePath,
+} from "@/lib/portals";
 import { DESKTOP_MEDIA_QUERY } from "@/lib/breakpoints";
 import { isMasseurPortalPath } from "@/lib/i18n/routing";
 import { shouldSkipImageOptimization } from "@/lib/upload-url";
@@ -97,7 +101,10 @@ export function SiteHeader() {
     isPortalLoginPath(pathname, "admin");
   const [signingOut, setSigningOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
+  const accountMenuId = useId();
   const menuLabel = menuOpen
     ? locale === "uk"
       ? "Закрити меню"
@@ -108,6 +115,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setAccountOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -125,6 +133,25 @@ export function SiteHeader() {
       window.removeEventListener("resize", onResize);
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    const onPointerDown = (event: MouseEvent | PointerEvent) => {
+      const root = accountMenuRef.current;
+      if (root && !root.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [accountOpen]);
 
   const signOutTarget = pathname.startsWith("/client")
     ? portalHomePath("client")
@@ -215,47 +242,75 @@ export function SiteHeader() {
             <ThemeToggle tone={homeOnDark ? "onDark" : "default"} />
 
             {isHome || onLoginPage ? null : status === "loading" ? (
-              <span className="h-11 w-36 animate-pulse rounded-lg bg-accent-soft" />
+              <span className="h-11 w-28 animate-pulse rounded-lg bg-accent-soft" />
             ) : session?.user ? (
-              <div className="flex items-center gap-1.5 sm:gap-3">
-                <div className="hidden min-w-0 text-right md:block">
-                  <p className="truncate text-sm font-medium tracking-[0.01em] text-foreground">
-                    {displayName}
-                  </p>
-                  <p className="text-xs text-muted">{portalLabel}</p>
-                </div>
-
-                <div
-                  className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-surface-border bg-accent-soft"
-                  title={`${displayName} · ${portalLabel}`}
-                >
-                  {session.user.image ? (
-                    <Image
-                      key={session.user.image}
-                      src={session.user.image}
-                      alt=""
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                      unoptimized={shouldSkipImageOptimization(session.user.image)}
-                    />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground">
-                      {initialsFromName(
-                        localizedName || session.user.name?.trim() || session.user.email,
-                      )}
-                    </span>
-                  )}
-                </div>
-
+              <div className="relative" ref={accountMenuRef}>
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  disabled={signingOut}
-                  className="flex h-11 items-center rounded-lg border border-surface-border bg-surface px-2.5 text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+                  aria-expanded={accountOpen}
+                  aria-controls={accountMenuId}
+                  aria-haspopup="menu"
+                  aria-label={t.headerAccountMenu}
+                  title={`${displayName} · ${portalLabel}`}
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
                 >
-                  {t.dashboardSignOut}
+                  <span className="hidden max-w-[9rem] truncate text-sm font-medium tracking-[0.01em] text-foreground md:inline">
+                    {displayName}
+                  </span>
+                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-surface-border bg-accent-soft">
+                    {session.user.image ? (
+                      <Image
+                        key={session.user.image}
+                        src={session.user.image}
+                        alt=""
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                        unoptimized={shouldSkipImageOptimization(
+                          session.user.image,
+                        )}
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground">
+                        {initialsFromName(
+                          localizedName ||
+                            session.user.name?.trim() ||
+                            session.user.email,
+                        )}
+                      </span>
+                    )}
+                  </span>
                 </button>
+
+                {accountOpen ? (
+                  <div
+                    id={accountMenuId}
+                    role="menu"
+                    className="absolute top-[calc(100%+0.35rem)] right-0 z-[60] min-w-[12.5rem] rounded-lg border border-surface-border bg-background py-1.5 shadow-lg"
+                  >
+                    <Link
+                      role="menuitem"
+                      href={portalDefaultCallback(portal)}
+                      onClick={() => setAccountOpen(false)}
+                      className="block px-3.5 py-2 text-left text-sm text-foreground transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
+                    >
+                      {t.headerGoToCabinet}
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        void handleSignOut();
+                      }}
+                      disabled={signingOut}
+                      className="block w-full cursor-pointer px-3.5 py-2 text-left text-sm text-muted transition hover:bg-accent-soft hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {t.dashboardSignOut}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 

@@ -13,6 +13,6 @@ test("client credentials sign in to /client", async ({ page }) => {
     page.getByRole("heading", { name: /My sessions|Мої сеанси/ }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible();
 });

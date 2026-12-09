@@ -157,7 +157,7 @@ export async function registerClientViaUi(
   // page.goto while router.push("/client") is still settling (ERR_ABORTED).
   await expect(page).toHaveURL(/\/client(?!\/login)/, { timeout: 30_000 });
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/\/client\/?$/, { timeout: 15_000 });
 
