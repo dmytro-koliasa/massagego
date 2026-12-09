@@ -252,7 +252,7 @@ export function SiteHeader() {
                   aria-expanded={accountOpen}
                   aria-controls={accountMenuId}
                   aria-haspopup="menu"
-                  aria-label={t.headerAccountMenu}
+                  aria-label={`${displayName} · ${t.headerAccountMenu}`}
                   title={`${displayName} · ${portalLabel}`}
                   onClick={() => setAccountOpen((open) => !open)}
                   className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
@@ -359,6 +359,7 @@ export function SiteHeader() {
               menuOpen ? "translate-x-0" : "translate-x-full"
             }`}
             aria-hidden={!menuOpen}
+            inert={!menuOpen ? true : undefined}
           >
             <div className="flex min-h-11 w-full items-center justify-end">
               <button
