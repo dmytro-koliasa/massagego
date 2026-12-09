@@ -24,6 +24,7 @@ import { DeleteAccountSection } from '@/components/delete-account-section';
 import { useLanguage } from '@/components/language-provider';
 import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
+import { SegmentedControl } from '@/components/segmented-control';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
@@ -206,36 +207,15 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									))}
 								</select>
 
-								<div
-									role='group'
-									aria-label={t.masseursViewLabel}
-									className='inline-flex h-12 items-stretch rounded-lg bg-accent-soft p-0.5'
-								>
-									<button
-										type='button'
-										aria-pressed={viewMode === 'grid'}
-										onClick={() => setViewMode('grid')}
-										className={`rounded-md px-4 text-sm font-medium tracking-[0.04em] transition ${
-											viewMode === 'grid'
-												? 'bg-background text-foreground shadow-sm'
-												: 'text-muted hover:text-foreground'
-										}`}
-									>
-										{t.masseursViewGrid}
-									</button>
-									<button
-										type='button'
-										aria-pressed={viewMode === 'table'}
-										onClick={() => setViewMode('table')}
-										className={`rounded-md px-4 text-sm font-medium tracking-[0.04em] transition ${
-											viewMode === 'table'
-												? 'bg-background text-foreground shadow-sm'
-												: 'text-muted hover:text-foreground'
-										}`}
-									>
-										{t.masseursViewTable}
-									</button>
-								</div>
+								<SegmentedControl
+									ariaLabel={t.masseursViewLabel}
+									value={viewMode}
+									onChange={setViewMode}
+									options={[
+										{ value: 'grid', label: t.masseursViewGrid },
+										{ value: 'table', label: t.masseursViewTable },
+									]}
+								/>
 							</div>
 						) : null}
 					</div>
@@ -300,7 +280,10 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 														: 'text-red-700 dark:text-red-400'
 												}`}
 											>
-												{masseur.availabilityLabel}
+												<AvailabilityLabelLines
+													label={masseur.availabilityLabel}
+													hasFreeTime={masseur.hasFreeTime}
+												/>
 											</p>
 										</div>
 									</Link>
@@ -308,11 +291,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 							))}
 						</ul>
 					) : (
-						<div className='overflow-x-auto rounded-lg border border-surface-border'>
-							{/* h-px: row cells stretch so the photo can fill full row height */}
-							<table className='h-px min-w-full table-fixed border-collapse text-left'>
+						<div className='overflow-x-auto overscroll-x-contain rounded-lg border border-surface-border [-webkit-overflow-scrolling:touch]'>
+							{/* h-px stretch + min-w so ≤767 can swipe instead of crushing columns */}
+							<table className='h-px w-full min-w-[45rem] table-fixed border-collapse text-left'>
 								<colgroup>
-									<col className='w-[calc(8.5rem+10px)]' />
+									<col className='w-[145px]' />
 									<col />
 									<col className='w-[12rem]' />
 									<col />
@@ -339,11 +322,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											key={masseur.id}
 											className='border-t border-surface-border transition hover:bg-accent-soft/30'
 										>
-											<td className='h-full p-0'>
-												{/* relative + min-h: short rows still size the absolute photo */}
+											{/* Height follows the row (other cells); 145px floor = square, never landscape. */}
+											<td className='h-full w-[145px] min-w-[145px] p-0'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
-													className='group relative block h-full min-h-[calc(8.5rem+10px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+													className='group relative block h-full min-h-[145px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
 													<CardPhoto
 														name={masseur.name}
@@ -358,7 +341,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 													/>
 												</Link>
 											</td>
-											<td className='px-4 py-3 font-display text-lg tracking-[-0.02em] text-foreground'>
+											<td className='px-4 py-3 align-top font-display text-lg tracking-[-0.02em] text-foreground'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
 													className='hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
@@ -377,15 +360,18 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 												</div>
 											</td>
 											<td
-												className={`px-4 py-3 text-sm font-medium ${
+												className={`px-4 py-3 align-top text-sm font-medium ${
 													masseur.hasFreeTime
 														? 'text-[color:var(--accent)]'
 														: 'text-red-700 dark:text-red-400'
 												}`}
 											>
-												{masseur.availabilityLabel}
+												<AvailabilityLabelLines
+													label={masseur.availabilityLabel}
+													hasFreeTime={masseur.hasFreeTime}
+												/>
 											</td>
-											<td className='max-w-xl px-4 py-3 text-sm leading-relaxed text-muted'>
+											<td className='max-w-xl px-4 py-3 align-top text-sm leading-relaxed text-muted'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
 													className='block hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
@@ -493,6 +479,47 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 	);
 }
 
+/**
+ * Catalog availability lines (grid + table):
+ * 1) "Nearest:" / "Найближче:"
+ * 2) date/time
+ * 3) "(Kyiv, UTC+02:00)" when present
+ */
+function AvailabilityLabelLines({
+	label,
+	hasFreeTime,
+}: {
+	label: string;
+	hasFreeTime: boolean;
+}) {
+	if (!hasFreeTime) return label;
+	const colon = label.indexOf(':');
+	if (colon === -1) return label;
+	const head = label.slice(0, colon + 1);
+	const afterColon = label.slice(colon + 1).trimStart();
+	const paren = afterColon.lastIndexOf('(');
+	const when =
+		paren === -1 ? afterColon : afterColon.slice(0, paren).trimEnd();
+	const tz = paren === -1 ? '' : afterColon.slice(paren).trim();
+	return (
+		<>
+			<span className='whitespace-nowrap'>{head}</span>
+			{when ? (
+				<>
+					<br />
+					{when}
+				</>
+			) : null}
+			{tz ? (
+				<>
+					<br />
+					{tz}
+				</>
+			) : null}
+		</>
+	);
+}
+
 function CardPhoto({
 	name,
 	image,
@@ -526,7 +553,7 @@ function CardPhoto({
 					fill
 					sizes={
 						isTable
-							? '146px'
+							? '145px'
 							: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
 					}
 					className='object-cover transition duration-300 group-hover:scale-[1.02]'
@@ -542,16 +569,33 @@ function CardPhoto({
 				</div>
 			)}
 			{badges.length > 0 ? (
-				<div className='absolute top-2.5 left-2.5 z-[1] flex max-w-[calc(100%-1.25rem)] flex-col items-start gap-1.5'>
-					{badges.map(badge => (
-						<span
-							key={badge}
-							className='rounded-md bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm'
-						>
-							{badge}
-						</span>
-					))}
-				</div>
+				isTable ? (
+					<div className='absolute inset-x-0 bottom-[9px] z-[1] flex w-full flex-col'>
+						{badges.map((badge, index) => (
+							<span
+								key={badge}
+								className={`w-full border-t border-surface-border bg-background/90 px-2 py-1 text-center text-xs font-medium text-foreground backdrop-blur-sm ${
+									index === badges.length - 1
+										? 'border-b border-surface-border'
+										: ''
+								}`}
+							>
+								{badge}
+							</span>
+						))}
+					</div>
+				) : (
+					<div className='absolute top-2.5 left-2.5 z-[1] flex max-w-[calc(100%-1.25rem)] flex-col items-start gap-1.5'>
+						{badges.map(badge => (
+							<span
+								key={badge}
+								className='rounded-md bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm'
+							>
+								{badge}
+							</span>
+						))}
+					</div>
+				)
 			) : null}
 		</div>
 	);
