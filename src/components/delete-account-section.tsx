@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -84,7 +84,7 @@ export function DeleteAccountSection({ portal }: Props) {
 				type='button'
 				disabled={pending}
 				onClick={() => setOpen(true)}
-				className='mt-4 h-10 rounded-[var(--radius-control)] border border-red-600/50 px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40'
+				className='mt-4 h-11 rounded-[var(--radius-control)] border border-red-600/50 px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40'
 			>
 				{t.deleteAccountButton}
 			</button>

@@ -53,7 +53,7 @@ export function BookingRulesSection({
 								onCancelCutoffHoursChange(next);
 							}
 						}}
-						className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 					>
 						{BOOKING_LEAD_HOURS_OPTIONS.map(hours => (
 							<option key={hours} value={hours}>
@@ -71,7 +71,7 @@ export function BookingRulesSection({
 						onChange={event =>
 							onCancelCutoffHoursChange(Number(event.target.value) as CancelCutoffHours)
 						}
-						className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 					>
 						{CANCEL_CUTOFF_HOURS_OPTIONS.filter(hours => hours >= bookingLeadHours).map(
 							hours => (
@@ -96,7 +96,7 @@ export function BookingRulesSection({
 							}
 							onReminderHoursChange(Number(raw) as ReminderHours);
 						}}
-						className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)] sm:max-w-md'
+						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)] sm:max-w-md'
 					>
 						<option value='off'>{t.reminderHoursOff}</option>
 						{REMINDER_HOURS_OPTIONS.map(hours => (

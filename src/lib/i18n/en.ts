@@ -98,6 +98,7 @@ export const en = {
 		masseursViewLabel: 'Display mode',
 		masseursViewGrid: 'Grid',
 		masseursViewTable: 'Table',
+		masseursCardMore: 'More',
 		masseursPaginationLabel: 'Masseurs pages',
 		masseursPaginationFirst: 'First page',
 		masseursPaginationPrev: 'Previous page',
@@ -283,6 +284,8 @@ export const en = {
 		authOAuthNotLinked:
 			'This email already has a password account. Sign in with email and password. Linking Google later requires a signed-in confirmation step.',
 		dashboardSignOut: 'Sign out',
+		headerGoToCabinet: 'Go to cabinet',
+		headerAccountMenu: 'Account menu',
 		headerPortalMasseur: 'Masseur',
 		headerPortalClient: 'Client',
 		profileNameEn: 'Name (English)',

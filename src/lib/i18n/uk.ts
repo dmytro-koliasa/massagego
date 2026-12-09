@@ -102,6 +102,7 @@ export const uk = {
 		masseursViewLabel: 'Режим відображення',
 		masseursViewGrid: 'Сітка',
 		masseursViewTable: 'Таблиця',
+		masseursCardMore: 'Детальніше',
 		masseursPaginationLabel: 'Сторінки масажистів',
 		masseursPaginationFirst: 'Перша сторінка',
 		masseursPaginationPrev: 'Попередня сторінка',
@@ -289,6 +290,8 @@ export const uk = {
 		authOAuthNotLinked:
 			'Для цієї пошти вже є акаунт із паролем. Увійдіть email і паролем. Прив’язка Google пізніше потребує підтвердження в увійденому акаунті.',
 		dashboardSignOut: 'Вийти',
+		headerGoToCabinet: 'Перейти в кабінет',
+		headerAccountMenu: 'Меню акаунта',
 		headerPortalMasseur: 'Масажист',
 		headerPortalClient: 'Клієнт',
 		profileNameEn: 'Ім’я (англійською)',

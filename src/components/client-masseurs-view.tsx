@@ -24,6 +24,7 @@ import { DeleteAccountSection } from '@/components/delete-account-section';
 import { useLanguage } from '@/components/language-provider';
 import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
+import { SegmentedControl } from '@/components/segmented-control';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
@@ -196,7 +197,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 										navigateCatalog(event.target.value, 1);
 									}}
 									aria-label={t.masseursCityFilterLabel}
-									className='h-12 min-w-[12rem] text-foreground'
+									className='h-11 min-w-[12rem] text-foreground'
 								>
 									<option value='all'>{t.masseursCityFilterAll}</option>
 									{cities.map(city => (
@@ -206,36 +207,15 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									))}
 								</select>
 
-								<div
-									role='group'
-									aria-label={t.masseursViewLabel}
-									className='inline-flex h-12 items-stretch rounded-lg bg-accent-soft p-0.5'
-								>
-									<button
-										type='button'
-										aria-pressed={viewMode === 'grid'}
-										onClick={() => setViewMode('grid')}
-										className={`rounded-md px-4 text-sm font-medium tracking-[0.04em] transition ${
-											viewMode === 'grid'
-												? 'bg-background text-foreground shadow-sm'
-												: 'text-muted hover:text-foreground'
-										}`}
-									>
-										{t.masseursViewGrid}
-									</button>
-									<button
-										type='button'
-										aria-pressed={viewMode === 'table'}
-										onClick={() => setViewMode('table')}
-										className={`rounded-md px-4 text-sm font-medium tracking-[0.04em] transition ${
-											viewMode === 'table'
-												? 'bg-background text-foreground shadow-sm'
-												: 'text-muted hover:text-foreground'
-										}`}
-									>
-										{t.masseursViewTable}
-									</button>
-								</div>
+								<SegmentedControl
+									ariaLabel={t.masseursViewLabel}
+									value={viewMode}
+									onChange={setViewMode}
+									options={[
+										{ value: 'grid', label: t.masseursViewGrid },
+										{ value: 'table', label: t.masseursViewTable },
+									]}
+								/>
 							</div>
 						) : null}
 					</div>
@@ -269,50 +249,62 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								<li key={masseur.id}>
 									<Link
 										href={`/client/masseur/${masseur.slug || masseur.id}`}
-										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 									>
-										<div className='flex items-center gap-4'>
-											<Avatar name={masseur.name} image={masseur.image} />
-											<div className='min-w-0 flex-1'>
-												<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
-													{masseur.name}
-												</h3>
-												<ReviewSummary summary={masseur.rating} />
-												{masseur.experienceLabel ? (
-													<p className='mt-1 text-left text-sm text-muted'>
-														{masseur.experienceLabel}
-													</p>
-												) : null}
-												{masseur.acceptsChildrenLabel ? (
-													<p className='mt-1 text-left text-sm text-muted'>
-														{masseur.acceptsChildrenLabel}
-													</p>
-												) : null}
-												<ProfessionLabels labels={masseur.professionLabels} compact />
-												<ServicePlaceLabels places={masseur.servicePlaces} />
-												<p
-													className={`mt-1 text-left text-sm font-medium ${
-														masseur.hasFreeTime
-															? 'text-[color:var(--accent)]'
-															: 'text-red-700 dark:text-red-400'
-													}`}
-												>
-													{masseur.availabilityLabel}
-												</p>
+										<CardPhoto
+											name={masseur.name}
+											image={masseur.image}
+											badges={[
+												masseur.experienceLabel,
+												masseur.acceptsChildrenLabel,
+											].filter((label): label is string => Boolean(label))}
+										/>
+										<div className='flex min-w-0 flex-1 flex-col px-5 pb-5 pt-[15px]'>
+											<h3 className='truncate font-display text-xl tracking-[-0.02em] text-foreground'>
+												{masseur.name}
+											</h3>
+											<ReviewSummary
+												summary={masseur.rating}
+												starSizeClass='size-[calc(1.8rem-3px)]'
+											/>
+											<div className='mt-[5px]'>
+												<ProfessionLabels labels={masseur.professionLabels} />
 											</div>
-										</div>
-										{masseur.description ? (
-											<p className='mt-5 text-left text-sm leading-relaxed text-muted'>
-												{masseur.description}
+											<div className='mt-[10px]'>
+												<ServicePlaceLabels places={masseur.servicePlaces} />
+											</div>
+											<p
+												className={`mt-[9px] text-left text-sm font-medium ${
+													masseur.hasFreeTime
+														? 'text-[color:var(--accent)]'
+														: 'text-red-700 dark:text-red-400'
+												}`}
+											>
+												<AvailabilityLabelLines
+													label={masseur.availabilityLabel}
+													hasFreeTime={masseur.hasFreeTime}
+												/>
 											</p>
-										) : null}
+											{/* Span (not nested <a>): whole card is already the link */}
+											<span className='mt-auto inline-flex items-center gap-2 pt-3 text-sm font-medium text-accent underline-offset-4 transition group-hover:underline'>
+												{t.masseursCardMore}
+												<ForwardIcon />
+											</span>
+										</div>
 									</Link>
 								</li>
 							))}
 						</ul>
 					) : (
-						<div className='overflow-x-auto rounded-lg border border-surface-border'>
-							<table className='min-w-full border-collapse text-left'>
+						<div className='overflow-x-auto overscroll-x-contain rounded-lg border border-surface-border [-webkit-overflow-scrolling:touch]'>
+							{/* h-px stretch + min-w so ≤767 can swipe instead of crushing columns */}
+							<table className='h-px w-full min-w-[45rem] table-fixed border-collapse text-left'>
+								<colgroup>
+									<col className='w-[145px]' />
+									<col />
+									<col className='w-[12rem]' />
+									<col />
+								</colgroup>
 								<thead className='bg-accent-soft/60'>
 									<tr>
 										<th className='px-4 py-3 text-xs font-medium uppercase tracking-[0.08em] text-muted'>
@@ -335,50 +327,67 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 											key={masseur.id}
 											className='border-t border-surface-border transition hover:bg-accent-soft/30'
 										>
-											<td className='px-4 py-3'>
+											{/* Height follows the row (other cells); 145px floor = square, never landscape. */}
+											<td className='h-full w-[145px] min-w-[145px] p-0'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
-													className='inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+													className='group relative block h-full min-h-[145px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
-													<Avatar name={masseur.name} image={masseur.image} />
+													<CardPhoto
+														name={masseur.name}
+														image={masseur.image}
+														variant='table'
+														badges={[
+															masseur.experienceLabel,
+															masseur.acceptsChildrenLabel,
+														].filter((label): label is string =>
+															Boolean(label),
+														)}
+													/>
 												</Link>
 											</td>
-											<td className='px-4 py-3 font-display text-lg tracking-[-0.02em] text-foreground'>
+											<td className='px-4 py-3 align-top font-display text-lg tracking-[-0.02em] text-foreground'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
 													className='hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
 													{masseur.name}
 												</Link>
-												<ReviewSummary summary={masseur.rating} />
-												{masseur.experienceLabel ? (
-													<p className='mt-1 text-sm font-normal text-muted'>
-														{masseur.experienceLabel}
-													</p>
-												) : null}
-												{masseur.acceptsChildrenLabel ? (
-													<p className='mt-1 text-sm font-normal text-muted'>
-														{masseur.acceptsChildrenLabel}
-													</p>
-												) : null}
-												<ProfessionLabels labels={masseur.professionLabels} compact />
-												<ServicePlaceLabels places={masseur.servicePlaces} />
+												<ReviewSummary
+													summary={masseur.rating}
+													starSizeClass='size-[calc(1.8rem-3px)]'
+												/>
+												<div className='mt-[5px]'>
+													<ProfessionLabels labels={masseur.professionLabels} />
+												</div>
+												<div className='mt-[10px]'>
+													<ServicePlaceLabels places={masseur.servicePlaces} />
+												</div>
 											</td>
 											<td
-												className={`px-4 py-3 text-sm font-medium ${
+												className={`px-4 py-3 align-top text-sm font-medium ${
 													masseur.hasFreeTime
 														? 'text-[color:var(--accent)]'
 														: 'text-red-700 dark:text-red-400'
 												}`}
 											>
-												{masseur.availabilityLabel}
+												<AvailabilityLabelLines
+													label={masseur.availabilityLabel}
+													hasFreeTime={masseur.hasFreeTime}
+												/>
 											</td>
-											<td className='max-w-xl px-4 py-3 text-sm leading-relaxed text-muted'>
+											<td className='max-w-xl px-4 py-3 align-top text-sm leading-relaxed text-muted'>
 												<Link
 													href={`/client/masseur/${masseur.slug || masseur.id}`}
-													className='block hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+													className='group block hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
-													{masseur.description || '—'}
+													<span className='block'>
+														{masseur.description || '—'}
+													</span>
+													<span className='mt-2 flex items-center gap-2 text-sm font-medium text-accent underline-offset-4 transition group-hover:underline'>
+														{t.masseursCardMore}
+														<ForwardIcon />
+													</span>
 												</Link>
 											</td>
 										</tr>
@@ -398,7 +407,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								disabled={loading || page <= 1}
 								onClick={() => navigateCatalog(cityFilter, 1)}
 								aria-label={t.masseursPaginationFirst}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								«
 							</button>
@@ -409,7 +418,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									navigateCatalog(cityFilter, Math.max(1, page - 1))
 								}
 								aria-label={t.masseursPaginationPrev}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								‹
 							</button>
@@ -423,7 +432,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 										disabled={loading}
 										aria-current={active ? 'page' : undefined}
 										onClick={() => navigateCatalog(cityFilter, pageNumber)}
-										className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-medium tracking-[0.04em] transition disabled:cursor-not-allowed disabled:opacity-45 ${
+										className={`flex h-11 min-w-11 items-center justify-center rounded-lg border px-3 text-sm font-medium tracking-[0.04em] transition disabled:cursor-not-allowed disabled:opacity-45 ${
 											active
 												? 'border-accent bg-accent text-accent-foreground'
 												: 'border-surface-border bg-background text-foreground hover:border-accent'
@@ -441,7 +450,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 									navigateCatalog(cityFilter, Math.min(totalPages, page + 1))
 								}
 								aria-label={t.masseursPaginationNext}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								›
 							</button>
@@ -450,7 +459,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 								disabled={loading || page >= totalPages}
 								onClick={() => navigateCatalog(cityFilter, totalPages)}
 								aria-label={t.masseursPaginationLast}
-								className='flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
+								className='flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-background text-base font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-45'
 							>
 								»
 							</button>
@@ -481,27 +490,144 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 	);
 }
 
-function Avatar({ name, image }: { name: string | null; image: string | null }) {
-	const initials = initialsFromName(name);
+/**
+ * Catalog availability lines (grid + table):
+ * 1) "Nearest:" / "Найближче:"
+ * 2) date/time
+ * 3) "(Kyiv, UTC+02:00)" when present
+ */
+function AvailabilityLabelLines({
+	label,
+	hasFreeTime,
+}: {
+	label: string;
+	hasFreeTime: boolean;
+}) {
+	if (!hasFreeTime) return label;
+	const colon = label.indexOf(':');
+	if (colon === -1) return label;
+	const head = label.slice(0, colon + 1);
+	const afterColon = label.slice(colon + 1).trimStart();
+	const paren = afterColon.lastIndexOf('(');
+	const when =
+		paren === -1 ? afterColon : afterColon.slice(0, paren).trimEnd();
+	const tz = paren === -1 ? '' : afterColon.slice(paren).trim();
+	return (
+		<>
+			<span className='whitespace-nowrap'>{head}</span>
+			{when ? (
+				<>
+					<br />
+					{when}
+				</>
+			) : null}
+			{tz ? (
+				<>
+					<br />
+					{tz}
+				</>
+			) : null}
+		</>
+	);
+}
 
-	if (image) {
-		return (
-			<div className='relative h-14 w-14 shrink-0 overflow-hidden rounded-[10px] bg-accent-soft'>
+/** Same stroke language as BackNavLink, mirrored for “forward”. */
+function ForwardIcon() {
+	return (
+		<svg
+			width='16'
+			height='16'
+			viewBox='0 0 24 24'
+			fill='none'
+			stroke='currentColor'
+			strokeWidth='1.9'
+			strokeLinecap='round'
+			strokeLinejoin='round'
+			aria-hidden
+		>
+			<path d='M9 6l6 6-6 6' />
+			<path d='M4 12h11' />
+		</svg>
+	);
+}
+
+function CardPhoto({
+	name,
+	image,
+	badges = [],
+	variant = 'grid',
+}: {
+	name: string | null;
+	image: string | null;
+	badges?: string[];
+	/**
+	 * `table`: absolute fill of the (relative) cell link — avoids h-full=0 when
+	 * the row is only as tall as min-height (percentage height does not resolve).
+	 */
+	variant?: 'grid' | 'table';
+}) {
+	const initials = initialsFromName(name);
+	const isTable = variant === 'table';
+
+	return (
+		<div
+			className={
+				isTable
+					? 'absolute inset-0 overflow-hidden bg-accent-soft'
+					: 'relative aspect-square w-full shrink-0 overflow-hidden bg-accent-soft'
+			}
+		>
+			{image ? (
 				<Image
 					src={image}
 					alt={name || 'Masseur'}
 					fill
-					sizes='56px'
-					className='object-cover'
+					sizes={
+						isTable
+							? '145px'
+							: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+					}
+					className='object-cover transition duration-300 group-hover:scale-[1.02]'
 					unoptimized={shouldSkipImageOptimization(image)}
 				/>
-			</div>
-		);
-	}
-
-	return (
-		<div className='flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-sm font-medium text-accent'>
-			{initials}
+			) : (
+				<div
+					className={`flex h-full w-full items-center justify-center font-display font-medium text-accent ${
+						isTable ? 'text-2xl' : 'text-4xl'
+					}`}
+				>
+					{initials}
+				</div>
+			)}
+			{badges.length > 0 ? (
+				isTable ? (
+					<div className='absolute inset-x-0 bottom-[9px] z-[1] flex w-full flex-col'>
+						{badges.map((badge, index) => (
+							<span
+								key={badge}
+								className={`w-full border-t border-surface-border bg-background/90 px-2 py-1 text-center text-xs font-medium text-foreground backdrop-blur-sm ${
+									index === badges.length - 1
+										? 'border-b border-surface-border'
+										: ''
+								}`}
+							>
+								{badge}
+							</span>
+						))}
+					</div>
+				) : (
+					<div className='absolute top-2.5 left-2.5 z-[1] flex max-w-[calc(100%-1.25rem)] flex-col items-start gap-1.5'>
+						{badges.map(badge => (
+							<span
+								key={badge}
+								className='rounded-md bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm'
+							>
+								{badge}
+							</span>
+						))}
+					</div>
+				)
+			) : null}
 		</div>
 	);
 }

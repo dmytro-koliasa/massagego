@@ -334,7 +334,7 @@ export function ReviewSection({
           {mode === "public" && slug ? (
             <Link
               href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
-              className="inline-flex h-12 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+              className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
             >
               {t.reviewAdd}
             </Link>
@@ -412,7 +412,7 @@ export function ReviewSection({
           <button
             type="submit"
             disabled={pending || newStars < 1}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
           >
             <CheckIcon />
             {t.reviewSave}
@@ -593,7 +593,7 @@ function ReviewRow({
             <button
               type="submit"
               disabled={pending || editor.stars < 1}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
             >
               <CheckIcon />
               {labels.reviewSave}
@@ -601,7 +601,7 @@ function ReviewRow({
             <button
               type="button"
               onClick={() => onClose(editId)}
-              className="h-10 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
+              className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
             >
               {labels.reviewCancel}
             </button>
@@ -870,7 +870,7 @@ function ReplyForm({
         <button
           type="submit"
           disabled={pending || body.trim().length === 0}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
         >
           <CheckIcon />
           {labels.reviewSave}
@@ -878,7 +878,7 @@ function ReplyForm({
         <button
           type="button"
           onClick={onCancel}
-          className="h-10 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
+          className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
         >
           {labels.reviewCancel}
         </button>

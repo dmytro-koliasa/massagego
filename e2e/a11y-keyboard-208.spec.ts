@@ -148,12 +148,17 @@ test.describe("a11y keyboard matrix (#208)", () => {
       timeout: 15_000,
     });
 
-    const signOut = page.getByRole("button", { name: /Sign out|Вийти/i });
+    const accountMenu = page.getByRole("button", {
+      name: /Account menu|Меню акаунта/i,
+    });
+    await accountMenu.click();
+    const signOut = page.getByRole("menuitem", { name: /Sign out|Вийти/i });
     await signOut.focus();
     await expect(signOut).toBeFocused();
 
     await setLocale(page, "uk");
-    await expect(page.getByRole("button", { name: /Вийти/i })).toBeVisible();
+    await accountMenu.click();
+    await expect(page.getByRole("menuitem", { name: /Вийти/i })).toBeVisible();
     await setLocale(page, "en");
 
     done();

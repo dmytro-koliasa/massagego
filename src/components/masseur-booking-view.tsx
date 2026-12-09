@@ -380,7 +380,7 @@ export function MasseurBookingView({
                       onChange={(event) =>
                         handleMassageTypeChange(event.target.value)
                       }
-                      className="h-12 w-full text-foreground"
+                      className="h-11 w-full text-foreground"
                     >
                       <option value="">{t.bookingMassageTypePlaceholder}</option>
                       {masseur.massageTypes.map((id) => (
@@ -405,7 +405,7 @@ export function MasseurBookingView({
                           event.target.value as ServicePlaceId | "",
                         )
                       }
-                      className="h-12 w-full text-foreground"
+                      className="h-11 w-full text-foreground"
                     >
                       <option value="">
                         {t.bookingServicePlacePlaceholder}
@@ -456,7 +456,7 @@ export function MasseurBookingView({
                           setClientAddress(event.target.value)
                         }
                         placeholder={t.bookingClientAddressPlaceholder}
-                        className="h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+                        className="h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
                       />
                     </label>
                   </div>
@@ -472,7 +472,7 @@ export function MasseurBookingView({
                       name="name"
                       value={accountName}
                       readOnly
-                      className="h-12 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
+                      className="h-11 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
                     />
                   </label>
 
@@ -485,7 +485,7 @@ export function MasseurBookingView({
                       name="tel"
                       value={accountPhone}
                       readOnly
-                      className="h-12 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
+                      className="h-11 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
                     />
                   </label>
                 </div>
@@ -522,7 +522,7 @@ export function MasseurBookingView({
                 <button
                   type="submit"
                   disabled={pending || !bookingEnabled}
-                  className="h-12 rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
+                  className="h-11 rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
                 >
                   {pending ? t.authPleaseWait : t.bookingSubmit}
                 </button>

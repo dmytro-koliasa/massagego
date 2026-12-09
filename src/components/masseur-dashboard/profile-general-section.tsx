@@ -195,7 +195,7 @@ export function ProfileGeneralSection({
 									: t.profileNamePlaceholderUk
 							}
 							maxLength={NAME_MAX}
-							className='mt-2 h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='mt-2 h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
 					</div>
 
@@ -240,7 +240,7 @@ export function ProfileGeneralSection({
 							value={yearsOfExperience}
 							onChange={event => onYearsOfExperienceChange(event.target.value)}
 							aria-describedby='years-of-experience-hint'
-							className='h-12 w-full max-w-[8rem] rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='h-11 w-full max-w-[8rem] rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
 						<p id='years-of-experience-hint' className='mt-1.5 text-xs text-muted'>
 							{t.profileYearsOfExperienceHint}

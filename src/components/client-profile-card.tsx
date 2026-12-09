@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
+import { CompactLangTabs } from '@/components/masseur-dashboard/compact-lang-tabs';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
 import type { Locale } from '@/lib/i18n';
@@ -356,7 +357,7 @@ export function ClientProfileCard() {
 								onChange={event => setEmail(event.target.value)}
 								maxLength={EMAIL_MAX}
 								required
-								className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+								className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 							/>
 							<span className='mt-1.5 block text-xs text-muted'>{t.authEmailHint}</span>
 						</label>
@@ -391,7 +392,7 @@ export function ClientProfileCard() {
 						type='button'
 						disabled={resendPending}
 						onClick={() => void resendVerification()}
-						className='h-10 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
+						className='h-11 shrink-0 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
 					>
 						{resendPending ? t.authPleaseWait : t.profileResendVerification}
 					</button>
@@ -491,7 +492,7 @@ export function ClientProfileCard() {
 									? t.profileNamePlaceholderEn
 									: t.profileNamePlaceholderUk
 							}
-							className='mt-2 h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='mt-2 h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						/>
 					</div>
 
@@ -514,7 +515,7 @@ export function ClientProfileCard() {
 							onChange={event =>
 								void savePreferredLocale(event.target.value === 'uk' ? 'uk' : 'en')
 							}
-							className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						>
 							<option value='uk'>{t.ukrainian}</option>
 							<option value='en'>{t.english}</option>
@@ -532,55 +533,6 @@ export function ClientProfileCard() {
 				</div>
 			</div>
 		</section>
-	);
-}
-
-function CompactLangTabs({
-	ariaLabel,
-	value,
-	onChange,
-	enLabel,
-	ukLabel,
-}: {
-	ariaLabel: string;
-	value: 'en' | 'uk';
-	onChange: (value: 'en' | 'uk') => void;
-	enLabel: string;
-	ukLabel: string;
-}) {
-	return (
-		<div
-			role='tablist'
-			aria-label={ariaLabel}
-			className='inline-flex rounded-md bg-accent-soft p-0.5'
-		>
-			<button
-				type='button'
-				role='tab'
-				aria-selected={value === 'uk'}
-				onClick={() => onChange('uk')}
-				className={`rounded-sm px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] transition ${
-					value === 'uk'
-						? 'bg-background text-foreground shadow-sm'
-						: 'text-muted hover:text-foreground'
-				}`}
-			>
-				{ukLabel}
-			</button>
-			<button
-				type='button'
-				role='tab'
-				aria-selected={value === 'en'}
-				onClick={() => onChange('en')}
-				className={`rounded-sm px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] transition ${
-					value === 'en'
-						? 'bg-background text-foreground shadow-sm'
-						: 'text-muted hover:text-foreground'
-				}`}
-			>
-				{enLabel}
-			</button>
-		</div>
 	);
 }
 

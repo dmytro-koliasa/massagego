@@ -31,7 +31,7 @@ function HeaderNavLink({
 		<a
 			href={href}
 			aria-current={active ? "page" : undefined}
-			className={`rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
+			className={`inline-flex min-h-11 items-center rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
 				onDark
 					? active
 						? "bg-white/12 text-white"

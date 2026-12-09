@@ -54,15 +54,19 @@ function StarGlyph({
 export function StarRow({
   drawing,
   compact = false,
+  sizeClass: sizeClassProp,
 }: {
   drawing: number;
   /** Smaller stars beside the review avatar. */
   compact?: boolean;
+  /** Overrides default / compact size when set. */
+  sizeClass?: string;
 }) {
-  const sizeClass = compact ? STAR_SIZE_COMPACT : STAR_SIZE_DEFAULT;
+  const sizeClass =
+    sizeClassProp ?? (compact ? STAR_SIZE_COMPACT : STAR_SIZE_DEFAULT);
   return (
     <span
-      className={`inline-flex items-center ${compact ? "gap-px" : "gap-0.5"}`}
+      className={`inline-flex items-center ${compact || sizeClassProp ? "gap-px" : "gap-0.5"}`}
       aria-hidden="true"
     >
       {starFills(drawing).map((fill, index) => (
@@ -73,12 +77,19 @@ export function StarRow({
 }
 
 /** Average and count. Renders nothing when there are no reviews. */
-export function ReviewSummary({ summary }: { summary: ReviewSummaryDto | null }) {
+export function ReviewSummary({
+  summary,
+  starSizeClass,
+}: {
+  summary: ReviewSummaryDto | null;
+  /** Optional star size override (e.g. catalog cards). */
+  starSizeClass?: string;
+}) {
   if (!summary || summary.count < 1) return null;
   const average = summary.average.toFixed(1);
   return (
     <p className="mt-1 flex items-center gap-2 text-sm text-foreground">
-      <StarRow drawing={summary.drawing} />
+      <StarRow drawing={summary.drawing} sizeClass={starSizeClass} />
       <span className="font-medium">{average}</span>
       <span className="text-muted">({summary.count})</span>
     </p>

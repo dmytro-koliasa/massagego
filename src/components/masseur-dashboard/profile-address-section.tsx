@@ -146,7 +146,7 @@ export function ProfileAddressSection({
 							autoComplete: 'tel',
 							required: true,
 							className:
-								'PhoneInputInput h-12 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
+								'PhoneInputInput h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
 							onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
 								const inserted = (event.nativeEvent as InputEvent).data ?? '';
 								const input = event.currentTarget;
@@ -175,7 +175,7 @@ export function ProfileAddressSection({
 						value={timezone}
 						onChange={event => onTimezoneChange(event.target.value)}
 						placeholder={DEFAULT_MASSEUR_TIME_ZONE}
-						className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 					/>
 					{showTimezoneMismatch ? (
 						<span className='mt-1.5 block text-xs text-muted'>
@@ -216,7 +216,7 @@ export function ProfileAddressSection({
 									Number(event.target.value) === 3 ? 3 : 2,
 								)
 							}
-							className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 						>
 							{HOME_VISIT_MIN_HOURS_OPTIONS.map(hours => (
 								<option key={hours} value={hours}>
@@ -300,13 +300,13 @@ export function ProfileAddressSection({
 													? `${t.profileAddress} ${index + 1}`
 													: t.profileAddress
 											}
-											className='h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+											className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 										/>
 										{addresses.length > 1 ? (
 											<button
 												type='button'
 												onClick={() => onRemoveAddress(index)}
-												className='h-12 shrink-0 rounded-lg border border-surface-border px-3 text-sm text-muted transition hover:border-accent hover:text-foreground'
+												className='h-11 shrink-0 rounded-lg border border-surface-border px-3 text-sm text-muted transition hover:border-accent hover:text-foreground'
 											>
 												{t.profileAddressRemove}
 											</button>

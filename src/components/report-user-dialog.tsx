@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
@@ -158,7 +158,7 @@ export function ReportUserDialog({
             type="button"
             disabled={pending}
             onClick={onClose}
-            className="flex h-10 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60"
+            className="flex h-11 w-full items-center justify-center text-sm text-muted transition hover:text-foreground disabled:opacity-60"
           >
             {t.complaintCancel}
           </button>

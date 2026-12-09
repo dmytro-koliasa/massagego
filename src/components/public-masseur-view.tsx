@@ -194,7 +194,7 @@ export function PublicMasseurView({
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               href={`/client/masseur/${profile.slug}`}
-              className="inline-flex h-12 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+              className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
             >
               {t.publicProfileBook}
             </Link>

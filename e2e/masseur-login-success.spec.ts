@@ -14,6 +14,6 @@ test("masseur credentials sign in to dashboard", async ({ page }) => {
     page.getByRole("heading", { name: /Masseur space|Простір масажиста/ }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible();
 });
