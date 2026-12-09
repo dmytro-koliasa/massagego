@@ -30,7 +30,12 @@ export function readLocaleCookie(value: string | undefined): Locale {
  * Marketing paths that may appear without a locale prefix (Ukrainian) or under
  * `/en/...`. Portal and API paths are not included.
  */
-export const MARKETING_STATIC_PATHS = ["/", "/privacy", "/terms"] as const;
+export const MARKETING_STATIC_PATHS = [
+	"/",
+	"/about",
+	"/privacy",
+	"/terms",
+] as const;
 
 export type MarketingStaticPath = (typeof MARKETING_STATIC_PATHS)[number];
 

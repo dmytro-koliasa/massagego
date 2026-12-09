@@ -613,6 +613,7 @@ export const en = {
 		telegramTermsLink: 'Terms of Service',
 		telegramAnd: 'and',
 		phoneConfirmedBadge: 'Confirmed',
+		footerAbout: 'About us',
 		footerPrivacy: 'Privacy',
 		footerTerms: 'Terms',
 		sessionsHistoryHint:

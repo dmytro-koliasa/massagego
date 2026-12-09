@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BackNavLink } from '@/components/back-nav-link';
 import { isLocale, localizeMarketingPath } from '@/lib/i18n/routing';
 import { publicPageMetadata } from '@/lib/seo/public-metadata';
 import { mainContentProps } from '@/lib/main-content';
@@ -126,27 +126,27 @@ export default async function TermsPage({ params }: PageProps) {
 
   return (
     <main {...mainContentProps} className="mx-auto w-full max-w-3xl flex-1 px-[15px] py-10">
-      <h1 className="font-display text-4xl tracking-[-0.03em] text-foreground">
+      <h1 className="text-center font-display text-[37px] tracking-[-0.03em] text-foreground">
         {c.title}
       </h1>
-      <p className="mt-2 text-sm text-muted">{c.updated}</p>
-      <p className="mt-6 text-sm leading-relaxed text-foreground">{c.intro}</p>
+      <p className="mt-2 text-center font-display text-[15px] tracking-[-0.02em] text-muted">
+        {c.updated}
+      </p>
+      <p className="mt-6 text-lg leading-relaxed text-foreground">{c.intro}</p>
       <div className="mt-8 space-y-6">
         {c.sections.map((section) => (
           <section key={section.h}>
-            <h2 className="text-lg font-semibold text-foreground">{section.h}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{section.p}</p>
+            <h2 className="text-[22px] font-semibold text-foreground">{section.h}</h2>
+            <p className="mt-2 text-lg leading-relaxed text-foreground">{section.p}</p>
           </section>
         ))}
       </div>
-      <p className="mt-10">
-        <Link
-          href={localizeMarketingPath('/', locale)}
-          className="text-sm text-accent underline-offset-2 hover:underline"
-        >
-          {c.back}
-        </Link>
-      </p>
+      <BackNavLink
+        href={localizeMarketingPath('/', locale)}
+        className="mt-10 !text-[18px] font-normal"
+      >
+        {c.back}
+      </BackNavLink>
     </main>
   );
 }
