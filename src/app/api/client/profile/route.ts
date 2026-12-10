@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { cityDisplayName, toCityWriteData } from "@/lib/city";
 import { requireClientSession } from "@/lib/client-session.server";
+import {
+  parseCommunicationLanguages,
+  serializeCommunicationLanguages,
+} from "@/lib/communication-languages";
 import { createAndSendVerificationLink } from "@/lib/email/verification";
 import {
   enforceIpAccountRateLimit,
@@ -43,6 +47,7 @@ const profileSelect = {
   cityLat: true,
   cityLon: true,
   preferredLocale: true,
+  communicationLanguages: true,
 } as const;
 
 function toProfile(
@@ -60,12 +65,15 @@ function toProfile(
     cityLat: number | null;
     cityLon: number | null;
     preferredLocale: string;
+    communicationLanguages: string;
   },
+  displayLocale: "en" | "uk",
 ) {
-  const locale = user.preferredLocale === "uk" ? "uk" : "en";
+  const { communicationLanguages: rawLanguages, ...rest } = user;
   return {
-    ...user,
-    cityLabel: cityDisplayName(user, locale),
+    ...rest,
+    communicationLanguages: parseCommunicationLanguages(rawLanguages),
+    cityLabel: cityDisplayName(user, displayLocale),
     profileComplete: Boolean(
       user.cityPlaceId?.trim() &&
         user.email &&
@@ -75,7 +83,7 @@ function toProfile(
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
@@ -88,7 +96,9 @@ export async function GET() {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  return NextResponse.json({ user: toProfile(user) });
+  return NextResponse.json({
+    user: toProfile(user, resolveRequestLocale(request)),
+  });
 }
 
 export async function PATCH(request: Request) {
@@ -105,7 +115,8 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const { name, email, city, preferredLocale } = parsed.data;
+    const { name, email, city, preferredLocale, communicationLanguages } =
+      parsed.data;
     const current = await prisma.user.findUnique({
       where: { id: client.userId },
       select: {
@@ -118,18 +129,22 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "not_found" }, { status: 404 });
     }
 
-    const locale =
-      preferredLocale ??
-      (current.preferredLocale === "uk" ? "uk" : "en");
+    const uiLocale = resolveRequestLocale(request);
 
     const data: Record<string, unknown> = {};
 
     if (preferredLocale) data.preferredLocale = preferredLocale;
 
+    if (communicationLanguages !== undefined) {
+      data.communicationLanguages = serializeCommunicationLanguages(
+        communicationLanguages,
+      );
+    }
+
     if (name !== undefined) data.name = name;
 
     if (city) {
-      Object.assign(data, toCityWriteData(city, locale === "uk" ? "uk" : "en"));
+      Object.assign(data, toCityWriteData(city, uiLocale));
     }
 
     let emailChanged = false;
@@ -153,11 +168,11 @@ export async function PATCH(request: Request) {
       await createAndSendVerificationLink({
         userId: client.userId,
         email: user.email,
-        locale: user.preferredLocale === "uk" ? "uk" : "en",
+        locale: uiLocale,
       });
     }
 
-    return NextResponse.json({ user: toProfile(user) });
+    return NextResponse.json({ user: toProfile(user, uiLocale) });
   } catch (error) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
@@ -202,7 +217,9 @@ export async function POST(request: Request) {
 
     await deleteUpload(current?.image);
 
-    return NextResponse.json({ user: toProfile(user) });
+    return NextResponse.json({
+      user: toProfile(user, resolveRequestLocale(request)),
+    });
   } catch (error) {
     if (error instanceof ImageProcessError) {
       return NextResponse.json({ error: error.code }, { status: 400 });
@@ -233,7 +250,9 @@ export async function DELETE(request: Request) {
 
     await deleteUpload(current?.image);
 
-    return NextResponse.json({ user: toProfile(user) });
+    return NextResponse.json({
+      user: toProfile(user, resolveRequestLocale(request)),
+    });
   } catch (error) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });

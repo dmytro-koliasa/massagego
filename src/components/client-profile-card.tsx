@@ -2,18 +2,23 @@
 
 import { initialsFromName } from '@/lib/initials';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
 import { Input } from '@/components/form/input';
-import { Select } from '@/components/form/select';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
-import type { Locale } from '@/lib/i18n';
+import {
+	filterCommunicationLanguageSuggestions,
+	getCommunicationLanguageLabel,
+	MAX_COMMUNICATION_LANGUAGES,
+	type CommunicationLanguageId,
+	type CommunicationLanguageValue,
+} from '@/lib/communication-languages';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { clientProfileSchema, EMAIL_MAX, NAME_MAX } from '@/lib/validation';
 
@@ -31,7 +36,7 @@ type ClientProfile = {
 	cityLat: number | null;
 	cityLon: number | null;
 	cityLabel?: string | null;
-	preferredLocale: string;
+	communicationLanguages: CommunicationLanguageValue[];
 	profileComplete: boolean;
 };
 
@@ -53,7 +58,7 @@ function cityFromProfile(profile: ClientProfile): CanonicalCity | null {
 }
 
 export function ClientProfileCard() {
-	const { t, locale, setLocale } = useLanguage();
+	const { t, locale } = useLanguage();
 	const { data: session, status, update: updateSession } = useSession();
 	const [profile, setProfile] = useState<ClientProfile | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -61,13 +66,26 @@ export function ClientProfileCard() {
 	const [email, setEmail] = useState('');
 	const [cityLabel, setCityLabel] = useState('');
 	const [city, setCity] = useState<CanonicalCity | null>(null);
-	const [preferredLocale, setPreferredLocale] = useState<Locale>('uk');
+	const [communicationLanguages, setCommunicationLanguages] = useState<
+		CommunicationLanguageValue[]
+	>([]);
+	const [customLanguage, setCustomLanguage] = useState('');
+	const [languageSuggestionsOpen, setLanguageSuggestionsOpen] = useState(false);
 	const [image, setImage] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
 	const [completePending, setCompletePending] = useState(false);
 	const [resendPending, setResendPending] = useState(false);
 	const [photoPending, setPhotoPending] = useState(false);
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
+	const languageSuggestRef = useRef<HTMLDivElement>(null);
+	const languageListId = useId();
+
+	const uiLocale = locale === 'uk' ? 'uk' : 'en';
+	const languageSuggestions = filterCommunicationLanguageSuggestions(
+		customLanguage,
+		uiLocale,
+		communicationLanguages,
+	);
 
 	function applyProfile(data: ClientProfile) {
 		setProfile(data);
@@ -75,7 +93,7 @@ export function ClientProfileCard() {
 		setEmail(isRealEmail(data.email) ? data.email : '');
 		setCityLabel(data.cityLabel?.trim() || data.city?.trim() || '');
 		setCity(cityFromProfile(data));
-		setPreferredLocale(data.preferredLocale === 'uk' ? 'uk' : 'en');
+		setCommunicationLanguages(data.communicationLanguages ?? []);
 		setImage(data.image);
 	}
 
@@ -119,7 +137,7 @@ export function ClientProfileCard() {
 
 		const parsed = clientProfileSchema.safeParse({
 			name,
-			preferredLocale,
+			communicationLanguages,
 		});
 		if (!parsed.success) {
 			toast.error(t.profileSaveError);
@@ -157,7 +175,7 @@ export function ClientProfileCard() {
 			name,
 			email: email.trim() || undefined,
 			city: city ?? undefined,
-			preferredLocale,
+			communicationLanguages,
 		});
 		if (!parsed.success || !parsed.data.email || !parsed.data.city) {
 			toast.error(t.profileSaveError);
@@ -196,29 +214,59 @@ export function ClientProfileCard() {
 		}
 	}
 
-	async function savePreferredLocale(next: Locale) {
-		setPreferredLocale(next);
-		setLocale(next);
-
-		if (!profile) return;
-
-		try {
-			const response = await fetch('/api/client/profile', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ preferredLocale: next }),
-			});
-			if (!response.ok) {
-				toast.error(t.profileSaveError);
+	function toggleCommunicationLanguage(id: CommunicationLanguageValue) {
+		const selected = communicationLanguages.includes(id);
+		if (selected) {
+			if (communicationLanguages.length <= 1) {
+				toast.error(t.profilePreferredLanguageKeepOne);
 				return;
 			}
-			const data = (await response.json()) as { user: ClientProfile };
-			applyProfile(data.user);
-			await updateSession();
-		} catch {
-			toast.error(t.profileSaveError);
+			setCommunicationLanguages(
+				communicationLanguages.filter(value => value !== id),
+			);
+			return;
 		}
+		if (communicationLanguages.length >= MAX_COMMUNICATION_LANGUAGES) {
+			toast.error(
+				t.profilePreferredLanguageLimit.replace(
+					'{max}',
+					String(MAX_COMMUNICATION_LANGUAGES),
+				),
+			);
+			return;
+		}
+		setCommunicationLanguages([...communicationLanguages, id]);
 	}
+
+	function addSuggestedCommunicationLanguage(id: CommunicationLanguageId) {
+		if (communicationLanguages.includes(id)) {
+			setCustomLanguage('');
+			setLanguageSuggestionsOpen(false);
+			return;
+		}
+		if (communicationLanguages.length >= MAX_COMMUNICATION_LANGUAGES) {
+			toast.error(
+				t.profilePreferredLanguageLimit.replace(
+					'{max}',
+					String(MAX_COMMUNICATION_LANGUAGES),
+				),
+			);
+			return;
+		}
+		setCustomLanguage('');
+		setLanguageSuggestionsOpen(false);
+		setCommunicationLanguages([...communicationLanguages, id]);
+	}
+
+	useEffect(() => {
+		function onPointerDown(event: MouseEvent) {
+			if (!languageSuggestRef.current?.contains(event.target as Node)) {
+				setLanguageSuggestionsOpen(false);
+			}
+		}
+		document.addEventListener('pointerdown', onPointerDown);
+		return () => document.removeEventListener('pointerdown', onPointerDown);
+	}, []);
 
 	async function resendVerification() {
 		setResendPending(true);
@@ -481,21 +529,95 @@ export function ClientProfileCard() {
 						</p>
 					) : null}
 
-					<label className='block text-left'>
-						<span className='mb-1.5 block text-sm text-muted'>
+					<div className='text-left'>
+						<p className='mb-1.5 text-sm text-muted'>
 							{t.profilePreferredLanguage}
-						</span>
-						<Select
-							fullWidth
-							value={preferredLocale}
-							onChange={event =>
-								void savePreferredLocale(event.target.value === 'uk' ? 'uk' : 'en')
-							}
-						>
-							<option value='uk'>{t.ukrainian}</option>
-							<option value='en'>{t.english}</option>
-						</Select>
-					</label>
+						</p>
+						<p className='mb-3 text-xs text-muted'>
+							{t.profilePreferredLanguageSupport}
+						</p>
+						<div className='flex flex-wrap gap-2'>
+							{communicationLanguages.map(id => {
+								const label = getCommunicationLanguageLabel(id, uiLocale);
+								return (
+									<Button
+										key={id}
+										size='xs'
+										variant='secondary'
+										aria-label={t.profilePreferredLanguageRemove.replace(
+											'{language}',
+											label,
+										)}
+										onClick={() => toggleCommunicationLanguage(id)}
+										className='gap-1.5 text-sm'
+									>
+										<span>{label}</span>
+										<span
+											aria-hidden
+											className='text-[20px] leading-none text-accent'
+										>
+											×
+										</span>
+									</Button>
+								);
+							})}
+						</div>
+						<div className='mt-3'>
+							<div ref={languageSuggestRef} className='relative'>
+								<Input
+									type='text'
+									value={customLanguage}
+									placeholder={t.profilePreferredLanguageCustomPlaceholder}
+									role='combobox'
+									aria-autocomplete='list'
+									aria-expanded={
+										languageSuggestionsOpen && languageSuggestions.length > 0
+									}
+									aria-controls={languageListId}
+									onChange={event => {
+										setCustomLanguage(event.target.value);
+										setLanguageSuggestionsOpen(true);
+									}}
+									onFocus={() => setLanguageSuggestionsOpen(true)}
+									onKeyDown={event => {
+										if (event.key === 'Escape') {
+											setLanguageSuggestionsOpen(false);
+											return;
+										}
+										if (event.key === 'Enter') {
+											event.preventDefault();
+											const first = languageSuggestions[0];
+											if (first) {
+												addSuggestedCommunicationLanguage(first.id);
+											}
+										}
+									}}
+									fullWidth
+								/>
+								{languageSuggestionsOpen && languageSuggestions.length > 0 ? (
+									<ul
+										id={languageListId}
+										role='listbox'
+										className='absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
+									>
+										{languageSuggestions.map(suggestion => (
+											<li key={suggestion.id} role='option'>
+												<button
+													type='button'
+													className='w-full px-3 py-2 text-left text-sm text-foreground hover:bg-accent/15'
+													onClick={() =>
+														addSuggestedCommunicationLanguage(suggestion.id)
+													}
+												>
+													{suggestion.label}
+												</button>
+											</li>
+										))}
+									</ul>
+								) : null}
+							</div>
+						</div>
+					</div>
 
 					<Button disabled={pending} onClick={() => void saveName()}>
 						{pending ? t.authPleaseWait : t.profileSave}

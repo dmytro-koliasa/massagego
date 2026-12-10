@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
-export type ButtonSize = 'xs' | 'md' | 'lg';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ButtonVariant =
 	| 'primary'
 	| 'secondary'
@@ -21,6 +21,8 @@ type ButtonProps = {
 const SIZE_CLASS: Record<ButtonSize, string> = {
 	/** 28px — compact icon / chip actions */
 	xs: 'h-[var(--control-height-xs)] min-w-[var(--control-height-xs)] px-2 text-xs font-medium',
+	/** 40px — removable labels / compact chrome (#326) */
+	sm: 'h-[var(--control-height-sm)] min-h-[var(--control-height-sm)] px-3 text-sm font-medium',
 	/** 44px — default product chrome */
 	md: 'h-[var(--control-height)] px-4 text-sm font-medium',
 	/** 48px — auth / legacy tall form submit */
@@ -39,7 +41,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 
 /**
  * Shared form / chrome button (#314).
- * Default size is 44px (`md`). Use `lg` (48px) for tall auth submits, `xs` (28px) for compact actions.
+ * Default size is 44px (`md`). Use `sm` (40px) for compact labels, `lg` (48px) for tall auth submits, `xs` (28px) for compact icon actions.
  */
 export function Button({
 	children,

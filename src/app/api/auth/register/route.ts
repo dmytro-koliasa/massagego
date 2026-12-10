@@ -84,6 +84,7 @@ export async function POST(request: Request) {
           passwordHash,
           portal: "client",
           preferredLocale: locale,
+          communicationLanguages: JSON.stringify([locale]),
           ...cityData,
         },
         select: {
