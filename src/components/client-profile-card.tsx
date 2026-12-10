@@ -48,6 +48,9 @@ function isRealEmail(email: string | null | undefined) {
 	return Boolean(value) && !value.endsWith('@client.local');
 }
 
+/** Client profile inputs only: 16px (default Input is 14px). */
+const CLIENT_PROFILE_INPUT_TEXT = '!text-base';
+
 function cityFromProfile(profile: ClientProfile): CanonicalCity | null {
 	const candidate = {
 		placeId: profile.cityPlaceId ?? '',
@@ -389,7 +392,7 @@ export function ClientProfileCard() {
 					<p className='mt-1 text-sm text-muted'>{t.profileCompleteSupport}</p>
 					<div className='mt-4 grid gap-4 sm:grid-cols-2'>
 						<label className='block text-left sm:col-span-2'>
-							<FieldLabel>{t.authEmail}</FieldLabel>
+							<FieldLabel size='md'>{t.authEmail}</FieldLabel>
 							<Input
 								type='email'
 								value={email}
@@ -397,6 +400,7 @@ export function ClientProfileCard() {
 								maxLength={EMAIL_MAX}
 								required
 								fullWidth
+								className={CLIENT_PROFILE_INPUT_TEXT}
 							/>
 							<span className='mt-1.5 block text-xs text-muted'>{t.authEmailHint}</span>
 						</label>
@@ -409,6 +413,8 @@ export function ClientProfileCard() {
 								placeholder={t.profileCityPlaceholder}
 								lang={locale === 'en' ? 'en' : 'uk'}
 								portal='client'
+								labelSize='md'
+								inputClassName={CLIENT_PROFILE_INPUT_TEXT}
 								required
 							/>
 						</div>
@@ -513,7 +519,7 @@ export function ClientProfileCard() {
 						}
 					>
 						<div className='text-left'>
-							<FieldLabel as='label' htmlFor='client-profile-name'>
+							<FieldLabel as='label' htmlFor='client-profile-name' size='md'>
 								{t.profileName}
 							</FieldLabel>
 							<Input
@@ -525,12 +531,13 @@ export function ClientProfileCard() {
 								maxLength={NAME_MAX}
 								placeholder={t.profileNamePlaceholder}
 								fullWidth
+								className={CLIENT_PROFILE_INPUT_TEXT}
 							/>
 						</div>
 
 						{profile.profileComplete ? (
 							<div className='text-left'>
-								<FieldLabel as='label' htmlFor='client-profile-email'>
+								<FieldLabel as='label' htmlFor='client-profile-email' size='md'>
 									{t.authEmail}
 								</FieldLabel>
 								<Input
@@ -541,7 +548,7 @@ export function ClientProfileCard() {
 									tabIndex={-1}
 									onFocus={event => event.currentTarget.blur()}
 									fullWidth
-									className='cursor-default focus:border-surface-border focus:ring-0'
+									className={`cursor-default focus:border-surface-border focus:ring-0 ${CLIENT_PROFILE_INPUT_TEXT}`}
 								/>
 							</div>
 						) : null}
@@ -556,13 +563,17 @@ export function ClientProfileCard() {
 							placeholder={t.profileCityPlaceholder}
 							lang={locale === 'en' ? 'en' : 'uk'}
 							portal='client'
+							labelSize='md'
+							inputClassName={CLIENT_PROFILE_INPUT_TEXT}
 							required
 						/>
 					) : null}
 
 					<div className='text-left'>
-						<FieldLabel as='p'>{t.profilePreferredLanguage}</FieldLabel>
-						<p className='mb-3 text-xs text-muted'>
+						<FieldLabel as='p' size='md'>
+							{t.profilePreferredLanguage}
+						</FieldLabel>
+						<p className='mb-3 text-sm text-muted'>
 							{t.profilePreferredLanguageSupport}
 						</p>
 						<div className='flex flex-wrap gap-2'>
@@ -622,6 +633,7 @@ export function ClientProfileCard() {
 										}
 									}}
 									fullWidth
+									className={CLIENT_PROFILE_INPUT_TEXT}
 								/>
 								{languageSuggestionsOpen && languageSuggestions.length > 0 ? (
 									<ul

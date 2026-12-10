@@ -41,6 +41,10 @@ type CityAutocompleteProps = {
   required?: boolean;
   /** Dual-session hint for authenticated profile/dashboard fetches (#113). */
   portal?: PublicPortal;
+  /** Field caption size — matches `FieldLabel` (`sm` default, `md` = 16px bold). */
+  labelSize?: "sm" | "md";
+  /** Extra classes for the city text input (e.g. larger type on client profile). */
+  inputClassName?: string;
 };
 
 /**
@@ -56,6 +60,8 @@ export function CityAutocomplete({
   lang,
   required = false,
   portal,
+  labelSize = "sm",
+  inputClassName = "",
 }: CityAutocompleteProps) {
   const { t } = useLanguage();
   const listId = useId();
@@ -157,7 +163,9 @@ export function CityAutocomplete({
       data-testid="city-autocomplete"
       data-hydrated={hydrated ? "true" : "false"}
     >
-      <FieldLabel required={required}>{label}</FieldLabel>
+      <FieldLabel required={required} size={labelSize}>
+        {label}
+      </FieldLabel>
       <div className="flex items-center">
         <Input
           ref={inputRef}
@@ -190,7 +198,12 @@ export function CityAutocomplete({
           placeholder={placeholder}
           maxLength={CITY_MAX}
           fullWidth
-          className="min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0"
+          className={[
+            "min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0",
+            inputClassName,
+          ]
+            .filter(Boolean)
+            .join(" ")}
         />
         <Button
           data-testid="city-search-button"
@@ -203,7 +216,7 @@ export function CityAutocomplete({
           {loading ? t.authPleaseWait : t.citySearchAction}
         </Button>
       </div>
-      <p className="mt-1.5 text-xs text-muted">{t.citySearchHint}</p>
+      <p className="mt-1.5 text-sm text-muted">{t.citySearchHint}</p>
 
       {open && (suggestions.length > 0 || loading || searched || error) ? (
         <ul
