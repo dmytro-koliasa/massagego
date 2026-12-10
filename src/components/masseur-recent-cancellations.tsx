@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/language-provider";
 import { Preloader } from "@/components/preloader";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 import { formatSlotDateTime } from "@/lib/calendar-time";
 import { displayBookingClientName } from "@/lib/deleted-user";
 import { resolveTimeZone } from "@/lib/masseur-time";
@@ -65,11 +67,9 @@ export function MasseurRecentCancellations({ timeZone }: Props) {
   }
 
   return (
-    <section className="mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8">
+    <SectionCard className="mt-10">
       <div className="mb-4 text-left">
-        <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
-          {t.recentCancellationsTitle}
-        </h2>
+        <SectionTitle>{t.recentCancellationsTitle}</SectionTitle>
         <p className="mt-2 text-sm text-muted">{t.recentCancellationsSupport}</p>
       </div>
 
@@ -122,6 +122,6 @@ export function MasseurRecentCancellations({ timeZone }: Props) {
           ))}
         </ul>
       )}
-    </section>
+    </SectionCard>
   );
 }

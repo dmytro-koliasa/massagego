@@ -90,7 +90,7 @@ export function SiteHeader() {
   const homeOnDark = isHome && theme === "dark";
   const onAdminSurface = pathname?.startsWith("/admin") ?? false;
   // Marketing chrome: no Admin; home relies on hero CTAs for portal entry (#190).
-  // ≤767px (below Tailwind `md`): role links live in the burger drawer (#306).
+  // ≤991px: burger drawer holds roles + lang/theme/account; desktop from 992px (`nav:`).
   const showPortalNav = !isHome;
   const showAdminNav = onAdminSurface;
   // SessionProvider remounts per portal (`key={portal}`); on login pages that
@@ -180,6 +180,9 @@ export function SiteHeader() {
     await signOut({ callbackUrl: signOutTarget });
   }
 
+  const tone = homeOnDark ? "onDark" : "default";
+  const showAccountChrome = !isHome && !onLoginPage;
+
   return (
     <>
       <header
@@ -191,144 +194,145 @@ export function SiteHeader() {
               : "border-surface-border bg-background/80 text-foreground"
         }`}
       >
-        {/* Below lg the portal links wrap to a second row (#236). */}
-        <div className="mx-auto flex min-h-[4.25rem] w-full max-w-6xl flex-wrap items-center gap-x-4 px-[15px] lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
-            <Link
-              href="/"
-              className={`my-3 inline-flex min-h-11 shrink-0 items-center lg:my-0 transition hover:opacity-80 ${
-                homeOnDark
-                  ? "text-white"
-                  : isHome
-                    ? "text-[var(--landing-title)]"
-                    : "text-foreground"
-              }`}
+        <div className="mx-auto flex min-h-[4.25rem] w-full max-w-page items-center gap-x-4 px-[15px] nav:h-[4.25rem] nav:gap-x-6">
+          <Link
+            href="/"
+            className={`inline-flex min-h-11 shrink-0 items-center transition hover:opacity-80 ${
+              homeOnDark
+                ? "text-white"
+                : isHome
+                  ? "text-[var(--landing-title)]"
+                  : "text-foreground"
+            }`}
+          >
+            <MassageGoLogo className="h-[1.35rem] w-auto sm:h-[1.65rem]" />
+          </Link>
+
+          {showPortalNav ? (
+            <nav
+              aria-label={t.roleGroupLabel}
+              className="hidden items-center gap-1 sm:gap-2 nav:flex"
             >
-              <MassageGoLogo className="h-[1.35rem] w-auto sm:h-[1.65rem]" />
-            </Link>
-
-            {showPortalNav ? (
-              <nav
-                aria-label={t.roleGroupLabel}
-                className="order-last mt-0 hidden w-full items-center gap-1 pb-2 sm:gap-2 md:flex md:w-auto lg:order-none lg:mt-0 lg:pb-0"
-              >
+              <HeaderNavLink
+                href="/masseur/login"
+                label={t.masseurTitle}
+                active={isMasseurPortalPath(pathname)}
+                onDark={homeOnDark}
+              />
+              <HeaderNavLink
+                href="/client/login"
+                label={t.clientTitle}
+                active={pathname.startsWith("/client")}
+                onDark={homeOnDark}
+              />
+              {showAdminNav ? (
                 <HeaderNavLink
-                  href="/masseur/login"
-                  label={t.masseurTitle}
-                  active={isMasseurPortalPath(pathname)}
+                  href="/admin/login"
+                  label={t.adminTitle}
+                  active={pathname.startsWith("/admin")}
                   onDark={homeOnDark}
                 />
-                <HeaderNavLink
-                  href="/client/login"
-                  label={t.clientTitle}
-                  active={pathname.startsWith("/client")}
-                  onDark={homeOnDark}
-                />
-                {showAdminNav ? (
-                  <HeaderNavLink
-                    href="/admin/login"
-                    label={t.adminTitle}
-                    active={pathname.startsWith("/admin")}
-                    onDark={homeOnDark}
-                  />
-                ) : null}
-              </nav>
-            ) : null}
+              ) : null}
+            </nav>
+          ) : null}
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <LanguageSwitcher tone={homeOnDark ? "onDark" : "default"} />
-            <ThemeToggle tone={homeOnDark ? "onDark" : "default"} />
+          <div className="ml-auto hidden shrink-0 items-center gap-1.5 sm:gap-3 nav:flex">
+            <LanguageSwitcher tone={tone} />
+            <ThemeToggle tone={tone} />
 
-            {isHome || onLoginPage ? null : status === "loading" ? (
-              <span className="h-11 w-28 animate-pulse rounded-lg bg-accent-soft" />
-            ) : session?.user ? (
-              <div className="relative" ref={accountMenuRef}>
-                <button
-                  type="button"
-                  aria-expanded={accountOpen}
-                  aria-controls={accountMenuId}
-                  aria-haspopup="menu"
-                  title={`${displayName} · ${portalLabel}`}
-                  onClick={() => setAccountOpen((open) => !open)}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
-                >
-                  {/* Name from content (not aria-label) so visible text matches a11y name. */}
-                  <span className="sr-only">{t.headerAccountMenu}</span>
-                  <span className="hidden max-w-[9rem] truncate text-sm font-medium tracking-[0.01em] text-foreground md:inline">
-                    {displayName}
-                  </span>
-                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-surface-border bg-accent-soft">
-                    {session.user.image ? (
-                      <Image
-                        key={session.user.image}
-                        src={session.user.image}
-                        alt=""
-                        fill
-                        sizes="44px"
-                        className="object-cover"
-                        unoptimized={shouldSkipImageOptimization(
-                          session.user.image,
-                        )}
-                      />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground" aria-hidden>
-                        {initialsFromName(
-                          session.user.name?.trim() || session.user.email,
-                        )}
-                      </span>
-                    )}
-                  </span>
-                </button>
-
-                {accountOpen ? (
-                  <div
-                    id={accountMenuId}
-                    role="menu"
-                    className="absolute top-[calc(100%+0.35rem)] right-0 z-[60] min-w-[12.5rem] rounded-lg border border-surface-border bg-background py-1.5 shadow-lg"
+            {showAccountChrome ? (
+              status === "loading" ? (
+                <span className="h-11 w-28 animate-pulse rounded-lg bg-accent-soft" />
+              ) : session?.user ? (
+                <div className="relative" ref={accountMenuRef}>
+                  <button
+                    type="button"
+                    aria-expanded={accountOpen}
+                    aria-controls={accountMenuId}
+                    aria-haspopup="menu"
+                    title={`${displayName} · ${portalLabel}`}
+                    onClick={() => setAccountOpen((open) => !open)}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:gap-2.5 sm:pl-2"
                   >
-                    <Link
-                      role="menuitem"
-                      href={portalDefaultCallback(portal)}
-                      onClick={() => setAccountOpen(false)}
-                      className="block px-3.5 py-2 text-left text-sm text-foreground transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
-                    >
-                      {t.headerGoToCabinet}
-                    </Link>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setAccountOpen(false);
-                        void handleSignOut();
-                      }}
-                      disabled={signingOut}
-                      className="block w-full cursor-pointer px-3.5 py-2 text-left text-sm text-muted transition hover:bg-accent-soft hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {t.dashboardSignOut}
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+                    <span className="sr-only">{t.headerAccountMenu}</span>
+                    <span className="hidden max-w-[9rem] truncate text-sm font-medium tracking-[0.01em] text-foreground nav:inline">
+                      {displayName}
+                    </span>
+                    <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-surface-border bg-accent-soft">
+                      {session.user.image ? (
+                        <Image
+                          key={session.user.image}
+                          src={session.user.image}
+                          alt=""
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                          unoptimized={shouldSkipImageOptimization(
+                            session.user.image,
+                          )}
+                        />
+                      ) : (
+                        <span
+                          className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground"
+                          aria-hidden
+                        >
+                          {initialsFromName(
+                            session.user.name?.trim() || session.user.email,
+                          )}
+                        </span>
+                      )}
+                    </span>
+                  </button>
 
-            {showPortalNav ? (
-              <button
-                type="button"
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] md:hidden ${
-                  menuOpen ? "pointer-events-none opacity-0" : ""
-                } ${
-                  homeOnDark
-                    ? "border-white/20 bg-white/10 text-white hover:bg-white/16"
-                    : "border-surface-border bg-accent-soft text-foreground hover:border-accent"
-                }`}
-                aria-expanded={menuOpen}
-                aria-controls={panelId}
-                aria-label={menuLabel}
-                onClick={() => setMenuOpen(true)}
-              >
-                <MenuIcon open={false} />
-              </button>
+                  {accountOpen ? (
+                    <div
+                      id={accountMenuId}
+                      role="menu"
+                      className="absolute top-[calc(100%+0.35rem)] right-0 z-[60] min-w-[12.5rem] rounded-lg border border-surface-border bg-background py-1.5 shadow-lg"
+                    >
+                      <Link
+                        role="menuitem"
+                        href={portalDefaultCallback(portal)}
+                        onClick={() => setAccountOpen(false)}
+                        className="block px-3.5 py-2 text-left text-sm text-foreground transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
+                      >
+                        {t.headerGoToCabinet}
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          void handleSignOut();
+                        }}
+                        disabled={signingOut}
+                        className="block w-full cursor-pointer px-3.5 py-2 text-left text-sm text-muted transition hover:bg-accent-soft hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {t.dashboardSignOut}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null
             ) : null}
           </div>
+
+          <button
+            type="button"
+            className={`ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] nav:hidden ${
+              menuOpen ? "pointer-events-none opacity-0" : ""
+            } ${
+              homeOnDark
+                ? "border-white/20 bg-white/10 text-white hover:bg-white/16"
+                : "border-surface-border bg-accent-soft text-foreground hover:border-accent"
+            }`}
+            aria-expanded={menuOpen}
+            aria-controls={panelId}
+            aria-label={menuLabel}
+            onClick={() => setMenuOpen(true)}
+          >
+            <MenuIcon open={false} />
+          </button>
         </div>
       </header>
 
@@ -336,65 +340,123 @@ export function SiteHeader() {
         Drawer outside the blurred header so `position: fixed` uses the
         viewport (backdrop-filter on the header otherwise traps it).
       */}
-      {showPortalNav ? (
-        <>
-          <div
-            className={`fixed inset-0 z-[85] bg-black/40 transition-opacity duration-300 md:hidden ${
-              menuOpen
-                ? "pointer-events-auto opacity-100"
-                : "pointer-events-none opacity-0"
-            }`}
-            aria-hidden={!menuOpen}
+      <div
+        className={`fixed inset-0 z-[85] bg-black/40 transition-opacity duration-300 nav:hidden ${
+          menuOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!menuOpen}
+        onClick={() => setMenuOpen(false)}
+      />
+      <aside
+        id={panelId}
+        className={`fixed top-0 right-0 z-[90] flex h-dvh w-full max-w-[375px] flex-col border-l border-surface-border bg-background px-[15px] pt-[15px] pb-6 text-foreground shadow-xl transition-transform duration-300 ease-out nav:hidden ${
+          menuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+        aria-hidden={!menuOpen}
+        inert={!menuOpen ? true : undefined}
+      >
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center justify-start gap-3">
+            <LanguageSwitcher tone="default" />
+            <ThemeToggle tone="default" />
+          </div>
+          <button
+            type="button"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-accent-soft text-foreground transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+            aria-label={locale === "uk" ? "Закрити меню" : "Close menu"}
             onClick={() => setMenuOpen(false)}
-          />
-          <aside
-            id={panelId}
-            className={`fixed top-0 right-0 z-[90] flex h-dvh w-full max-w-[375px] flex-col border-l border-surface-border bg-background px-[15px] pt-[15px] pb-6 text-foreground shadow-xl transition-transform duration-300 ease-out md:hidden ${
-              menuOpen ? "translate-x-0" : "translate-x-full"
-            }`}
-            aria-hidden={!menuOpen}
-            inert={!menuOpen ? true : undefined}
           >
-            <div className="flex min-h-11 w-full items-center justify-end">
+            <MenuIcon open />
+          </button>
+        </div>
+
+        {showAccountChrome && session?.user ? (
+          <div className="mt-6 border-b border-surface-border pb-4">
+            <div className="flex items-center gap-3">
+              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-surface-border bg-accent-soft">
+                {session.user.image ? (
+                  <Image
+                    key={session.user.image}
+                    src={session.user.image}
+                    alt=""
+                    fill
+                    sizes="44px"
+                    className="object-cover"
+                    unoptimized={shouldSkipImageOptimization(
+                      session.user.image,
+                    )}
+                  />
+                ) : (
+                  <span
+                    className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground"
+                    aria-hidden
+                  >
+                    {initialsFromName(
+                      session.user.name?.trim() || session.user.email,
+                    )}
+                  </span>
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {displayName}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">{portalLabel}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-col gap-1">
+              <Link
+                href={portalDefaultCallback(portal)}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-2 py-2 text-sm text-foreground transition hover:bg-accent-soft"
+              >
+                {t.headerGoToCabinet}
+              </Link>
               <button
                 type="button"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-accent-soft text-foreground transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                aria-label={
-                  locale === "uk" ? "Закрити меню" : "Close menu"
-                }
-                onClick={() => setMenuOpen(false)}
+                onClick={() => {
+                  setMenuOpen(false);
+                  void handleSignOut();
+                }}
+                disabled={signingOut}
+                className="rounded-lg px-2 py-2 text-left text-sm text-muted transition hover:bg-accent-soft hover:text-foreground disabled:opacity-60"
               >
-                <MenuIcon open />
+                {t.dashboardSignOut}
               </button>
             </div>
-            <nav
-              aria-label={t.roleGroupLabel}
-              className="mt-[23px] flex flex-col gap-[13px]"
-            >
+          </div>
+        ) : null}
+
+        {showPortalNav ? (
+          <nav
+            aria-label={t.roleGroupLabel}
+            className="mt-[23px] flex flex-col gap-[13px]"
+          >
+            <HeaderNavLink
+              href="/masseur/login"
+              label={t.masseurTitle}
+              active={isMasseurPortalPath(pathname)}
+              onDark={false}
+            />
+            <HeaderNavLink
+              href="/client/login"
+              label={t.clientTitle}
+              active={pathname.startsWith("/client")}
+              onDark={false}
+            />
+            {showAdminNav ? (
               <HeaderNavLink
-                href="/masseur/login"
-                label={t.masseurTitle}
-                active={isMasseurPortalPath(pathname)}
+                href="/admin/login"
+                label={t.adminTitle}
+                active={pathname.startsWith("/admin")}
                 onDark={false}
               />
-              <HeaderNavLink
-                href="/client/login"
-                label={t.clientTitle}
-                active={pathname.startsWith("/client")}
-                onDark={false}
-              />
-              {showAdminNav ? (
-                <HeaderNavLink
-                  href="/admin/login"
-                  label={t.adminTitle}
-                  active={pathname.startsWith("/admin")}
-                  onDark={false}
-                />
-              ) : null}
-            </nav>
-          </aside>
-        </>
-      ) : null}
+            ) : null}
+          </nav>
+        ) : null}
+      </aside>
 
       {signingOut ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background">

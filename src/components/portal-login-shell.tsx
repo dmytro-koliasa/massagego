@@ -7,7 +7,7 @@ import { mainContentProps } from "@/lib/main-content";
 export function PortalLoginShell({ children }: { children: React.ReactNode }) {
   return (
     <main {...mainContentProps} className="relative flex flex-1 flex-col bg-background py-10">
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-start gap-8 px-[15px] text-center">
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col items-center justify-start gap-8 px-[15px] text-center">
         {children}
       </div>
     </main>

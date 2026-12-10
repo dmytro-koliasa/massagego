@@ -125,7 +125,7 @@ export default async function PrivacyPage({ params }: PageProps) {
   const c = copy[locale];
 
   return (
-    <main {...mainContentProps} className="mx-auto w-full max-w-3xl flex-1 px-[15px] py-10">
+    <main {...mainContentProps} className="mx-auto w-full max-w-page-narrow flex-1 px-[15px] py-10">
       <h1 className="text-center font-display text-[37px] tracking-[-0.03em] text-foreground">
         {c.title}
       </h1>

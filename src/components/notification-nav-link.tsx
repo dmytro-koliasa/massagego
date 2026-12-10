@@ -22,6 +22,32 @@ function formatBadge(count: number): string {
 	return String(count);
 }
 
+function BellIcon() {
+	return (
+		<svg
+			width='18'
+			height='18'
+			viewBox='0 0 24 24'
+			fill='none'
+			aria-hidden
+			className='shrink-0'
+		>
+			<path
+				d='M6 9.5a6 6 0 0 1 12 0c0 3.2.8 4.6 1.5 5.5H4.5C5.2 14.1 6 12.7 6 9.5Z'
+				stroke='currentColor'
+				strokeWidth='1.75'
+				strokeLinejoin='round'
+			/>
+			<path
+				d='M10 18.5a2 2 0 0 0 4 0'
+				stroke='currentColor'
+				strokeWidth='1.75'
+				strokeLinecap='round'
+			/>
+		</svg>
+	);
+}
+
 export function NotificationNavLink({ href, portal }: Props) {
 	const { t } = useLanguage();
 	const [count, setCount] = useState(0);
@@ -61,8 +87,9 @@ export function NotificationNavLink({ href, portal }: Props) {
 	return (
 		<Link
 			href={href}
-			className='inline-flex items-center gap-2 text-sm font-medium text-accent underline-offset-4 hover:underline'
+			className='inline-flex h-[var(--control-height-sm)] shrink-0 items-center gap-2 self-start rounded-[var(--radius-control)] border border-surface-border bg-background px-3 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent sm:self-auto'
 		>
+			<BellIcon />
 			<span>{t.notifNavLink}</span>
 			{badge ? (
 				<span

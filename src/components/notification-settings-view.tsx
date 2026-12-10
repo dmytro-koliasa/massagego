@@ -4,11 +4,15 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { BackNavLink } from '@/components/back-nav-link';
+import { Button } from '@/components/form/button';
+import { Checkbox } from '@/components/form/checkbox';
 import { useLanguage } from '@/components/language-provider';
 import {
 	NotificationInboxSection,
 	type InboxSeed,
 } from '@/components/notification-inbox-section';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import type { NotificationEventType } from '@/lib/notifications/types';
 import { portalRequestHeaders, type PublicPortal } from '@/lib/portals';
 import { mainContentProps } from '@/lib/main-content';
@@ -231,13 +235,13 @@ export function NotificationSettingsView({
 
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10'>
-			<div className='mx-auto w-full max-w-2xl flex-1 px-[15px]'>
+			<div className='mx-auto w-full max-w-page-narrow flex-1 px-[15px]'>
 				<BackNavLink href={backHref}>{t.notifBack}</BackNavLink>
-				<div className='mt-6 max-w-2xl space-y-3'>
+				<div className='mt-6 space-y-3 text-center'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>
 						{t.notifPageTitle}
 					</h1>
-					<p className='text-sm text-muted'>{t.notifPageSupport}</p>
+					<p className='text-muted'>{t.notifPageSupport}</p>
 				</div>
 
 				<NotificationInboxSection
@@ -245,15 +249,13 @@ export function NotificationSettingsView({
 					initialInbox={initialInbox}
 				/>
 
-				<section className='mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'>
-					<h2 className='text-base font-semibold text-foreground'>
-						{t.telegramSectionTitle}
-					</h2>
+				<SectionCard className='mt-8'>
+					<SectionTitle>{t.telegramSectionTitle}</SectionTitle>
 					{loading || !telegram ? (
-						<p className='mt-3 text-sm text-muted'>{t.notifLoading}</p>
+						<p className='mt-3 text-base text-muted'>{t.notifLoading}</p>
 					) : (
 						<div className='mt-3 space-y-3'>
-							<p className='text-sm text-muted'>
+							<p className='text-base text-muted'>
 								{telegram.connected
 									? t.telegramConnected
 									: t.telegramNotConnected}
@@ -265,7 +267,7 @@ export function NotificationSettingsView({
 										}`
 									: null}
 							</p>
-							<p className='text-xs text-muted'>
+							<p className='text-sm text-muted'>
 								{t.telegramPrivacyNotice}{' '}
 								<Link
 									href='/privacy'
@@ -284,49 +286,45 @@ export function NotificationSettingsView({
 							</p>
 							<div className='flex flex-wrap gap-2'>
 								{!telegram.connected ? (
-									<button
-										type='button'
+									<Button
 										disabled={pending || !telegram.configured}
 										onClick={() => void connectTelegram()}
-										className='rounded-[var(--radius-control)] bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-60'
 									>
 										{t.telegramConnect}
-									</button>
+									</Button>
 								) : (
 									<>
-										<button
-											type='button'
+										<Button
+											variant='secondary'
 											disabled={pending}
 											onClick={() => void disconnectTelegram()}
-											className='rounded-[var(--radius-control)] border border-surface-border px-3 py-2 text-sm text-foreground disabled:opacity-60'
 										>
 											{t.telegramDisconnect}
-										</button>
+										</Button>
 										{!telegram.phoneConfirmed && telegram.hasPhone ? (
-											<button
-												type='button'
+											<Button
+												variant='secondary'
 												disabled={pending}
 												onClick={() => void confirmPhone()}
-												className='rounded-[var(--radius-control)] border border-surface-border px-3 py-2 text-sm text-foreground disabled:opacity-60'
 											>
 												{t.telegramConfirmPhone}
-											</button>
+											</Button>
 										) : null}
 									</>
 								)}
 							</div>
 							{!telegram.configured ? (
-								<p className='text-xs text-muted'>{t.telegramNotConfigured}</p>
+								<p className='text-sm text-muted'>{t.telegramNotConfigured}</p>
 							) : null}
 						</div>
 					)}
-				</section>
+				</SectionCard>
 
-				<section className='mt-6 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'>
+				<SectionCard className='mt-6'>
 					{loading ? (
-						<p className='text-sm text-muted'>{t.notifLoading}</p>
+						<p className='text-base text-muted'>{t.notifLoading}</p>
 					) : preferences.length === 0 ? (
-						<p className='text-sm text-muted'>{t.notifLoadError}</p>
+						<p className='text-base text-muted'>{t.notifLoadError}</p>
 					) : (
 						<ul className='divide-y divide-surface-border'>
 							{preferences.map(row => {
@@ -337,25 +335,24 @@ export function NotificationSettingsView({
 										className='flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between'
 									>
 										<div className='min-w-0'>
-											<p className='text-sm font-medium text-foreground'>
+											<p className='text-base font-medium text-foreground'>
 												{t[labelKey]}
 											</p>
 											{row.emailLocked ? (
-												<p className='mt-1 text-xs text-muted'>
+												<p className='mt-1 text-sm text-muted'>
 													{t.notifEmailLockedHint}
 												</p>
 											) : null}
 											{row.telegramLocked && !telegram?.connected ? (
-												<p className='mt-1 text-xs text-muted'>
+												<p className='mt-1 text-sm text-muted'>
 													{t.notifTelegramLockedHint}
 												</p>
 											) : null}
 										</div>
 										<div className='flex shrink-0 flex-col gap-2 sm:items-end'>
-											<label className='flex items-center gap-2 text-sm text-foreground'>
+											<label className='flex items-center gap-2 text-base text-foreground'>
 												<span className='text-muted'>{t.notifChannelEmail}</span>
-												<input
-													type='checkbox'
+												<Checkbox
 													checked={row.emailEnabled}
 													disabled={pending || row.emailLocked}
 													onChange={event =>
@@ -363,15 +360,13 @@ export function NotificationSettingsView({
 															emailEnabled: event.target.checked,
 														})
 													}
-													className='h-4 w-4 accent-[var(--accent)]'
 												/>
 											</label>
-											<label className='flex items-center gap-2 text-sm text-foreground'>
+											<label className='flex items-center gap-2 text-base text-foreground'>
 												<span className='text-muted'>
 													{t.notifChannelTelegram}
 												</span>
-												<input
-													type='checkbox'
+												<Checkbox
 													checked={row.telegramEnabled}
 													disabled={pending || row.telegramLocked}
 													onChange={event =>
@@ -379,7 +374,6 @@ export function NotificationSettingsView({
 															telegramEnabled: event.target.checked,
 														})
 													}
-													className='h-4 w-4 accent-[var(--accent)]'
 												/>
 											</label>
 										</div>
@@ -388,7 +382,7 @@ export function NotificationSettingsView({
 							})}
 						</ul>
 					)}
-				</section>
+				</SectionCard>
 			</div>
 		</main>
 	);

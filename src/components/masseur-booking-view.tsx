@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
 import { Button } from "@/components/form/button";
+import { FieldLabel } from "@/components/form/field-label";
 import { Input } from "@/components/form/input";
 import { Select } from "@/components/form/select";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
@@ -37,6 +38,8 @@ import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
 import { MasseurReviews } from "@/components/masseur-reviews";
 import type { ReviewListDto } from "@/lib/reviews/types";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 import { servicePlaceLabel } from "@/components/service-place-labels";
 import type { ProfessionLabelId } from "@/lib/profession-labels";
 import type { ServicePlaceId } from "@/lib/service-places";
@@ -305,7 +308,7 @@ export function MasseurBookingView({
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
-      <div className="mx-auto w-full max-w-6xl px-[15px]">
+      <div className="mx-auto w-full max-w-page px-[15px]">
         <BackNavLink href="/client">{t.bookingBackToList}</BackNavLink>
 
         <MasseurInfo
@@ -348,17 +351,16 @@ export function MasseurBookingView({
               }
             />
 
-            <form
+            <SectionCard
+              as="form"
               onSubmit={handleSubmit}
               noValidate
               autoComplete="on"
-              className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6"
+              className="mt-8"
             >
               <div className="mb-4 text-left">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
-                    {t.bookingTitle}
-                  </h2>
+                  <SectionTitle>{t.bookingTitle}</SectionTitle>
                   <NearestFreeTime
                     hasFreeTime={plaque.hasFreeTime}
                     label={plaque.labels[locale]}
@@ -370,9 +372,7 @@ export function MasseurBookingView({
               <div className="space-y-4">
                 {hasMassageTypes || homeVisitSelected ? (
                   <label className="block text-left">
-                    <span className="mb-1.5 block text-sm text-muted">
-                      {t.bookingMassageType}
-                    </span>
+                    <FieldLabel>{t.bookingMassageType}</FieldLabel>
                     <Select
                       required
                       fullWidth
@@ -393,9 +393,7 @@ export function MasseurBookingView({
 
                 {hasServicePlaces ? (
                   <label className="block text-left">
-                    <span className="mb-1.5 block text-sm text-muted">
-                      {t.bookingServicePlace}
-                    </span>
+                    <FieldLabel>{t.bookingServicePlace}</FieldLabel>
                     <Select
                       required
                       fullWidth
@@ -443,9 +441,7 @@ export function MasseurBookingView({
                       </div>
                     ) : null}
                     <label className="block">
-                      <span className="mb-1.5 block text-sm text-muted">
-                        {t.bookingClientAddress}
-                      </span>
+                      <FieldLabel>{t.bookingClientAddress}</FieldLabel>
                       <Input
                         required
                         type="text"
@@ -463,9 +459,7 @@ export function MasseurBookingView({
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-left">
-                    <span className="mb-1.5 block text-sm text-muted">
-                      {t.bookingClientName}
-                    </span>
+                    <FieldLabel>{t.bookingClientName}</FieldLabel>
                     <Input
                       type="text"
                       name="name"
@@ -477,9 +471,7 @@ export function MasseurBookingView({
                   </label>
 
                   <label className="block text-left">
-                    <span className="mb-1.5 block text-sm text-muted">
-                      {t.bookingClientPhone}
-                    </span>
+                    <FieldLabel>{t.bookingClientPhone}</FieldLabel>
                     <Input
                       type="tel"
                       name="tel"
@@ -498,9 +490,7 @@ export function MasseurBookingView({
                 ) : null}
 
                 <label className="block text-left">
-                  <span className="mb-1.5 block text-sm text-muted">
-                    {t.bookingNote}
-                  </span>
+                  <FieldLabel>{t.bookingNote}</FieldLabel>
                   <textarea
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
@@ -524,7 +514,7 @@ export function MasseurBookingView({
                   {pending ? t.authPleaseWait : t.bookingSubmit}
                 </Button>
               </div>
-            </form>
+            </SectionCard>
           </>
         )}
         <MasseurReviews

@@ -12,6 +12,10 @@ import {
 } from "@/lib/profession-labels";
 import { isServicePlaceId, MAX_ADDRESSES } from "@/lib/service-places";
 import {
+  isCommunicationLanguageValue,
+  MAX_COMMUNICATION_LANGUAGES,
+} from "@/lib/communication-languages";
+import {
   ADDRESS_MAX,
   canonicalCitySchema,
   DESCRIPTION_MAX,
@@ -137,6 +141,18 @@ export const clientProfileSchema = z
     email: realEmailSchema.optional(),
     city: canonicalCitySchema.optional(),
     preferredLocale: localeSchema.optional(),
+    /** Spoken-language chips for masseurs (#326). Omitted leaves stored; empty rejected. */
+    communicationLanguages: z
+      .array(z.string())
+      .min(1, { message: "communication_language_required" })
+      .max(MAX_COMMUNICATION_LANGUAGES)
+      .optional()
+      .refine(
+        (value) =>
+          value === undefined ||
+          value.every((item) => isCommunicationLanguageValue(item)),
+        { message: "invalid_communication_language" },
+      ),
   })
   .strict();
 

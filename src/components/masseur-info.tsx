@@ -5,6 +5,7 @@ import Image from "next/image";
 import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import { useLanguage } from "@/components/language-provider";
 import { ProfessionLabels } from "@/components/profession-labels";
+import { SectionCard } from "@/components/section-card";
 import { ServicePlaceLabels } from "@/components/service-place-labels";
 import { cityDisplayName } from "@/lib/city";
 import { initialsFromName } from "@/lib/initials";
@@ -244,9 +245,9 @@ export function MasseurInfo({
   }, []);
 
   return (
-    <section
+    <SectionCard
       aria-labelledby="masseur-info-name"
-      className={`rounded-2xl border border-surface-border bg-surface p-6 sm:p-8${className ? ` ${className}` : ""}`}
+      className={className}
     >
       {/*
         Section padding = equal top/left/bottom inset around the photo.
@@ -396,6 +397,6 @@ export function MasseurInfo({
           ) : null}
         </div>
       </div>
-    </section>
+    </SectionCard>
   );
 }

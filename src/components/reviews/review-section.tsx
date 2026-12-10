@@ -22,6 +22,8 @@ import {
   type PendingLike,
 } from "@/lib/reviews/pending-like";
 import { REVIEW_CAP } from "@/lib/reviews/score";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 import { REVIEW_TEXT_MAX } from "@/lib/reviews/text";
 import type { ReviewDto, ReviewListDto } from "@/lib/reviews/types";
 import {
@@ -321,13 +323,11 @@ export function ReviewSection({
   }
 
   return (
-    <section
+    <SectionCard
       aria-labelledby={headingId}
-      className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 text-left sm:p-6"
+      className="mt-8 text-left"
     >
-      <h2 id={headingId} className="text-xl font-bold tracking-[-0.02em] text-foreground">
-        {t.reviewTitle}
-      </h2>
+      <SectionTitle id={headingId}>{t.reviewTitle}</SectionTitle>
       <ReviewSummary summary={list.summary} />
       {list.items.length === 0 ? (
         <div className="mt-3 space-y-4">
@@ -444,7 +444,7 @@ export function ReviewSection({
         open={reportReviewId !== null}
         onClose={() => setReportReviewId(null)}
       />
-    </section>
+    </SectionCard>
   );
 }
 

@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/form/button";
+import { FieldLabel } from "@/components/form/field-label";
 import { Select } from "@/components/form/select";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
@@ -104,9 +105,7 @@ export function ReportReviewDialog({
       <p className="mt-1 text-sm text-muted">{t.complaintDialogSupport}</p>
       <form className="mt-4 space-y-3" onSubmit={onSubmit} noValidate>
         <label className="block text-left">
-          <span className="mb-1.5 block text-sm text-muted">
-            {t.complaintCategoryLabel}
-          </span>
+          <FieldLabel>{t.complaintCategoryLabel}</FieldLabel>
           <Select
             fullWidth
             value={category}
@@ -125,9 +124,7 @@ export function ReportReviewDialog({
           </Select>
         </label>
         <label className="block text-left">
-          <span className="mb-1.5 block text-sm text-muted">
-            {t.complaintBodyLabel}
-          </span>
+          <FieldLabel>{t.complaintBodyLabel}</FieldLabel>
           <textarea
             value={body}
             onChange={(event) => setBody(event.target.value)}

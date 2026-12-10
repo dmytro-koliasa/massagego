@@ -1,6 +1,7 @@
 import type { Country } from "react-phone-number-input/max";
 import Link from "next/link";
 import { CityAutocomplete } from "@/components/city-autocomplete";
+import { FieldLabel } from "@/components/form/field-label";
 import { Input } from "@/components/form/input";
 import { PasswordField, TextField } from "@/components/form-fields";
 import type { Dictionary } from "@/lib/i18n";
@@ -70,9 +71,7 @@ export function RegisterForm({
           />
 
           <label className="block text-left">
-            <span className="mb-1.5 block text-sm text-muted">
-              {t.authEmail}
-            </span>
+            <FieldLabel>{t.authEmail}</FieldLabel>
             <Input
               id="client-email"
               name="email"

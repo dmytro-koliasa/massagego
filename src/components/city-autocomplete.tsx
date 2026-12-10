@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Button } from "@/components/form/button";
+import { FieldLabel } from "@/components/form/field-label";
 import { Input } from "@/components/form/input";
 import { useLanguage } from "@/components/language-provider";
 import type { CanonicalCity } from "@/lib/city";
@@ -40,6 +41,10 @@ type CityAutocompleteProps = {
   required?: boolean;
   /** Dual-session hint for authenticated profile/dashboard fetches (#113). */
   portal?: PublicPortal;
+  /** Field caption size — matches `FieldLabel` (`sm` default, `md` = 16px bold). */
+  labelSize?: "sm" | "md";
+  /** Extra classes for the city text input (e.g. larger type on client profile). */
+  inputClassName?: string;
 };
 
 /**
@@ -55,6 +60,8 @@ export function CityAutocomplete({
   lang,
   required = false,
   portal,
+  labelSize = "sm",
+  inputClassName = "",
 }: CityAutocompleteProps) {
   const { t } = useLanguage();
   const listId = useId();
@@ -156,16 +163,10 @@ export function CityAutocomplete({
       data-testid="city-autocomplete"
       data-hydrated={hydrated ? "true" : "false"}
     >
-      <span className="mb-1.5 block text-sm text-muted">
+      <FieldLabel required={required} size={labelSize}>
         {label}
-        {required ? (
-          <span className="text-accent" aria-hidden>
-            {" "}
-            *
-          </span>
-        ) : null}
-      </span>
-      <div className="flex items-center gap-2">
+      </FieldLabel>
+      <div className="flex items-center">
         <Input
           ref={inputRef}
           type="text"
@@ -197,11 +198,17 @@ export function CityAutocomplete({
           placeholder={placeholder}
           maxLength={CITY_MAX}
           fullWidth
-          className="min-w-0 flex-1 rounded-none"
+          className={[
+            "min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0",
+            inputClassName,
+          ]
+            .filter(Boolean)
+            .join(" ")}
         />
         <Button
           data-testid="city-search-button"
           disabled={loading}
+          className="rounded-l-none"
           onClick={() => {
             void runSearch();
           }}
@@ -209,7 +216,7 @@ export function CityAutocomplete({
           {loading ? t.authPleaseWait : t.citySearchAction}
         </Button>
       </div>
-      <p className="mt-1.5 text-xs text-muted">{t.citySearchHint}</p>
+      <p className="mt-1.5 text-sm text-muted">{t.citySearchHint}</p>
 
       {open && (suggestions.length > 0 || loading || searched || error) ? (
         <ul

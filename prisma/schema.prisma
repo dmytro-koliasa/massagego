@@ -42,8 +42,10 @@ model User {
   /// evaluated in it). Unused for clients. Keep the default in sync with
   /// DEFAULT_MASSEUR_TIME_ZONE in src/lib/booking-constants.ts.
   timezone       String    @default("Europe/Kyiv")
-  /// UI + notification language (`en` | `uk`).
+  /// Notification language (`en` | `uk`). Site UI uses the header cookie.
   preferredLocale String   @default("en")
+  /// Spoken languages for human contact (JSON array). Client hint for masseurs (#326).
+  communicationLanguages String @default("[]")
   /// Client booking lead time in hours (1/2/3/4). Masseur-only (BR-002).
   bookingLeadHours   Int       @default(1)
   /// Client cancellation cutoff in hours; never below bookingLeadHours (BR-004).

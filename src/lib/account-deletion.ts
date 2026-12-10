@@ -253,6 +253,7 @@ export async function deleteOwnAccount(options: {
           homeVisitTravelNoteEn: null,
           homeVisitTravelNoteUk: null,
           professionLabels: "[]",
+          communicationLanguages: "[]",
           passwordHash: null,
           telegramChatId: null,
           telegramLinkedAt: null,

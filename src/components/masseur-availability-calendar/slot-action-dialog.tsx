@@ -6,6 +6,7 @@ import PhoneInput from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
 import { Button } from '@/components/form/button';
+import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { ModalDialog } from '@/components/modal-dialog';
@@ -291,9 +292,7 @@ export function SlotActionDialog({
 				<form onSubmit={submitClientBooking} className='mt-5 space-y-3' noValidate>
 					{massageTypes.length > 0 || homeVisitSelected ? (
 						<label className='block text-left'>
-							<span className='mb-1.5 block text-sm text-muted'>
-								{t.bookingMassageType}
-							</span>
+							<FieldLabel>{t.bookingMassageType}</FieldLabel>
 							<Select
 								required
 								fullWidth
@@ -312,9 +311,7 @@ export function SlotActionDialog({
 
 					{servicePlaces.length > 0 ? (
 						<label className='block text-left'>
-							<span className='mb-1.5 block text-sm text-muted'>
-								{t.bookingServicePlace}
-							</span>
+							<FieldLabel>{t.bookingServicePlace}</FieldLabel>
 							<Select
 								required
 								fullWidth
@@ -354,9 +351,7 @@ export function SlotActionDialog({
 								</div>
 							) : null}
 							<label className='block'>
-								<span className='mb-1.5 block text-sm text-muted'>
-									{t.bookingClientAddress}
-								</span>
+								<FieldLabel>{t.bookingClientAddress}</FieldLabel>
 								<Input
 									required
 									type='text'
@@ -371,9 +366,7 @@ export function SlotActionDialog({
 					) : null}
 
 					<label className='block text-left'>
-						<span className='mb-1.5 block text-sm text-muted'>
-							{t.availabilityBookClientName}
-						</span>
+						<FieldLabel>{t.availabilityBookClientName}</FieldLabel>
 						<Input
 							required
 							type='text'
@@ -385,9 +378,7 @@ export function SlotActionDialog({
 					</label>
 
 					<label className='block text-left'>
-						<span className='mb-1.5 block text-sm text-muted'>
-							{t.availabilityBookClientPhone}
-						</span>
+						<FieldLabel>{t.availabilityBookClientPhone}</FieldLabel>
 						<PhoneInput
 							international
 							countryCallingCodeEditable={false}

@@ -327,7 +327,14 @@ export const en = {
 		profileTimezone: 'Time zone',
 		profileTimezoneDeviceMismatch:
 			'Your device time zone differs from your profile ({profile}). Calendars use your profile.',
-		profilePreferredLanguage: 'Preferred language',
+		profilePreferredLanguage: 'Preferred language for communication',
+		profilePreferredLanguageSupport:
+			'Tells masseurs which languages you prefer when they contact you. Does not change the site language.',
+		profilePreferredLanguageCustomPlaceholder: 'Search a language',
+		profilePreferredLanguageLimit: 'You can add up to {max} languages.',
+		profilePreferredLanguageKeepOne:
+			'Keep at least one language. You cannot remove the last one.',
+		profilePreferredLanguageRemove: 'Remove {language}',
 		profileCompleteTitle: 'Complete your profile',
 		profileCompleteSupport:
 			'Add your city and email so we can personalize your experience.',

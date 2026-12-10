@@ -333,7 +333,14 @@ export const uk = {
 		profileTimezone: 'Часовий пояс',
 		profileTimezoneDeviceMismatch:
 			'Часовий пояс пристрою відрізняється від профілю ({profile}). Календарі використовують профіль.',
-		profilePreferredLanguage: 'Бажана мова',
+		profilePreferredLanguage: 'Бажана мова спілкування',
+		profilePreferredLanguageSupport:
+			'Підказка масажисту, якими мовами з вами зручніше спілкуватися. Мову сайту не змінює.',
+		profilePreferredLanguageCustomPlaceholder: 'Шукати мову',
+		profilePreferredLanguageLimit: 'Можна додати щонайбільше {max} мов.',
+		profilePreferredLanguageKeepOne:
+			'Потрібна хоча б одна мова. Останню прибрати не можна.',
+		profilePreferredLanguageRemove: 'Прибрати {language}',
 		profileCompleteTitle: 'Заповніть профіль',
 		profileCompleteSupport:
 			'Додайте місто та email, щоб ми могли персоналізувати досвід.',

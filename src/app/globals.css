@@ -26,8 +26,23 @@
   --radius-control: 0.5rem;
   /* Shared form control heights (#314). Default interactive chrome = 44px. */
   --control-height-xs: 1.75rem; /* 28px */
+  --control-height-sm: 2.5rem; /* 40px — chips / compact labels */
   --control-height: 2.75rem; /* 44px — default */
   --control-height-lg: 3rem; /* 48px */
+  /* Portal / public card section titles (General information, Reviews, …). */
+  --section-title-size: 1.25rem; /* 20px — was text-xl */
+  --section-title-weight: 700;
+  --section-title-tracking: -0.02em;
+  --section-title-line-height: 1.75rem;
+  /* Full-width content section shells (not grid masseur cards). */
+  --section-card-radius: 1rem; /* rounded-2xl */
+  --section-card-padding: 15px; /* mobile (<640px) */
+  --section-card-padding-sm: 2rem; /* 32px — sm+ */
+  /* Matches portal page `px-[15px]` so SectionCard can bleed flush on mobile. */
+  --page-inline-gutter: 15px;
+  /* Page content column max widths (change here → all shells update). */
+  --page-content-max: 72rem; /* 1152px — portal / marketing full column */
+  --page-content-narrow-max: 48rem; /* 768px — notifications, legal, about copy */
   /* Calendar slots. Free slots and nav buttons use --accent. */
   --calendar-selected: color-mix(in srgb, var(--accent) 70%, #000);
   --calendar-booked: color-mix(in srgb, var(--muted) 55%, #7a6a5a);
@@ -151,6 +166,11 @@
   --color-surface-border: var(--surface-border);
   --font-sans: var(--font-sans-family);
   --font-display: var(--font-display-family);
+  /* Utilities: max-w-page / max-w-page-narrow */
+  --max-width-page: var(--page-content-max);
+  --max-width-page-narrow: var(--page-content-narrow-max);
+  /* Header burger vs desktop chrome (`nav:` / `max-nav:`). */
+  --breakpoint-nav: 992px;
 }
 
 html {
@@ -165,6 +185,43 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer components {
+  .section-title {
+    font-size: var(--section-title-size);
+    font-weight: var(--section-title-weight);
+    letter-spacing: var(--section-title-tracking);
+    line-height: var(--section-title-line-height);
+    color: var(--foreground);
+  }
+
+  .section-card {
+    border-radius: var(--section-card-radius);
+    border: 1px solid var(--surface-border);
+    background: var(--surface);
+    padding: var(--section-card-padding);
+  }
+
+  @media (min-width: 640px) {
+    .section-card {
+      padding: var(--section-card-padding-sm);
+    }
+  }
+
+  /* Below md (768px): edge-to-edge within page gutter, no side borders/radius. */
+  @media (max-width: 767px) {
+    .section-card {
+      margin-inline: calc(-1 * var(--page-inline-gutter));
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+    }
+  }
+
+  .section-card--danger {
+    border-color: color-mix(in srgb, #ef4444 30%, transparent);
+  }
 }
 
 @layer base {
@@ -663,13 +720,6 @@ select:not(.PhoneInputCountrySelect):disabled {
 /* "Skip to content" target (#227): stop below the sticky header. */
 #main-content {
   scroll-margin-top: 4.25rem;
-}
-
-/* Below lg the header can have a second row of portal links (#236). */
-@media (max-width: 1023px) {
-  #main-content {
-    scroll-margin-top: 7rem;
-  }
 }
 
 #main-content:focus {

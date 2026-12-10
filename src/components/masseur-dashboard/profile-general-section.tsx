@@ -10,10 +10,13 @@ import {
 	type MassageTypeValue,
 } from '@/lib/massage-types';
 import { Button } from '@/components/form/button';
+import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { PROFESSION_LABEL_IDS, type ProfessionLabelId } from '@/lib/profession-labels';
 import { professionLabelText } from '@/components/profession-labels';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import { NAME_MAX, DESCRIPTION_MAX } from '@/lib/validation';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { CompactLangTabs } from './compact-lang-tabs';
@@ -89,11 +92,9 @@ export function ProfileGeneralSection({
 	onAddCustomMassageType,
 }: ProfileGeneralSectionProps) {
 	return (
-		<section className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'>
+		<SectionCard className='mt-10'>
 			<div className='mb-6 text-left'>
-				<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-					{t.profileGeneralTitle}
-				</h2>
+				<SectionTitle>{t.profileGeneralTitle}</SectionTitle>
 			</div>
 
 			<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>
@@ -166,9 +167,9 @@ export function ProfileGeneralSection({
 
 				<div className='space-y-5'>
 					<div className='text-left'>
-						<label htmlFor='profile-name' className='mb-1.5 block text-sm text-muted'>
+						<FieldLabel as='label' htmlFor='profile-name'>
 							{t.profileName}
-						</label>
+						</FieldLabel>
 						<Input
 							id='profile-name'
 							type='text'
@@ -182,7 +183,7 @@ export function ProfileGeneralSection({
 					</div>
 
 					<div className='text-left'>
-						<span className='mb-1.5 block text-sm text-muted'>{t.profileDescription}</span>
+						<FieldLabel>{t.profileDescription}</FieldLabel>
 						<CompactLangTabs
 							ariaLabel={t.profileDescription}
 							value={descriptionLocale}
@@ -209,9 +210,9 @@ export function ProfileGeneralSection({
 					</div>
 
 					<div className='text-left'>
-						<label htmlFor='years-of-experience' className='mb-1.5 block text-sm text-muted'>
+						<FieldLabel as='label' htmlFor='years-of-experience'>
 							{t.profileYearsOfExperience}
-						</label>
+						</FieldLabel>
 						<Input
 							id='years-of-experience'
 							type='number'
@@ -244,7 +245,7 @@ export function ProfileGeneralSection({
 					</div>
 
 					<fieldset className='text-left'>
-						<legend className='mb-1.5 text-sm text-muted'>{t.profileProfessions}</legend>
+						<FieldLabel as='legend'>{t.profileProfessions}</FieldLabel>
 						<p className='mb-3 text-xs text-muted'>{t.profileProfessionsHint}</p>
 						<div className='space-y-2'>
 							{PROFESSION_LABEL_IDS.map(id => (
@@ -262,9 +263,9 @@ export function ProfileGeneralSection({
 					</fieldset>
 
 					<div className='text-left'>
-						<h3 className='mb-1 text-xl font-bold tracking-[-0.02em] text-foreground'>
+						<SectionTitle as='h3' className='mb-1'>
 							{t.profileMassageTypes}
-						</h3>
+						</SectionTitle>
 						<p className='mb-3 text-sm text-muted'>{t.profileMassageTypesSupport}</p>
 
 						<div className='flex flex-wrap gap-2'>
@@ -323,6 +324,6 @@ export function ProfileGeneralSection({
 					<p className='text-sm text-muted'>{email}</p>
 				</div>
 			</div>
-		</section>
+		</SectionCard>
 	);
 }

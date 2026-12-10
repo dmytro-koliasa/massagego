@@ -15,7 +15,8 @@
 | **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): phone required for masseurs and visible to signed-in clients (country blocklist) | masseur | [BR-004](decisions.md#br-004), [BR-013](decisions.md#br-013) |
 | **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): real email required; `emailVerified` used for verification | both | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): canonical city (`cityPlaceId`, `cityCountryCode`, `cityNameEn`/`Uk`, lat/lon; legacy `city` kept) | client + masseur | [BR-017](decisions.md#br-017) |
-| **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): `preferredLocale` (`en` \| `uk`) | both | [BR-009](decisions.md#br-009) |
+| **Implemented** ([#12](https://github.com/dmytro-koliasa/massagego/pull/12)): `preferredLocale` (`en` \| `uk`) for notifications | both | [BR-009](decisions.md#br-009) |
+| **Implemented** (#326): `communicationLanguages` (JSON text, default `[]`; chips `uk`/`en` + custom; migration `20261210170000_user_communication_languages` backfills from `preferredLocale`) | client (stored on User) | #326 |
 | **Implemented** ([#17](https://github.com/dmytro-koliasa/massagego/pull/17), [#18](https://github.com/dmytro-koliasa/massagego/pull/18)): per-event channel prefs via `NotificationPreference` (email + Telegram) | both | [BR-009](decisions.md#br-009) |
 | **Implemented** ([#18](https://github.com/dmytro-koliasa/massagego/pull/18)): `telegramChatId`, `telegramLinkedAt`, `telegramAwaitingPhoneConfirm` | both | [BR-009](decisions.md#br-009) |
 | **Implemented** (#235): `publicProfileEnabled` (boolean, default `false`; migration `20261205120000_public_profile_enabled`; existing masseurs stay off) | masseur | AR-25 |
