@@ -17,6 +17,7 @@ import luxonPlugin from '@fullcalendar/luxon3';
 import ukLocale from '@fullcalendar/core/locales/uk';
 import type { Country } from 'react-phone-number-input/max';
 import { toast } from 'sonner';
+import { Button } from '@/components/form/button';
 import { useLanguage } from '@/components/language-provider';
 import { ReportUserDialog } from '@/components/report-user-dialog';
 import { getMassageTypeLabel } from '@/lib/massage-types';
@@ -884,17 +885,16 @@ export const MasseurAvailabilityCalendar = forwardRef<
 									className={`group relative shrink-0 ${showRepeatButton ? '' : 'invisible pointer-events-none'}`}
 									aria-hidden={!showRepeatButton}
 								>
-									<button
-										type='button'
+									<Button
+										variant='secondary'
 										disabled={!showRepeatButton || loading || repeating}
 										title={t.availabilityRepeatHint}
 										aria-describedby='availability-repeat-hint'
 										tabIndex={showRepeatButton ? 0 : -1}
 										onClick={() => void repeatCurrentWeek()}
-										className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent disabled:opacity-60'
 									>
 										{repeating ? t.authPleaseWait : t.availabilityRepeat}
-									</button>
+									</Button>
 									<span
 										id='availability-repeat-hint'
 										role='tooltip'

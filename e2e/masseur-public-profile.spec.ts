@@ -150,11 +150,17 @@ test("a guest sees the card, never the phone or address, and can go on to book",
     expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(390);
   }
   await expectBookFits();
+  // Theme toggle is in the burger drawer below `md` (#306).
+  await page
+    .getByRole("button", { name: /Open menu|Відкрити меню/ })
+    .click();
   await page
     .getByRole("button", {
       name: /Switch to dark theme|Перейти на темну тему|Switch to light theme|Перейти на світлу тему/,
     })
     .click();
+  // Escape: both the header burger and drawer close share "Close menu" when open.
+  await page.keyboard.press("Escape");
   await expectBookFits();
 
   // Book: sign-in with `next`, then straight to this masseur's booking page.

@@ -62,7 +62,7 @@ type CancelTarget = {
 	massageType: string | null;
 };
 
-type ClientBookingCalendarProps = {
+type MasseurAvailabilityCalendarForClientProps = {
 	masseurId: string;
 	selectedStarts: string[];
 	onChangeSelected: (slotStarts: string[]) => void;
@@ -77,13 +77,14 @@ function fillTimeHint(template: string, start: string, end: string) {
 	return template.replaceAll('{start}', start).replaceAll('{end}', end);
 }
 
-export function ClientBookingCalendar({
+/** Masseur free/booked slots timegrid shown to a signed-in client. */
+export function MasseurAvailabilityCalendarForClient({
 	masseurId,
 	selectedStarts,
 	onChangeSelected,
 	refreshKey = 0,
 	onRulesLoaded,
-}: ClientBookingCalendarProps) {
+}: MasseurAvailabilityCalendarForClientProps) {
 	const { t, locale } = useLanguage();
 	const calendarRef = useRef<FullCalendar | null>(null);
 	const [slots, setSlots] = useState<AvailabilitySlot[]>([]);

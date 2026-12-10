@@ -17,14 +17,21 @@ export function servicePlaceLabel(t: Dictionary, place: ServicePlaceId): string 
   }
 }
 
-function ServicePlaceIcon({ place }: { place: ServicePlaceId }) {
+function ServicePlaceIcon({
+  place,
+  large = false,
+}: {
+  place: ServicePlaceId;
+  large?: boolean;
+}) {
+  const px = large ? 18 : 16;
   const common = {
-    width: 16,
-    height: 16,
+    width: px,
+    height: px,
     viewBox: "0 0 16 16",
     fill: "none",
     "aria-hidden": true as const,
-    className: "size-4 shrink-0",
+    className: large ? "size-[1.125rem] shrink-0" : "size-4 shrink-0",
   };
   switch (place) {
     case "home_visit":
@@ -51,13 +58,16 @@ function ServicePlaceIcon({ place }: { place: ServicePlaceId }) {
         </svg>
       );
     case "clinic":
+      // Cottage with chimney + twin windows — distinct from home_visit door
+      // house and private_office storefront.
       return (
         <svg {...common}>
           <path
-            d="M8 3.2v9.6M3.2 8h9.6"
+            d="M2.2 7.3 8 2.6l5.8 4.7M11.2 4.2V2.5h1.4V5.1M3.2 7.3v6.2h9.6V7.3M5 9.3h2.2v2.2H5V9.3Zm3.8 0H11v2.2H8.8V9.3Z"
             stroke="currentColor"
-            strokeWidth="1.4"
+            strokeWidth="1.2"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       );
@@ -86,13 +96,13 @@ export function ServicePlaceLabels({
   const { t } = useLanguage();
   if (places.length === 0) return null;
   const text = emphasis
-    ? "text-sm font-medium text-foreground"
+    ? "text-base font-semibold text-foreground"
     : "text-sm text-muted";
   return (
     <ul data-testid="service-place-labels">
       {places.map((place) => (
         <li key={place} className={`mt-1 flex items-center gap-1.5 text-left ${text}`}>
-          <ServicePlaceIcon place={place} />
+          <ServicePlaceIcon place={place} large={emphasis} />
           <span>{servicePlaceLabel(t, place)}</span>
         </li>
       ))}

@@ -1,15 +1,17 @@
 "use client";
 
-import { initialsFromName } from "@/lib/initials";
-import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ClientBookingCalendar } from "@/components/client-booking-calendar";
 import { BackNavLink } from "@/components/back-nav-link";
+import { Button } from "@/components/form/button";
+import { Input } from "@/components/form/input";
+import { Select } from "@/components/form/select";
+import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
 import { MasseurGallery } from "@/components/masseur-gallery";
+import { MasseurInfo } from "@/components/masseur-info";
+import { MasseurMassageTypes } from "@/components/masseur-massage-types";
 import { DEFAULT_CANCEL_CUTOFF_HOURS } from "@/lib/booking-constants";
 import { isNonCancellableAtBookingTime } from "@/lib/client-booking-rules";
-import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import {
   hasConsecutiveHourRun,
   parseHomeVisitMinHours,
@@ -31,16 +33,11 @@ import {
   getMassageTypeLabel,
   type MassageTypeValue,
 } from "@/lib/massage-types";
-import { shouldSkipImageOptimization } from "@/lib/upload-url";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
-import { ProfessionLabels } from "@/components/profession-labels";
-import { ReviewSection } from "@/components/reviews/review-section";
+import { MasseurReviews } from "@/components/masseur-reviews";
 import type { ReviewListDto } from "@/lib/reviews/types";
-import {
-  ServicePlaceLabels,
-  servicePlaceLabel,
-} from "@/components/service-place-labels";
+import { servicePlaceLabel } from "@/components/service-place-labels";
 import type { ProfessionLabelId } from "@/lib/profession-labels";
 import type { ServicePlaceId } from "@/lib/service-places";
 
@@ -52,6 +49,10 @@ type MasseurProfile = {
   descriptionEn: string | null;
   descriptionUk: string | null;
   city: string | null;
+  cityNameEn?: string | null;
+  cityNameUk?: string | null;
+  yearsOfExperience?: number | null;
+  acceptsChildren?: boolean;
   addresses: string[];
   servicePlaces: ServicePlaceId[];
   professionLabels: ProfessionLabelId[];
@@ -116,17 +117,6 @@ export function MasseurBookingView({
     DEFAULT_CANCEL_CUTOFF_HOURS,
   );
 
-  const name =
-    (locale === "uk" ? masseur.nameUk : masseur.nameEn)?.trim() ||
-    t.masseurFallbackName;
-  const description =
-    (locale === "uk" ? masseur.descriptionUk : masseur.descriptionEn)?.trim() ||
-    "";
-  const city = masseur.city?.trim() || "";
-  const addressLines = masseur.addresses
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const clientVisiblePhone = listed ? masseur.phone?.trim() || "" : "";
   const hasMassageTypes = masseur.massageTypes.length > 0;
   const hasServicePlaces = masseur.servicePlaces.length > 0;
   const homeVisitSelected = servicePlace === "home_visit";
@@ -316,95 +306,35 @@ export function MasseurBookingView({
     }
   }
 
-  const initials = initialsFromName(name);
-
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-6xl px-[15px]">
         <BackNavLink href="/client">{t.bookingBackToList}</BackNavLink>
 
-        <section
-          aria-labelledby="masseur-about-title"
-          className="mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
-        >
-          <div className="mb-6 text-left">
-            {/* A label, not a heading: the h1 with the name comes right after it. */}
-            <p
-              id="masseur-about-title"
-              className="text-xl font-bold tracking-[-0.02em] text-foreground"
-            >
-              {t.bookingAboutTitle}
-            </p>
-          </div>
+        <MasseurInfo
+          className="mt-8"
+          contacts="revealed"
+          profile={{
+            nameEn: masseur.nameEn,
+            nameUk: masseur.nameUk,
+            image: masseur.image,
+            descriptionEn: masseur.descriptionEn,
+            descriptionUk: masseur.descriptionUk,
+            city: masseur.city,
+            cityNameEn: masseur.cityNameEn,
+            cityNameUk: masseur.cityNameUk,
+            yearsOfExperience: masseur.yearsOfExperience ?? null,
+            acceptsChildren: masseur.acceptsChildren ?? false,
+            servicePlaces: masseur.servicePlaces,
+            professionLabels: masseur.professionLabels,
+            addresses: masseur.addresses,
+            phone: listed ? masseur.phone : null,
+          }}
+        />
 
-          <div className="grid gap-8 sm:grid-cols-[200px_1fr]">
-            <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:mx-0">
-              {masseur.image ? (
-                <Image
-                  src={masseur.image}
-                  alt={name}
-                  fill
-                  sizes="176px"
-                  className="object-cover"
-                  unoptimized={shouldSkipImageOptimization(masseur.image)}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-3xl font-medium text-accent">
-                  {initials}
-                </div>
-              )}
-            </div>
+        <MasseurMassageTypes types={masseur.massageTypes} />
 
-            <div className="space-y-3 text-left">
-              <div className="flex items-center gap-2.5">
-                <RoleIcon className="size-4 shrink-0 text-muted" />
-                <p className="text-sm uppercase tracking-[0.14em] text-muted">
-                  {t.bookingEyebrow}
-                </p>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <NameIcon className="mt-2 size-5 shrink-0 text-muted" />
-                <h1 className="font-display text-4xl tracking-[-0.03em] text-foreground">
-                  {name}
-                </h1>
-              </div>
-              <ProfessionLabels labels={masseur.professionLabels} />
-              <ServicePlaceLabels places={masseur.servicePlaces} />
-              {city || addressLines.length > 0 ? (
-                <div className="flex items-start gap-2.5">
-                  <LocationIcon className="mt-1 size-[18px] shrink-0 text-muted" />
-                  <div className="text-[18px] text-muted">
-                    {city ? <p>{city}</p> : null}
-                    {addressLines.map((line, index) => (
-                      <p key={`${index}-${line}`}>{line}</p>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              {clientVisiblePhone ? (
-                <div className="flex items-start gap-2.5">
-                  <PhoneIcon className="mt-1 size-[18px] shrink-0 text-muted" />
-                  <p className="text-[18px] text-muted">
-                    <span className="sr-only">{t.profilePhone}: </span>
-                    {clientVisiblePhone}
-                  </p>
-                </div>
-              ) : null}
-              {description ? (
-                <div className="flex items-start gap-2.5">
-                  <AboutIcon className="mt-1 size-4 shrink-0 text-muted" />
-                  <p className="max-w-2xl text-base leading-relaxed text-muted">
-                    {description}
-                  </p>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </section>
-
-        {masseur.galleryImages.length > 0 ? (
-          <MasseurGallery initialImages={masseur.galleryImages} />
-        ) : null}
+        <MasseurGallery initialImages={masseur.galleryImages} />
 
         {!listed ? (
           <section className="mt-8 rounded-2xl border border-dashed border-surface-border bg-surface p-6 sm:p-8">
@@ -412,26 +342,15 @@ export function MasseurBookingView({
           </section>
         ) : (
           <>
-            <section className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6">
-              <div className="mb-4 text-left">
-                <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
-                  {t.bookingSelectSlot}
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  {t.bookingSelectSlotSupport}
-                </p>
-              </div>
-
-              <ClientBookingCalendar
-                masseurId={masseur.id}
-                selectedStarts={selectedSlotStarts}
-                onChangeSelected={handleSelectedSlotsChange}
-                refreshKey={calendarRefreshKey}
-                onRulesLoaded={(rules) =>
-                  setCancelCutoffHours(rules.cancelCutoffHours)
-                }
-              />
-            </section>
+            <MasseurBookingCalendar
+              masseurId={masseur.id}
+              selectedStarts={selectedSlotStarts}
+              onChangeSelected={handleSelectedSlotsChange}
+              refreshKey={calendarRefreshKey}
+              onRulesLoaded={(rules) =>
+                setCancelCutoffHours(rules.cancelCutoffHours)
+              }
+            />
 
             <form
               onSubmit={handleSubmit}
@@ -458,13 +377,13 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingMassageType}
                     </span>
-                    <select
+                    <Select
                       required
+                      fullWidth
                       value={massageType}
                       onChange={(event) =>
                         handleMassageTypeChange(event.target.value)
                       }
-                      className="h-12 w-full text-foreground"
                     >
                       <option value="">{t.bookingMassageTypePlaceholder}</option>
                       {masseur.massageTypes.map((id) => (
@@ -472,7 +391,7 @@ export function MasseurBookingView({
                           {getMassageTypeLabel(id, locale)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 ) : null}
 
@@ -481,15 +400,15 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingServicePlace}
                     </span>
-                    <select
+                    <Select
                       required
+                      fullWidth
                       value={servicePlace}
                       onChange={(event) =>
                         setServicePlace(
                           event.target.value as ServicePlaceId | "",
                         )
                       }
-                      className="h-12 w-full text-foreground"
                     >
                       <option value="">
                         {t.bookingServicePlacePlaceholder}
@@ -499,7 +418,7 @@ export function MasseurBookingView({
                           {servicePlaceLabel(t, id)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 ) : null}
 
@@ -531,7 +450,7 @@ export function MasseurBookingView({
                       <span className="mb-1.5 block text-sm text-muted">
                         {t.bookingClientAddress}
                       </span>
-                      <input
+                      <Input
                         required
                         type="text"
                         value={clientAddress}
@@ -540,7 +459,7 @@ export function MasseurBookingView({
                           setClientAddress(event.target.value)
                         }
                         placeholder={t.bookingClientAddressPlaceholder}
-                        className="h-12 w-full rounded-lg border border-surface-border bg-background/70 px-4 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+                        fullWidth
                       />
                     </label>
                   </div>
@@ -551,12 +470,13 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingClientName}
                     </span>
-                    <input
+                    <Input
                       type="text"
                       name="name"
                       value={accountName}
                       readOnly
-                      className="h-12 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
+                      fullWidth
+                      className="bg-background/50!"
                     />
                   </label>
 
@@ -564,12 +484,13 @@ export function MasseurBookingView({
                     <span className="mb-1.5 block text-sm text-muted">
                       {t.bookingClientPhone}
                     </span>
-                    <input
+                    <Input
                       type="tel"
                       name="tel"
                       value={accountPhone}
                       readOnly
-                      className="h-12 w-full rounded-lg border border-surface-border bg-background/50 px-4 text-foreground outline-none"
+                      fullWidth
+                      className="bg-background/50!"
                     />
                   </label>
                 </div>
@@ -603,19 +524,14 @@ export function MasseurBookingView({
                   </p>
                 ) : null}
 
-                <button
-                  type="submit"
-                  disabled={pending || !bookingEnabled}
-                  className="h-12 rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
-                >
+                <Button type="submit" disabled={pending || !bookingEnabled}>
                   {pending ? t.authPleaseWait : t.bookingSubmit}
-                </button>
+                </Button>
               </div>
             </form>
           </>
         )}
-        <ReviewSection
-          mode="client"
+        <MasseurReviews
           masseurId={masseur.id}
           initial={reviews}
           canWrite={canWrite}
@@ -625,59 +541,3 @@ export function MasseurBookingView({
   );
 }
 
-function RoleIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-      <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6" />
-    </svg>
-  );
-}
-
-function NameIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M8 7h8" />
-      <path d="M8 12h8" />
-      <path d="M8 17h5" />
-      <path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
-    </svg>
-  );
-}
-
-function AboutIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5" />
-      <path d="M12 8h.01" />
-    </svg>
-  );
-}

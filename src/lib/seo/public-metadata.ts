@@ -11,7 +11,7 @@ import {
 	resolvePublicSiteOrigin,
 } from "@/lib/seo/site-origin";
 
-export type PublicPath = "/" | "/privacy" | "/terms";
+export type PublicPath = "/" | "/about" | "/privacy" | "/terms";
 
 export { readLocaleCookie };
 
@@ -26,6 +26,18 @@ const pages = {
 			title: "MassageGo — масаж для масажистів і клієнтів",
 			description:
 				"Спокійне місце, де зустрічаються масажисти та клієнти — оберіть свій шлях, щоб почати.",
+		},
+	},
+	"/about": {
+		en: {
+			title: "About us — MassageGo",
+			description:
+				"Who MassageGo is, how booking works for clients and masseurs, and how to contact support.",
+		},
+		uk: {
+			title: "Про нас — MassageGo",
+			description:
+				"Хто такий MassageGo, як працює запис для клієнтів і масажистів, і як зв’язатися з підтримкою.",
 		},
 	},
 	"/privacy": {

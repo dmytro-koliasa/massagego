@@ -8,7 +8,9 @@ test("privacy page is reachable", async ({ page }) => {
       name: /Privacy Policy|Політика конфіденційності/,
     }),
   ).toBeVisible();
-  await expect(page.getByText(/MassageGo/).first()).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "MassageGo" }).first(),
+  ).toBeVisible();
 });
 
 test("terms page is reachable", async ({ page }) => {
@@ -19,5 +21,7 @@ test("terms page is reachable", async ({ page }) => {
       name: /Terms of Service|Умови використання/,
     }),
   ).toBeVisible();
-  await expect(page.getByText(/MassageGo/).first()).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "MassageGo" }).first(),
+  ).toBeVisible();
 });

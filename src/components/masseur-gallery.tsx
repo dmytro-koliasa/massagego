@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MasonryPhotoAlbum } from "react-photo-album";
 import Lightbox from "yet-another-react-lightbox";
 import { toast } from "sonner";
+import { Button } from "@/components/form/button";
 import { GalleryCropModal } from "@/components/gallery-crop-modal";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
@@ -85,6 +86,11 @@ export function MasseurGallery({
     () => images.map((image) => ({ src: image.url })),
     [images],
   );
+
+  // Read-only viewers (public / client profile) hide an empty gallery entirely.
+  if (!editable && images.length === 0) {
+    return null;
+  }
 
   async function handleSave(payload: {
     blob: Blob;
@@ -170,14 +176,13 @@ export function MasseurGallery({
           <p className="mt-1 text-sm text-muted">{t.galleryEmptySupport}</p>
         ) : null}
         {editable ? (
-          <button
-            type="button"
+          <Button
+            className="mt-4"
             disabled={uploading || loading || images.length >= 3}
             onClick={() => setModalOpen(true)}
-            className="mt-4 h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
           >
             {t.galleryAddPhoto}
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -291,22 +296,19 @@ export function MasseurGallery({
           {t.galleryDeleteConfirm}
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             disabled={Boolean(deletingId)}
             onClick={closeDeleteDialog}
-            className="h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60"
           >
             {t.galleryDeleteCancel}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             disabled={Boolean(deletingId)}
             onClick={() => void confirmDelete()}
-            className="h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
           >
             {deletingId ? t.authPleaseWait : t.galleryDeleteConfirmAction}
-          </button>
+          </Button>
         </div>
       </ModalDialog>
     </section>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Button } from '@/components/form/button';
 import { useLanguage } from '@/components/language-provider';
 import {
 	portalHomePath,
@@ -80,14 +81,14 @@ export function DeleteAccountSection({ portal }: Props) {
 					</Link>
 				</p>
 			) : null}
-			<button
-				type='button'
+			<Button
+				variant='danger'
+				className='mt-4'
 				disabled={pending}
 				onClick={() => setOpen(true)}
-				className='mt-4 h-10 rounded-[var(--radius-control)] border border-red-600/50 px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40'
 			>
 				{t.deleteAccountButton}
-			</button>
+			</Button>
 			<ConfirmDialog
 				open={open}
 				title={t.deleteAccountConfirmTitle}

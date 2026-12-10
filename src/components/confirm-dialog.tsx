@@ -1,5 +1,6 @@
-'use client';
+﻿'use client';
 
+import { Button } from '@/components/form/button';
 import { ModalDialog } from '@/components/modal-dialog';
 
 type ConfirmDialogProps = {
@@ -42,26 +43,16 @@ export function ConfirmDialog({
 			</h2>
 			<p className='mt-2 text-sm leading-relaxed text-muted'>{message}</p>
 			<div className='mt-5 flex flex-wrap justify-end gap-2'>
-				<button
-					type='button'
-					disabled={pending}
-					onClick={onCancel}
-					className='h-10 rounded-[var(--radius-control)] border border-surface-border px-4 text-sm text-foreground disabled:opacity-60'
-				>
+				<Button variant='secondary' disabled={pending} onClick={onCancel}>
 					{cancelLabel}
-				</button>
-				<button
-					type='button'
+				</Button>
+				<Button
+					variant={danger ? 'dangerSolid' : 'primary'}
 					disabled={pending}
 					onClick={onConfirm}
-					className={`h-10 rounded-[var(--radius-control)] px-4 text-sm font-medium disabled:opacity-60 ${
-						danger
-							? 'bg-red-600 text-white hover:bg-red-700'
-							: 'bg-accent text-accent-foreground hover:opacity-90'
-					}`}
 				>
 					{pending ? '…' : confirmLabel}
-				</button>
+				</Button>
 			</div>
 		</ModalDialog>
 	);

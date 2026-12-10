@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Button } from "@/components/form/button";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
 import { ReviewLikeControl } from "@/components/reviews/review-like";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
@@ -27,6 +29,9 @@ import {
   portalRequestHeaders,
   type PublicPortal,
 } from "@/lib/portals";
+
+/** Client return target after guest “Add a review” (#306). */
+const NEW_REVIEW_FOCUS_ID = "new-review";
 
 type Editor =
   | { kind: "review"; id: string; stars: number; body: string }
@@ -81,7 +86,7 @@ function DateLine({
   editedWord: string;
 }) {
   return (
-    <time dateTime={iso} className="text-xs text-muted">
+    <time dateTime={iso} className="text-sm text-muted">
       {formatReviewDateTime(iso, locale, timeZone)}
       {edited ? ` · ${editedWord}` : null}
     </time>
@@ -316,13 +321,26 @@ export function ReviewSection({
   }
 
   return (
-    <section aria-labelledby={headingId} className="mt-8 text-left">
+    <section
+      aria-labelledby={headingId}
+      className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 text-left sm:p-6"
+    >
       <h2 id={headingId} className="text-xl font-bold tracking-[-0.02em] text-foreground">
         {t.reviewTitle}
       </h2>
       <ReviewSummary summary={list.summary} />
       {list.items.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{t.reviewEmpty}</p>
+        <div className="mt-3 space-y-4">
+          <p className="text-base leading-relaxed text-muted">{t.reviewEmpty}</p>
+          {mode === "public" && slug ? (
+            <Link
+              href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
+              className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+            >
+              {t.reviewAdd}
+            </Link>
+          ) : null}
+        </div>
       ) : (
         <ul className="mt-4 space-y-5">
           {list.items.map((review) => (
@@ -357,6 +375,7 @@ export function ReviewSection({
 
       {showNewForm ? (
         <form
+          id={NEW_REVIEW_FOCUS_ID}
           className="mt-6 space-y-3"
           onSubmit={(event) => void submitNew(event)}
           onKeyDown={(event) => {
@@ -367,31 +386,38 @@ export function ReviewSection({
             }
           }}
         >
-          <StarInput
-            name="new-review-stars"
-            value={newStars}
-            label={t.reviewStarsLabel}
-            onChange={setNewStars}
-          />
-          <label className="block text-sm text-muted">
+          <label className="block text-base font-semibold text-muted">
             {t.reviewTextLabel}
             <textarea
               value={newBody}
               maxLength={REVIEW_TEXT_MAX}
               rows={3}
               onChange={(event) => setNewBody(event.target.value)}
-              className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+              className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-[18px] font-normal text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
             />
           </label>
-          <p className="text-xs text-muted">{t.reviewShortcut}</p>
-          <button
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="text-sm text-muted">{t.reviewShortcut}</p>
+            <div className="flex items-center gap-2">
+              <StarInput
+                name="new-review-stars"
+                value={newStars}
+                label={t.reviewStarsLabel}
+                onChange={setNewStars}
+              />
+              <span className="flex items-center text-sm leading-none text-muted">
+                {t.reviewRateMe}
+              </span>
+            </div>
+          </div>
+          <Button
             type="submit"
             disabled={pending || newStars < 1}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+            className="gap-2"
           >
             <CheckIcon />
             {t.reviewSave}
-          </button>
+          </Button>
         </form>
       ) : null}
 
@@ -483,103 +509,108 @@ function ReviewRow({
   const likeInteractive = mode === "public" || !review.mine;
 
   return (
-    <li id={`review-${review.id}`} className="space-y-3">
-      <div className="flex gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-medium text-accent">
+    <li
+      id={`review-${review.id}`}
+      className="space-y-3 rounded-xl border border-surface-border bg-background/60 p-[10px]"
+    >
+      <div className="flex items-start gap-3">
+        <span className="flex size-[49px] shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-medium text-accent">
           {initialsFromName(name)}
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <p className="font-medium text-foreground">{name}</p>
-            {showOwn ? (
-              <span className="flex shrink-0 gap-1">
-                <button
-                  type="button"
-                  id={editId}
-                  aria-label={labels.reviewEdit}
-                  onClick={() =>
-                    onStart({
-                      kind: "review",
-                      id: review.id,
-                      stars: review.stars,
-                      body: review.body,
-                    })
-                  }
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-foreground"
-                >
-                  <PencilIcon />
-                </button>
-                <button
-                  type="button"
-                  aria-label={labels.reviewDelete}
-                  onClick={() => onDelete({ kind: "review", id: review.id })}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-foreground"
-                >
-                  <TrashIcon />
-                </button>
-              </span>
-            ) : null}
-          </div>
-          {editing && editor.kind === "review" ? (
-            <form
-              className="mt-2 space-y-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (editor.stars < 1) return;
-                onSaveReview(review.id, editor.stars, editor.body);
-              }}
-              onKeyDown={(event) =>
-                onEditKeyDown(event, () => onClose(editId))
-              }
-            >
-              <StarInput
-                name={`edit-${review.id}`}
-                value={editor.stars}
-                label={labels.reviewStarsLabel}
-                onChange={(stars) => onStart({ ...editor, stars })}
-              />
-              <label className="block text-sm text-muted">
-                {labels.reviewTextLabel}
-                <textarea
-                  ref={fieldRef}
-                  value={editor.body}
-                  maxLength={REVIEW_TEXT_MAX}
-                  rows={3}
-                  onChange={(event) => onStart({ ...editor, body: event.target.value })}
-                  className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+        <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-semibold text-foreground">{name}</p>
+            <div className="mt-0.5">
+              {editing && editor.kind === "review" ? (
+                <StarInput
+                  name={`edit-${review.id}`}
+                  value={editor.stars}
+                  label={labels.reviewStarsLabel}
+                  compact
+                  onChange={(stars) => onStart({ ...editor, stars })}
                 />
-              </label>
-              <p className="text-xs text-muted">{labels.reviewShortcut}</p>
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={pending || editor.stars < 1}
-                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
-                >
-                  <CheckIcon />
-                  {labels.reviewSave}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onClose(editId)}
-                  className="h-10 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
-                >
-                  {labels.reviewCancel}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <>
-              <div className="mt-1">
-                <StarRow drawing={review.stars} />
-              </div>
-              {review.body ? (
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">
-                  {review.body}
-                </p>
-              ) : null}
-            </>
-          )}
+              ) : (
+                <StarRow drawing={review.stars} compact />
+              )}
+            </div>
+          </div>
+          {showOwn && !editing ? (
+            <span className="flex shrink-0 gap-2.5">
+              <button
+                type="button"
+                id={editId}
+                aria-label={labels.reviewEdit}
+                onClick={() =>
+                  onStart({
+                    kind: "review",
+                    id: review.id,
+                    stars: review.stars,
+                    body: review.body,
+                  })
+                }
+                className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
+              >
+                <PencilIcon />
+              </button>
+              <button
+                type="button"
+                aria-label={labels.reviewDelete}
+                onClick={() => onDelete({ kind: "review", id: review.id })}
+                className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
+              >
+                <TrashIcon />
+              </button>
+            </span>
+          ) : null}
+        </div>
+      </div>
+      {editing && editor.kind === "review" ? (
+        <form
+          className="-translate-y-[5px] space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (editor.stars < 1) return;
+            onSaveReview(review.id, editor.stars, editor.body);
+          }}
+          onKeyDown={(event) =>
+            onEditKeyDown(event, () => onClose(editId))
+          }
+        >
+          <label className="block text-base font-semibold text-muted">
+            {labels.reviewTextLabel}
+            <textarea
+              ref={fieldRef}
+              value={editor.body}
+              maxLength={REVIEW_TEXT_MAX}
+              rows={3}
+              onChange={(event) =>
+                onStart({ ...editor, body: event.target.value })
+              }
+              className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-[18px] font-normal text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+            />
+          </label>
+          <p className="text-sm text-muted">{labels.reviewShortcut}</p>
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              disabled={pending || editor.stars < 1}
+              className="gap-2"
+            >
+              <CheckIcon />
+              {labels.reviewSave}
+            </Button>
+            <Button variant="secondary" onClick={() => onClose(editId)}>
+              {labels.reviewCancel}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="-translate-y-[10px]">
+          {review.body ? (
+            <p className="whitespace-pre-wrap break-words text-[18px] text-foreground">
+              {review.body}
+            </p>
+          ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <DateLine
               iso={review.editedAt ?? review.createdAt}
@@ -605,10 +636,14 @@ function ReviewRow({
                 {labels.reviewReport}
               </button>
             ) : null}
-            {mode === "masseur" && !review.reply && editor?.kind !== "new-reply" ? (
+            {mode === "masseur" &&
+            !review.reply &&
+            editor?.kind !== "new-reply" ? (
               <button
                 type="button"
-                onClick={() => onStart({ kind: "new-reply", id: review.id, body: "" })}
+                onClick={() =>
+                  onStart({ kind: "new-reply", id: review.id, body: "" })
+                }
                 className="bg-transparent p-0 text-sm font-medium text-accent"
               >
                 {labels.reviewReply}
@@ -616,7 +651,7 @@ function ReviewRow({
             ) : null}
           </div>
         </div>
-      </div>
+      )}
       {review.reply ? (
         <ReplyRow
           reviewId={review.id}
@@ -712,14 +747,14 @@ function ReplyRow({
       className="ml-8 border-l border-surface-border pl-4"
     >
       <div className="flex gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-xs font-medium text-accent">
           {initialsFromName(name)}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-medium text-foreground">{name}</p>
+            <p className="text-sm font-semibold text-foreground">{name}</p>
             {mode === "masseur" && !editing ? (
-              <span className="flex shrink-0 gap-1">
+              <span className="flex shrink-0 gap-2.5">
                 <button
                   type="button"
                   id={editId}
@@ -727,7 +762,7 @@ function ReplyRow({
                   onClick={() =>
                     onStart({ kind: "reply", id: reviewId, body: reply.body })
                   }
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-foreground"
+                  className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
                 >
                   <PencilIcon />
                 </button>
@@ -735,7 +770,7 @@ function ReplyRow({
                   type="button"
                   aria-label={labels.reviewDelete}
                   onClick={() => onDelete({ kind: "reply", id: reviewId })}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-foreground"
+                  className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
                 >
                   <TrashIcon />
                 </button>
@@ -815,7 +850,7 @@ function ReplyForm({
       }}
       onKeyDown={onKeyDown}
     >
-      <label className="block text-sm text-muted">
+      <label className="block text-base font-semibold text-muted">
         {labels.reviewTextLabel}
         <textarea
           ref={fieldRef}
@@ -824,26 +859,22 @@ function ReplyForm({
           maxLength={REVIEW_TEXT_MAX}
           rows={3}
           onChange={(event) => onChange(event.target.value)}
-          className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+          className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-[18px] font-normal text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
         />
       </label>
-      <p className="text-xs text-muted">{labels.reviewShortcut}</p>
+      <p className="text-sm text-muted">{labels.reviewShortcut}</p>
       <div className="flex gap-2">
-        <button
+        <Button
           type="submit"
           disabled={pending || body.trim().length === 0}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-60"
+          className="gap-2"
         >
           <CheckIcon />
           {labels.reviewSave}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="h-10 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground"
-        >
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           {labels.reviewCancel}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -851,8 +882,17 @@ function ReplyForm({
 
 function PencilIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-      <path d="M4 20h4l10-10-4-4L4 16v4z" strokeLinejoin="round" />
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[calc(1.6rem-1px)] translate-x-[2px] -translate-y-[2px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 20h4l10-10-4-4L4 16v4z" />
       <path d="M13 7l4 4" />
     </svg>
   );
@@ -860,7 +900,16 @@ function PencilIcon() {
 
 function TrashIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[calc(1.6rem-1px)]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M5 7h14" />
       <path d="M9 7V5h6v2" />
       <path d="M8 7l1 12h6l1-12" />

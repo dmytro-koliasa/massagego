@@ -5,12 +5,10 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import type { Country } from "react-phone-number-input/max";
+import { Button } from "@/components/form/button";
 import { PasswordField } from "@/components/form-fields";
 import { useLanguage } from "@/components/language-provider";
-import {
-  formCardClassName,
-  formPrimaryButtonClassName,
-} from "@/lib/ui-classes";
+import { formCardClassName } from "@/lib/ui-classes";
 import type { CanonicalCity } from "@/lib/city";
 import { portalHomePath, type Portal } from "@/lib/portals";
 import { createNativeValidationHandlers } from "@/lib/native-validation";
@@ -533,17 +531,13 @@ export function MasseurAuthPanel({
             />
           )}
 
-          <button
-            type="submit"
-            disabled={pending}
-            className={formPrimaryButtonClassName}
-          >
+          <Button type="submit" fullWidth disabled={pending}>
             {pending
               ? t.authPleaseWait
               : mode === "login"
                 ? t.authSignIn
                 : t.authCreateAccount}
-          </button>
+          </Button>
         </form>
 
         {!isClient ? (
@@ -564,7 +558,7 @@ export function MasseurAuthPanel({
                 type="button"
                 onClick={handleGoogle}
                 disabled={pending}
-                className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] border border-surface-border bg-background text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] border border-surface-border bg-background text-sm font-medium tracking-[0.02em] text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <GoogleIcon />
                 {mode === "login" ? t.authContinueGoogle : t.authRegisterGoogle}

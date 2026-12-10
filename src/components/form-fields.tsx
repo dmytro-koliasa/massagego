@@ -1,7 +1,7 @@
 'use client';
 
 import type { createNativeValidationHandlers } from '@/lib/native-validation';
-import { formControlClassName } from '@/lib/ui-classes';
+import { Input } from '@/components/form/input';
 
 type ValidationHandlers = ReturnType<typeof createNativeValidationHandlers>;
 
@@ -31,7 +31,7 @@ export function TextField({
 	return (
 		<label className='block text-left'>
 			<span className='mb-1.5 block text-sm text-muted'>{label}</span>
-			<input
+			<Input
 				id={id}
 				name={id}
 				type={type}
@@ -43,7 +43,8 @@ export function TextField({
 				onInvalid={validation?.onInvalid}
 				onInput={validation?.onInput}
 				onChange={event => onChange(event.target.value)}
-				className={formControlClassName}
+				fullWidth
+				className='rounded-none'
 			/>
 		</label>
 	);
@@ -82,7 +83,7 @@ export function PasswordField({
 		<label className='block text-left'>
 			<span className='mb-1.5 block text-sm text-muted'>{label}</span>
 			<div className='relative'>
-				<input
+				<Input
 					id={id}
 					name={id}
 					type={visible ? 'text' : 'password'}
@@ -94,7 +95,8 @@ export function PasswordField({
 					onInvalid={validation?.onInvalid}
 					onInput={validation?.onInput}
 					onChange={event => onChange(event.target.value)}
-					className={`${formControlClassName} pr-12`}
+					fullWidth
+					className='rounded-none pr-12'
 				/>
 				<button
 					type='button'

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/components/form/button';
+import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
 import { ModalDialog } from '@/components/modal-dialog';
 import {
@@ -104,7 +106,8 @@ export function CancelBookingDialog({
 				<span className='mb-1.5 block text-sm text-muted'>
 					{t.bookingCancelReasonLabel}
 				</span>
-				<select
+				<Select
+					fullWidth
 					value={cancelReason}
 					disabled={pending}
 					onChange={event => {
@@ -113,7 +116,6 @@ export function CancelBookingDialog({
 						);
 						setLocalError(null);
 					}}
-					className='h-11 w-full rounded-lg border border-surface-border bg-background/70 px-3 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
 				>
 					<option value=''>{t.bookingCancelReasonPlaceholder}</option>
 					{CLIENT_CANCEL_REASON_KEYS.map(key => (
@@ -121,7 +123,7 @@ export function CancelBookingDialog({
 							{reasonLabel(key, t)}
 						</option>
 					))}
-				</select>
+				</Select>
 			</label>
 
 			{cancelReason === 'other' ? (
@@ -146,22 +148,12 @@ export function CancelBookingDialog({
 			) : null}
 
 			<div className='mt-5 flex flex-wrap justify-end gap-2'>
-				<button
-					type='button'
-					disabled={pending}
-					onClick={onClose}
-					className='h-11 rounded-lg border border-surface-border px-4 text-sm font-medium text-foreground transition hover:border-accent disabled:opacity-60'
-				>
+				<Button variant='secondary' disabled={pending} onClick={onClose}>
 					{t.bookingCancelKeep}
-				</button>
-				<button
-					type='button'
-					disabled={pending}
-					onClick={submit}
-					className='h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:opacity-60'
-				>
+				</Button>
+				<Button disabled={pending} onClick={submit}>
 					{pending ? t.authPleaseWait : t.bookingCancelConfirmAction}
-				</button>
+				</Button>
 			</div>
 		</ModalDialog>
 	);

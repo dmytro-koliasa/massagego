@@ -40,13 +40,13 @@ export async function signInAsMasseur(
   // navigation leaves /masseur/login, then assert session chrome (#216).
   await expect(page).toHaveURL(/\/masseur(?!\/login)/, { timeout: 30_000 });
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 15_000 });
   await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/masseur\/dashboard\/?$/, { timeout: 30_000 });
-  // The dashboard HTML is server-rendered from the cookie. Sign out waits on
-  // the client session fetch, which lags while `next dev` compiles the route.
+  // The dashboard HTML is server-rendered from the cookie. Account chrome waits
+  // on the client session fetch, which lags while `next dev` compiles the route.
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 30_000 });
 }

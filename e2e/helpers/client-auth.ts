@@ -47,7 +47,7 @@ export async function signInAsClient(
   // hard goto against the in-flight router.push from sign-in.
   await expect(page).toHaveURL(/\/client(?!\/login)/, { timeout: 30_000 });
   await expect(
-    page.getByRole("button", { name: /Sign out|Вийти/ }),
+    page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/\/client\/?$/, { timeout: 15_000 });
 }
