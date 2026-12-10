@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/components/language-provider';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import type { NotificationEventType } from '@/lib/notifications/types';
 import { portalRequestHeaders, type PublicPortal } from '@/lib/portals';
 
@@ -145,12 +147,10 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 	const unreadCount = items.filter(item => !item.readAt).length;
 
 	return (
-		<section className='mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'>
+		<SectionCard className='mt-8'>
 			<div className='flex flex-wrap items-start justify-between gap-3'>
 				<div>
-					<h2 className='text-base font-semibold text-foreground'>
-						{t.notifInboxTitle}
-					</h2>
+					<SectionTitle>{t.notifInboxTitle}</SectionTitle>
 					<p className='mt-1 text-sm text-muted'>{t.notifInboxSupport}</p>
 				</div>
 				{unreadCount > 0 ? (
@@ -220,6 +220,6 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 					{loadingMore ? t.notifInboxLoading : t.notifInboxLoadMore}
 				</button>
 			) : null}
-		</section>
+		</SectionCard>
 	);
 }

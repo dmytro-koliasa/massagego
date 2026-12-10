@@ -6,6 +6,8 @@ import { Button } from '@/components/form/button';
 import { Input } from '@/components/form/input';
 import { ReviewSection } from '@/components/reviews/review-section';
 import type { Dictionary } from '@/lib/i18n';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import type { ReviewListDto } from '@/lib/reviews/types';
 import type { ListingGap } from '@/lib/masseur-listing';
 import type { OwnPublicProfileState } from '@/lib/public-profile-state';
@@ -105,17 +107,11 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 			: '';
 
 	return (
-		<section
-			aria-labelledby='public-profile-title'
-			className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'
-		>
+		<SectionCard className='mt-10' aria-labelledby='public-profile-title'>
 			<div className='mb-6 text-left'>
-				<h2
-					id='public-profile-title'
-					className='text-xl font-bold tracking-[-0.02em] text-foreground'
-				>
+				<SectionTitle id='public-profile-title'>
 					{t.publicProfileTitle}
-				</h2>
+				</SectionTitle>
 				<p className='mt-2 text-sm text-muted'>{t.publicProfileSupport}</p>
 			</div>
 
@@ -199,6 +195,6 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 					<ReviewSection mode='masseur' masseurId='' initial={reviews} />
 				) : null}
 			</div>
-		</section>
+		</SectionCard>
 	);
 }

@@ -9,6 +9,8 @@ import {
 	NotificationInboxSection,
 	type InboxSeed,
 } from '@/components/notification-inbox-section';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import type { NotificationEventType } from '@/lib/notifications/types';
 import { portalRequestHeaders, type PublicPortal } from '@/lib/portals';
 import { mainContentProps } from '@/lib/main-content';
@@ -245,10 +247,8 @@ export function NotificationSettingsView({
 					initialInbox={initialInbox}
 				/>
 
-				<section className='mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'>
-					<h2 className='text-base font-semibold text-foreground'>
-						{t.telegramSectionTitle}
-					</h2>
+				<SectionCard className='mt-8'>
+					<SectionTitle>{t.telegramSectionTitle}</SectionTitle>
 					{loading || !telegram ? (
 						<p className='mt-3 text-sm text-muted'>{t.notifLoading}</p>
 					) : (
@@ -320,9 +320,9 @@ export function NotificationSettingsView({
 							) : null}
 						</div>
 					)}
-				</section>
+				</SectionCard>
 
-				<section className='mt-6 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'>
+				<SectionCard className='mt-6'>
 					{loading ? (
 						<p className='text-sm text-muted'>{t.notifLoading}</p>
 					) : preferences.length === 0 ? (
@@ -388,7 +388,7 @@ export function NotificationSettingsView({
 							})}
 						</ul>
 					)}
-				</section>
+				</SectionCard>
 			</div>
 		</main>
 	);

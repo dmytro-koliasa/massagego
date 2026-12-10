@@ -2,6 +2,7 @@ import { FormEvent } from "react";
 import PhoneInput, { type Country } from "react-phone-number-input/max";
 import flags from "react-phone-number-input/flags";
 import "react-phone-number-input/style.css";
+import { FieldLabel } from "@/components/form/field-label";
 import { useLanguage } from "@/components/language-provider";
 import type { Dictionary } from "@/lib/i18n";
 import { phoneInputLabels } from "@/lib/phone-input-labels";
@@ -29,7 +30,7 @@ export function ClientPhoneField({
   const { locale } = useLanguage();
   return (
     <label className="block text-left">
-      <span className="mb-1.5 block text-sm text-muted">{t.authPhone}</span>
+      <FieldLabel>{t.authPhone}</FieldLabel>
       <PhoneInput
         international
         countryCallingCodeEditable={false}

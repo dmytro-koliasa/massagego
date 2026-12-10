@@ -10,6 +10,8 @@ import { mainContentProps } from "@/lib/main-content";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { NearestFreeTime } from "@/components/nearest-free-time";
 import { ReviewSection } from "@/components/reviews/review-section";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 import {
   EMPTY_REVIEW_LIST,
   type ReviewListDto,
@@ -177,16 +179,13 @@ export function PublicMasseurView({
 
         <MasseurGallery initialImages={profile.galleryImages} />
 
-        <section
+        <SectionCard
           aria-labelledby="public-masseur-book"
-          className="mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8"
+          className="mt-8"
         >
-          <h2
-            id="public-masseur-book"
-            className="text-xl font-bold tracking-[-0.02em] text-foreground"
-          >
+          <SectionTitle id="public-masseur-book">
             {t.bookingSelectSlot}
-          </h2>
+          </SectionTitle>
           <div className="mt-4">
             <BlurredCalendar locale={locale} />
           </div>
@@ -204,7 +203,7 @@ export function PublicMasseurView({
             />
           </div>
           <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
-        </section>
+        </SectionCard>
 
         <ReviewSection
           mode="public"

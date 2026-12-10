@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
 import { useLanguage } from '@/components/language-provider';
 import { ModalDialog } from '@/components/modal-dialog';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 
 type Props = {
 	onCancelled?: () => void;
@@ -149,15 +151,10 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 	}
 
 	return (
-		<section
-			id='bulk-cancel'
-			className='mt-8 scroll-mt-24 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'
-		>
+		<SectionCard id='bulk-cancel' className='mt-8 scroll-mt-24'>
 			<div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
 				<div>
-					<h2 className='text-base font-semibold text-foreground'>
-						{t.bulkCancelTitle}
-					</h2>
+					<SectionTitle>{t.bulkCancelTitle}</SectionTitle>
 					<p className='mt-1 text-sm text-muted'>{t.bulkCancelSupport}</p>
 					{count !== null ? (
 						<p className='mt-2 text-sm text-foreground'>
@@ -237,6 +234,6 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 					</Button>
 				</div>
 			</ModalDialog>
-		</section>
+		</SectionCard>
 	);
 }

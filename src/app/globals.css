@@ -29,6 +29,15 @@
   --control-height-sm: 2.5rem; /* 40px — chips / compact labels */
   --control-height: 2.75rem; /* 44px — default */
   --control-height-lg: 3rem; /* 48px */
+  /* Portal / public card section titles (General information, Reviews, …). */
+  --section-title-size: 1.25rem; /* 20px — was text-xl */
+  --section-title-weight: 700;
+  --section-title-tracking: -0.02em;
+  --section-title-line-height: 1.75rem;
+  /* Full-width content section shells (not grid masseur cards). */
+  --section-card-radius: 1rem; /* rounded-2xl */
+  --section-card-padding: 1.5rem; /* 24px — mobile */
+  --section-card-padding-sm: 2rem; /* 32px — sm+ */
   /* Calendar slots. Free slots and nav buttons use --accent. */
   --calendar-selected: color-mix(in srgb, var(--accent) 70%, #000);
   --calendar-booked: color-mix(in srgb, var(--muted) 55%, #7a6a5a);
@@ -166,6 +175,33 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer components {
+  .section-title {
+    font-size: var(--section-title-size);
+    font-weight: var(--section-title-weight);
+    letter-spacing: var(--section-title-tracking);
+    line-height: var(--section-title-line-height);
+    color: var(--foreground);
+  }
+
+  .section-card {
+    border-radius: var(--section-card-radius);
+    border: 1px solid var(--surface-border);
+    background: var(--surface);
+    padding: var(--section-card-padding);
+  }
+
+  @media (min-width: 640px) {
+    .section-card {
+      padding: var(--section-card-padding-sm);
+    }
+  }
+
+  .section-card--danger {
+    border-color: color-mix(in srgb, #ef4444 30%, transparent);
+  }
 }
 
 @layer base {

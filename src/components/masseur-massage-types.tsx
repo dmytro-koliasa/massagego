@@ -2,6 +2,8 @@
 
 import { useId } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 import {
   getMassageTypeLabel,
   type MassageTypeValue,
@@ -20,16 +22,11 @@ export function MasseurMassageTypes({
   if (types.length === 0) return null;
 
   return (
-    <section
+    <SectionCard
       aria-labelledby={headingId}
-      className={`mt-8 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8${className ? ` ${className}` : ""}`}
+      className={`mt-8${className ? ` ${className}` : ""}`}
     >
-      <h2
-        id={headingId}
-        className="text-xl font-bold tracking-[-0.02em] text-foreground"
-      >
-        {t.publicProfileTypesTitle}
-      </h2>
+      <SectionTitle id={headingId}>{t.publicProfileTypesTitle}</SectionTitle>
       <ul className="mt-4 flex flex-wrap gap-2">
         {types.map((type) => (
           <li
@@ -40,6 +37,6 @@ export function MasseurMassageTypes({
           </li>
         ))}
       </ul>
-    </section>
+    </SectionCard>
   );
 }

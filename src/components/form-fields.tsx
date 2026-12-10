@@ -1,6 +1,7 @@
 'use client';
 
 import type { createNativeValidationHandlers } from '@/lib/native-validation';
+import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 
 type ValidationHandlers = ReturnType<typeof createNativeValidationHandlers>;
@@ -30,7 +31,7 @@ export function TextField({
 }) {
 	return (
 		<label className='block text-left'>
-			<span className='mb-1.5 block text-sm text-muted'>{label}</span>
+			<FieldLabel>{label}</FieldLabel>
 			<Input
 				id={id}
 				name={id}
@@ -81,7 +82,7 @@ export function PasswordField({
 }) {
 	return (
 		<label className='block text-left'>
-			<span className='mb-1.5 block text-sm text-muted'>{label}</span>
+			<FieldLabel>{label}</FieldLabel>
 			<div className='relative'>
 				<Input
 					id={id}

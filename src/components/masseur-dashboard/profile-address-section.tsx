@@ -9,6 +9,7 @@ import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
@@ -22,6 +23,8 @@ import {
 	HOME_VISIT_MIN_HOURS_OPTIONS,
 	type HomeVisitMinHours,
 } from '@/lib/home-visit-rules';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import {
 	MAX_ADDRESSES,
 	SERVICE_PLACE_IDS,
@@ -116,16 +119,14 @@ export function ProfileAddressSection({
 }: ProfileAddressSectionProps) {
 	const homeVisitSelected = servicePlaces.includes('home_visit');
 	return (
-		<section className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'>
+		<SectionCard className='mt-10'>
 			<div className='mb-6 text-left'>
-				<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-					{t.profileAddressTitle}
-				</h2>
+				<SectionTitle>{t.profileAddressTitle}</SectionTitle>
 			</div>
 
 			<div className='mb-6 space-y-5'>
 				<label className='block text-left'>
-					<span className='mb-1.5 block text-sm text-muted'>{t.profilePhone}</span>
+					<FieldLabel>{t.profilePhone}</FieldLabel>
 					<PhoneInput
 						international
 						countryCallingCodeEditable={false}
@@ -172,7 +173,7 @@ export function ProfileAddressSection({
 				</label>
 
 				<label className='block text-left'>
-					<span className='mb-1.5 block text-sm text-muted'>{t.profileTimezone}</span>
+					<FieldLabel>{t.profileTimezone}</FieldLabel>
 					<Input
 						type='text'
 						value={timezone}
@@ -189,7 +190,7 @@ export function ProfileAddressSection({
 			</div>
 
 			<fieldset className='mb-6 text-left'>
-				<legend className='mb-1.5 text-sm text-muted'>{t.profileServicePlaces}</legend>
+				<FieldLabel as='legend'>{t.profileServicePlaces}</FieldLabel>
 				<p className='mb-3 text-xs text-muted'>{t.profileServicePlacesHint}</p>
 				<div className='space-y-2'>
 					{SERVICE_PLACE_IDS.map(id => (
@@ -209,9 +210,7 @@ export function ProfileAddressSection({
 			{homeVisitSelected ? (
 				<div className='mb-6 space-y-5 text-left'>
 					<label className='block'>
-						<span className='mb-1.5 block text-sm text-muted'>
-							{t.profileHomeVisitMinHours}
-						</span>
+						<FieldLabel>{t.profileHomeVisitMinHours}</FieldLabel>
 						<Select
 							fullWidth
 							value={homeVisitMinHours}
@@ -229,13 +228,7 @@ export function ProfileAddressSection({
 						</Select>
 					</label>
 					<label className='block'>
-						<span className='mb-1.5 block text-sm text-muted'>
-							{t.profileHomeVisitTravelNoteEn}
-							<span className='text-accent' aria-hidden>
-								{' '}
-								*
-							</span>
-						</span>
+						<FieldLabel required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
 						<textarea
 							value={homeVisitTravelNoteEn}
 							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
@@ -246,13 +239,7 @@ export function ProfileAddressSection({
 						/>
 					</label>
 					<label className='block'>
-						<span className='mb-1.5 block text-sm text-muted'>
-							{t.profileHomeVisitTravelNoteUk}
-							<span className='text-accent' aria-hidden>
-								{' '}
-								*
-							</span>
-						</span>
+						<FieldLabel required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
 						<textarea
 							value={homeVisitTravelNoteUk}
 							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
@@ -282,15 +269,9 @@ export function ProfileAddressSection({
 						<div className='space-y-3 sm:col-span-2'>
 							{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
 								<div key={index} className='text-left'>
-									<span className='mb-1.5 block text-sm text-muted'>
+									<FieldLabel required={addressRequired && index === 0}>
 										{t.profileAddress}
-										{addressRequired && index === 0 ? (
-											<span className='text-accent' aria-hidden>
-												{' '}
-												*
-											</span>
-										) : null}
-									</span>
+									</FieldLabel>
 									<div className='flex items-center gap-2'>
 										<Input
 											type='text'
@@ -368,6 +349,6 @@ export function ProfileAddressSection({
 					</Button>
 				</div>
 			)}
-		</section>
+		</SectionCard>
 	);
 }

@@ -2,6 +2,8 @@
 
 import { MasseurAvailabilityCalendarForClient } from "@/components/masseur-availability-calendar-for-client";
 import { useLanguage } from "@/components/language-provider";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 
 type MasseurBookingCalendarProps = {
   masseurId: string;
@@ -27,13 +29,9 @@ export function MasseurBookingCalendar({
   const { t } = useLanguage();
 
   return (
-    <section
-      className={`mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6${className ? ` ${className}` : ""}`}
-    >
+    <SectionCard className={`mt-8${className ? ` ${className}` : ""}`}>
       <div className="mb-4 text-left">
-        <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
-          {t.bookingSelectSlot}
-        </h2>
+        <SectionTitle>{t.bookingSelectSlot}</SectionTitle>
         <p className="mt-1 text-sm text-muted">{t.bookingSelectSlotSupport}</p>
       </div>
 
@@ -44,6 +42,6 @@ export function MasseurBookingCalendar({
         refreshKey={refreshKey}
         onRulesLoaded={onRulesLoaded}
       />
-    </section>
+    </SectionCard>
   );
 }

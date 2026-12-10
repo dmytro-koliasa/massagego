@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/form/button';
+import { FieldLabel } from '@/components/form/field-label';
 import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
 import { ModalDialog } from '@/components/modal-dialog';
@@ -103,9 +104,7 @@ export function CancelBookingDialog({
 			</div>
 
 			<label className='mt-4 block text-left'>
-				<span className='mb-1.5 block text-sm text-muted'>
-					{t.bookingCancelReasonLabel}
-				</span>
+				<FieldLabel>{t.bookingCancelReasonLabel}</FieldLabel>
 				<Select
 					fullWidth
 					value={cancelReason}

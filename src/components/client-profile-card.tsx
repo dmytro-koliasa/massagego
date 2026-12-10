@@ -7,7 +7,10 @@ import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
 import type { CanonicalCity } from '@/lib/city';
@@ -357,9 +360,9 @@ export function ClientProfileCard() {
 
 	if (loading) {
 		return (
-			<section className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'>
+			<SectionCard className='mt-10'>
 				<div className='h-40 animate-pulse rounded-lg bg-accent-soft' />
-			</section>
+			</SectionCard>
 		);
 	}
 
@@ -373,11 +376,9 @@ export function ClientProfileCard() {
 		isRealEmail(profile.email) && !profile.emailVerified;
 
 	return (
-		<section className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'>
+		<SectionCard className='mt-10'>
 			<div className='mb-6 text-left'>
-				<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-					{t.profileGeneralTitle}
-				</h2>
+				<SectionTitle>{t.profileGeneralTitle}</SectionTitle>
 			</div>
 
 			{!profile.profileComplete ? (
@@ -388,7 +389,7 @@ export function ClientProfileCard() {
 					<p className='mt-1 text-sm text-muted'>{t.profileCompleteSupport}</p>
 					<div className='mt-4 grid gap-4 sm:grid-cols-2'>
 						<label className='block text-left sm:col-span-2'>
-							<span className='mb-1.5 block text-sm text-muted'>{t.authEmail}</span>
+							<FieldLabel>{t.authEmail}</FieldLabel>
 							<Input
 								type='email'
 								value={email}
@@ -512,12 +513,9 @@ export function ClientProfileCard() {
 						}
 					>
 						<div className='text-left'>
-							<label
-								htmlFor='client-profile-name'
-								className='mb-1.5 block text-sm text-muted'
-							>
+							<FieldLabel as='label' htmlFor='client-profile-name'>
 								{t.profileName}
-							</label>
+							</FieldLabel>
 							<Input
 								id='client-profile-name'
 								type='text'
@@ -532,12 +530,9 @@ export function ClientProfileCard() {
 
 						{profile.profileComplete ? (
 							<div className='text-left'>
-								<label
-									htmlFor='client-profile-email'
-									className='mb-1.5 block text-sm text-muted'
-								>
+								<FieldLabel as='label' htmlFor='client-profile-email'>
 									{t.authEmail}
-								</label>
+								</FieldLabel>
 								<Input
 									id='client-profile-email'
 									type='email'
@@ -566,9 +561,7 @@ export function ClientProfileCard() {
 					) : null}
 
 					<div className='text-left'>
-						<p className='mb-1.5 text-sm text-muted'>
-							{t.profilePreferredLanguage}
-						</p>
+						<FieldLabel as='p'>{t.profilePreferredLanguage}</FieldLabel>
 						<p className='mb-3 text-xs text-muted'>
 							{t.profilePreferredLanguageSupport}
 						</p>
@@ -660,7 +653,7 @@ export function ClientProfileCard() {
 					</Button>
 				</div>
 			</div>
-		</section>
+		</SectionCard>
 	);
 }
 

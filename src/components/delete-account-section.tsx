@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/form/button';
 import { useLanguage } from '@/components/language-provider';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import {
 	portalHomePath,
 	portalRequestHeaders,
@@ -65,10 +67,8 @@ export function DeleteAccountSection({ portal }: Props) {
 	}
 
 	return (
-		<section className='mt-8 rounded-2xl border border-red-500/30 bg-surface p-4 sm:p-6'>
-			<h2 className='text-base font-semibold text-foreground'>
-				{t.deleteAccountTitle}
-			</h2>
+		<SectionCard tone='danger' className='mt-8'>
+			<SectionTitle>{t.deleteAccountTitle}</SectionTitle>
 			<p className='mt-1 text-sm text-muted'>{t.deleteAccountSupport}</p>
 			{blockedCount !== null ? (
 				<p className='mt-3 text-sm text-foreground'>
@@ -100,6 +100,6 @@ export function DeleteAccountSection({ portal }: Props) {
 				onCancel={() => setOpen(false)}
 				onConfirm={() => void confirmDelete()}
 			/>
-		</section>
+		</SectionCard>
 	);
 }

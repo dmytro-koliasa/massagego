@@ -8,6 +8,8 @@ import { Button } from "@/components/form/button";
 import { GalleryCropModal } from "@/components/gallery-crop-modal";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
+import { SectionCard } from "@/components/section-card";
+import { SectionTitle } from "@/components/section-title";
 import "react-photo-album/masonry.css";
 import "yet-another-react-lightbox/styles.css";
 
@@ -164,11 +166,9 @@ export function MasseurGallery({
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6">
+    <SectionCard className="mt-8">
       <div className="mb-4 text-left">
-        <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">
-          {t.galleryTitle}
-        </h2>
+        <SectionTitle>{t.galleryTitle}</SectionTitle>
         {editable ? (
           <p className="mt-1 text-sm text-muted">{t.galleryLimitSupport}</p>
         ) : null}
@@ -311,7 +311,7 @@ export function MasseurGallery({
           </Button>
         </div>
       </ModalDialog>
-    </section>
+    </SectionCard>
   );
 }
 

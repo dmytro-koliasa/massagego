@@ -54,6 +54,8 @@ import {
 	isCurrentWeekRange,
 	mergeSlotsWithPending,
 } from './helpers';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import {
 	type AvailabilityCalendarHandle,
 	type AvailabilityCalendarProps,
@@ -819,14 +821,9 @@ export const MasseurAvailabilityCalendar = forwardRef<
 		}));
 
 		return (
-			<section
-				id='masseur-availability'
-				className='mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'
-			>
+			<SectionCard id='masseur-availability' className='mt-8'>
 				<div className='mb-4 text-left'>
-					<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-						{t.availabilityTitle}
-					</h2>
+					<SectionTitle>{t.availabilityTitle}</SectionTitle>
 					<p className='mt-1 text-sm text-muted'>{t.availabilitySupport}</p>
 					<p className='mt-1 text-xs text-muted'>{t.sessionsHistoryHint}</p>
 				</div>
@@ -1095,7 +1092,7 @@ export const MasseurAvailabilityCalendar = forwardRef<
 						onClose={() => setReportBookingId(null)}
 					/>
 				) : null}
-			</section>
+			</SectionCard>
 		);
 	},
 );

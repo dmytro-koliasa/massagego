@@ -26,6 +26,8 @@ import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
 import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import { SegmentedControl } from '@/components/segmented-control';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
@@ -176,15 +178,10 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 
 				<ClientProfileCard />
 
-				<section
-					className='mt-10 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'
-					aria-label={t.masseursGridLabel}
-				>
+				<SectionCard className='mt-10' aria-label={t.masseursGridLabel}>
 					<div className='mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
 						<div className='text-left'>
-							<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-								{t.masseursGridLabel}
-							</h2>
+							<SectionTitle>{t.masseursGridLabel}</SectionTitle>
 							<p className='mt-1 text-sm text-muted'>{t.clientPageSupport}</p>
 						</div>
 
@@ -461,20 +458,18 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 							</Button>
 						</nav>
 					) : null}
-				</section>
+				</SectionCard>
 
-				<section className='mt-8 rounded-2xl border border-surface-border bg-surface p-4 sm:p-6'>
+				<SectionCard className='mt-8'>
 					<div className='mb-4 text-left'>
-						<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-							{t.clientSessionsTitle}
-						</h2>
+						<SectionTitle>{t.clientSessionsTitle}</SectionTitle>
 						<p className='mt-1 text-sm text-muted'>{t.clientSessionsSupport}</p>
 						<p className='mt-1 text-xs text-muted'>
 							{t.sessionsHistoryHint}
 						</p>
 					</div>
 					<ClientSessionsCalendar />
-				</section>
+				</SectionCard>
 
 				<DeleteAccountSection portal='client' />
 

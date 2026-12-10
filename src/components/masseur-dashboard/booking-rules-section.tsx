@@ -1,5 +1,8 @@
 import { Button } from '@/components/form/button';
+import { FieldLabel } from '@/components/form/field-label';
 import { Select } from '@/components/form/select';
+import { SectionCard } from '@/components/section-card';
+import { SectionTitle } from '@/components/section-title';
 import type { Dictionary } from '@/lib/i18n';
 import {
 	BOOKING_LEAD_HOURS_OPTIONS,
@@ -35,17 +38,15 @@ export function BookingRulesSection({
 	onSaveBookingRules,
 }: BookingRulesSectionProps) {
 	return (
-		<section className='mt-10 rounded-2xl border border-surface-border bg-surface p-6 sm:p-8'>
+		<SectionCard className='mt-10'>
 			<div className='mb-6 text-left'>
-				<h2 className='text-xl font-bold tracking-[-0.02em] text-foreground'>
-					{t.bookingRulesTitle}
-				</h2>
+				<SectionTitle>{t.bookingRulesTitle}</SectionTitle>
 				<p className='mt-2 text-sm text-muted'>{t.bookingRulesSupport}</p>
 			</div>
 
 			<div className='grid gap-5 sm:grid-cols-2'>
 				<label className='block text-left'>
-					<span className='mb-1.5 block text-sm text-muted'>{t.bookingLeadHoursLabel}</span>
+					<FieldLabel>{t.bookingLeadHoursLabel}</FieldLabel>
 					<Select
 						fullWidth
 						value={bookingLeadHours}
@@ -67,7 +68,7 @@ export function BookingRulesSection({
 				</label>
 
 				<label className='block text-left'>
-					<span className='mb-1.5 block text-sm text-muted'>{t.cancelCutoffHoursLabel}</span>
+					<FieldLabel>{t.cancelCutoffHoursLabel}</FieldLabel>
 					<Select
 						fullWidth
 						value={cancelCutoffHours}
@@ -87,7 +88,7 @@ export function BookingRulesSection({
 				</label>
 
 				<label className='block text-left sm:col-span-2'>
-					<span className='mb-1.5 block text-sm text-muted'>{t.reminderHoursLabel}</span>
+					<FieldLabel>{t.reminderHoursLabel}</FieldLabel>
 					<Select
 						fullWidth
 						value={reminderHours === null ? 'off' : String(reminderHours)}
@@ -117,6 +118,6 @@ export function BookingRulesSection({
 					{bookingRulesPending ? t.authPleaseWait : t.bookingRulesSave}
 				</Button>
 			</div>
-		</section>
+		</SectionCard>
 	);
 }
