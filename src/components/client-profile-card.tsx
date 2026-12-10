@@ -138,8 +138,9 @@ export function ClientProfileCard() {
 		const parsed = clientProfileSchema.safeParse({
 			name,
 			communicationLanguages,
+			city: city ?? undefined,
 		});
-		if (!parsed.success) {
+		if (!parsed.success || !parsed.data.city) {
 			toast.error(t.profileSaveError);
 			return;
 		}
@@ -503,30 +504,65 @@ export function ClientProfileCard() {
 				</div>
 
 				<div className='space-y-5'>
-					<div className='text-left'>
-						<label htmlFor='client-profile-name' className='mb-1.5 block text-sm text-muted'>
-							{t.profileName}
-						</label>
-						<Input
-							id='client-profile-name'
-							type='text'
-							autoComplete='name'
-							value={name}
-							onChange={event => setName(event.target.value)}
-							maxLength={NAME_MAX}
-							placeholder={t.profileNamePlaceholder}
-							fullWidth
-						/>
+					<div
+						className={
+							profile.profileComplete
+								? 'grid gap-x-2 gap-y-5 sm:grid-cols-2'
+								: undefined
+						}
+					>
+						<div className='text-left'>
+							<label
+								htmlFor='client-profile-name'
+								className='mb-1.5 block text-sm text-muted'
+							>
+								{t.profileName}
+							</label>
+							<Input
+								id='client-profile-name'
+								type='text'
+								autoComplete='name'
+								value={name}
+								onChange={event => setName(event.target.value)}
+								maxLength={NAME_MAX}
+								placeholder={t.profileNamePlaceholder}
+								fullWidth
+							/>
+						</div>
+
+						{profile.profileComplete ? (
+							<div className='text-left'>
+								<label
+									htmlFor='client-profile-email'
+									className='mb-1.5 block text-sm text-muted'
+								>
+									{t.authEmail}
+								</label>
+								<Input
+									id='client-profile-email'
+									type='email'
+									value={profile.email}
+									readOnly
+									tabIndex={-1}
+									onFocus={event => event.currentTarget.blur()}
+									fullWidth
+									className='cursor-default focus:border-surface-border focus:ring-0'
+								/>
+							</div>
+						) : null}
 					</div>
 
 					{profile.profileComplete ? (
-						<p className='text-sm text-muted'>{profile.email}</p>
-					) : null}
-
-					{profile.profileComplete && profile.cityLabel ? (
-						<p className='text-sm text-muted'>
-							{t.profileCity}: {profile.cityLabel}
-						</p>
+						<CityAutocomplete
+							value={cityLabel}
+							onChange={setCityLabel}
+							onSelectCity={setCity}
+							label={t.profileCity}
+							placeholder={t.profileCityPlaceholder}
+							lang={locale === 'en' ? 'en' : 'uk'}
+							portal='client'
+							required
+						/>
 					) : null}
 
 					<div className='text-left'>
