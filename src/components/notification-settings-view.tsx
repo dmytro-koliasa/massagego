@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { BackNavLink } from '@/components/back-nav-link';
+import { Checkbox } from '@/components/form/checkbox';
 import { useLanguage } from '@/components/language-provider';
 import {
 	NotificationInboxSection,
@@ -354,8 +355,7 @@ export function NotificationSettingsView({
 										<div className='flex shrink-0 flex-col gap-2 sm:items-end'>
 											<label className='flex items-center gap-2 text-sm text-foreground'>
 												<span className='text-muted'>{t.notifChannelEmail}</span>
-												<input
-													type='checkbox'
+												<Checkbox
 													checked={row.emailEnabled}
 													disabled={pending || row.emailLocked}
 													onChange={event =>
@@ -363,15 +363,13 @@ export function NotificationSettingsView({
 															emailEnabled: event.target.checked,
 														})
 													}
-													className='h-4 w-4 accent-[var(--accent)]'
 												/>
 											</label>
 											<label className='flex items-center gap-2 text-sm text-foreground'>
 												<span className='text-muted'>
 													{t.notifChannelTelegram}
 												</span>
-												<input
-													type='checkbox'
+												<Checkbox
 													checked={row.telegramEnabled}
 													disabled={pending || row.telegramLocked}
 													onChange={event =>
@@ -379,7 +377,6 @@ export function NotificationSettingsView({
 															telegramEnabled: event.target.checked,
 														})
 													}
-													className='h-4 w-4 accent-[var(--accent)]'
 												/>
 											</label>
 										</div>
