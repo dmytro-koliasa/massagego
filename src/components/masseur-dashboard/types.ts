@@ -10,8 +10,6 @@ import type { ResolvedReminderHours } from '@/lib/booking-reminder';
 export type Profile = {
 	id: string;
 	name: string | null;
-	nameEn: string | null;
-	nameUk: string | null;
 	slug: string | null;
 	email: string;
 	emailVerified?: boolean;

@@ -37,8 +37,6 @@ function displayName(
   user: {
     id?: string;
     name?: string | null;
-    nameEn?: string | null;
-    nameUk?: string | null;
     email?: string | null;
     deletedAt?: Date | null;
   },
@@ -403,8 +401,6 @@ type BookingNotifySource = {
   masseur: {
     id: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
     email: string;
     timezone: string;
     preferredLocale: string;
@@ -412,8 +408,6 @@ type BookingNotifySource = {
   client: {
     id: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
     email: string;
     preferredLocale: string;
     deletedAt: Date | null;
@@ -434,8 +428,6 @@ function bookingSelect() {
       select: {
         id: true,
         name: true,
-        nameEn: true,
-        nameUk: true,
         email: true,
         timezone: true,
         preferredLocale: true,
@@ -445,8 +437,6 @@ function bookingSelect() {
       select: {
         id: true,
         name: true,
-        nameEn: true,
-        nameUk: true,
         email: true,
         preferredLocale: true,
         deletedAt: true,

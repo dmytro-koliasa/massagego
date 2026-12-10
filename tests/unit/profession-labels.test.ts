@@ -43,8 +43,7 @@ const profile = {
 
 const card = {
   slug: "olena-kyiv",
-  nameEn: "Olena Kovalenko",
-  nameUk: "Олена Коваленко",
+  name: "Олена Коваленко",
   image: null,
   descriptionEn: null,
   descriptionUk: null,

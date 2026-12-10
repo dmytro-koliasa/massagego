@@ -33,8 +33,6 @@ export async function GET(request: Request) {
       { email: { contains: q, mode: "insensitive" } },
       { phone: { contains: q } },
       { name: { contains: q, mode: "insensitive" } },
-      { nameEn: { contains: q, mode: "insensitive" } },
-      { nameUk: { contains: q, mode: "insensitive" } },
     ];
   }
 
@@ -48,8 +46,6 @@ export async function GET(request: Request) {
       email: true,
       phone: true,
       name: true,
-      nameEn: true,
-      nameUk: true,
       blockedAt: true,
       deletedAt: true,
       createdAt: true,

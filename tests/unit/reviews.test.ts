@@ -29,8 +29,7 @@ vi.mock("next/link", () => ({
 
 const profile = {
   slug: "olena-kyiv",
-  nameEn: "Olena Kovalenko",
-  nameUk: "Олена Коваленко",
+  name: "Олена Коваленко",
   image: null,
   descriptionEn: null,
   descriptionUk: null,

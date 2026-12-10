@@ -14,20 +14,13 @@ type AdminUserRow = {
   email: string;
   phone: string | null;
   name: string | null;
-  nameEn: string | null;
-  nameUk: string | null;
   blockedAt: string | null;
   deletedAt: string | null;
   createdAt: string;
 };
 
 function displayName(user: AdminUserRow) {
-  return (
-    user.name?.trim() ||
-    user.nameEn?.trim() ||
-    user.nameUk?.trim() ||
-    "—"
-  );
+  return user.name?.trim() || "—";
 }
 
 function statusOf(user: AdminUserRow): "deleted" | "blocked" | "active" {

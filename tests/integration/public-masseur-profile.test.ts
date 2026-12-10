@@ -43,8 +43,7 @@ describeDb("public masseur profile query (#235)", () => {
     });
     await setState({
       publicProfileEnabled: true,
-      nameEn: "Olena Kovalenko",
-      nameUk: "Олена Коваленко",
+      name: "Олена Коваленко",
       servicePlaces: '["private_office"]',
       professionLabels: '["masseur"]',
       phone: PHONE,
@@ -88,7 +87,7 @@ describeDb("public masseur profile query (#235)", () => {
     await reset();
     const profile = await getPublicMasseurProfile(slug);
     expect(profile).not.toBeNull();
-    expect(profile?.nameUk).toBe("Олена Коваленко");
+    expect(profile?.name).toBe("Олена Коваленко");
     expect(profile?.massageTypes).toEqual(["thai"]);
     expect(profile?.servicePlaces).toEqual(["private_office"]);
 
@@ -111,8 +110,7 @@ describeDb("public masseur profile query (#235)", () => {
         "acceptsChildren",
         "servicePlaces",
         "professionLabels",
-        "nameEn",
-        "nameUk",
+        "name",
         "slug",
       ].sort(),
     );
@@ -137,7 +135,11 @@ describeDb("public masseur profile query (#235)", () => {
 
   it.each([
     ["the switch is off", { publicProfileEnabled: false }],
-    ["the profile has no name", { nameEn: null, nameUk: null }],
+    ["the profile has no name", { name: null }],
+    [
+      "only the legacy name pair is set (#315)",
+      { name: null, nameEn: "Olena", nameUk: "Олена" },
+    ],
     ["the phone is missing", { phone: "" }],
     ["the city is missing", { cityPlaceId: null }],
     ["the email is not verified", { emailVerified: null }],
@@ -153,8 +155,7 @@ describeDb("public masseur profile query (#235)", () => {
       select: {
         publicProfileEnabled: true,
         slug: true,
-        nameEn: true,
-        nameUk: true,
+        name: true,
         cityPlaceId: true,
         servicePlaces: true,
         professionLabels: true,

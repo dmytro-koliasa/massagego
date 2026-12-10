@@ -22,8 +22,7 @@ type PageProps = {
 const masseurSelect = {
   id: true,
   slug: true,
-  nameEn: true,
-  nameUk: true,
+  name: true,
   image: true,
   descriptionEn: true,
   descriptionUk: true,
@@ -131,8 +130,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
       : Promise.resolve(null),
   ]);
   const listed = isMasseurListed({
-    nameEn: masseur.nameEn,
-    nameUk: masseur.nameUk,
+    name: masseur.name,
     cityPlaceId,
     servicePlaces: masseur.servicePlaces,
     professionLabels: masseur.professionLabels,
@@ -151,8 +149,6 @@ export default async function MasseurBookingPage({ params }: PageProps) {
       where: { id: session.user.id },
       select: {
         name: true,
-        nameEn: true,
-        nameUk: true,
         phone: true,
         blockedAt: true,
         deletedAt: true,
@@ -182,8 +178,6 @@ export default async function MasseurBookingPage({ params }: PageProps) {
       homeVisitAvailability={homeVisitAvailability}
       clientProfile={{
         name: clientUser?.name ?? null,
-        nameEn: clientUser?.nameEn ?? null,
-        nameUk: clientUser?.nameUk ?? null,
         phone: clientUser?.phone ?? null,
       }}
       reviews={reviews}

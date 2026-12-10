@@ -49,60 +49,63 @@ const cancelCutoffHoursSchema = z
     { message: "invalid_cancel_cutoff_hours" },
   );
 
-export const masseurProfileSchema = z.object({
-  nameEn: nullableText(NAME_MAX),
-  nameUk: nullableText(NAME_MAX),
-  descriptionEn: nullableText(DESCRIPTION_MAX),
-  descriptionUk: nullableText(DESCRIPTION_MAX),
-  /** Home-visit total block hours (#298). Omitted leaves the stored value. */
-  homeVisitMinHours: homeVisitMinHoursSchema.optional(),
-  /** Travel note pair (#298). Omitted leaves stored; empty clears to null. */
-  homeVisitTravelNoteEn: nullableText(DESCRIPTION_MAX),
-  homeVisitTravelNoteUk: nullableText(DESCRIPTION_MAX),
-  city: canonicalCitySchema,
-  /** Omitted leaves the stored place types (#282). */
-  servicePlaces: z
-    .array(z.string())
-    .max(4)
-    .optional()
-    .refine(
-      (value) =>
-        value === undefined || value.every((item) => isServicePlaceId(item)),
-      { message: "invalid_service_place" },
-    ),
-  /** Omitted leaves the stored address list. Empty lines are dropped later. */
-  addresses: z
-    .array(z.string().trim().max(ADDRESS_MAX))
-    .max(MAX_ADDRESSES, { message: "too_many_addresses" })
-    .optional(),
-  phone: phoneSchema,
-  timezone: timeZoneSchema,
-  preferredLocale: localeSchema.optional(),
-  massageTypes: z
-    .array(z.string())
-    .optional()
-    .refine(
-      (value) =>
-        value === undefined || value.every((item) => isMassageTypeValue(item)),
-      { message: "invalid_massage_type" },
-    ),
-  /** Whole years, masseur-only (#278). Null clears the label; omitted leaves it. */
-  yearsOfExperience: z
-    .union([z.null(), z.number().int().min(0).max(60)])
-    .optional(),
-  /** Public "Accepts children" label (#279). Omitted leaves the stored flag. */
-  acceptsChildren: z.boolean().optional(),
-  /** Omitted leaves the stored professions (#285). An empty list is rejected in the route. */
-  professionLabels: z
-    .array(z.string())
-    .max(PROFESSION_LABEL_IDS.length)
-    .optional()
-    .refine(
-      (value) =>
-        value === undefined || value.every((item) => isProfessionLabelId(item)),
-      { message: "invalid_profession_label" },
-    ),
-});
+export const masseurProfileSchema = z
+  .object({
+    name: nullableText(NAME_MAX),
+    descriptionEn: nullableText(DESCRIPTION_MAX),
+    descriptionUk: nullableText(DESCRIPTION_MAX),
+    /** Home-visit total block hours (#298). Omitted leaves the stored value. */
+    homeVisitMinHours: homeVisitMinHoursSchema.optional(),
+    /** Travel note pair (#298). Omitted leaves stored; empty clears to null. */
+    homeVisitTravelNoteEn: nullableText(DESCRIPTION_MAX),
+    homeVisitTravelNoteUk: nullableText(DESCRIPTION_MAX),
+    city: canonicalCitySchema,
+    /** Omitted leaves the stored place types (#282). */
+    servicePlaces: z
+      .array(z.string())
+      .max(4)
+      .optional()
+      .refine(
+        (value) =>
+          value === undefined || value.every((item) => isServicePlaceId(item)),
+        { message: "invalid_service_place" },
+      ),
+    /** Omitted leaves the stored address list. Empty lines are dropped later. */
+    addresses: z
+      .array(z.string().trim().max(ADDRESS_MAX))
+      .max(MAX_ADDRESSES, { message: "too_many_addresses" })
+      .optional(),
+    phone: phoneSchema,
+    timezone: timeZoneSchema,
+    preferredLocale: localeSchema.optional(),
+    massageTypes: z
+      .array(z.string())
+      .optional()
+      .refine(
+        (value) =>
+          value === undefined ||
+          value.every((item) => isMassageTypeValue(item)),
+        { message: "invalid_massage_type" },
+      ),
+    /** Whole years, masseur-only (#278). Null clears the label; omitted leaves it. */
+    yearsOfExperience: z
+      .union([z.null(), z.number().int().min(0).max(60)])
+      .optional(),
+    /** Public "Accepts children" label (#279). Omitted leaves the stored flag. */
+    acceptsChildren: z.boolean().optional(),
+    /** Omitted leaves the stored professions (#285). An empty list is rejected in the route. */
+    professionLabels: z
+      .array(z.string())
+      .max(PROFESSION_LABEL_IDS.length)
+      .optional()
+      .refine(
+        (value) =>
+          value === undefined ||
+          value.every((item) => isProfessionLabelId(item)),
+        { message: "invalid_profession_label" },
+      ),
+  })
+  .strict();
 
 const reminderHoursSchema = z.union([
   z.null(),
@@ -128,13 +131,14 @@ export const masseurPublicProfileSchema = z.object({
   enabled: z.boolean(),
 });
 
-export const clientProfileSchema = z.object({
-  nameEn: nullableText(NAME_MAX),
-  nameUk: nullableText(NAME_MAX),
-  email: realEmailSchema.optional(),
-  city: canonicalCitySchema.optional(),
-  preferredLocale: localeSchema.optional(),
-});
+export const clientProfileSchema = z
+  .object({
+    name: nullableText(NAME_MAX),
+    email: realEmailSchema.optional(),
+    city: canonicalCitySchema.optional(),
+    preferredLocale: localeSchema.optional(),
+  })
+  .strict();
 
 export type MasseurProfileInput = z.infer<typeof masseurProfileSchema>;
 export type ClientProfileInput = z.infer<typeof clientProfileSchema>;

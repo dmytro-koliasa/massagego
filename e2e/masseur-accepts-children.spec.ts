@@ -6,6 +6,7 @@ import { createE2EPrismaClient } from "./helpers/prisma";
 /**
  * #279 — the masseur turns on "Accepts children" and the public card shows it.
  * Turning the flag off is covered by the integration test.
+ * #315 — the same save uses the single name field (no UK/EN name tabs).
  */
 const prisma = createE2EPrismaClient();
 
@@ -19,6 +20,12 @@ test("masseur turns on accepts children and the public card shows the label", as
   test.setTimeout(180_000);
   const fixture = await ensureBookingFixture("acceptsChildren");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+
+  const nameInput = page.getByRole("textbox", { name: /^(Name|Ім’я)$/ });
+  await expect(nameInput).toHaveValue(fixture.masseurName);
+  await expect(page.getByRole("group", { name: /^(Name|Ім’я)$/ })).toHaveCount(0);
+  const newName = "Олена E2E Single";
+  await nameInput.fill(newName);
 
   const checkbox = page.getByRole("checkbox", {
     name: /Accepts children|Приймає дітей/i,
@@ -48,4 +55,5 @@ test("masseur turns on accepts children and the public card shows the label", as
   await expect(
     page.getByText(/Accepts children|Приймає дітей/),
   ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1, name: newName })).toBeVisible();
 });

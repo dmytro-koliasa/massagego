@@ -26,8 +26,6 @@ export default async function MasseurDashboardPage() {
     select: {
       id: true,
       name: true,
-      nameEn: true,
-      nameUk: true,
       slug: true,
       email: true,
       emailVerified: true,

@@ -361,8 +361,6 @@ export function createPortalAuth(portal: Portal) {
           select: {
             id: true,
             name: true,
-            nameEn: true,
-            nameUk: true,
             email: true,
             image: true,
             passwordChangedAt: true,
@@ -384,9 +382,7 @@ export function createPortalAuth(portal: Portal) {
         }
 
         token.portal = portal;
-        token.name = existing.name || existing.nameEn || existing.nameUk || null;
-        token.nameEn = existing.nameEn;
-        token.nameUk = existing.nameUk;
+        token.name = existing.name?.trim() || null;
         token.email = existing.email;
         token.picture = existing.image;
         return token;
@@ -401,10 +397,6 @@ export function createPortalAuth(portal: Portal) {
           session.user.portal = portal;
           session.user.name =
             typeof token.name === "string" ? token.name : null;
-          session.user.nameEn =
-            typeof token.nameEn === "string" ? token.nameEn : null;
-          session.user.nameUk =
-            typeof token.nameUk === "string" ? token.nameUk : null;
           session.user.email =
             typeof token.email === "string" ? token.email : session.user.email;
           session.user.image =

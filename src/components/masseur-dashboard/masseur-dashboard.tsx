@@ -67,8 +67,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const initialSettings = resolveBookingSettings(profile);
 	const initialCity = cityFromProfile(profile);
 	const initialCityLabel = cityLabelFromProfile(profile, locale);
-	const [nameEn, setNameEn] = useState(profile.nameEn ?? profile.name ?? '');
-	const [nameUk, setNameUk] = useState(profile.nameUk ?? '');
+	const [name, setName] = useState(profile.name ?? '');
 	const [descriptionEn, setDescriptionEn] = useState(profile.descriptionEn ?? '');
 	const [descriptionUk, setDescriptionUk] = useState(profile.descriptionUk ?? '');
 	const [massageTypes, setMassageTypes] = useState<MassageTypeValue[]>(profile.massageTypes);
@@ -126,7 +125,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		initialSettings.reminderHours,
 	);
 	const [bookingRulesPending, setBookingRulesPending] = useState(false);
-	const [nameLocale, setNameLocale] = useState<'en' | 'uk'>('uk');
 	const [descriptionLocale, setDescriptionLocale] = useState<'en' | 'uk'>('uk');
 	const [pending, setPending] = useState(false);
 	const [addressPending, setAddressPending] = useState(false);
@@ -178,8 +176,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 	function buildProfilePayload(cityObj: CanonicalCity | null, addressLines: string[]) {
 		return masseurProfileSchema.safeParse({
-			nameEn,
-			nameUk,
+			name,
 			descriptionEn,
 			descriptionUk,
 			massageTypes,
@@ -300,8 +297,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			}
 
 			const data = (await response.json()) as { user: Profile };
-			setNameEn(data.user.nameEn ?? '');
-			setNameUk(data.user.nameUk ?? '');
+			setName(data.user.name ?? '');
 			setDescriptionEn(data.user.descriptionEn ?? '');
 			setDescriptionUk(data.user.descriptionUk ?? '');
 			setMassageTypes(data.user.massageTypes ?? []);
@@ -499,7 +495,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		}
 	}
 
-	const displayName = nameEn || nameUk || profile.email || '?';
+	const displayName = name.trim() || profile.email || '?';
 	const initials = initialsFromName(displayName);
 
 	return (
@@ -534,12 +530,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onPhotoModalOpenChange={setPhotoModalOpen}
 					onSaveProfilePhoto={saveProfilePhoto}
 					onDeletePhoto={() => void deletePhoto()}
-					nameLocale={nameLocale}
-					onNameLocaleChange={setNameLocale}
-					nameEn={nameEn}
-					onNameEnChange={setNameEn}
-					nameUk={nameUk}
-					onNameUkChange={setNameUk}
+					name={name}
+					onNameChange={setName}
 					descriptionLocale={descriptionLocale}
 					onDescriptionLocaleChange={setDescriptionLocale}
 					descriptionEn={descriptionEn}

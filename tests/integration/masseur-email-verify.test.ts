@@ -36,8 +36,7 @@ describeDb("masseur email verification", () => {
         phone: `+38067${String(Date.now()).slice(-7)}`,
         passwordHash,
         emailVerified: null,
-        nameEn: "Verify Masseur",
-        nameUk: "Верифікація",
+        name: "Verify Masseur",
         cityPlaceId: "verify-place",
       }),
     });
@@ -77,8 +76,7 @@ describeDb("masseur email verification", () => {
     const before = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
-        nameEn: true,
-        nameUk: true,
+        name: true,
         cityPlaceId: true,
         servicePlaces: true,
         professionLabels: true,
@@ -101,8 +99,7 @@ describeDb("masseur email verification", () => {
     const after = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
-        nameEn: true,
-        nameUk: true,
+        name: true,
         cityPlaceId: true,
         servicePlaces: true,
         professionLabels: true,

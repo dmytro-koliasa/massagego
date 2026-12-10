@@ -169,13 +169,8 @@ export function SiteHeader() {
       : portal === "admin"
         ? t.headerPortalAdmin
         : t.headerPortalMasseur;
-  const localizedName =
-    (locale === "uk" ? session?.user?.nameUk : session?.user?.nameEn)?.trim() ||
-    (locale === "uk" ? session?.user?.nameEn : session?.user?.nameUk)?.trim() ||
-    session?.user?.name?.trim() ||
-    "";
   const displayName =
-    localizedName ||
+    session?.user?.name?.trim() ||
     session?.user?.email?.trim() ||
     t.masseurFallbackName;
 
@@ -277,9 +272,7 @@ export function SiteHeader() {
                     ) : (
                       <span className="flex h-full w-full items-center justify-center text-xs font-semibold tracking-[0.04em] text-foreground" aria-hidden>
                         {initialsFromName(
-                          localizedName ||
-                            session.user.name?.trim() ||
-                            session.user.email,
+                          session.user.name?.trim() || session.user.email,
                         )}
                       </span>
                     )}

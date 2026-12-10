@@ -94,8 +94,6 @@ async function main() {
 		select: {
 			id: true,
 			name: true,
-			nameEn: true,
-			nameUk: true,
 			slug: true,
 			email: true,
 		},
@@ -111,8 +109,6 @@ async function main() {
 		if (user.slug) continue;
 
 		const base =
-			slugifyName(user.nameEn) ||
-			slugifyName(user.nameUk) ||
 			slugifyName(user.name) ||
 			slugifyName(user.email.split("@")[0]) ||
 			`masseur-${user.id.slice(-6)}`;

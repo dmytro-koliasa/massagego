@@ -208,7 +208,7 @@ Added on 2026-11-16 while grooming PR 2: no pull request covered point 2 of [BR-
 **Status:** merged ([#16](https://github.com/dmytro-koliasa/massagego/pull/16), 2026-11-17).
 
 **Groomed decisions:**
-- Listed only if complete profile (`nameEn` or `nameUk`, `cityPlaceId`, `address`, `phone` non-empty) **and** at least one `AvailabilitySlot` row ever; legacy `city` alone is not enough.
+- Listed only if complete profile (`name`, `cityPlaceId`, `address`, `phone` non-empty) **and** at least one `AvailabilitySlot` row ever; legacy `city` alone is not enough. Person display name is canonical `User.name` (#315); bilingual `nameEn`/`nameUk` are echo-only until dropped.
 - Nearest free time within `CLIENT_BOOKING_WINDOW_DAYS` (120) end-of-day in masseur TZ, outside lead hours; green/red plaque text always present (EN/UK); TZ via `formatTimeZoneOffsetLabel`.
 - Order: free time first, then `createdAt` DESC; city filter, pagination totals and city options count **only listed** masseurs.
 - Unlisted profile opens by direct link with "not ready" message; booking UI and create/availability APIs refuse.

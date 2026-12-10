@@ -49,8 +49,7 @@ export async function GET(request: Request, context: RouteContext) {
       },
       select: {
         id: true,
-        nameEn: true,
-        nameUk: true,
+        name: true,
         cityPlaceId: true,
         servicePlaces: true,
         homeVisitTravelNoteEn: true,

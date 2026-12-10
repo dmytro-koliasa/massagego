@@ -19,9 +19,5 @@ export async function GET(
   const profile = await getPublicMasseurProfile(slug);
   if (!profile) return new Response(null, { status: 404 });
 
-  const name =
-    (locale === "uk"
-      ? profile.nameUk?.trim() || profile.nameEn?.trim()
-      : profile.nameEn?.trim() || profile.nameUk?.trim()) || "";
-  return initialsPreviewImage(initialsFromName(name));
+  return initialsPreviewImage(initialsFromName(profile.name?.trim() || ""));
 }

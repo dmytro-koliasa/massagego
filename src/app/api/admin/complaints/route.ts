@@ -42,8 +42,6 @@ export async function GET(request: Request) {
           portal: true,
           email: true,
           name: true,
-          nameEn: true,
-          nameUk: true,
         },
       },
       target: {
@@ -52,8 +50,6 @@ export async function GET(request: Request) {
           portal: true,
           email: true,
           name: true,
-          nameEn: true,
-          nameUk: true,
           blockedAt: true,
         },
       },

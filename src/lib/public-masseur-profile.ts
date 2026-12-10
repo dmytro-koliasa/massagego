@@ -19,8 +19,7 @@ import { prisma } from "@/lib/prisma";
  */
 export type PublicMasseurProfile = {
   slug: string;
-  nameEn: string | null;
-  nameUk: string | null;
+  name: string | null;
   image: string | null;
   descriptionEn: string | null;
   descriptionUk: string | null;
@@ -58,8 +57,7 @@ export async function getPublicMasseurProfile(
     },
     select: {
       slug: true,
-      nameEn: true,
-      nameUk: true,
+      name: true,
       image: true,
       descriptionEn: true,
       descriptionUk: true,

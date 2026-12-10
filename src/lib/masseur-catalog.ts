@@ -52,12 +52,7 @@ export const listedMasseurWhere: Prisma.UserWhereInput = {
     { deletedAt: null },
     { blockedAt: null },
     { emailVerified: { not: null } },
-    {
-      OR: [
-        { AND: [{ nameEn: { not: null } }, { nameEn: { not: "" } }] },
-        { AND: [{ nameUk: { not: null } }, { nameUk: { not: "" } }] },
-      ],
-    },
+    { AND: [{ name: { not: null } }, { name: { not: "" } }] },
     { AND: [{ cityPlaceId: { not: null } }, { cityPlaceId: { not: "" } }] },
     { servicePlaces: { not: "[]" } },
     { professionLabels: { not: "[]" } },

@@ -11,8 +11,8 @@ import {
 } from "@/lib/service-places";
 
 export type ListedMasseurProfileFields = {
-  nameEn?: string | null;
-  nameUk?: string | null;
+  /** Canonical person name (#315). Required so callers cannot forget to select it. */
+  name: string | null;
   cityPlaceId?: string | null;
   /** Raw JSON, or already-parsed place ids (#282). */
   servicePlaces?: string | readonly string[] | null;
@@ -66,7 +66,7 @@ function hasListedAddress(user: ListingInput): boolean {
  */
 export function masseurListingGaps(user: ListingInput): ListingGap[] {
   const gaps: ListingGap[] = [];
-  if (!(user.nameEn?.trim() || user.nameUk?.trim())) gaps.push("name");
+  if (!user.name?.trim()) gaps.push("name");
   if (!user.cityPlaceId?.trim()) gaps.push("city");
   if (parseProfessionLabels(user.professionLabels).length === 0) {
     gaps.push("profession");

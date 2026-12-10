@@ -171,8 +171,7 @@ export async function PATCH(request: Request) {
     }
 
     const {
-      nameEn,
-      nameUk,
+      name,
       descriptionEn,
       descriptionUk,
       homeVisitMinHours,
@@ -201,8 +200,12 @@ export async function PATCH(request: Request) {
     };
 
     if (preferredLocale) data.preferredLocale = preferredLocale;
-    if (nameEn !== undefined) data.nameEn = nameEn;
-    if (nameUk !== undefined) data.nameUk = nameUk;
+    if (name !== undefined) {
+      data.name = name;
+      // One-release echo for deploy-safe readers (#315).
+      data.nameEn = name;
+      data.nameUk = name;
+    }
     if (descriptionEn !== undefined) data.descriptionEn = descriptionEn;
     if (descriptionUk !== undefined) data.descriptionUk = descriptionUk;
     if (homeVisitMinHours !== undefined) {
@@ -237,8 +240,6 @@ export async function PATCH(request: Request) {
     const current = await prisma.user.findUnique({
       where: { id: gate.userId },
       select: {
-        nameEn: true,
-        nameUk: true,
         name: true,
         slug: true,
         phone: true,
@@ -299,17 +300,10 @@ export async function PATCH(request: Request) {
       data.servicePlaces = serializeServicePlaces(nextPlaces);
     }
 
-    if (nameEn !== undefined || nameUk !== undefined) {
-      const nextEn = nameEn !== undefined ? nameEn : current?.nameEn;
-      const nextUk = nameUk !== undefined ? nameUk : current?.nameUk;
-      data.name = nextEn || nextUk || null;
-
-      if (!current?.slug) {
-        data.slug = await allocateUniqueSlug(
-          buildSlugBase([nextEn, nextUk, current?.name]),
-          { excludeUserId: gate.userId },
-        );
-      }
+    if (name !== undefined && !current?.slug) {
+      data.slug = await allocateUniqueSlug(buildSlugBase([name, current?.name]), {
+        excludeUserId: gate.userId,
+      });
     }
 
     // Changing the masseur phone (shown to signed-in clients) clears Telegram phone confirmation (#135).

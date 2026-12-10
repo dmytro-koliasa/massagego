@@ -34,8 +34,7 @@ import { mainContentProps } from '@/lib/main-content';
 export type MasseurCard = {
 	id: string;
 	slug: string | null;
-	nameEn: string | null;
-	nameUk: string | null;
+	name: string | null;
 	image: string | null;
 	descriptionEn: string | null;
 	descriptionUk: string | null;
@@ -132,8 +131,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 	const localizedMasseurs: LocalizedMasseur[] = useMemo(
 		() =>
 			masseurs.map(masseur => {
-				const name =
-					(locale === 'uk' ? masseur.nameUk : masseur.nameEn)?.trim() || t.masseurFallbackName;
+				const name = masseur.name?.trim() || t.masseurFallbackName;
 				const description =
 					(locale === 'uk' ? masseur.descriptionUk : masseur.descriptionEn)?.trim() || '';
 

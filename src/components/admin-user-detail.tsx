@@ -16,8 +16,6 @@ type AdminUserDetail = {
   phone: string | null;
   phoneConfirmedAt: string | null;
   name: string | null;
-  nameEn: string | null;
-  nameUk: string | null;
   slug: string | null;
   image: string | null;
   descriptionEn: string | null;
@@ -200,10 +198,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
         />
         <Field label={t.adminColEmail} value={user.email} />
         <Field label={t.adminColPhone} value={user.phone ?? ""} />
-        <Field label={t.adminFieldName} value={user.name ?? ""} />
-        <Field label={t.adminFieldNameEn} value={user.nameEn ?? ""} />
-        <Field label={t.adminFieldNameUk} value={user.nameUk ?? ""} />
-        <Field label={t.adminFieldSlug} value={user.slug ?? ""} />
+        <Field label={t.adminFieldName} value={user.name ?? ""} />        <Field label={t.adminFieldSlug} value={user.slug ?? ""} />
         <Field
           label={t.adminFieldCity}
           value={

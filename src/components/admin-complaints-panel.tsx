@@ -29,32 +29,18 @@ type ComplaintRow = {
     portal: string;
     email: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
   };
   target: {
     id: string;
     portal: string;
     email: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
     blockedAt: string | null;
   };
 };
 
-function displayName(user: {
-  name: string | null;
-  nameEn: string | null;
-  nameUk: string | null;
-  email: string;
-}) {
-  return (
-    user.name?.trim() ||
-    user.nameEn?.trim() ||
-    user.nameUk?.trim() ||
-    user.email
-  );
+function displayName(user: { name: string | null; email: string }) {
+  return user.name?.trim() || user.email;
 }
 
 export function AdminComplaintsPanel() {
