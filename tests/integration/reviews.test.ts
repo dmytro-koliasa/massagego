@@ -57,7 +57,6 @@ describeDb("masseur reviews (#284)", () => {
         email: `rev-c-${suffix}@test.local`,
         phone: "+380501110002",
         name: "Review Client",
-        nameEn: "Review Client",
         preferredLocale: "en",
       }),
     });

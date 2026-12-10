@@ -23,8 +23,7 @@ export async function getOwnPublicProfileState(
     select: {
       publicProfileEnabled: true,
       slug: true,
-      nameEn: true,
-      nameUk: true,
+      name: true,
       cityPlaceId: true,
       servicePlaces: true,
       professionLabels: true,

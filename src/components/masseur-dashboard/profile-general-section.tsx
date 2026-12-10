@@ -35,12 +35,8 @@ export type ProfileGeneralSectionProps = {
 		height: number;
 	}) => Promise<boolean>;
 	onDeletePhoto: () => void;
-	nameLocale: 'en' | 'uk';
-	onNameLocaleChange: (locale: 'en' | 'uk') => void;
-	nameEn: string;
-	onNameEnChange: (value: string) => void;
-	nameUk: string;
-	onNameUkChange: (value: string) => void;
+	name: string;
+	onNameChange: (value: string) => void;
 	descriptionLocale: 'en' | 'uk';
 	onDescriptionLocaleChange: (locale: 'en' | 'uk') => void;
 	descriptionEn: string;
@@ -72,12 +68,8 @@ export function ProfileGeneralSection({
 	onPhotoModalOpenChange,
 	onSaveProfilePhoto,
 	onDeletePhoto,
-	nameLocale,
-	onNameLocaleChange,
-	nameEn,
-	onNameEnChange,
-	nameUk,
-	onNameUkChange,
+	name,
+	onNameChange,
 	descriptionLocale,
 	onDescriptionLocaleChange,
 	descriptionEn,
@@ -174,30 +166,18 @@ export function ProfileGeneralSection({
 
 				<div className='space-y-5'>
 					<div className='text-left'>
-						<span className='mb-1.5 block text-sm text-muted'>{t.profileName}</span>
-						<CompactLangTabs
-							ariaLabel={t.profileName}
-							value={nameLocale}
-							onChange={onNameLocaleChange}
-							enLabel={t.english}
-							ukLabel={t.ukrainian}
-						/>
+						<label htmlFor='profile-name' className='mb-1.5 block text-sm text-muted'>
+							{t.profileName}
+						</label>
 						<Input
+							id='profile-name'
 							type='text'
-							value={nameLocale === 'en' ? nameEn : nameUk}
-							onChange={event =>
-								nameLocale === 'en'
-									? onNameEnChange(event.target.value)
-									: onNameUkChange(event.target.value)
-							}
-							placeholder={
-								nameLocale === 'en'
-									? t.profileNamePlaceholderEn
-									: t.profileNamePlaceholderUk
-							}
+							autoComplete='name'
+							value={name}
+							onChange={event => onNameChange(event.target.value)}
+							placeholder={t.profileNamePlaceholder}
 							maxLength={NAME_MAX}
 							fullWidth
-							className='mt-2'
 						/>
 					</div>
 

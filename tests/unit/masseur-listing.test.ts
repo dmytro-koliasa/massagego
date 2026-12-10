@@ -5,8 +5,7 @@ import {
 } from "@/lib/masseur-listing";
 
 const listed = {
-  nameEn: "Olena Kovalenko",
-  nameUk: null,
+  name: "Olena Kovalenko",
   cityPlaceId: "place-1",
   servicePlaces: ["private_office"],
   professionLabels: ["masseur"],
@@ -28,8 +27,7 @@ describe("masseurListingGaps (#235)", () => {
     expect(
       masseurListingGaps({
         ...listed,
-        nameEn: " ",
-        nameUk: "",
+        name: " ",
         cityPlaceId: null,
         servicePlaces: [],
         professionLabels: [],
@@ -104,12 +102,11 @@ describe("masseurListingGaps (#235)", () => {
     ).toEqual([]);
   });
 
-  it("accepts a name in either language and an availability count", () => {
+  it("accepts a name in any script and an availability count", () => {
     expect(
       masseurListingGaps({
         ...listed,
-        nameEn: null,
-        nameUk: "Олена",
+        name: "Олена",
         hasAvailability: undefined,
         _count: { availabilitySlots: 2 },
       }),

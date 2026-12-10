@@ -2,6 +2,7 @@ import {
   anonymisedEmailFor,
   formatDeletedUserLabel,
 } from "@/lib/deleted-user";
+import { displayPersonName } from "@/lib/person-name";
 
 export type NotificationPartyUser = {
   name?: string | null;
@@ -14,7 +15,8 @@ export type NotificationPartyUser = {
 
 /**
  * Name shown in notification payloads. Deleted / anonymised accounts never
- * fall through to `deleted:<id>@invalid.local` (#131).
+ * fall through to `deleted:<id>@invalid.local` (#131). Person name is
+ * canonical `name` only (#315).
  */
 export function notificationPartyName(
   user: NotificationPartyUser | null | undefined,
@@ -32,9 +34,7 @@ export function notificationPartyName(
     return formatDeletedUserLabel(locale);
   }
 
-  const localized =
-    locale === "uk"
-      ? user.nameUk?.trim() || user.nameEn?.trim()
-      : user.nameEn?.trim() || user.nameUk?.trim();
-  return localized || user.name?.trim() || email || "User";
+  const fromName = displayPersonName(user, locale);
+  if (fromName !== formatDeletedUserLabel(locale)) return fromName;
+  return email || "User";
 }

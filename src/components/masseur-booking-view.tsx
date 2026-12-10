@@ -43,8 +43,7 @@ import type { ServicePlaceId } from "@/lib/service-places";
 
 type MasseurProfile = {
   id: string;
-  nameEn: string | null;
-  nameUk: string | null;
+  name: string | null;
   image: string | null;
   descriptionEn: string | null;
   descriptionUk: string | null;
@@ -77,8 +76,6 @@ type NearestAvailability = {
 
 type ClientBookingProfile = {
   name: string | null;
-  nameEn: string | null;
-  nameUk: string | null;
   phone: string | null;
 };
 
@@ -315,8 +312,7 @@ export function MasseurBookingView({
           className="mt-8"
           contacts="revealed"
           profile={{
-            nameEn: masseur.nameEn,
-            nameUk: masseur.nameUk,
+            name: masseur.name,
             image: masseur.image,
             descriptionEn: masseur.descriptionEn,
             descriptionUk: masseur.descriptionUk,

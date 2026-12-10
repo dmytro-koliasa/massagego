@@ -109,12 +109,11 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const { nameEn, nameUk, email, city, preferredLocale } = parsed.data;
+    const { name, email, city, preferredLocale } = parsed.data;
     const current = await prisma.user.findUnique({
       where: { id: client.userId },
       select: {
-        nameEn: true,
-        nameUk: true,
+        name: true,
         email: true,
         preferredLocale: true,
       },
@@ -129,14 +128,13 @@ export async function PATCH(request: Request) {
 
     const data: Record<string, unknown> = {};
 
-    if (nameEn !== undefined) data.nameEn = nameEn;
-    if (nameUk !== undefined) data.nameUk = nameUk;
     if (preferredLocale) data.preferredLocale = preferredLocale;
 
-    if (nameEn !== undefined || nameUk !== undefined) {
-      const nextEn = nameEn !== undefined ? nameEn : current.nameEn;
-      const nextUk = nameUk !== undefined ? nameUk : current.nameUk;
-      data.name = nextEn || nextUk || null;
+    if (name !== undefined) {
+      data.name = name;
+      // One-release echo for deploy-safe readers (#315).
+      data.nameEn = name;
+      data.nameUk = name;
     }
 
     if (city) {

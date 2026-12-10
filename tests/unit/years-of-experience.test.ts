@@ -31,7 +31,7 @@ const profile = {
     nameEn: "Kyiv",
     nameUk: "Київ",
   },
-  address: "Khreshchatyk 1",
+  addresses: ["Khreshchatyk 1"],
   phone: "+380501112233",
   timezone: "Europe/Kyiv",
 };
@@ -67,8 +67,7 @@ describe("yearsOfExperienceLabel (#278)", () => {
 
 const publicProfile: PublicMasseurProfile = {
   slug: "olena-kyiv",
-  nameEn: "Olena Kovalenko",
-  nameUk: "Олена Коваленко",
+  name: "Олена Коваленко",
   image: null,
   descriptionEn: null,
   descriptionUk: null,

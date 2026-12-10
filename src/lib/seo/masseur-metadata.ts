@@ -21,17 +21,13 @@ const PREVIEW = { width: 1200, height: 630 } as const;
 const OPEN_GRAPH_LOCALES = { en: "en_US", uk: "uk_UA" } as const;
 const DESCRIPTION_MAX = 160;
 
-/** The name in the page language, else the other language, else a fallback. */
+/** Canonical person name (#315), else locale fallback label. */
 export function masseurDisplayName(
-  profile: Pick<PublicMasseurProfile, "nameEn" | "nameUk">,
+  profile: Pick<PublicMasseurProfile, "name">,
   locale: Locale,
 ) {
-  const first = locale === "uk" ? profile.nameUk : profile.nameEn;
-  const second = locale === "uk" ? profile.nameEn : profile.nameUk;
   return (
-    first?.trim() ||
-    second?.trim() ||
-    dictionaries[locale].masseurFallbackName
+    profile.name?.trim() || dictionaries[locale].masseurFallbackName
   );
 }
 

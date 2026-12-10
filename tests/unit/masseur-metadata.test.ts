@@ -7,8 +7,7 @@ import {
 
 const profile: PublicMasseurProfile = {
   slug: "olena-kovalenko",
-  nameEn: "Olena Kovalenko",
-  nameUk: "Олена Коваленко",
+  name: "Олена Коваленко",
   image: null,
   descriptionEn: "Classic and thai massage.",
   descriptionUk: "Класичний і тайський масаж.",
@@ -39,10 +38,10 @@ describe("publicMasseurMetadata (#235)", () => {
     expect(meta.openGraph).toMatchObject({ locale: "uk_UA", siteName: "MassageGo" });
   });
 
-  it("has an English version ready for #272", () => {
+  it("has an English version ready for #272 with the same person name (#315)", () => {
     const meta = publicMasseurMetadata(profile, "en", withOrigin);
     expect(meta.title).toBe(
-      "Olena Kovalenko — massage therapist, Kyiv | MassageGo",
+      "Олена Коваленко — massage therapist, Kyiv | MassageGo",
     );
     expect(meta.description).toBe("Classic and thai massage.");
     expect(meta.openGraph).toMatchObject({ locale: "en_US" });
@@ -107,13 +106,13 @@ describe("publicMasseurMetadata (#235)", () => {
     expect(JSON.stringify(meta)).not.toContain("http");
   });
 
-  it("falls back to the other language and to a generic description", () => {
+  it("falls back to the other description language and to a generic description", () => {
     const onlyEnglish = publicMasseurMetadata(
-      { ...profile, nameUk: null, descriptionUk: null },
+      { ...profile, descriptionUk: null },
       "uk",
       noOrigin,
     );
-    expect(onlyEnglish.title).toBe("Olena Kovalenko — масажист, Київ | MassageGo");
+    expect(onlyEnglish.title).toBe("Олена Коваленко — масажист, Київ | MassageGo");
     expect(onlyEnglish.description).toBe("Classic and thai massage.");
 
     const bare = publicMasseurMetadata(
@@ -147,7 +146,7 @@ describe("publicMasseurMetadata (#235)", () => {
   });
 
   it("falls back to a generic name", () => {
-    expect(masseurDisplayName({ nameEn: null, nameUk: " " }, "uk")).toBe("Масажист");
-    expect(masseurDisplayName({ nameEn: null, nameUk: null }, "en")).toBe("Masseur");
+    expect(masseurDisplayName({ name: " " }, "uk")).toBe("Масажист");
+    expect(masseurDisplayName({ name: null }, "en")).toBe("Masseur");
   });
 });

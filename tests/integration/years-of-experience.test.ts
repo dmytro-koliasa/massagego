@@ -18,8 +18,7 @@ vi.mock("@/auth/masseur", () => ({
 const describeDb = TEST_DATABASE_URL ? describe : describe.skip;
 
 const profileBody = {
-  nameEn: "Years Masseur",
-  nameUk: "Стаж Масажист",
+  name: "Years Masseur",
   city: {
     placeId: "place-1",
     countryCode: "UA",

@@ -54,8 +54,7 @@ describeDb("masseur profile phone confirmation (#135)", () => {
       new Request("http://test/api/masseur/profile", {
         method: "PATCH",
         body: JSON.stringify({
-          nameEn: "Phone Keep",
-          nameUk: "Phone Keep",
+          name: "Phone Keep",
           city: {
             placeId: "place-1",
             countryCode: "UA",
@@ -84,8 +83,7 @@ describeDb("masseur profile phone confirmation (#135)", () => {
       new Request("http://test/api/masseur/profile", {
         method: "PATCH",
         body: JSON.stringify({
-          nameEn: "Phone Change",
-          nameUk: "Phone Change",
+          name: "Phone Change",
           city: {
             placeId: "place-1",
             countryCode: "UA",

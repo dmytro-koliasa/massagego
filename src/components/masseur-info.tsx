@@ -15,8 +15,7 @@ import { yearsOfExperienceLabel } from "@/lib/years-of-experience";
 
 /** Shared masseur card fields for public and signed-in client pages. */
 export type MasseurInfoProfile = {
-  nameEn: string | null;
-  nameUk: string | null;
+  name: string | null;
   image: string | null;
   descriptionEn: string | null;
   descriptionUk: string | null;
@@ -175,10 +174,7 @@ export function MasseurInfo({
 }) {
   const { t, locale } = useLanguage();
 
-  const name =
-    (locale === "uk" ? profile.nameUk : profile.nameEn)?.trim() ||
-    (locale === "uk" ? profile.nameEn : profile.nameUk)?.trim() ||
-    t.masseurFallbackName;
+  const name = profile.name?.trim() || t.masseurFallbackName;
   const description =
     (locale === "uk" ? profile.descriptionUk : profile.descriptionEn)?.trim() ||
     "";

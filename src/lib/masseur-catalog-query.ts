@@ -26,8 +26,7 @@ export const CATALOG_MAX_PAGE_SIZE = 50;
 const masseurSelect = {
   id: true,
   slug: true,
-  nameEn: true,
-  nameUk: true,
+  name: true,
   image: true,
   descriptionEn: true,
   descriptionUk: true,
@@ -48,8 +47,7 @@ const masseurSelect = {
 export type MasseurCatalogCardDto = {
   id: string;
   slug: string | null;
-  nameEn: string | null;
-  nameUk: string | null;
+  name: string | null;
   image: string | null;
   descriptionEn: string | null;
   descriptionUk: string | null;

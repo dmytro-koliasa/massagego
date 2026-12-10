@@ -56,8 +56,7 @@ const PASSWORD = "password123";
 type DemoMasseur = {
 	email: string;
 	slug: string;
-	nameEn: string;
-	nameUk: string;
+	name: string;
 	phone: string;
 	image: string;
 	yearsOfExperience: number;
@@ -77,8 +76,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.andriy@test.local",
 		slug: "demo-andriy-kovalenko",
-		nameEn: "Andriy Kovalenko",
-		nameUk: "Андрій Коваленко",
+		name: "Андрій Коваленко",
 		phone: "+380501110001",
 		image: "/media/demo-masseurs/demo-masseur-andriy.jpg",
 		yearsOfExperience: 12,
@@ -96,8 +94,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.maria@test.local",
 		slug: "demo-maria-bondar",
-		nameEn: "Maria Bondar",
-		nameUk: "Марія Бондар",
+		name: "Марія Бондар",
 		phone: "+380501110002",
 		image: "/media/demo-masseurs/demo-masseur-maria.jpg",
 		yearsOfExperience: 5,
@@ -117,8 +114,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.taras@test.local",
 		slug: "demo-taras-melnyk",
-		nameEn: "Taras Melnyk",
-		nameUk: "Тарас Мельник",
+		name: "Тарас Мельник",
 		phone: "+380501110003",
 		image: "/media/demo-masseurs/demo-masseur-taras.jpg",
 		yearsOfExperience: 15,
@@ -136,8 +132,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.iryna@test.local",
 		slug: "demo-iryna-savchuk",
-		nameEn: "Iryna Savchuk",
-		nameUk: "Ірина Савчук",
+		name: "Ірина Савчук",
 		phone: "+380501110004",
 		image: "/media/demo-masseurs/demo-masseur-iryna.jpg",
 		yearsOfExperience: 9,
@@ -158,8 +153,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.serhii@test.local",
 		slug: "demo-serhii-tkachenko",
-		nameEn: "Serhii Tkachenko",
-		nameUk: "Сергій Ткаченко",
+		name: "Сергій Ткаченко",
 		phone: "+380501110005",
 		image: "/media/demo-masseurs/demo-masseur-serhii.jpg",
 		yearsOfExperience: 3,
@@ -178,8 +172,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.oksana@test.local",
 		slug: "demo-oksana-petrenko",
-		nameEn: "Oksana Petrenko",
-		nameUk: "Оксана Петренко",
+		name: "Оксана Петренко",
 		phone: "+380501110006",
 		image: "/media/demo-masseurs/demo-masseur-oksana.jpg",
 		yearsOfExperience: 11,
@@ -199,8 +192,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.oleh@test.local",
 		slug: "demo-oleh-shevchenko",
-		nameEn: "Oleh Shevchenko",
-		nameUk: "Олег Шевченко",
+		name: "Олег Шевченко",
 		phone: "+380501110007",
 		image: "/media/demo-masseurs/demo-masseur-oleh.jpg",
 		yearsOfExperience: 7,
@@ -219,8 +211,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.sofia@test.local",
 		slug: "demo-sofia-kravchuk",
-		nameEn: "Sofia Kravchuk",
-		nameUk: "Софія Кравчук",
+		name: "Софія Кравчук",
 		phone: "+380501110008",
 		image: "/media/demo-masseurs/demo-masseur-sofia.jpg",
 		yearsOfExperience: 4,
@@ -240,8 +231,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.natalia@test.local",
 		slug: "demo-natalia-honchar",
-		nameEn: "Natalia Honchar",
-		nameUk: "Наталія Гончар",
+		name: "Наталія Гончар",
 		phone: "+380501110009",
 		image: "/media/demo-masseurs/demo-masseur-natalia.jpg",
 		yearsOfExperience: 8,
@@ -260,8 +250,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.yulia@test.local",
 		slug: "demo-yulia-romaniv",
-		nameEn: "Yulia Romaniv",
-		nameUk: "Юлія Романів",
+		name: "Юлія Романів",
 		phone: "+380501110010",
 		image: "/media/demo-masseurs/demo-masseur-yulia.jpg",
 		yearsOfExperience: 6,
@@ -281,8 +270,7 @@ const DEMO: DemoMasseur[] = [
 	{
 		email: "demo.catalog.bohdan@test.local",
 		slug: "demo-bohdan-lys",
-		nameEn: "Bohdan Lys",
-		nameUk: "Богдан Лис",
+		name: "Богдан Лис",
 		phone: "+380501110011",
 		image: "/media/demo-masseurs/demo-masseur-bohdan.jpg",
 		yearsOfExperience: 14,
@@ -323,9 +311,7 @@ async function upsertDemo(item: DemoMasseur, passwordHash: string) {
 			email: item.email,
 			portal: "masseur",
 			slug: item.slug,
-			name: item.nameUk,
-			nameEn: item.nameEn,
-			nameUk: item.nameUk,
+			name: item.name,
 			phone: item.phone,
 			passwordHash,
 			emailVerified: new Date(),
@@ -351,9 +337,7 @@ async function upsertDemo(item: DemoMasseur, passwordHash: string) {
 		},
 		update: {
 			slug: item.slug,
-			name: item.nameUk,
-			nameEn: item.nameEn,
-			nameUk: item.nameUk,
+			name: item.name,
 			phone: item.phone,
 			passwordHash,
 			emailVerified: new Date(),

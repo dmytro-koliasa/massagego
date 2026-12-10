@@ -97,8 +97,6 @@ export async function GET(request: Request) {
           select: {
             id: true,
             name: true,
-            nameEn: true,
-            nameUk: true,
             timezone: true,
             phone: true,
             cancelCutoffHours: true,
@@ -119,8 +117,6 @@ export async function GET(request: Request) {
         masseur: {
           id: booking.masseur.id,
           name: booking.masseur.name,
-          nameEn: booking.masseur.nameEn,
-          nameUk: booking.masseur.nameUk,
           timezone: resolveTimeZone(booking.masseur.timezone),
           phone: booking.masseur.phone,
           cancelCutoffHours: booking.masseur.cancelCutoffHours,
@@ -219,8 +215,7 @@ export async function POST(request: Request) {
       },
       select: {
         id: true,
-        nameEn: true,
-        nameUk: true,
+        name: true,
         cityPlaceId: true,
         servicePlaces: true,
         homeVisitMinHours: true,

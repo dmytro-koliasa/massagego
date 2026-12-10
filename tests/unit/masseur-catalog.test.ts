@@ -15,8 +15,7 @@ import {
 } from "@/lib/masseur-catalog";
 
 const complete = {
-  nameEn: "Olena",
-  nameUk: "",
+  name: "Olena",
   cityPlaceId: "place-1",
   servicePlaces: ["private_office"],
   professionLabels: ["masseur"],
@@ -26,14 +25,11 @@ const complete = {
 };
 
 describe("listed masseur predicate", () => {
-  it("requires name in at least one language", () => {
+  it("requires the single display name (#315)", () => {
     expect(isCompleteMasseurProfile(complete)).toBe(true);
-    expect(
-      isCompleteMasseurProfile({ ...complete, nameEn: "", nameUk: "Олена" }),
-    ).toBe(true);
-    expect(
-      isCompleteMasseurProfile({ ...complete, nameEn: "  ", nameUk: null }),
-    ).toBe(false);
+    expect(isCompleteMasseurProfile({ ...complete, name: "Олена" })).toBe(true);
+    expect(isCompleteMasseurProfile({ ...complete, name: "  " })).toBe(false);
+    expect(isCompleteMasseurProfile({ ...complete, name: null })).toBe(false);
   });
 
   it("requires cityPlaceId (legacy city alone is not enough)", () => {

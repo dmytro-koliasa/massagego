@@ -40,8 +40,6 @@ async function activeClient(userId: string) {
     select: {
       id: true,
       name: true,
-      nameEn: true,
-      nameUk: true,
       preferredLocale: true,
       deletedAt: true,
     },
@@ -59,8 +57,6 @@ async function activeMasseur(userId: string) {
     select: {
       id: true,
       name: true,
-      nameEn: true,
-      nameUk: true,
       preferredLocale: true,
       timezone: true,
       deletedAt: true,

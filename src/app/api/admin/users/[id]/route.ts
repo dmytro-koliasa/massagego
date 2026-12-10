@@ -20,8 +20,6 @@ export async function GET(_request: Request, context: RouteContext) {
       phone: true,
       phoneConfirmedAt: true,
       name: true,
-      nameEn: true,
-      nameUk: true,
       slug: true,
       image: true,
       descriptionEn: true,

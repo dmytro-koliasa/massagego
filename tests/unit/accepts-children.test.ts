@@ -30,15 +30,14 @@ const profile = {
     nameEn: "Kyiv",
     nameUk: "Київ",
   },
-  address: "Khreshchatyk 1",
+  addresses: ["Khreshchatyk 1"],
   phone: "+380501112233",
   timezone: "Europe/Kyiv",
 };
 
 const card = {
   slug: "olena-kyiv",
-  nameEn: "Olena Kovalenko",
-  nameUk: "Олена Коваленко",
+  name: "Олена Коваленко",
   image: null,
   descriptionEn: null,
   descriptionUk: null,

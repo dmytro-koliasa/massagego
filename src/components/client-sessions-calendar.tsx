@@ -46,8 +46,6 @@ type ClientSession = {
   masseur: {
     id: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
     timezone: string;
     phone?: string | null;
     cancelCutoffHours?: number;
@@ -131,12 +129,7 @@ export function ClientSessionsCalendar() {
     () =>
       sessions.map((session) => {
         const masseurName =
-          (locale === "uk"
-            ? session.masseur.nameUk
-            : session.masseur.nameEn
-          )?.trim() ||
-          session.masseur.name?.trim() ||
-          t.masseurFallbackName;
+          session.masseur.name?.trim() || t.masseurFallbackName;
         const zone = resolveTimeZone(session.masseur.timezone);
         const zoneLabel = timeZoneLabel(zone, new Date(session.start));
         const hours = formatHourRange(

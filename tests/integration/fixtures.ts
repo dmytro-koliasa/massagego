@@ -32,8 +32,7 @@ export function completeMasseurData(
   return {
     email: "masseur@test.local",
     portal: "masseur" as const,
-    nameEn: "Test Masseur",
-    nameUk: "Тест Масажист",
+    name: "Test Masseur",
     phone: "+380501222222",
     emailVerified: new Date("2030-01-01T00:00:00.000Z"),
     cityPlaceId: "test-place-1",

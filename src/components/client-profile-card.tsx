@@ -11,7 +11,6 @@ import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
-import { CompactLangTabs } from '@/components/masseur-dashboard/compact-lang-tabs';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
 import type { Locale } from '@/lib/i18n';
@@ -21,8 +20,6 @@ import { clientProfileSchema, EMAIL_MAX, NAME_MAX } from '@/lib/validation';
 type ClientProfile = {
 	id: string;
 	name: string | null;
-	nameEn: string | null;
-	nameUk: string | null;
 	email: string;
 	emailVerified: boolean;
 	image: string | null;
@@ -60,14 +57,12 @@ export function ClientProfileCard() {
 	const { data: session, status, update: updateSession } = useSession();
 	const [profile, setProfile] = useState<ClientProfile | null>(null);
 	const [loading, setLoading] = useState(true);
-	const [nameEn, setNameEn] = useState('');
-	const [nameUk, setNameUk] = useState('');
+	const [name, setName] = useState('');
 	const [email, setEmail] = useState('');
 	const [cityLabel, setCityLabel] = useState('');
 	const [city, setCity] = useState<CanonicalCity | null>(null);
 	const [preferredLocale, setPreferredLocale] = useState<Locale>('uk');
 	const [image, setImage] = useState<string | null>(null);
-	const [nameLocale, setNameLocale] = useState<'en' | 'uk'>('uk');
 	const [pending, setPending] = useState(false);
 	const [completePending, setCompletePending] = useState(false);
 	const [resendPending, setResendPending] = useState(false);
@@ -75,15 +70,8 @@ export function ClientProfileCard() {
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
 
 	function applyProfile(data: ClientProfile) {
-		const fallbackName = data.name?.trim() || '';
-		const nextNameEn = data.nameEn?.trim() || fallbackName;
-		const nextNameUk = data.nameUk?.trim() || fallbackName;
 		setProfile(data);
-		setNameEn(nextNameEn);
-		setNameUk(nextNameUk);
-		setNameLocale(
-			data.nameUk?.trim() ? 'uk' : data.nameEn?.trim() ? 'en' : 'uk',
-		);
+		setName(data.name?.trim() || '');
 		setEmail(isRealEmail(data.email) ? data.email : '');
 		setCityLabel(data.cityLabel?.trim() || data.city?.trim() || '');
 		setCity(cityFromProfile(data));
@@ -130,8 +118,7 @@ export function ClientProfileCard() {
 		if (!profile) return;
 
 		const parsed = clientProfileSchema.safeParse({
-			nameEn,
-			nameUk,
+			name,
 			preferredLocale,
 		});
 		if (!parsed.success) {
@@ -167,8 +154,7 @@ export function ClientProfileCard() {
 		if (!profile) return;
 
 		const parsed = clientProfileSchema.safeParse({
-			nameEn,
-			nameUk,
+			name,
 			email: email.trim() || undefined,
 			city: city ?? undefined,
 			preferredLocale,
@@ -332,7 +318,7 @@ export function ClientProfileCard() {
 		return null;
 	}
 
-	const displayName = nameEn || nameUk || profile.email || '?';
+	const displayName = name.trim() || profile.email || '?';
 	const initials = initialsFromName(displayName);
 	const showEmailUnverified =
 		isRealEmail(profile.email) && !profile.emailVerified;
@@ -470,30 +456,18 @@ export function ClientProfileCard() {
 
 				<div className='space-y-5'>
 					<div className='text-left'>
-						<span className='mb-1.5 block text-sm text-muted'>{t.profileName}</span>
-						<CompactLangTabs
-							ariaLabel={t.profileName}
-							value={nameLocale}
-							onChange={setNameLocale}
-							enLabel={t.english}
-							ukLabel={t.ukrainian}
-						/>
+						<label htmlFor='client-profile-name' className='mb-1.5 block text-sm text-muted'>
+							{t.profileName}
+						</label>
 						<Input
+							id='client-profile-name'
 							type='text'
-							value={nameLocale === 'en' ? nameEn : nameUk}
-							onChange={event =>
-								nameLocale === 'en'
-									? setNameEn(event.target.value)
-									: setNameUk(event.target.value)
-							}
+							autoComplete='name'
+							value={name}
+							onChange={event => setName(event.target.value)}
 							maxLength={NAME_MAX}
-							placeholder={
-								nameLocale === 'en'
-									? t.profileNamePlaceholderEn
-									: t.profileNamePlaceholderUk
-							}
+							placeholder={t.profileNamePlaceholder}
 							fullWidth
-							className='mt-2'
 						/>
 					</div>
 
