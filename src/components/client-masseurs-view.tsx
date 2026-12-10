@@ -167,13 +167,11 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10'>
 			<div className='mx-auto w-full max-w-6xl flex-1 px-[15px]'>
-				<div className='max-w-2xl space-y-3'>
+				<div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>
 						{t.clientPageTitle}
 					</h1>
-					<p>
-						<NotificationNavLink href='/client/notifications' portal='client' />
-					</p>
+					<NotificationNavLink href='/client/notifications' portal='client' />
 				</div>
 
 				<ClientProfileCard />

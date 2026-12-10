@@ -501,13 +501,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10 pb-28'>
 			<div className='mx-auto w-full max-w-6xl px-[15px]'>
-				<div className='max-w-2xl space-y-3'>
+				<div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>
 						{t.masseurPageTitle}
 					</h1>
-					<p>
-						<NotificationNavLink href='/masseur/notifications' portal='masseur' />
-					</p>
+					<NotificationNavLink href='/masseur/notifications' portal='masseur' />
 				</div>
 
 				{!emailVerified ? (

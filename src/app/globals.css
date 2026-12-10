@@ -36,8 +36,10 @@
   --section-title-line-height: 1.75rem;
   /* Full-width content section shells (not grid masseur cards). */
   --section-card-radius: 1rem; /* rounded-2xl */
-  --section-card-padding: 1.5rem; /* 24px — mobile */
+  --section-card-padding: 15px; /* mobile (<640px) */
   --section-card-padding-sm: 2rem; /* 32px — sm+ */
+  /* Matches portal page `px-[15px]` so SectionCard can bleed flush on mobile. */
+  --page-inline-gutter: 15px;
   /* Calendar slots. Free slots and nav buttons use --accent. */
   --calendar-selected: color-mix(in srgb, var(--accent) 70%, #000);
   --calendar-booked: color-mix(in srgb, var(--muted) 55%, #7a6a5a);
@@ -196,6 +198,16 @@ body {
   @media (min-width: 640px) {
     .section-card {
       padding: var(--section-card-padding-sm);
+    }
+  }
+
+  /* Below md (768px): edge-to-edge within page gutter, no side borders/radius. */
+  @media (max-width: 767px) {
+    .section-card {
+      margin-inline: calc(-1 * var(--page-inline-gutter));
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
     }
   }
 
