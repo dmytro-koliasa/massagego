@@ -443,7 +443,8 @@ export function ClientProfileCard() {
 			) : null}
 
 			<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>
-				<div className='mx-auto flex w-full max-w-[220px] flex-col gap-4 sm:mx-0'>
+				{/* Below sm the photo stacks above fields — full section width, still square. */}
+				<div className='flex w-full flex-col gap-4 sm:max-w-[220px]'>
 					<button
 						type='button'
 						disabled={photoPending}
@@ -459,7 +460,7 @@ export function ClientProfileCard() {
 								src={image}
 								alt={displayName}
 								fill
-								sizes='220px'
+								sizes='(min-width: 640px) 220px, 100vw'
 								className='object-cover'
 								unoptimized={shouldSkipImageOptimization(image)}
 							/>
