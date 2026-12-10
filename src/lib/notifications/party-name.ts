@@ -6,8 +6,6 @@ import { displayPersonName } from "@/lib/person-name";
 
 export type NotificationPartyUser = {
   name?: string | null;
-  nameEn?: string | null;
-  nameUk?: string | null;
   email?: string | null;
   deletedAt?: Date | null;
   id?: string;

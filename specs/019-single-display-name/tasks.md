@@ -20,6 +20,11 @@ Order follows [plan.md](plan.md). Tick only when the slice’s verification pass
 - [x] Follow-up for drop echo + columns tracked (data-model-changes.md)
 - [ ] lint / typecheck / knip / CI green (verify on PR)
 
+## Follow-up (#323)
+
+- [x] Remove `nameEn`/`nameUk` echo from client and masseur profile GET/PATCH
+- [x] Drop person `User.nameEn`/`User.nameUk` (migration `20261210160000_drop_user_person_name_en_uk`); `canonicalizePersonName` removed (backfill lives in the #315 migration SQL)
+
 ## Deviations
 
 _(fill during implementation)_

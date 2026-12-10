@@ -233,8 +233,6 @@ export async function deleteOwnAccount(options: {
         data: {
           deletedAt: now,
           name: null,
-          nameEn: null,
-          nameUk: null,
           slug: null,
           email: anonymisedEmailFor(user.id),
           emailVerified: null,
