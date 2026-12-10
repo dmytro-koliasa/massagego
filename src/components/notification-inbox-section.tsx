@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { Button } from '@/components/form/button';
 import { useLanguage } from '@/components/language-provider';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
@@ -151,24 +152,23 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 			<div className='flex flex-wrap items-start justify-between gap-3'>
 				<div>
 					<SectionTitle>{t.notifInboxTitle}</SectionTitle>
-					<p className='mt-1 text-sm text-muted'>{t.notifInboxSupport}</p>
+					<p className='mt-1 text-base text-muted'>{t.notifInboxSupport}</p>
 				</div>
 				{unreadCount > 0 ? (
-					<button
-						type='button'
+					<Button
+						variant='secondary'
 						disabled={pending}
 						onClick={() => void markAllRead()}
-						className='rounded-[var(--radius-control)] border border-surface-border px-3 py-2 text-sm text-foreground disabled:opacity-60'
 					>
 						{t.notifMarkAllRead}
-					</button>
+					</Button>
 				) : null}
 			</div>
 
 			{loading ? (
-				<p className='mt-4 text-sm text-muted'>{t.notifInboxLoading}</p>
+				<p className='mt-4 text-base text-muted'>{t.notifInboxLoading}</p>
 			) : items.length === 0 ? (
-				<p className='mt-4 text-sm text-muted'>{t.notifInboxEmpty}</p>
+				<p className='mt-4 text-base text-muted'>{t.notifInboxEmpty}</p>
 			) : (
 				<ul className='mt-4 divide-y divide-surface-border'>
 					{items.map(item => {
@@ -182,7 +182,7 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 								>
 									<div className='flex items-start justify-between gap-3'>
 										<p
-											className={`text-sm ${
+											className={`text-base ${
 												unread
 													? 'font-semibold text-foreground'
 													: 'font-medium text-foreground'
@@ -196,11 +196,11 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 											) : null}
 											{item.title}
 										</p>
-										<span className='shrink-0 text-xs text-muted'>
+										<span className='shrink-0 text-sm text-muted'>
 											{formatWhen(item.createdAt, locale)}
 										</span>
 									</div>
-									<p className='whitespace-pre-line text-sm text-muted'>
+									<p className='whitespace-pre-line text-base text-muted'>
 										{item.body}
 									</p>
 								</button>
@@ -215,7 +215,7 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 					type='button'
 					disabled={loadingMore}
 					onClick={() => void loadMore()}
-					className='mt-4 text-sm font-medium text-accent underline-offset-4 hover:underline disabled:opacity-60'
+					className='mt-4 text-base font-medium text-accent underline-offset-4 hover:underline disabled:opacity-60'
 				>
 					{loadingMore ? t.notifInboxLoading : t.notifInboxLoadMore}
 				</button>
