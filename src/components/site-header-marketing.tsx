@@ -73,7 +73,7 @@ function MenuIcon({ open }: { open: boolean }) {
  * Portal header with session UI remains `SiteHeader`.
  * Home relies on hero CTAs for portal entry (#190); privacy/terms/about keep login nav
  * via hard navigation (not soft Link) so portal login is not stuck behind the preloader.
- * ≤767px (Tailwind below `md`): centered logo + burger drawer (#306).
+ * ≤991px: centered logo + burger (lang/theme/roles in drawer); desktop from 992px (`nav:`).
  */
 export function SiteHeaderMarketing() {
 	const { t, locale } = useLanguage();
@@ -129,11 +129,11 @@ export function SiteHeaderMarketing() {
 				}`}
 			>
 				{/*
-				  ≤767: logo centered, burger top-right; height ≈ 20px + 2.75rem + 10px.
-				  ≥768 (`md`): single row with language/theme inline; below lg portal may wrap (#236).
+				  ≤991: logo centered, burger top-right.
+				  ≥992 (`nav`): single row with language/theme + portal links inline.
 				*/}
-				<div className="relative z-[80] mx-auto flex w-full max-w-page flex-col px-[15px] pt-5 pb-2.5 md:min-h-[4.25rem] md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:py-0 lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
-					<div className="relative flex min-h-11 w-full items-center justify-center md:contents">
+				<div className="relative z-[80] mx-auto flex w-full max-w-page flex-col px-[15px] pt-5 pb-2.5 nav:min-h-[4.25rem] nav:flex-row nav:items-center nav:gap-x-6 nav:py-0">
+					<div className="relative flex min-h-11 w-full items-center justify-center nav:contents">
 						<Link
 							href={pathname?.startsWith("/en") ? "/en" : "/"}
 							className={`inline-flex shrink-0 items-center transition hover:opacity-80 ${
@@ -146,12 +146,12 @@ export function SiteHeaderMarketing() {
 										: "text-foreground"
 							}`}
 						>
-							<MassageGoLogo className="h-[1.35rem] w-auto md:h-[1.65rem]" />
+							<MassageGoLogo className="h-[1.35rem] w-auto nav:h-[1.65rem]" />
 						</Link>
 
 						<button
 							type="button"
-							className={`absolute right-0 top-1/2 z-[80] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] md:hidden ${
+							className={`absolute right-0 top-1/2 z-[80] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] nav:hidden ${
 								menuOpen ? "pointer-events-none opacity-0" : ""
 							} ${
 								homeOnDark
@@ -172,7 +172,7 @@ export function SiteHeaderMarketing() {
 					{showPortalNav ? (
 						<nav
 							aria-label={t.roleGroupLabel}
-							className="mt-1.5 hidden w-full flex-wrap items-center gap-1 sm:gap-2 md:flex md:w-auto"
+							className="mt-1.5 hidden w-full flex-wrap items-center gap-1 sm:gap-2 nav:mt-0 nav:flex nav:w-auto"
 						>
 							<HeaderNavLink
 								href="/masseur/login"
@@ -189,7 +189,7 @@ export function SiteHeaderMarketing() {
 						</nav>
 					) : null}
 
-					<div className="ml-auto hidden shrink-0 items-center gap-3 md:flex">
+					<div className="ml-auto hidden shrink-0 items-center gap-3 nav:flex">
 						<LanguageSwitcher mode="url" tone={tone} />
 						<ThemeToggle tone={tone} />
 					</div>
@@ -202,7 +202,7 @@ export function SiteHeaderMarketing() {
 			  panel was painting beside the viewport instead of sliding over it.
 			*/}
 			<div
-				className={`fixed inset-0 z-[85] bg-black/40 transition-opacity duration-300 md:hidden ${
+				className={`fixed inset-0 z-[85] bg-black/40 transition-opacity duration-300 nav:hidden ${
 					menuOpen
 						? "pointer-events-auto opacity-100"
 						: "pointer-events-none opacity-0"
@@ -212,7 +212,7 @@ export function SiteHeaderMarketing() {
 			/>
 			<aside
 				id={panelId}
-				className={`fixed top-0 right-0 z-[90] flex h-dvh w-full max-w-[375px] flex-col border-l px-[15px] pt-[15px] pb-6 shadow-xl transition-transform duration-300 ease-out md:hidden ${
+				className={`fixed top-0 right-0 z-[90] flex h-dvh w-full max-w-[375px] flex-col border-l px-[15px] pt-[15px] pb-6 shadow-xl transition-transform duration-300 ease-out nav:hidden ${
 					menuOpen ? "translate-x-0" : "translate-x-full"
 				} ${
 					homeOnDark

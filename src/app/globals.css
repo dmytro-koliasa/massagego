@@ -169,6 +169,8 @@
   /* Utilities: max-w-page / max-w-page-narrow */
   --max-width-page: var(--page-content-max);
   --max-width-page-narrow: var(--page-content-narrow-max);
+  /* Header burger vs desktop chrome (`nav:` / `max-nav:`). */
+  --breakpoint-nav: 992px;
 }
 
 html {
@@ -718,13 +720,6 @@ select:not(.PhoneInputCountrySelect):disabled {
 /* "Skip to content" target (#227): stop below the sticky header. */
 #main-content {
   scroll-margin-top: 4.25rem;
-}
-
-/* Below lg the header can have a second row of portal links (#236). */
-@media (max-width: 1023px) {
-  #main-content {
-    scroll-margin-top: 7rem;
-  }
 }
 
 #main-content:focus {
