@@ -40,7 +40,7 @@ Users (client, masseur; admin where names appear) have **one** display name fiel
    - **Writes:** only `name`. Profile/update Zod **rejects** bodies that still send `nameEn` / `nameUk` (400). Backfill is a server-side script/migration, not that public schema.
    - **Reads:** product + APIs use `name` for display/completeness/listing.
    - **Same release (optional echo):** responses may still include `nameEn`/`nameUk` set equal to `name` for deploy safety.
-   - **Follow-up:** remove echo fields and drop DB columns `nameEn`/`nameUk`.
+   - **Follow-up:** remove echo fields and drop DB columns `nameEn`/`nameUk`. **Done in #323** (migration `20261210160000_drop_user_person_name_en_uk`).
 5. **No script ↔ locale coupling.** `name` accepts any script / mixed text; validate trim + max length only (same order of magnitude as today’s name fields). Wrong alphabet is not an error.
 6. **Full person-name scope.** Client + masseur profile and registration/auth, catalog, header, booking, reviews, notifications, admin name displays — all read/write **`name` only**. No portal exceptions. City `nameEn`/`nameUk` stay out of scope.
 7. **Test hooks (must fail if dual-name returns):**
@@ -50,7 +50,7 @@ Users (client, masseur; admin where names appear) have **one** display name fiel
 
 ## Contract (from decisions)
 
-- **Prisma `User`:** treat `name` as canonical; keep `nameEn`/`nameUk` nullable until follow-up drop migrate.
+- **Prisma `User`:** `name` is canonical; person `nameEn`/`nameUk` columns dropped in #323.
 - **Zod / profile APIs:** write schema = `name` (+ other profile fields); forbid En/Uk name keys.
 - **Display helpers:** single resolver → `user.name` (no locale branch for person name).
 - **Authority:** server enforces write rules; UI tabs for name removed.

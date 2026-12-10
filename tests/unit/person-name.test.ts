@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  canonicalizePersonName,
-  displayPersonName,
-  storedPersonName,
-} from "@/lib/person-name";
+import { displayPersonName, storedPersonName } from "@/lib/person-name";
 import {
   clientProfileSchema,
   masseurProfileSchema,
@@ -44,51 +40,18 @@ describe("profile write schemas (#315)", () => {
   });
 });
 
-describe("canonicalizePersonName (#315)", () => {
-  it("keeps an existing name", () => {
-    expect(
-      canonicalizePersonName({
-        name: " Ada ",
-        nameEn: "Other",
-        nameUk: "Інше",
-      }),
-    ).toBe("Ada");
-  });
-
-  it("uses the only non-empty bilingual field", () => {
-    expect(
-      canonicalizePersonName({ name: null, nameEn: "Ada", nameUk: "" }),
-    ).toBe("Ada");
-    expect(
-      canonicalizePersonName({ name: " ", nameEn: null, nameUk: "Олена" }),
-    ).toBe("Олена");
-  });
-
-  it("prefers nameUk when both differ", () => {
-    expect(
-      canonicalizePersonName({
-        name: null,
-        nameEn: "Olena",
-        nameUk: "Олена",
-      }),
-    ).toBe("Олена");
-  });
-
-  it("returns null when nothing is set", () => {
-    expect(
-      canonicalizePersonName({ name: null, nameEn: " ", nameUk: null }),
-    ).toBeNull();
-  });
-});
-
 describe("displayPersonName / storedPersonName (#315)", () => {
   it("reads canonical name without locale branching", () => {
-    expect(
-      displayPersonName(
-        { name: "Ada", nameEn: "En", nameUk: "Uk", deletedAt: null },
-        "uk",
-      ),
-    ).toBe("Ada");
+    expect(displayPersonName({ name: " Ada ", deletedAt: null }, "uk")).toBe(
+      "Ada",
+    );
+  });
+
+  it("falls back to the deleted-user label when name is blank", () => {
+    expect(displayPersonName({ name: " ", deletedAt: null }, "en")).toBe(
+      "Deleted user",
+    );
+    expect(storedPersonName({ name: null })).toBe("deleted_user");
   });
 
   it("stores the deleted-user key when deleted", () => {

@@ -10,8 +10,6 @@ describe("notificationPartyName (#131)", () => {
     const user = {
       id: "user_1",
       name: null,
-      nameEn: null,
-      nameUk: null,
       email: anonymisedEmailFor("user_1"),
       deletedAt: new Date("2031-01-01T00:00:00Z"),
     };

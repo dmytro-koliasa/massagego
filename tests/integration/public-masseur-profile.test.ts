@@ -136,10 +136,6 @@ describeDb("public masseur profile query (#235)", () => {
   it.each([
     ["the switch is off", { publicProfileEnabled: false }],
     ["the profile has no name", { name: null }],
-    [
-      "only the legacy name pair is set (#315)",
-      { name: null, nameEn: "Olena", nameUk: "Олена" },
-    ],
     ["the phone is missing", { phone: "" }],
     ["the city is missing", { cityPlaceId: null }],
     ["the email is not verified", { emailVerified: null }],

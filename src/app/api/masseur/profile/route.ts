@@ -52,8 +52,6 @@ async function enforceMasseurProfileWriteLimit(request: Request, userId: string)
 const profileSelect = {
   id: true,
   name: true,
-  nameEn: true,
-  nameUk: true,
   slug: true,
   email: true,
   emailVerified: true,
@@ -90,8 +88,6 @@ function toProfileResponse(
   user: {
     id: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
     slug: string | null;
     email: string;
     emailVerified: Date | null;
@@ -200,12 +196,7 @@ export async function PATCH(request: Request) {
     };
 
     if (preferredLocale) data.preferredLocale = preferredLocale;
-    if (name !== undefined) {
-      data.name = name;
-      // One-release echo for deploy-safe readers (#315).
-      data.nameEn = name;
-      data.nameUk = name;
-    }
+    if (name !== undefined) data.name = name;
     if (descriptionEn !== undefined) data.descriptionEn = descriptionEn;
     if (descriptionUk !== undefined) data.descriptionUk = descriptionUk;
     if (homeVisitMinHours !== undefined) {

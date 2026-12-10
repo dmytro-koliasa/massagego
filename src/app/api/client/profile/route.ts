@@ -32,8 +32,6 @@ async function enforceClientProfileWriteLimit(request: Request, userId: string) 
 const profileSelect = {
   id: true,
   name: true,
-  nameEn: true,
-  nameUk: true,
   email: true,
   emailVerified: true,
   image: true,
@@ -51,8 +49,6 @@ function toProfile(
   user: {
     id: string;
     name: string | null;
-    nameEn: string | null;
-    nameUk: string | null;
     email: string;
     emailVerified: Date | null;
     image: string | null;
@@ -130,12 +126,7 @@ export async function PATCH(request: Request) {
 
     if (preferredLocale) data.preferredLocale = preferredLocale;
 
-    if (name !== undefined) {
-      data.name = name;
-      // One-release echo for deploy-safe readers (#315).
-      data.nameEn = name;
-      data.nameUk = name;
-    }
+    if (name !== undefined) data.name = name;
 
     if (city) {
       Object.assign(data, toCityWriteData(city, locale === "uk" ? "uk" : "en"));

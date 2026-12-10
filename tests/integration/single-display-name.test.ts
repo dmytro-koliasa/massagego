@@ -1,6 +1,6 @@
 /**
- * #315 — one display name: PATCH writes `name`, rejects the old En/Uk pair,
- * and the public card shows the same string.
+ * #315 / #323 — one display name: PATCH writes `name`, rejects the old En/Uk
+ * pair, no longer echoes it, and the public card shows the same string.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { completeMasseurData } from "./fixtures";
@@ -84,6 +84,10 @@ describeDb("single display name (#315)", () => {
   it("persists `name` and shows it on the public card", async () => {
     const response = await patch({ ...profileBody, name: "Олена Smith" });
     expect(response.status).toBe(200);
+    const { user } = await response.json();
+    expect(user.name).toBe("Олена Smith");
+    expect(user).not.toHaveProperty("nameEn");
+    expect(user).not.toHaveProperty("nameUk");
     const row = await prisma.user.findUniqueOrThrow({
       where: { id: masseurId },
       select: { name: true },
