@@ -192,7 +192,7 @@ export function SiteHeader() {
         }`}
       >
         {/* Below lg the portal links wrap to a second row (#236). */}
-        <div className="mx-auto flex min-h-[4.25rem] w-full max-w-6xl flex-wrap items-center gap-x-4 px-[15px] lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
+        <div className="mx-auto flex min-h-[4.25rem] w-full max-w-page flex-wrap items-center gap-x-4 px-[15px] lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
             <Link
               href="/"
               className={`my-3 inline-flex min-h-11 shrink-0 items-center lg:my-0 transition hover:opacity-80 ${

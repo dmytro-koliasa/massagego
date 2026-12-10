@@ -172,7 +172,7 @@ export function PublicMasseurView({
 
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
-      <div className="mx-auto w-full max-w-6xl px-[15px]">
+      <div className="mx-auto w-full max-w-page px-[15px]">
         <MasseurInfo profile={profile} />
 
         <MasseurMassageTypes types={profile.massageTypes} />

@@ -138,7 +138,7 @@ export default async function AboutPage({ params }: PageProps) {
 	return (
 		<main
 			{...mainContentProps}
-			className="mx-auto w-full max-w-6xl flex-1 px-[15px] py-10"
+			className="mx-auto w-full max-w-page flex-1 px-[15px] py-10"
 		>
 			<h1 className="text-center font-display text-[37px] tracking-[-0.03em] text-foreground">
 				{c.title}
@@ -159,7 +159,7 @@ export default async function AboutPage({ params }: PageProps) {
 				/>
 			</figure>
 
-			<div className="mx-auto mt-8 w-full max-w-3xl space-y-5">
+			<div className="mx-auto mt-8 w-full max-w-page-narrow space-y-5">
 				{c.paragraphs.map((paragraph) => (
 					<p
 						key={paragraph.slice(0, 48)}
@@ -172,7 +172,7 @@ export default async function AboutPage({ params }: PageProps) {
 
 			<AboutHowItWorks heading={c.howHeading} steps={c.howSteps} />
 
-			<div className="mx-auto mt-12 grid w-full max-w-3xl gap-8 sm:grid-cols-2">
+			<div className="mx-auto mt-12 grid w-full max-w-page-narrow gap-8 sm:grid-cols-2">
 				<section aria-labelledby="about-clients-heading">
 					<h2
 						id="about-clients-heading"
@@ -202,7 +202,7 @@ export default async function AboutPage({ params }: PageProps) {
 			</div>
 
 			<section
-				className="mx-auto mt-12 w-full max-w-3xl"
+				className="mx-auto mt-12 w-full max-w-page-narrow"
 				aria-labelledby="about-contacts-heading"
 			>
 				<h2
@@ -242,7 +242,7 @@ export default async function AboutPage({ params }: PageProps) {
 				</p>
 			</section>
 
-			<div className="mx-auto w-full max-w-3xl">
+			<div className="mx-auto w-full max-w-page-narrow">
 				<BackNavLink
 					href={localizeMarketingPath("/", locale)}
 					className="mt-10 !text-[18px] font-normal"

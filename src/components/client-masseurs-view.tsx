@@ -166,7 +166,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10'>
-			<div className='mx-auto w-full max-w-6xl flex-1 px-[15px]'>
+			<div className='mx-auto w-full max-w-page flex-1 px-[15px]'>
 				<div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>
 						{t.clientPageTitle}

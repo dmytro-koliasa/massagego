@@ -132,7 +132,7 @@ export function SiteHeaderMarketing() {
 				  ≤767: logo centered, burger top-right; height ≈ 20px + 2.75rem + 10px.
 				  ≥768 (`md`): single row with language/theme inline; below lg portal may wrap (#236).
 				*/}
-				<div className="relative z-[80] mx-auto flex w-full max-w-6xl flex-col px-[15px] pt-5 pb-2.5 md:min-h-[4.25rem] md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:py-0 lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
+				<div className="relative z-[80] mx-auto flex w-full max-w-page flex-col px-[15px] pt-5 pb-2.5 md:min-h-[4.25rem] md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:py-0 lg:h-[4.25rem] lg:flex-nowrap lg:gap-x-6">
 					<div className="relative flex min-h-11 w-full items-center justify-center md:contents">
 						<Link
 							href={pathname?.startsWith("/en") ? "/en" : "/"}

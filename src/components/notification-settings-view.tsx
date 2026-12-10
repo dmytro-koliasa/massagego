@@ -234,9 +234,9 @@ export function NotificationSettingsView({
 
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10'>
-			<div className='mx-auto w-full max-w-2xl flex-1 px-[15px]'>
+			<div className='mx-auto w-full max-w-page-narrow flex-1 px-[15px]'>
 				<BackNavLink href={backHref}>{t.notifBack}</BackNavLink>
-				<div className='mt-6 max-w-2xl space-y-3'>
+				<div className='mt-6 space-y-3'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>
 						{t.notifPageTitle}
 					</h1>
