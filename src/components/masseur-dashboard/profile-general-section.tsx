@@ -110,20 +110,38 @@ export function ProfileGeneralSection({
 				/>
 
 				<div className='space-y-5'>
-					<div className='text-left'>
-						<FieldLabel size='md' as='label' htmlFor='profile-name'>
-							{t.profileName}
-						</FieldLabel>
-						<Input
-							id='profile-name'
-							type='text'
-							autoComplete='name'
-							value={name}
-							onChange={event => onNameChange(event.target.value)}
-							placeholder={t.profileNamePlaceholder}
-							maxLength={NAME_MAX}
-							fullWidth
-						/>
+					<div className='grid gap-x-2 gap-y-5 sm:grid-cols-2'>
+						<div className='text-left'>
+							<FieldLabel size='md' as='label' htmlFor='profile-name'>
+								{t.profileName}
+							</FieldLabel>
+							<Input
+								id='profile-name'
+								type='text'
+								autoComplete='name'
+								value={name}
+								onChange={event => onNameChange(event.target.value)}
+								placeholder={t.profileNamePlaceholder}
+								maxLength={NAME_MAX}
+								fullWidth
+							/>
+						</div>
+
+						<div className='text-left'>
+							<FieldLabel size='md' as='label' htmlFor='profile-email'>
+								{t.authEmail}
+							</FieldLabel>
+							<Input
+								id='profile-email'
+								type='email'
+								value={email}
+								readOnly
+								tabIndex={-1}
+								onFocus={event => event.currentTarget.blur()}
+								fullWidth
+								className='cursor-default focus:border-surface-border focus:ring-0'
+							/>
+						</div>
 					</div>
 
 					<div className='text-left'>
@@ -262,8 +280,6 @@ export function ProfileGeneralSection({
 							</Button>
 						</div>
 					</div>
-
-					<p className='text-sm text-muted'>{email}</p>
 				</div>
 			</div>
 		</SectionCard>
