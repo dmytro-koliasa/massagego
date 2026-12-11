@@ -65,14 +65,14 @@ function HeaderNavLink({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex min-h-11 items-center rounded-lg px-2.5 py-2 text-[18px] font-bold tracking-[0.02em] transition sm:px-3 ${
+      className={`inline-flex h-11 items-center rounded-lg border px-2.5 text-sm font-medium tracking-[0.02em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:px-3 ${
         onDark
           ? active
-            ? "bg-white/12 text-white"
-            : "text-white/72 hover:bg-white/8 hover:text-white"
+            ? "border-white/40 bg-white/16 text-white"
+            : "border-white/20 bg-white/10 text-white/72 hover:bg-white/16 hover:text-white"
           : active
-            ? "bg-accent-soft text-foreground"
-            : "text-muted hover:bg-accent-soft/70 hover:text-foreground"
+            ? "border-accent bg-accent-soft text-foreground"
+            : "border-surface-border bg-accent-soft text-muted hover:border-accent hover:text-foreground"
       }`}
     >
       {label}
