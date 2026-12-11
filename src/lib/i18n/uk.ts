@@ -327,6 +327,7 @@ export const uk = {
 			'Зазначено фахівцем. MassageGo цю професію не перевіряє.',
 		profileLanguageTabs: 'Мови профілю',
 		profileGeneralTitle: 'Загальна інформація',
+		profileServicesTitle: 'Послуги',
 		profilePhone: 'Телефон',
 		profilePhonePublicNotice:
 			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',

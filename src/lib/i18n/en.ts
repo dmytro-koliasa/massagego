@@ -321,6 +321,7 @@ export const en = {
 			'Stated by the specialist. MassageGo does not check this profession.',
 		profileLanguageTabs: 'Profile languages',
 		profileGeneralTitle: 'General information',
+		profileServicesTitle: 'Services',
 		profilePhone: 'Phone',
 		profilePhonePublicNotice:
 			'Your phone number is visible to signed-in clients. It is never shown on your public page.',

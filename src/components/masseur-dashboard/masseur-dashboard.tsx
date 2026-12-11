@@ -49,6 +49,7 @@ import { cityFromProfile, cityLabelFromProfile, mapPhotoError } from './helpers'
 import type { DashboardViewProps, Profile } from './types';
 import { EmailVerifyBanner } from './email-verify-banner';
 import { ProfileGeneralSection } from './profile-general-section';
+import { ProfileServicesSection } from './profile-services-section';
 import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
 import { PublicProfileSection } from './public-profile-section';
@@ -436,7 +437,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<ProfileGeneralSection
 					t={t}
-					locale={locale}
 					email={profile.email}
 					displayName={displayName}
 					initials={initials}
@@ -458,6 +458,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onYearsOfExperienceChange={setYearsOfExperience}
 					acceptsChildren={acceptsChildren}
 					onAcceptsChildrenChange={setAcceptsChildren}
+				/>
+
+				<ProfileServicesSection
+					t={t}
+					locale={locale}
 					professionLabels={professionLabels}
 					onToggleProfession={toggleProfession}
 					massageTypes={massageTypes}
@@ -466,6 +471,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onCustomMassageTypeChange={setCustomMassageType}
 					onAddCustomMassageType={addCustomMassageType}
 				/>
+
+				<MasseurGallery editable />
 
 				<PublicProfileSection t={t} reloadKey={visibilityReload} />
 
@@ -522,8 +529,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					reminderHours={reminderHours}
 					onReminderHoursChange={setReminderHours}
 				/>
-
-				<MasseurGallery editable />
 
 				<MasseurAvailabilityCalendar
 					ref={availabilityRef}
