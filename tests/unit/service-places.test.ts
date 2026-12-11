@@ -30,10 +30,10 @@ describe("service places (#282)", () => {
   it("keeps ids in the constant order and drops unknowns", () => {
     expect(
       serializeServicePlaces(["clinic", "home_visit", "clinic", "nope"]),
-    ).toBe('["home_visit","clinic"]');
+    ).toBe('["clinic","home_visit"]');
     expect(parseServicePlaces('["sports_center","home_visit"]')).toEqual([
-      "home_visit",
       "sports_center",
+      "home_visit",
     ]);
     expect(parseServicePlaces("[]")).toEqual([]);
     expect(parseServicePlaces("not-json")).toEqual([]);

@@ -83,68 +83,7 @@ export function ProfileAddressSection({
 				<SectionTitle>{t.profileAddressTitle}</SectionTitle>
 			</div>
 
-			<fieldset className='mb-6 text-left'>
-				<FieldLabel size='md' as='legend'>{t.profileServicePlaces}</FieldLabel>
-				<p className='mb-3 text-sm text-muted'>{t.profileServicePlacesHint}</p>
-				<div className='space-y-2'>
-					{SERVICE_PLACE_IDS.map(id => (
-						<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
-							<Checkbox
-								checked={servicePlaces.includes(id)}
-								onChange={() => onToggleServicePlace(id)}
-							/>
-							{placeLabel(t, id)}
-						</label>
-					))}
-				</div>
-			</fieldset>
-
-			{homeVisitSelected ? (
-				<div className='mb-6 space-y-5 text-left'>
-					<label className='block'>
-						<FieldLabel size='md'>{t.profileHomeVisitMinHours}</FieldLabel>
-						<Select
-							fullWidth
-							value={homeVisitMinHours}
-							onChange={event =>
-								onHomeVisitMinHoursChange(
-									Number(event.target.value) === 3 ? 3 : 2,
-								)
-							}
-						>
-							{HOME_VISIT_MIN_HOURS_OPTIONS.map(hours => (
-								<option key={hours} value={hours}>
-									{hours}
-								</option>
-							))}
-						</Select>
-					</label>
-					<label className='block'>
-						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
-						<Textarea
-							value={homeVisitTravelNoteEn}
-							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
-							rows={3}
-							maxLength={200}
-							placeholder={t.profileHomeVisitTravelNotePlaceholder}
-							fullWidth
-						/>
-					</label>
-					<label className='block'>
-						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
-						<Textarea
-							value={homeVisitTravelNoteUk}
-							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
-							rows={3}
-							maxLength={200}
-							placeholder={t.profileHomeVisitTravelNotePlaceholder}
-							fullWidth
-						/>
-					</label>
-				</div>
-			) : null}
-
-			<div className='space-y-5'>
+			<div className='mb-6 space-y-5'>
 				<CityAutocomplete
 					value={city}
 					onChange={onCityChange}
@@ -204,6 +143,67 @@ export function ProfileAddressSection({
 					) : null}
 				</div>
 			</div>
+
+			<fieldset className='mb-6 text-left'>
+				<FieldLabel size='md' as='legend'>{t.profileServicePlaces}</FieldLabel>
+				<p className='mb-3 text-sm text-muted'>{t.profileServicePlacesHint}</p>
+				<div className='space-y-2'>
+					{SERVICE_PLACE_IDS.map(id => (
+						<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
+							<Checkbox
+								checked={servicePlaces.includes(id)}
+								onChange={() => onToggleServicePlace(id)}
+							/>
+							{placeLabel(t, id)}
+						</label>
+					))}
+				</div>
+			</fieldset>
+
+			{homeVisitSelected ? (
+				<div className='space-y-5 text-left'>
+					<label className='block'>
+						<FieldLabel size='md'>{t.profileHomeVisitMinHours}</FieldLabel>
+						<Select
+							fullWidth
+							value={homeVisitMinHours}
+							onChange={event =>
+								onHomeVisitMinHoursChange(
+									Number(event.target.value) === 3 ? 3 : 2,
+								)
+							}
+						>
+							{HOME_VISIT_MIN_HOURS_OPTIONS.map(hours => (
+								<option key={hours} value={hours}>
+									{hours}
+								</option>
+							))}
+						</Select>
+					</label>
+					<label className='block'>
+						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
+						<Textarea
+							value={homeVisitTravelNoteEn}
+							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
+							rows={3}
+							maxLength={200}
+							placeholder={t.profileHomeVisitTravelNotePlaceholder}
+							fullWidth
+						/>
+					</label>
+					<label className='block'>
+						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
+						<Textarea
+							value={homeVisitTravelNoteUk}
+							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
+							rows={3}
+							maxLength={200}
+							placeholder={t.profileHomeVisitTravelNotePlaceholder}
+							fullWidth
+						/>
+					</label>
+				</div>
+			) : null}
 		</SectionCard>
 	);
 }
