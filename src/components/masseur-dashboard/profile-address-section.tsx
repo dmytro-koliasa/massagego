@@ -127,7 +127,7 @@ export function ProfileAddressSection({
 
 			<div className='mb-6 space-y-5'>
 				<label className='block text-left'>
-					<FieldLabel>{t.profilePhone}</FieldLabel>
+					<FieldLabel size='md'>{t.profilePhone}</FieldLabel>
 					<PhoneInput
 						international
 						countryCallingCodeEditable={false}
@@ -174,7 +174,7 @@ export function ProfileAddressSection({
 				</label>
 
 				<label className='block text-left'>
-					<FieldLabel>{t.profileTimezone}</FieldLabel>
+					<FieldLabel size='md'>{t.profileTimezone}</FieldLabel>
 					<Input
 						type='text'
 						value={timezone}
@@ -191,7 +191,7 @@ export function ProfileAddressSection({
 			</div>
 
 			<fieldset className='mb-6 text-left'>
-				<FieldLabel as='legend'>{t.profileServicePlaces}</FieldLabel>
+				<FieldLabel size='md' as='legend'>{t.profileServicePlaces}</FieldLabel>
 				<p className='mb-3 text-xs text-muted'>{t.profileServicePlacesHint}</p>
 				<div className='space-y-2'>
 					{SERVICE_PLACE_IDS.map(id => (
@@ -209,7 +209,7 @@ export function ProfileAddressSection({
 			{homeVisitSelected ? (
 				<div className='mb-6 space-y-5 text-left'>
 					<label className='block'>
-						<FieldLabel>{t.profileHomeVisitMinHours}</FieldLabel>
+						<FieldLabel size='md'>{t.profileHomeVisitMinHours}</FieldLabel>
 						<Select
 							fullWidth
 							value={homeVisitMinHours}
@@ -227,7 +227,7 @@ export function ProfileAddressSection({
 						</Select>
 					</label>
 					<label className='block'>
-						<FieldLabel required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
+						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
 						<textarea
 							value={homeVisitTravelNoteEn}
 							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
@@ -238,7 +238,7 @@ export function ProfileAddressSection({
 						/>
 					</label>
 					<label className='block'>
-						<FieldLabel required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
+						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
 						<textarea
 							value={homeVisitTravelNoteUk}
 							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
@@ -262,13 +262,14 @@ export function ProfileAddressSection({
 							placeholder={t.profileCityPlaceholder}
 							lang={locale === 'en' ? 'en' : 'uk'}
 							portal='masseur'
+							labelSize='md'
 							required
 						/>
 
 						<div className='space-y-3 sm:col-span-2'>
 							{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
 								<div key={index} className='text-left'>
-									<FieldLabel required={addressRequired && index === 0}>
+									<FieldLabel size='md' required={addressRequired && index === 0}>
 										{t.profileAddress}
 									</FieldLabel>
 									<div className='flex items-center gap-2'>

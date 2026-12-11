@@ -110,7 +110,7 @@ export function ProfileGeneralSection({
 
 				<div className='space-y-5'>
 					<div className='text-left'>
-						<FieldLabel as='label' htmlFor='profile-name'>
+						<FieldLabel size='md' as='label' htmlFor='profile-name'>
 							{t.profileName}
 						</FieldLabel>
 						<Input
@@ -126,7 +126,7 @@ export function ProfileGeneralSection({
 					</div>
 
 					<div className='text-left'>
-						<FieldLabel>{t.profileDescription}</FieldLabel>
+						<FieldLabel size='md'>{t.profileDescription}</FieldLabel>
 						<CompactLangTabs
 							ariaLabel={t.profileDescription}
 							value={descriptionLocale}
@@ -153,7 +153,7 @@ export function ProfileGeneralSection({
 					</div>
 
 					<div className='text-left'>
-						<FieldLabel as='label' htmlFor='years-of-experience'>
+						<FieldLabel size='md' as='label' htmlFor='years-of-experience'>
 							{t.profileYearsOfExperience}
 						</FieldLabel>
 						<Input
@@ -186,7 +186,7 @@ export function ProfileGeneralSection({
 					</div>
 
 					<fieldset className='text-left'>
-						<FieldLabel as='legend'>{t.profileProfessions}</FieldLabel>
+						<FieldLabel size='md' as='legend'>{t.profileProfessions}</FieldLabel>
 						<p className='mb-3 text-xs text-muted'>{t.profileProfessionsHint}</p>
 						<div className='space-y-2'>
 							{PROFESSION_LABEL_IDS.map(id => (

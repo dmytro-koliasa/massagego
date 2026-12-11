@@ -46,7 +46,7 @@ export function BookingRulesSection({
 
 			<div className='grid gap-5 sm:grid-cols-2'>
 				<label className='block text-left'>
-					<FieldLabel>{t.bookingLeadHoursLabel}</FieldLabel>
+					<FieldLabel size='md'>{t.bookingLeadHoursLabel}</FieldLabel>
 					<Select
 						fullWidth
 						value={bookingLeadHours}
@@ -68,7 +68,7 @@ export function BookingRulesSection({
 				</label>
 
 				<label className='block text-left'>
-					<FieldLabel>{t.cancelCutoffHoursLabel}</FieldLabel>
+					<FieldLabel size='md'>{t.cancelCutoffHoursLabel}</FieldLabel>
 					<Select
 						fullWidth
 						value={cancelCutoffHours}
@@ -88,7 +88,7 @@ export function BookingRulesSection({
 				</label>
 
 				<label className='block text-left sm:col-span-2'>
-					<FieldLabel>{t.reminderHoursLabel}</FieldLabel>
+					<FieldLabel size='md'>{t.reminderHoursLabel}</FieldLabel>
 					<Select
 						fullWidth
 						value={reminderHours === null ? 'off' : String(reminderHours)}
