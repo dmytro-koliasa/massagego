@@ -28,7 +28,7 @@ const basePayload: NotificationPayload = {
   otherPartyName: "Olena",
   cancelReasonKey: null,
   cancelReasonText: null,
-  appPath: "/client",
+  appPath: "/client/dashboard",
 };
 
 describe("notification preferences", () => {
@@ -209,7 +209,7 @@ describe("notification templates", () => {
     expect(rendered.body).toContain("Kyiv, UTC+2");
     expect(rendered.body).not.toMatch(/Open in app:/i);
     expect(emailBodyLooksPhoneFree(rendered.body)).toBe(true);
-    expect(inAppNotificationHref("booking_reminder")).toBe("/client");
+    expect(inAppNotificationHref("booking_reminder")).toBe("/client/dashboard");
     expect(inAppNotificationHref("booking_created")).toBe(
       "/masseur/dashboard",
     );

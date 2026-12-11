@@ -70,7 +70,7 @@ describeDb("retention cleanup (outbox + rate-limit)", () => {
       otherPartyName: "Test",
       cancelReasonKey: null,
       cancelReasonText: null,
-      appPath: "/client",
+      appPath: "/client/dashboard",
     });
 
     const oldSent = await prisma.notificationOutbox.create({

@@ -49,12 +49,12 @@ test.describe("client catalog URL filters (#207)", () => {
   }) => {
     const fixture = await ensureBookingFixture("book");
 
-    await page.goto("/client?city=all&page=1", {
+    await page.goto("/client/dashboard?city=all&page=1", {
       waitUntil: "domcontentloaded",
     });
     await expect(page).toHaveURL(/\/client\/login/);
     const next = new URL(page.url()).searchParams.get("next");
-    expect(next).toBe("/client?city=all&page=1");
+    expect(next).toBe("/client/dashboard?city=all&page=1");
 
     await signInOnCurrentClientLoginPage(
       page,
@@ -62,14 +62,36 @@ test.describe("client catalog URL filters (#207)", () => {
       fixture.clientPassword,
     );
 
-    await expect(page).toHaveURL(/\/client\?city=all/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/client\/dashboard\?city=all/, {
+      timeout: 30_000,
+    });
     const citySelect = page.getByLabel(/Locality|Населений пункт/i);
     await expect(citySelect).toBeVisible({ timeout: 15_000 });
     await expect(citySelect).toHaveValue("all");
 
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/client\?city=all/);
+    await expect(page).toHaveURL(/\/client\/dashboard\?city=all/);
     await expect(citySelect).toHaveValue("all");
+  });
+
+  test("legacy /client?city=… rewrites to dashboard after login", async ({
+    page,
+  }) => {
+    const fixture = await ensureBookingFixture("book");
+    await page.goto(
+      `/client/login?next=${encodeURIComponent("/client?city=all&page=1")}`,
+      { waitUntil: "domcontentloaded" },
+    );
+
+    await signInOnCurrentClientLoginPage(
+      page,
+      fixture.clientPhone,
+      fixture.clientPassword,
+    );
+
+    await expect(page).toHaveURL(/\/client\/dashboard\?city=all/, {
+      timeout: 30_000,
+    });
   });
 
   test("changing city updates URL and browser back restores it", async ({
@@ -82,7 +104,7 @@ test.describe("client catalog URL filters (#207)", () => {
     await expect(citySelect).toBeVisible({ timeout: 15_000 });
 
     await citySelect.selectOption({ value: "all" });
-    await expect(page).toHaveURL(/\/client\?city=all/);
+    await expect(page).toHaveURL(/\/client\/dashboard\?city=all/);
     await expect(citySelect).toBeEnabled({ timeout: 15_000 });
 
     const values = await citySelect.evaluate((el: HTMLSelectElement) =>
@@ -100,7 +122,7 @@ test.describe("client catalog URL filters (#207)", () => {
     await expect(citySelect).toHaveValue(city);
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/client\?city=all/);
+    await expect(page).toHaveURL(/\/client\/dashboard\?city=all/);
     await expect(citySelect).toHaveValue("all");
   });
 
@@ -117,7 +139,7 @@ test.describe("client catalog URL filters (#207)", () => {
       fixture.clientPassword,
     );
 
-    await expect(page).toHaveURL(/\/client\/?$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/client\/dashboard\/?$/, { timeout: 30_000 });
     expect(page.url()).not.toContain("evil.example");
   });
 });

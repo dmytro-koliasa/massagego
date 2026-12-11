@@ -310,7 +310,7 @@ export function MasseurBookingView({
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-page px-[15px]">
-        <BackNavLink href="/client">{t.bookingBackToList}</BackNavLink>
+        <BackNavLink href="/client/dashboard">{t.bookingBackToList}</BackNavLink>
 
         <MasseurInfo
           className="mt-8"

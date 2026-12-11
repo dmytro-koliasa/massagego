@@ -55,7 +55,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (path === "/client" || path.startsWith("/client/")) {
+  if (
+    path.startsWith("/client/dashboard") ||
+    path.startsWith("/client/notifications") ||
+    path.startsWith("/client/masseur") ||
+    /^\/client\/[^/]+/.test(path)
+  ) {
     const token = await readPortalToken(request, "client");
     if (!token?.sub || token.portal !== "client") {
       const loginUrl = new URL(portalHomePath("client"), request.url);

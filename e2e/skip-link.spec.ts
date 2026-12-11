@@ -122,7 +122,7 @@ test("skip link on client pages", async ({ page }) => {
   await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
 
   for (const route of [
-    "/client",
+    "/client/dashboard",
     `/client/masseur/${fixture.masseurSlug}`,
     "/client/notifications",
     "/client/masseur/no-such-masseur",

@@ -18,7 +18,7 @@ export function buildClientCatalogHref(options: {
     params.set("page", String(options.page));
   }
   const qs = params.toString();
-  return qs ? `/client?${qs}` : "/client";
+  return qs ? `/client/dashboard?${qs}` : "/client/dashboard";
 }
 
 export function parseCatalogSearchParams(input: {

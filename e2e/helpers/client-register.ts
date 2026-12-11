@@ -84,7 +84,7 @@ async function pickKyivCity(page: Page) {
 }
 
 /**
- * Fill client register tab, submit, land authenticated on `/client`.
+ * Fill client register tab, submit, land authenticated on `/client/dashboard`.
  * Caller should `mockCityGeocodeKyiv` before or this will call live Nominatim.
  */
 export async function registerClientViaUi(
@@ -154,12 +154,12 @@ export async function registerClientViaUi(
 
   // SiteHeader hides Sign out on portal login routes; wait for auth redirect
   // off /client/login before asserting session chrome. Avoid a racing
-  // page.goto while router.push("/client") is still settling (ERR_ABORTED).
+  // page.goto while router.push("/client/dashboard") is still settling (ERR_ABORTED).
   await expect(page).toHaveURL(/\/client(?!\/login)/, { timeout: 30_000 });
   await expect(
     page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 15_000 });
-  await expect(page).toHaveURL(/\/client\/?$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/client\/dashboard\/?$/, { timeout: 15_000 });
 
   return creds;
 }

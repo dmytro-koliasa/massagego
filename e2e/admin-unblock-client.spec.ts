@@ -42,5 +42,5 @@ test("admin can unblock a client and the client can sign in", async ({
 
   await clearAuthRateLimits();
   await signInAsClient(page, client.phone, client.password);
-  await expect(page).toHaveURL(/\/client\/?$/);
+  await expect(page).toHaveURL(/\/client\/dashboard\/?$/);
 });

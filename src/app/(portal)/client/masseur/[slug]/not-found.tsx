@@ -13,7 +13,7 @@ export default function ClientMasseurNotFound() {
       title={t.masseurNotFoundTitle}
       message={t.masseurNotFoundText}
     >
-      <Link href="/client" className={statusPrimaryClass}>
+      <Link href="/client/dashboard" className={statusPrimaryClass}>
         {t.masseurNotFoundAction}
       </Link>
     </StatusScreen>

@@ -11,7 +11,7 @@ test("client can file a complaint about a masseur from My sessions", async ({
 
   await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
 
-  await page.goto("/client", { waitUntil: "domcontentloaded" });
+  await page.goto("/client/dashboard", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: /My sessions|Мої сеанси/ }),
   ).toBeVisible({ timeout: 20_000 });
