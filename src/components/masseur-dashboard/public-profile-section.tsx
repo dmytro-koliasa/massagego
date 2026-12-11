@@ -132,7 +132,7 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 				>
 					<span
 						aria-hidden='true'
-						className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(88,82,112,0.28)] transition-all ${
+						className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow-[0_1px_3px_rgba(88,82,112,0.28)] transition-all ${
 							enabled ? 'left-6' : 'left-0.5'
 						}`}
 					/>
