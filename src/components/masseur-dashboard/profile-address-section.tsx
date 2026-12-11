@@ -1,11 +1,6 @@
 'use client';
 
-import { FormEvent } from 'react';
-import PhoneInput, { type Country } from 'react-phone-number-input/max';
-import flags from 'react-phone-number-input/flags';
-import 'react-phone-number-input/style.css';
 import type { Locale, Dictionary } from '@/lib/i18n';
-import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
@@ -14,12 +9,6 @@ import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
 import { Textarea } from '@/components/form/textarea';
-import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
-import {
-	clampInternationalPhone,
-	nationalPhoneInsert,
-} from '@/lib/phone';
-import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
 import { ADDRESS_MAX } from '@/lib/validation';
 import {
 	HOME_VISIT_MIN_HOURS_OPTIONS,
@@ -49,13 +38,6 @@ function placeLabel(t: Dictionary, place: ServicePlaceId) {
 export type ProfileAddressSectionProps = {
 	t: Dictionary;
 	locale: Locale;
-	phone: string | undefined;
-	onPhoneChange: (value: string | undefined) => void;
-	phoneCountry: Country;
-	onPhoneCountryChange: (country: Country) => void;
-	timezone: string;
-	onTimezoneChange: (value: string) => void;
-	showTimezoneMismatch: boolean;
 	city: string;
 	onCityChange: (value: string) => void;
 	onSelectCity: (city: CanonicalCity | null) => void;
@@ -77,13 +59,6 @@ export type ProfileAddressSectionProps = {
 export function ProfileAddressSection({
 	t,
 	locale,
-	phone,
-	onPhoneChange,
-	phoneCountry,
-	onPhoneCountryChange,
-	timezone,
-	onTimezoneChange,
-	showTimezoneMismatch,
 	city,
 	onCityChange,
 	onSelectCity,
@@ -106,71 +81,6 @@ export function ProfileAddressSection({
 		<SectionCard className='mt-10'>
 			<div className='mb-6 text-left'>
 				<SectionTitle>{t.profileAddressTitle}</SectionTitle>
-			</div>
-
-			<div className='mb-6 space-y-5'>
-				<label className='block text-left'>
-					<FieldLabel size='md'>{t.profilePhone}</FieldLabel>
-					<PhoneInput
-						international
-						countryCallingCodeEditable={false}
-						defaultCountry='UA'
-						countries={[...PHONE_COUNTRIES_ALLOWED]}
-						addInternationalOption={false}
-						flags={flags}
-						labels={phoneInputLabels(locale, t.authPhoneCountry)}
-						limitMaxLength
-						value={phone}
-						onChange={value => onPhoneChange(clampInternationalPhone(value, phoneCountry))}
-						onCountryChange={country => {
-							if (!country) return;
-							onPhoneCountryChange(country);
-							onPhoneChange(clampInternationalPhone(phone, country));
-						}}
-						className='PhoneInputField'
-						numberInputProps={{
-							'aria-label': t.profilePhone,
-							name: 'tel',
-							autoComplete: 'tel',
-							required: true,
-							className:
-								'PhoneInputInput h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
-							onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
-								const inserted = (event.nativeEvent as InputEvent).data ?? '';
-								const input = event.currentTarget;
-								const start = input.selectionStart ?? input.value.length;
-								const end = input.selectionEnd ?? input.value.length;
-								const next = nationalPhoneInsert(
-									input.value,
-									start,
-									end,
-									inserted,
-									phoneCountry,
-								);
-								if (!next.exceeds) return;
-								event.preventDefault();
-								onPhoneChange(next.value);
-							},
-						}}
-					/>
-					<span className='mt-1.5 block text-sm text-muted'>{t.profilePhonePublicNotice}</span>
-				</label>
-
-				<label className='block text-left'>
-					<FieldLabel size='md'>{t.profileTimezone}</FieldLabel>
-					<Input
-						type='text'
-						value={timezone}
-						onChange={event => onTimezoneChange(event.target.value)}
-						placeholder={DEFAULT_MASSEUR_TIME_ZONE}
-						fullWidth
-					/>
-					{showTimezoneMismatch ? (
-						<span className='mt-1.5 block text-sm text-muted'>
-							{t.profileTimezoneDeviceMismatch.replaceAll('{profile}', timezone)}
-						</span>
-					) : null}
-				</label>
 			</div>
 
 			<fieldset className='mb-6 text-left'>

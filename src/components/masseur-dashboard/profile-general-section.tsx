@@ -1,6 +1,11 @@
 'use client';
 
-import type { Dictionary } from '@/lib/i18n';
+import { FormEvent } from 'react';
+import PhoneInput, { type Country } from 'react-phone-number-input/max';
+import flags from 'react-phone-number-input/flags';
+import 'react-phone-number-input/style.css';
+import type { Dictionary, Locale } from '@/lib/i18n';
+import { phoneInputLabels } from '@/lib/phone-input-labels';
 import { Checkbox } from '@/components/form/checkbox';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
@@ -8,11 +13,18 @@ import { Textarea } from '@/components/form/textarea';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
+import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
+import {
+	clampInternationalPhone,
+	nationalPhoneInsert,
+} from '@/lib/phone';
+import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
 import { NAME_MAX, DESCRIPTION_MAX } from '@/lib/validation';
 import { CompactLangTabs } from './compact-lang-tabs';
 
 export type ProfileGeneralSectionProps = {
 	t: Dictionary;
+	locale: Locale;
 	email: string;
 	displayName: string;
 	initials: string;
@@ -28,6 +40,13 @@ export type ProfileGeneralSectionProps = {
 	onDeletePhoto: () => void;
 	name: string;
 	onNameChange: (value: string) => void;
+	phone: string | undefined;
+	onPhoneChange: (value: string | undefined) => void;
+	phoneCountry: Country;
+	onPhoneCountryChange: (country: Country) => void;
+	timezone: string;
+	onTimezoneChange: (value: string) => void;
+	showTimezoneMismatch: boolean;
 	descriptionLocale: 'en' | 'uk';
 	onDescriptionLocaleChange: (locale: 'en' | 'uk') => void;
 	descriptionEn: string;
@@ -42,6 +61,7 @@ export type ProfileGeneralSectionProps = {
 
 export function ProfileGeneralSection({
 	t,
+	locale,
 	email,
 	displayName,
 	initials,
@@ -53,6 +73,13 @@ export function ProfileGeneralSection({
 	onDeletePhoto,
 	name,
 	onNameChange,
+	phone,
+	onPhoneChange,
+	phoneCountry,
+	onPhoneCountryChange,
+	timezone,
+	onTimezoneChange,
+	showTimezoneMismatch,
 	descriptionLocale,
 	onDescriptionLocaleChange,
 	descriptionEn,
@@ -115,6 +142,76 @@ export function ProfileGeneralSection({
 								fullWidth
 								className='cursor-default focus:border-surface-border focus:ring-0'
 							/>
+						</div>
+
+						<div className='text-left'>
+							<FieldLabel size='md'>{t.profilePhone}</FieldLabel>
+							<PhoneInput
+								international
+								countryCallingCodeEditable={false}
+								defaultCountry='UA'
+								countries={[...PHONE_COUNTRIES_ALLOWED]}
+								addInternationalOption={false}
+								flags={flags}
+								labels={phoneInputLabels(locale, t.authPhoneCountry)}
+								limitMaxLength
+								value={phone}
+								onChange={value =>
+									onPhoneChange(clampInternationalPhone(value, phoneCountry))
+								}
+								onCountryChange={country => {
+									if (!country) return;
+									onPhoneCountryChange(country);
+									onPhoneChange(clampInternationalPhone(phone, country));
+								}}
+								className='PhoneInputField'
+								numberInputProps={{
+									'aria-label': t.profilePhone,
+									name: 'tel',
+									autoComplete: 'tel',
+									required: true,
+									className:
+										'PhoneInputInput h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
+									onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
+										const inserted = (event.nativeEvent as InputEvent).data ?? '';
+										const input = event.currentTarget;
+										const start = input.selectionStart ?? input.value.length;
+										const end = input.selectionEnd ?? input.value.length;
+										const next = nationalPhoneInsert(
+											input.value,
+											start,
+											end,
+											inserted,
+											phoneCountry,
+										);
+										if (!next.exceeds) return;
+										event.preventDefault();
+										onPhoneChange(next.value);
+									},
+								}}
+							/>
+							<span className='mt-1.5 block text-sm text-muted'>
+								{t.profilePhonePublicNotice}
+							</span>
+						</div>
+
+						<div className='text-left'>
+							<FieldLabel size='md' as='label' htmlFor='profile-timezone'>
+								{t.profileTimezone}
+							</FieldLabel>
+							<Input
+								id='profile-timezone'
+								type='text'
+								value={timezone}
+								onChange={event => onTimezoneChange(event.target.value)}
+								placeholder={DEFAULT_MASSEUR_TIME_ZONE}
+								fullWidth
+							/>
+							{showTimezoneMismatch ? (
+								<span className='mt-1.5 block text-sm text-muted'>
+									{t.profileTimezoneDeviceMismatch.replaceAll('{profile}', timezone)}
+								</span>
+							) : null}
 						</div>
 					</div>
 

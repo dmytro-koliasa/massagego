@@ -437,6 +437,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<ProfileGeneralSection
 					t={t}
+					locale={locale}
 					email={profile.email}
 					displayName={displayName}
 					initials={initials}
@@ -448,6 +449,13 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onDeletePhoto={() => void deletePhoto()}
 					name={name}
 					onNameChange={setName}
+					phone={phone}
+					onPhoneChange={setPhone}
+					phoneCountry={phoneCountry}
+					onPhoneCountryChange={setPhoneCountry}
+					timezone={timezone}
+					onTimezoneChange={setTimezone}
+					showTimezoneMismatch={showTimezoneMismatch}
 					descriptionLocale={descriptionLocale}
 					onDescriptionLocaleChange={setDescriptionLocale}
 					descriptionEn={descriptionEn}
@@ -481,13 +489,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<ProfileAddressSection
 					t={t}
 					locale={locale}
-					phone={phone}
-					onPhoneChange={setPhone}
-					phoneCountry={phoneCountry}
-					onPhoneCountryChange={setPhoneCountry}
-					timezone={timezone}
-					onTimezoneChange={setTimezone}
-					showTimezoneMismatch={showTimezoneMismatch}
 					city={city}
 					onCityChange={setCity}
 					onSelectCity={applyCitySelection}
