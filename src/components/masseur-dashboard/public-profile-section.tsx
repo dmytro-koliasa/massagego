@@ -165,17 +165,18 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 							{state.visible ? (
 								<p className='mb-2 text-sm text-muted'>{t.publicProfileVisible}</p>
 							) : null}
-							<div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+							<div className='flex items-center'>
 								<Input
 									type='text'
 									readOnly
 									value={url}
 									aria-label={t.publicProfileLinkLabel}
 									onFocus={event => event.currentTarget.select()}
-									className='min-w-0 flex-1'
+									fullWidth
+									className='min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
 								/>
 								<Button
-									variant='secondary'
+									className='rounded-l-none'
 									onClick={() => {
 										void navigator.clipboard.writeText(url).then(
 											() => toast.success(t.publicProfileCopied),
