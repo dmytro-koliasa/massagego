@@ -104,13 +104,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [timezone, setTimezone] = useState(
 		profile.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE,
 	);
-	const [editingAddress, setEditingAddress] = useState(
-		!Boolean(
-			initialCity &&
-				(!placesRequireAddress(profile.servicePlaces) ||
-					profile.addresses.some(line => line.trim())),
-		),
-	);
 	const [image, setImage] = useState(profile.image);
 	const [visibilityReload, setVisibilityReload] = useState(0);
 	const [resendPending, setResendPending] = useState(false);
@@ -136,7 +129,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		savedCityObj &&
 			(!addressRequiredNow || savedAddresses.some(line => line.trim())),
 	);
-	const showAddressForm = editingAddress || !hasSavedAddress;
 	const deviceTz = deviceTimeZone();
 	const showTimezoneMismatch = Boolean(timezone && deviceTz && timezone !== deviceTz);
 
@@ -265,12 +257,10 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	}
 
 	async function saveProfile() {
-		const cityObj = showAddressForm ? selectedCity : savedCityObj;
-		const addressLines = showAddressForm ? addresses : savedAddresses;
-		const parsed = buildProfilePayload(cityObj, addressLines);
+		const parsed = buildProfilePayload(selectedCity, addresses);
 
 		if (!parsed.success) {
-			toast.error(saveErrorText(zodErrorCode(parsed.error), !cityObj));
+			toast.error(saveErrorText(zodErrorCode(parsed.error), !selectedCity));
 			return;
 		}
 
@@ -308,7 +298,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			setProfessionLabels(data.user.professionLabels);
 			syncProfileCityFields(data.user);
 			setVisibilityReload(key => key + 1);
-			setEditingAddress(false);
 			toast.success(t.profileSaved);
 			await updateSession();
 		} catch {
@@ -346,7 +335,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			const data = (await response.json()) as { user: Profile };
 			syncProfileCityFields(data.user);
 			setVisibilityReload(key => key + 1);
-			setEditingAddress(false);
 			toast.success(t.profileAddressSaved);
 			await updateSession();
 		} catch {
@@ -403,18 +391,10 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		}
 	}
 
-	function startEditAddress() {
-		setCity(savedCity);
-		setSelectedCity(savedCityObj);
-		setAddresses(savedAddresses.length > 0 ? savedAddresses : ['']);
-		setEditingAddress(true);
-	}
-
 	function cancelEditAddress() {
 		setCity(savedCity);
 		setSelectedCity(savedCityObj);
 		setAddresses(savedAddresses.length > 0 ? savedAddresses : ['']);
-		setEditingAddress(false);
 	}
 
 	async function saveProfilePhoto(payload: {
@@ -561,9 +541,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					timezone={timezone}
 					onTimezoneChange={setTimezone}
 					showTimezoneMismatch={showTimezoneMismatch}
-					showAddressForm={showAddressForm}
 					hasSavedAddress={hasSavedAddress}
-					editingAddress={editingAddress}
 					city={city}
 					onCityChange={setCity}
 					onSelectCity={applyCitySelection}
@@ -593,12 +571,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 						})
 					}
 					addressRequired={addressRequiredNow}
-					savedCity={savedCity}
-					savedAddresses={savedAddresses}
 					addressPending={addressPending}
 					onSaveAddress={() => void saveAddress()}
 					onCancelEditAddress={cancelEditAddress}
-					onStartEditAddress={startEditAddress}
 				/>
 
 				<BookingRulesSection

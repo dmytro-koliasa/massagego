@@ -56,9 +56,7 @@ export type ProfileAddressSectionProps = {
 	timezone: string;
 	onTimezoneChange: (value: string) => void;
 	showTimezoneMismatch: boolean;
-	showAddressForm: boolean;
 	hasSavedAddress: boolean;
-	editingAddress: boolean;
 	city: string;
 	onCityChange: (value: string) => void;
 	onSelectCity: (city: CanonicalCity | null) => void;
@@ -75,12 +73,9 @@ export type ProfileAddressSectionProps = {
 	onAddAddress: () => void;
 	onRemoveAddress: (index: number) => void;
 	addressRequired: boolean;
-	savedCity: string;
-	savedAddresses: string[];
 	addressPending: boolean;
 	onSaveAddress: () => void;
 	onCancelEditAddress: () => void;
-	onStartEditAddress: () => void;
 };
 
 export function ProfileAddressSection({
@@ -93,9 +88,7 @@ export function ProfileAddressSection({
 	timezone,
 	onTimezoneChange,
 	showTimezoneMismatch,
-	showAddressForm,
 	hasSavedAddress,
-	editingAddress,
 	city,
 	onCityChange,
 	onSelectCity,
@@ -112,12 +105,9 @@ export function ProfileAddressSection({
 	onAddAddress,
 	onRemoveAddress,
 	addressRequired,
-	savedCity,
-	savedAddresses,
 	addressPending,
 	onSaveAddress,
 	onCancelEditAddress,
-	onStartEditAddress,
 }: ProfileAddressSectionProps) {
 	const homeVisitSelected = servicePlaces.includes('home_visit');
 	return (
@@ -252,104 +242,81 @@ export function ProfileAddressSection({
 				</div>
 			) : null}
 
-			{showAddressForm ? (
-				<div className='space-y-5'>
-					<div className='grid gap-5 sm:grid-cols-2'>
-						<CityAutocomplete
-							value={city}
-							onChange={onCityChange}
-							onSelectCity={onSelectCity}
-							label={t.profileCity}
-							placeholder={t.profileCityPlaceholder}
-							lang={locale === 'en' ? 'en' : 'uk'}
-							portal='masseur'
-							labelSize='md'
-							required
-						/>
+			<div className='space-y-5'>
+				<CityAutocomplete
+					value={city}
+					onChange={onCityChange}
+					onSelectCity={onSelectCity}
+					label={t.profileCity}
+					placeholder={t.profileCityPlaceholder}
+					lang={locale === 'en' ? 'en' : 'uk'}
+					portal='masseur'
+					labelSize='md'
+					required
+				/>
 
-						<div className='space-y-3 sm:col-span-2'>
-							{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
-								<div key={index} className='text-left'>
-									<FieldLabel size='md' required={addressRequired && index === 0}>
-										{t.profileAddress}
-									</FieldLabel>
-									<div className='flex items-center gap-2'>
-										<Input
-											type='text'
-											value={line}
-											onChange={event => onAddressChange(index, event.target.value)}
-											placeholder={t.profileAddressPlaceholder}
-											maxLength={ADDRESS_MAX}
-											aria-label={
-												addresses.length > 1
-													? `${t.profileAddress} ${index + 1}`
-													: t.profileAddress
-											}
-											fullWidth
-										/>
-										{addresses.length > 1 ? (
-											<Button
-												variant='secondary'
-												onClick={() => onRemoveAddress(index)}
-											>
-												{t.profileAddressRemove}
-											</Button>
-										) : null}
-									</div>
-								</div>
-							))}
-							{addresses.length < MAX_ADDRESSES ? (
-								<button
-									type='button'
-									onClick={onAddAddress}
-									className='text-sm font-medium text-accent transition hover:opacity-80'
-								>
-									{t.profileAddressAdd}
-								</button>
-							) : null}
+				<div className='space-y-3'>
+					{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
+						<div key={index} className='text-left'>
+							<FieldLabel size='md' required={addressRequired && index === 0}>
+								{t.profileAddress}
+							</FieldLabel>
+							<div className='flex items-center'>
+								<Input
+									type='text'
+									value={line}
+									onChange={event => onAddressChange(index, event.target.value)}
+									placeholder={t.profileAddressPlaceholder}
+									maxLength={ADDRESS_MAX}
+									aria-label={
+										addresses.length > 1
+											? `${t.profileAddress} ${index + 1}`
+											: t.profileAddress
+									}
+									fullWidth
+									className={
+										addresses.length > 1
+											? 'min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
+											: undefined
+									}
+								/>
+								{addresses.length > 1 ? (
+									<Button
+										className='rounded-l-none'
+										onClick={() => onRemoveAddress(index)}
+									>
+										{t.profileAddressRemove}
+									</Button>
+								) : null}
+							</div>
 						</div>
-					</div>
+					))}
+					{addresses.length < MAX_ADDRESSES ? (
+						<button
+							type='button'
+							onClick={onAddAddress}
+							className='text-sm font-medium text-accent transition hover:opacity-80'
+						>
+							{t.profileAddressAdd}
+						</button>
+					) : null}
+				</div>
 
-					<div className='flex flex-wrap items-center gap-3'>
-						<Button disabled={addressPending} onClick={onSaveAddress}>
-							{addressPending ? t.authPleaseWait : t.profileAddressSave}
-						</Button>
-						{hasSavedAddress && editingAddress ? (
-							<Button
-								variant='secondary'
-								disabled={addressPending}
-								onClick={onCancelEditAddress}
-							>
-								{t.profileAddressCancel}
-							</Button>
-						) : null}
-					</div>
-				</div>
-			) : (
-				<div className='space-y-4 text-left'>
-					<div>
-						<p className='text-sm text-muted'>{t.profileCity}</p>
-						<p className='mt-1 text-base text-foreground'>{savedCity}</p>
-					</div>
-					<div>
-						<p className='text-sm text-muted'>{t.profileAddress}</p>
-						{savedAddresses.length > 0 ? (
-							<ul className='mt-1 space-y-1'>
-								{savedAddresses.map((line, index) => (
-									<li key={`${index}-${line}`} className='text-base text-foreground'>
-										{line}
-									</li>
-								))}
-							</ul>
-						) : (
-							<p className='mt-1 text-base text-foreground'>—</p>
-						)}
-					</div>
-					<Button variant='secondary' onClick={onStartEditAddress}>
-						{t.profileAddressEdit}
+				<div className='flex flex-wrap items-center gap-3'>
+					<Button disabled={addressPending} onClick={onSaveAddress}>
+						{addressPending ? t.authPleaseWait : t.profileAddressSave}
 					</Button>
+					{hasSavedAddress ? (
+						<Button
+							variant='secondary'
+							disabled={addressPending}
+							onClick={onCancelEditAddress}
+						>
+							{t.profileAddressCancel}
+						</Button>
+					) : null}
 				</div>
-			)}
+			</div>
 		</SectionCard>
 	);
 }
