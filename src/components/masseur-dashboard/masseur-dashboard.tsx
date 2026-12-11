@@ -520,6 +520,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<BookingRulesSection
 					t={t}
+					locale={locale}
 					bookingLeadHours={bookingLeadHours}
 					onBookingLeadHoursChange={setBookingLeadHours}
 					cancelCutoffHours={cancelCutoffHours}

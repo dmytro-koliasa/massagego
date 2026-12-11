@@ -457,7 +457,9 @@ export const en = {
 		cancelCutoffHoursLabel: 'Cancellation notice',
 		cancelCutoffHoursSupport:
 			'Clients may cancel only while at least this many hours remain before the session. Cannot be shorter than the lead time.',
-		bookingRulesHours: '{n} h',
+		bookingRulesHoursOne: '{n} hour',
+		bookingRulesHoursFew: '{n} hours',
+		bookingRulesHoursMany: '{n} hours',
 		bookingRulesSave: 'Save booking rules',
 		bookingRulesSaved: 'Booking rules saved.',
 		bookingRulesSaveError: 'Could not save booking rules. Please try again.',

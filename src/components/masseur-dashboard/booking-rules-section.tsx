@@ -3,7 +3,7 @@ import { FieldLabel } from '@/components/form/field-label';
 import { Select } from '@/components/form/select';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
-import type { Dictionary } from '@/lib/i18n';
+import type { Dictionary, Locale } from '@/lib/i18n';
 import {
 	BOOKING_LEAD_HOURS_OPTIONS,
 	CANCEL_CUTOFF_HOURS_OPTIONS,
@@ -14,8 +14,25 @@ import {
 } from '@/lib/booking-constants';
 import type { ResolvedReminderHours } from '@/lib/booking-reminder';
 
+const hoursPluralRules: Record<Locale, Intl.PluralRules> = {
+	en: new Intl.PluralRules('en'),
+	uk: new Intl.PluralRules('uk'),
+};
+
+function bookingRulesHoursLabel(hours: number, locale: Locale, t: Dictionary) {
+	const category = hoursPluralRules[locale].select(hours);
+	const template =
+		category === 'one'
+			? t.bookingRulesHoursOne
+			: category === 'few'
+				? t.bookingRulesHoursFew
+				: t.bookingRulesHoursMany;
+	return template.replaceAll('{n}', String(hours));
+}
+
 export type BookingRulesSectionProps = {
 	t: Dictionary;
+	locale: Locale;
 	bookingLeadHours: BookingLeadHours;
 	onBookingLeadHoursChange: (value: BookingLeadHours) => void;
 	cancelCutoffHours: CancelCutoffHours;
@@ -28,6 +45,7 @@ export type BookingRulesSectionProps = {
 
 export function BookingRulesSection({
 	t,
+	locale,
 	bookingLeadHours,
 	onBookingLeadHoursChange,
 	cancelCutoffHours,
@@ -44,10 +62,23 @@ export function BookingRulesSection({
 				<p className='mt-2 text-sm text-muted'>{t.bookingRulesSupport}</p>
 			</div>
 
-			<div className='grid gap-5 sm:grid-cols-2'>
-				<label className='block text-left'>
-					<FieldLabel size='md'>{t.bookingLeadHoursLabel}</FieldLabel>
+			{/*
+			  Mobile: each field stacks as its own block.
+			  sm+: display:contents lifts children into one 3-col grid so labels /
+			  selects / hints share rows and selects stay aligned.
+			*/}
+			<div className='grid gap-5 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-1.5'>
+				<div className='min-w-0 text-left sm:contents'>
+					<FieldLabel
+						as='label'
+						htmlFor='booking-lead-hours'
+						size='md'
+						className='sm:col-start-1 sm:row-start-1'
+					>
+						{t.bookingLeadHoursLabel}
+					</FieldLabel>
 					<Select
+						id='booking-lead-hours'
 						fullWidth
 						value={bookingLeadHours}
 						onChange={event => {
@@ -57,39 +88,61 @@ export function BookingRulesSection({
 								onCancelCutoffHoursChange(next);
 							}
 						}}
+						className='sm:col-start-1 sm:row-start-2'
 					>
 						{BOOKING_LEAD_HOURS_OPTIONS.map(hours => (
 							<option key={hours} value={hours}>
-								{t.bookingRulesHours.replaceAll('{n}', String(hours))}
+								{bookingRulesHoursLabel(hours, locale, t)}
 							</option>
 						))}
 					</Select>
-					<span className='mt-1.5 block text-xs text-muted'>{t.bookingLeadHoursSupport}</span>
-				</label>
+					<span className='mt-1.5 block text-sm text-muted sm:col-start-1 sm:row-start-3'>
+						{t.bookingLeadHoursSupport}
+					</span>
+				</div>
 
-				<label className='block text-left'>
-					<FieldLabel size='md'>{t.cancelCutoffHoursLabel}</FieldLabel>
+				<div className='min-w-0 text-left sm:contents'>
+					<FieldLabel
+						as='label'
+						htmlFor='booking-cancel-cutoff-hours'
+						size='md'
+						className='sm:col-start-2 sm:row-start-1'
+					>
+						{t.cancelCutoffHoursLabel}
+					</FieldLabel>
 					<Select
+						id='booking-cancel-cutoff-hours'
 						fullWidth
 						value={cancelCutoffHours}
 						onChange={event =>
 							onCancelCutoffHoursChange(Number(event.target.value) as CancelCutoffHours)
 						}
+						className='sm:col-start-2 sm:row-start-2'
 					>
 						{CANCEL_CUTOFF_HOURS_OPTIONS.filter(hours => hours >= bookingLeadHours).map(
 							hours => (
 								<option key={hours} value={hours}>
-									{t.bookingRulesHours.replaceAll('{n}', String(hours))}
+									{bookingRulesHoursLabel(hours, locale, t)}
 								</option>
 							),
 						)}
 					</Select>
-					<span className='mt-1.5 block text-xs text-muted'>{t.cancelCutoffHoursSupport}</span>
-				</label>
+					<span className='mt-1.5 block text-sm text-muted sm:col-start-2 sm:row-start-3'>
+						{t.cancelCutoffHoursSupport}
+					</span>
+				</div>
 
-				<label className='block text-left sm:col-span-2'>
-					<FieldLabel size='md'>{t.reminderHoursLabel}</FieldLabel>
+				<div className='min-w-0 text-left sm:contents'>
+					<FieldLabel
+						as='label'
+						htmlFor='booking-reminder-hours'
+						size='md'
+						className='sm:col-start-3 sm:row-start-1'
+					>
+						{t.reminderHoursLabel}
+					</FieldLabel>
 					<Select
+						id='booking-reminder-hours'
 						fullWidth
 						value={reminderHours === null ? 'off' : String(reminderHours)}
 						onChange={event => {
@@ -100,17 +153,19 @@ export function BookingRulesSection({
 							}
 							onReminderHoursChange(Number(raw) as ReminderHours);
 						}}
-						className='sm:max-w-md'
+						className='sm:col-start-3 sm:row-start-2'
 					>
 						<option value='off'>{t.reminderHoursOff}</option>
 						{REMINDER_HOURS_OPTIONS.map(hours => (
 							<option key={hours} value={hours}>
-								{t.bookingRulesHours.replaceAll('{n}', String(hours))}
+								{bookingRulesHoursLabel(hours, locale, t)}
 							</option>
 						))}
 					</Select>
-					<span className='mt-1.5 block text-xs text-muted'>{t.reminderHoursSupport}</span>
-				</label>
+					<span className='mt-1.5 block text-sm text-muted sm:col-start-3 sm:row-start-3'>
+						{t.reminderHoursSupport}
+					</span>
+				</div>
 			</div>
 
 			<div className='mt-5'>

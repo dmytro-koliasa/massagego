@@ -153,7 +153,7 @@ export function ProfileAddressSection({
 							},
 						}}
 					/>
-					<span className='mt-1.5 block text-xs text-muted'>{t.profilePhonePublicNotice}</span>
+					<span className='mt-1.5 block text-sm text-muted'>{t.profilePhonePublicNotice}</span>
 				</label>
 
 				<label className='block text-left'>
@@ -166,7 +166,7 @@ export function ProfileAddressSection({
 						fullWidth
 					/>
 					{showTimezoneMismatch ? (
-						<span className='mt-1.5 block text-xs text-muted'>
+						<span className='mt-1.5 block text-sm text-muted'>
 							{t.profileTimezoneDeviceMismatch.replaceAll('{profile}', timezone)}
 						</span>
 					) : null}
@@ -175,7 +175,7 @@ export function ProfileAddressSection({
 
 			<fieldset className='mb-6 text-left'>
 				<FieldLabel size='md' as='legend'>{t.profileServicePlaces}</FieldLabel>
-				<p className='mb-3 text-xs text-muted'>{t.profileServicePlacesHint}</p>
+				<p className='mb-3 text-sm text-muted'>{t.profileServicePlacesHint}</p>
 				<div className='space-y-2'>
 					{SERVICE_PLACE_IDS.map(id => (
 						<label key={id} className='flex items-center gap-2 text-sm text-foreground'>

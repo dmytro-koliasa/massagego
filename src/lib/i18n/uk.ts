@@ -464,7 +464,9 @@ export const uk = {
 		cancelCutoffHoursLabel: 'Термін скасування',
 		cancelCutoffHoursSupport:
 			'Клієнт може скасувати запис, лише поки до сеансу залишилось не менше стількох годин. Не може бути коротшим за мінімальний час запису.',
-		bookingRulesHours: '{n} год',
+		bookingRulesHoursOne: '{n} година',
+		bookingRulesHoursFew: '{n} години',
+		bookingRulesHoursMany: '{n} годин',
 		bookingRulesSave: 'Зберегти правила запису',
 		bookingRulesSaved: 'Правила запису збережено.',
 		bookingRulesSaveError: 'Не вдалося зберегти правила запису. Спробуйте ще раз.',

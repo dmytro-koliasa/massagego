@@ -157,7 +157,7 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 					<SectionTitle>{t.bulkCancelTitle}</SectionTitle>
 					<p className='mt-1 text-sm text-muted'>{t.bulkCancelSupport}</p>
 					{count !== null ? (
-						<p className='mt-2 text-sm text-foreground'>
+						<p className='mt-2 text-base text-foreground'>
 							{t.bulkCancelCount.replace('{n}', String(count))}
 						</p>
 					) : null}
