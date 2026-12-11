@@ -532,7 +532,7 @@ export function ClientProfileCard() {
 											label,
 										)}
 										onClick={() => toggleCommunicationLanguage(id)}
-										className='gap-1.5 text-sm'
+										className='h-auto min-h-0 min-w-0 gap-1.5 px-3 py-1.5 text-xs'
 									>
 										<span>{label}</span>
 										<span
