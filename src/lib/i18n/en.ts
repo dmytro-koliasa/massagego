@@ -460,8 +460,6 @@ export const en = {
 		bookingRulesHoursOne: '{n} hour',
 		bookingRulesHoursFew: '{n} hours',
 		bookingRulesHoursMany: '{n} hours',
-		bookingRulesSave: 'Save booking rules',
-		bookingRulesSaved: 'Booking rules saved.',
 		bookingRulesSaveError: 'Could not save booking rules. Please try again.',
 		bookingRulesCutoffRaised:
 			'Cancellation notice was raised to {n} h to stay at or above the booking lead time.',

@@ -1,4 +1,3 @@
-import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Select } from '@/components/form/select';
 import { SectionCard } from '@/components/section-card';
@@ -39,8 +38,6 @@ export type BookingRulesSectionProps = {
 	onCancelCutoffHoursChange: (value: CancelCutoffHours) => void;
 	reminderHours: ResolvedReminderHours;
 	onReminderHoursChange: (value: ResolvedReminderHours) => void;
-	bookingRulesPending: boolean;
-	onSaveBookingRules: () => void;
 };
 
 export function BookingRulesSection({
@@ -52,8 +49,6 @@ export function BookingRulesSection({
 	onCancelCutoffHoursChange,
 	reminderHours,
 	onReminderHoursChange,
-	bookingRulesPending,
-	onSaveBookingRules,
 }: BookingRulesSectionProps) {
 	return (
 		<SectionCard className='mt-10'>
@@ -166,12 +161,6 @@ export function BookingRulesSection({
 						{t.reminderHoursSupport}
 					</span>
 				</div>
-			</div>
-
-			<div className='mt-5'>
-				<Button disabled={bookingRulesPending} onClick={onSaveBookingRules}>
-					{bookingRulesPending ? t.authPleaseWait : t.bookingRulesSave}
-				</Button>
 			</div>
 		</SectionCard>
 	);

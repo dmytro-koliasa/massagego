@@ -114,7 +114,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [reminderHours, setReminderHours] = useState<ResolvedReminderHours>(
 		initialSettings.reminderHours,
 	);
-	const [bookingRulesPending, setBookingRulesPending] = useState(false);
 	const [descriptionLocale, setDescriptionLocale] = useState<'en' | 'uk'>('uk');
 	const [pending, setPending] = useState(false);
 	const [photoPending, setPhotoPending] = useState(false);
@@ -261,54 +260,34 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				return;
 			}
 
-			const response = await fetch('/api/masseur/profile', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(parsed.data),
-			});
+			const [profileResponse, bookingSettingsResponse] = await Promise.all([
+				fetch('/api/masseur/profile', {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(parsed.data),
+				}),
+				fetch('/api/masseur/booking-settings', {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						bookingLeadHours,
+						cancelCutoffHours,
+						reminderHours,
+					}),
+				}),
+			]);
 
-			if (!response.ok) {
-				const data = (await response.json().catch(() => null)) as {
-					error?: string;
-				} | null;
-				toast.error(saveErrorText(data?.error, false));
+			const profileData = (await profileResponse.json().catch(() => null)) as {
+				error?: string;
+				user?: Profile;
+			} | null;
+
+			if (!profileResponse.ok || !profileData?.user) {
+				toast.error(saveErrorText(profileData?.error, false));
 				return;
 			}
 
-			const data = (await response.json()) as { user: Profile };
-			setName(data.user.name ?? '');
-			setDescriptionEn(data.user.descriptionEn ?? '');
-			setDescriptionUk(data.user.descriptionUk ?? '');
-			setMassageTypes(data.user.massageTypes ?? []);
-			setYearsOfExperience(
-				data.user.yearsOfExperience == null ? '' : String(data.user.yearsOfExperience),
-			);
-			setAcceptsChildren(data.user.acceptsChildren);
-			setProfessionLabels(data.user.professionLabels);
-			syncProfileCityFields(data.user);
-			setVisibilityReload(key => key + 1);
-			toast.success(t.profileSaved);
-			await updateSession();
-		} catch {
-			toast.error(t.profileSaveError);
-		} finally {
-			setPending(false);
-		}
-	}
-
-	async function saveBookingRules() {
-		setBookingRulesPending(true);
-		try {
-			const response = await fetch('/api/masseur/booking-settings', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					bookingLeadHours,
-					cancelCutoffHours,
-					reminderHours,
-				}),
-			});
-			const data = (await response.json().catch(() => null)) as {
+			const bookingData = (await bookingSettingsResponse.json().catch(() => null)) as {
 				error?: string;
 				cutoffRaised?: boolean;
 				settings?: {
@@ -318,28 +297,40 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				};
 			} | null;
 
-			if (!response.ok || !data?.settings) {
+			if (!bookingSettingsResponse.ok || !bookingData?.settings) {
 				toast.error(t.bookingRulesSaveError);
 				return;
 			}
 
-			setBookingLeadHours(data.settings.bookingLeadHours);
-			setCancelCutoffHours(data.settings.cancelCutoffHours);
-			setReminderHours(data.settings.reminderHours);
-			if (data.cutoffRaised) {
+			const user = profileData.user;
+			setName(user.name ?? '');
+			setDescriptionEn(user.descriptionEn ?? '');
+			setDescriptionUk(user.descriptionUk ?? '');
+			setMassageTypes(user.massageTypes ?? []);
+			setYearsOfExperience(
+				user.yearsOfExperience == null ? '' : String(user.yearsOfExperience),
+			);
+			setAcceptsChildren(user.acceptsChildren);
+			setProfessionLabels(user.professionLabels);
+			syncProfileCityFields(user);
+			setBookingLeadHours(bookingData.settings.bookingLeadHours);
+			setCancelCutoffHours(bookingData.settings.cancelCutoffHours);
+			setReminderHours(bookingData.settings.reminderHours);
+			setVisibilityReload(key => key + 1);
+			toast.success(t.profileSaved);
+			if (bookingData.cutoffRaised) {
 				toast.success(
 					t.bookingRulesCutoffRaised.replaceAll(
 						'{n}',
-						String(data.settings.cancelCutoffHours),
+						String(bookingData.settings.cancelCutoffHours),
 					),
 				);
-			} else {
-				toast.success(t.bookingRulesSaved);
 			}
+			await updateSession();
 		} catch {
-			toast.error(t.bookingRulesSaveError);
+			toast.error(t.profileSaveError);
 		} finally {
-			setBookingRulesPending(false);
+			setPending(false);
 		}
 	}
 
@@ -527,8 +518,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onCancelCutoffHoursChange={setCancelCutoffHours}
 					reminderHours={reminderHours}
 					onReminderHoursChange={setReminderHours}
-					bookingRulesPending={bookingRulesPending}
-					onSaveBookingRules={() => void saveBookingRules()}
 				/>
 
 				<MasseurGallery editable />

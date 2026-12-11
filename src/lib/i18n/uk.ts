@@ -467,8 +467,6 @@ export const uk = {
 		bookingRulesHoursOne: '{n} година',
 		bookingRulesHoursFew: '{n} години',
 		bookingRulesHoursMany: '{n} годин',
-		bookingRulesSave: 'Зберегти правила запису',
-		bookingRulesSaved: 'Правила запису збережено.',
 		bookingRulesSaveError: 'Не вдалося зберегти правила запису. Спробуйте ще раз.',
 		bookingRulesCutoffRaised:
 			'Термін скасування піднято до {n} год, щоб він був не коротшим за мінімальний час запису.',

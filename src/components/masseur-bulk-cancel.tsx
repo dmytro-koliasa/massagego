@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
 import { useLanguage } from '@/components/language-provider';
 import { ModalDialog } from '@/components/modal-dialog';
+import { MASSEUR_SECTION_STATUS_CLASS } from '@/components/masseur-ui';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 
@@ -157,7 +158,7 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 					<SectionTitle>{t.bulkCancelTitle}</SectionTitle>
 					<p className='mt-1 text-sm text-muted'>{t.bulkCancelSupport}</p>
 					{count !== null ? (
-						<p className='mt-2 text-base text-foreground'>
+						<p className={`mt-2 ${MASSEUR_SECTION_STATUS_CLASS}`}>
 							{t.bulkCancelCount.replace('{n}', String(count))}
 						</p>
 					) : null}
