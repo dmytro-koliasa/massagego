@@ -171,7 +171,7 @@ export function ProfileGeneralSection({
 							fullWidth
 							className='max-w-[8rem]'
 						/>
-						<p id='years-of-experience-hint' className='mt-1.5 text-xs text-muted'>
+						<p id='years-of-experience-hint' className='mt-1.5 text-sm text-muted'>
 							{t.profileYearsOfExperienceHint}
 						</p>
 					</div>
@@ -184,12 +184,12 @@ export function ProfileGeneralSection({
 							/>
 							{t.profileAcceptsChildren}
 						</label>
-						<p className='mt-1.5 text-xs text-muted'>{t.profileAcceptsChildrenHint}</p>
+						<p className='mt-1.5 text-sm text-muted'>{t.profileAcceptsChildrenHint}</p>
 					</div>
 
 					<fieldset className='text-left'>
 						<FieldLabel size='md' as='legend'>{t.profileProfessions}</FieldLabel>
-						<p className='mb-3 text-xs text-muted'>{t.profileProfessionsHint}</p>
+						<p className='mb-3 text-sm text-muted'>{t.profileProfessionsHint}</p>
 						<div className='space-y-2'>
 							{PROFESSION_LABEL_IDS.map(id => (
 								<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
@@ -241,7 +241,7 @@ export function ProfileGeneralSection({
 							))}
 						</div>
 
-						<div className='mt-3 flex flex-wrap gap-2'>
+						<div className='mt-3 flex items-center'>
 							<Input
 								type='text'
 								value={customMassageType}
@@ -254,9 +254,10 @@ export function ProfileGeneralSection({
 										onAddCustomMassageType();
 									}
 								}}
-								className='min-w-[12rem] flex-1'
+								fullWidth
+								className='min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
 							/>
-							<Button variant='secondary' onClick={onAddCustomMassageType}>
+							<Button className='rounded-l-none' onClick={onAddCustomMassageType}>
 								{t.profileMassageTypeCustomAdd}
 							</Button>
 						</div>
