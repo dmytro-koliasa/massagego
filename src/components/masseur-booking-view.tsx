@@ -7,6 +7,7 @@ import { Button } from "@/components/form/button";
 import { FieldLabel } from "@/components/form/field-label";
 import { Input } from "@/components/form/input";
 import { Select } from "@/components/form/select";
+import { Textarea } from "@/components/form/textarea";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
 import { MasseurGallery } from "@/components/masseur-gallery";
 import { MasseurInfo } from "@/components/masseur-info";
@@ -491,13 +492,14 @@ export function MasseurBookingView({
 
                 <label className="block text-left">
                   <FieldLabel>{t.bookingNote}</FieldLabel>
-                  <textarea
+                  <Textarea
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
                     rows={4}
                     maxLength={NOTE_MAX}
                     placeholder={t.bookingNotePlaceholder}
-                    className="w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+                    fullWidth
+                    className="resize-y"
                   />
                 </label>
 

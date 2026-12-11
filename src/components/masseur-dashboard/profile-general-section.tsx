@@ -12,6 +12,7 @@ import { Button } from '@/components/form/button';
 import { Checkbox } from '@/components/form/checkbox';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
+import { Textarea } from '@/components/form/textarea';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { PROFESSION_LABEL_IDS, type ProfessionLabelId } from '@/lib/profession-labels';
 import { professionLabelText } from '@/components/profession-labels';
@@ -134,7 +135,7 @@ export function ProfileGeneralSection({
 							enLabel={t.english}
 							ukLabel={t.ukrainian}
 						/>
-						<textarea
+						<Textarea
 							value={descriptionLocale === 'en' ? descriptionEn : descriptionUk}
 							onChange={event =>
 								descriptionLocale === 'en'
@@ -148,7 +149,8 @@ export function ProfileGeneralSection({
 									? t.profileDescriptionPlaceholderEn
 									: t.profileDescriptionPlaceholderUk
 							}
-							className='mt-2 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
+							className='mt-2 resize-y'
 						/>
 					</div>
 

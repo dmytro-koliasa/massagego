@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Select } from '@/components/form/select';
+import { Textarea } from '@/components/form/textarea';
 import { useLanguage } from '@/components/language-provider';
 import { ModalDialog } from '@/components/modal-dialog';
 import {
@@ -127,7 +128,7 @@ export function CancelBookingDialog({
 
 			{cancelReason === 'other' ? (
 				<label className='mt-3 block text-left'>
-					<textarea
+					<Textarea
 						value={cancelReasonText}
 						disabled={pending}
 						maxLength={200}
@@ -137,7 +138,8 @@ export function CancelBookingDialog({
 							setCancelReasonText(event.target.value);
 							setLocalError(null);
 						}}
-						className='w-full rounded-lg border border-surface-border bg-background/70 px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+						fullWidth
+						className='!px-3 !py-2 text-sm'
 					/>
 				</label>
 			) : null}

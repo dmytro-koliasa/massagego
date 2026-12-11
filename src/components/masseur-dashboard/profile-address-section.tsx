@@ -13,6 +13,7 @@ import { Checkbox } from '@/components/form/checkbox';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
+import { Textarea } from '@/components/form/textarea';
 import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
 import {
 	clampInternationalPhone,
@@ -228,24 +229,24 @@ export function ProfileAddressSection({
 					</label>
 					<label className='block'>
 						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
-						<textarea
+						<Textarea
 							value={homeVisitTravelNoteEn}
 							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
 							rows={3}
 							maxLength={200}
 							placeholder={t.profileHomeVisitTravelNotePlaceholder}
-							className='w-full rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
 						/>
 					</label>
 					<label className='block'>
 						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
-						<textarea
+						<Textarea
 							value={homeVisitTravelNoteUk}
 							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
 							rows={3}
 							maxLength={200}
 							placeholder={t.profileHomeVisitTravelNotePlaceholder}
-							className='w-full rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
 						/>
 					</label>
 				</div>

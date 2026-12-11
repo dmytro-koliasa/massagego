@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/form/button";
 import { FieldLabel } from "@/components/form/field-label";
 import { Select } from "@/components/form/select";
+import { Textarea } from "@/components/form/textarea";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import { REVIEW_REPORT_CATEGORIES } from "@/lib/complaints-shared";
@@ -125,14 +126,15 @@ export function ReportReviewDialog({
         </label>
         <label className="block text-left">
           <FieldLabel>{t.complaintBodyLabel}</FieldLabel>
-          <textarea
+          <Textarea
             value={body}
             onChange={(event) => setBody(event.target.value)}
             maxLength={500}
             rows={4}
             required
             disabled={pending}
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2 text-sm text-foreground"
+            fullWidth
+            className="!bg-background !px-3 !py-2 text-sm focus:!border-surface-border focus:!ring-0"
             placeholder={t.complaintBodyPlaceholder}
           />
         </label>

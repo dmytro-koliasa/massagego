@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/form/button";
+import { Textarea } from "@/components/form/textarea";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
 import { ReviewLikeControl } from "@/components/reviews/review-like";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
@@ -388,12 +389,13 @@ export function ReviewSection({
         >
           <label className="block text-base font-semibold text-muted">
             {t.reviewTextLabel}
-            <textarea
+            <Textarea
               value={newBody}
               maxLength={REVIEW_TEXT_MAX}
               rows={3}
               onChange={(event) => setNewBody(event.target.value)}
-              className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-[18px] font-normal text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+              fullWidth
+              className="mt-1 resize-y text-[18px] font-normal"
             />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -578,7 +580,7 @@ function ReviewRow({
         >
           <label className="block text-base font-semibold text-muted">
             {labels.reviewTextLabel}
-            <textarea
+            <Textarea
               ref={fieldRef}
               value={editor.body}
               maxLength={REVIEW_TEXT_MAX}
@@ -586,7 +588,8 @@ function ReviewRow({
               onChange={(event) =>
                 onStart({ ...editor, body: event.target.value })
               }
-              className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-[18px] font-normal text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+              fullWidth
+              className="mt-1 resize-y text-[18px] font-normal"
             />
           </label>
           <p className="text-sm text-muted">{labels.reviewShortcut}</p>
@@ -852,14 +855,15 @@ function ReplyForm({
     >
       <label className="block text-base font-semibold text-muted">
         {labels.reviewTextLabel}
-        <textarea
+        <Textarea
           ref={fieldRef}
           value={body}
           required
           maxLength={REVIEW_TEXT_MAX}
           rows={3}
           onChange={(event) => onChange(event.target.value)}
-          className="mt-1 w-full resize-y rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-[18px] font-normal text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]"
+          fullWidth
+          className="mt-1 resize-y text-[18px] font-normal"
         />
       </label>
       <p className="text-sm text-muted">{labels.reviewShortcut}</p>
