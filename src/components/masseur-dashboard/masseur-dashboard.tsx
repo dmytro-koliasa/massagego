@@ -525,12 +525,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<MasseurGallery editable />
 
-				<MasseurBulkCancel
-					onCancelled={() => {
-						void availabilityRef.current?.reload();
-					}}
-				/>
-
 				<MasseurAvailabilityCalendar
 					ref={availabilityRef}
 					massageTypes={massageTypes}
@@ -542,6 +536,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<Suspense fallback={null}>
 					<MasseurSlotDeepLink calendarRef={availabilityRef} />
 				</Suspense>
+
+				<MasseurBulkCancel
+					onCancelled={() => {
+						void availabilityRef.current?.reload();
+					}}
+				/>
 
 				<MasseurRecentCancellations timeZone={timezone} />
 
