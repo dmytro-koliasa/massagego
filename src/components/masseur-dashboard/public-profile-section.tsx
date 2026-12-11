@@ -5,11 +5,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
 import { CheckboxSwitcher } from '@/components/form/checkbox-switcher';
 import { Input } from '@/components/form/input';
-import { ReviewSection } from '@/components/reviews/review-section';
 import type { Dictionary } from '@/lib/i18n';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
-import type { ReviewListDto } from '@/lib/reviews/types';
 import type { ListingGap } from '@/lib/masseur-listing';
 import type { OwnPublicProfileState } from '@/lib/public-profile-state';
 import { portalRequestHeaders } from '@/lib/portals';
@@ -45,26 +43,16 @@ function gapLabel(t: Dictionary, gap: ListingGap) {
 
 export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps) {
 	const [state, setState] = useState<OwnPublicProfileState | null>(null);
-	const [reviews, setReviews] = useState<ReviewListDto | null>(null);
 	const [pending, setPending] = useState(false);
 
 	const load = useCallback(async () => {
 		try {
-			const [response, reviewResponse] = await Promise.all([
-				fetch('/api/masseur/public-profile', {
-					headers: portalRequestHeaders('masseur'),
-				}),
-				fetch('/api/masseur/reviews', {
-					headers: portalRequestHeaders('masseur'),
-				}),
-			]);
+			const response = await fetch('/api/masseur/public-profile', {
+				headers: portalRequestHeaders('masseur'),
+			});
 			if (response.ok) {
 				const data = (await response.json()) as { state: OwnPublicProfileState };
 				setState(data.state);
-			}
-			if (reviewResponse.ok) {
-				const data = (await reviewResponse.json()) as { list: ReviewListDto };
-				setReviews(data.list);
 			}
 		} catch {
 			// The switch stays disabled until the state loads.
@@ -178,11 +166,6 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 					)}
 				</div>
 			) : null}
-			<div id='reviews'>
-				{reviews ? (
-					<ReviewSection mode='masseur' masseurId='' initial={reviews} />
-				) : null}
-			</div>
 		</SectionCard>
 	);
 }

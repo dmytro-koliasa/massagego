@@ -52,6 +52,7 @@ import { ProfileGeneralSection } from './profile-general-section';
 import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
 import { PublicProfileSection } from './public-profile-section';
+import { ProfileReviewsSection } from './profile-reviews-section';
 import { mainContentProps } from '@/lib/main-content';
 
 function yearsPayload(raw: string): number | null {
@@ -467,6 +468,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				/>
 
 				<PublicProfileSection t={t} reloadKey={visibilityReload} />
+
+				<ProfileReviewsSection />
 
 				<ProfileAddressSection
 					t={t}
