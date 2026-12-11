@@ -13,7 +13,7 @@ import { Textarea } from '@/components/form/textarea';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
-import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
+import { TimezoneCitySearch } from '@/components/timezone-city-search';
 import {
 	clampInternationalPhone,
 	nationalPhoneInsert,
@@ -144,68 +144,87 @@ export function ProfileGeneralSection({
 							/>
 						</div>
 
-						<div className='text-left'>
-							<FieldLabel size='md'>{t.profilePhone}</FieldLabel>
-							<PhoneInput
-								international
-								countryCallingCodeEditable={false}
-								defaultCountry='UA'
-								countries={[...PHONE_COUNTRIES_ALLOWED]}
-								addInternationalOption={false}
-								flags={flags}
-								labels={phoneInputLabels(locale, t.authPhoneCountry)}
-								limitMaxLength
-								value={phone}
-								onChange={value =>
-									onPhoneChange(clampInternationalPhone(value, phoneCountry))
-								}
-								onCountryChange={country => {
-									if (!country) return;
-									onPhoneCountryChange(country);
-									onPhoneChange(clampInternationalPhone(phone, country));
-								}}
-								className='PhoneInputField'
-								numberInputProps={{
-									'aria-label': t.profilePhone,
-									name: 'tel',
-									autoComplete: 'tel',
-									required: true,
-									className:
-										'PhoneInputInput h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
-									onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
-										const inserted = (event.nativeEvent as InputEvent).data ?? '';
-										const input = event.currentTarget;
-										const start = input.selectionStart ?? input.value.length;
-										const end = input.selectionEnd ?? input.value.length;
-										const next = nationalPhoneInsert(
-											input.value,
-											start,
-											end,
-											inserted,
-											phoneCountry,
-										);
-										if (!next.exceeds) return;
-										event.preventDefault();
-										onPhoneChange(next.value);
-									},
-								}}
-							/>
-							<span className='mt-1.5 block text-sm text-muted'>
-								{t.profilePhonePublicNotice}
-							</span>
+						<div className='grid gap-x-2 gap-y-5 sm:col-span-2 sm:grid-cols-[2fr_1fr]'>
+							<div className='text-left'>
+								<FieldLabel size='md'>{t.profilePhone}</FieldLabel>
+								<PhoneInput
+									international
+									countryCallingCodeEditable={false}
+									defaultCountry='UA'
+									countries={[...PHONE_COUNTRIES_ALLOWED]}
+									addInternationalOption={false}
+									flags={flags}
+									labels={phoneInputLabels(locale, t.authPhoneCountry)}
+									limitMaxLength
+									value={phone}
+									onChange={value =>
+										onPhoneChange(clampInternationalPhone(value, phoneCountry))
+									}
+									onCountryChange={country => {
+										if (!country) return;
+										onPhoneCountryChange(country);
+										onPhoneChange(clampInternationalPhone(phone, country));
+									}}
+									className='PhoneInputField'
+									numberInputProps={{
+										'aria-label': t.profilePhone,
+										name: 'tel',
+										autoComplete: 'tel',
+										required: true,
+										className:
+											'PhoneInputInput h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
+										onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
+											const inserted = (event.nativeEvent as InputEvent).data ?? '';
+											const input = event.currentTarget;
+											const start = input.selectionStart ?? input.value.length;
+											const end = input.selectionEnd ?? input.value.length;
+											const next = nationalPhoneInsert(
+												input.value,
+												start,
+												end,
+												inserted,
+												phoneCountry,
+											);
+											if (!next.exceeds) return;
+											event.preventDefault();
+											onPhoneChange(next.value);
+										},
+									}}
+								/>
+								<span className='mt-1.5 block text-sm text-muted'>
+									{t.profilePhonePublicNotice}
+								</span>
+							</div>
+
+							<div className='text-left'>
+								<FieldLabel size='md' as='label' htmlFor='years-of-experience'>
+									{t.profileYearsOfExperience}
+								</FieldLabel>
+								<Input
+									id='years-of-experience'
+									type='number'
+									inputMode='numeric'
+									min={0}
+									max={60}
+									step={1}
+									value={yearsOfExperience}
+									onChange={event => onYearsOfExperienceChange(event.target.value)}
+									aria-describedby='years-of-experience-hint'
+									fullWidth
+								/>
+								<p id='years-of-experience-hint' className='mt-1.5 text-sm text-muted'>
+									{t.profileYearsOfExperienceHint}
+								</p>
+							</div>
 						</div>
 
-						<div className='text-left'>
-							<FieldLabel size='md' as='label' htmlFor='profile-timezone'>
-								{t.profileTimezone}
-							</FieldLabel>
-							<Input
-								id='profile-timezone'
-								type='text'
+						<div className='text-left sm:col-span-2'>
+							<TimezoneCitySearch
 								value={timezone}
-								onChange={event => onTimezoneChange(event.target.value)}
-								placeholder={DEFAULT_MASSEUR_TIME_ZONE}
-								fullWidth
+								onChange={onTimezoneChange}
+								label={t.profileTimezone}
+								lang={locale}
+								portal='masseur'
 							/>
 							{showTimezoneMismatch ? (
 								<span className='mt-1.5 block text-sm text-muted'>
@@ -241,28 +260,6 @@ export function ProfileGeneralSection({
 							fullWidth
 							className='mt-2 resize-y'
 						/>
-					</div>
-
-					<div className='text-left'>
-						<FieldLabel size='md' as='label' htmlFor='years-of-experience'>
-							{t.profileYearsOfExperience}
-						</FieldLabel>
-						<Input
-							id='years-of-experience'
-							type='number'
-							inputMode='numeric'
-							min={0}
-							max={60}
-							step={1}
-							value={yearsOfExperience}
-							onChange={event => onYearsOfExperienceChange(event.target.value)}
-							aria-describedby='years-of-experience-hint'
-							fullWidth
-							className='max-w-[8rem]'
-						/>
-						<p id='years-of-experience-hint' className='mt-1.5 text-sm text-muted'>
-							{t.profileYearsOfExperienceHint}
-						</p>
 					</div>
 
 					<div className='text-left'>

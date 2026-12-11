@@ -332,6 +332,9 @@ export const uk = {
 		profilePhonePublicNotice:
 			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',
 		profileTimezone: 'Часовий пояс',
+		profileTimezoneSearchHint:
+			'Введіть європейське місто або часовий пояс (наприклад Київ чи Europe/Helsinki) і натисніть «Шукати» (або Enter).',
+		profileTimezoneSearchEmpty: 'Підходящих часових поясів не знайдено.',
 		profileTimezoneDeviceMismatch:
 			'Часовий пояс пристрою відрізняється від профілю ({profile}). Календарі використовують профіль.',
 		profilePreferredLanguage: 'Бажана мова спілкування',

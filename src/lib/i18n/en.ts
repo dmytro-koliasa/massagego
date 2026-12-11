@@ -326,6 +326,9 @@ export const en = {
 		profilePhonePublicNotice:
 			'Your phone number is visible to signed-in clients. It is never shown on your public page.',
 		profileTimezone: 'Time zone',
+		profileTimezoneSearchHint:
+			'Enter a European city or time zone (for example Kyiv or Europe/Helsinki), then press Search (or Enter).',
+		profileTimezoneSearchEmpty: 'No matching time zones found.',
 		profileTimezoneDeviceMismatch:
 			'Your device time zone differs from your profile ({profile}). Calendars use your profile.',
 		profilePreferredLanguage: 'Preferred language for communication',
