@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import type { Locale, Dictionary } from '@/lib/i18n';
 import {
 	getCustomMassageTypes,
@@ -12,15 +11,13 @@ import {
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
-import { GalleryCropModal } from '@/components/gallery-crop-modal';
+import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { PROFESSION_LABEL_IDS, type ProfessionLabelId } from '@/lib/profession-labels';
 import { professionLabelText } from '@/components/profession-labels';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import { NAME_MAX, DESCRIPTION_MAX } from '@/lib/validation';
-import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { CompactLangTabs } from './compact-lang-tabs';
-import { CameraIcon } from './camera-icon';
 
 export type ProfileGeneralSectionProps = {
 	t: Dictionary;
@@ -98,72 +95,17 @@ export function ProfileGeneralSection({
 			</div>
 
 			<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>
-				<div className='mx-auto flex w-full max-w-[220px] flex-col gap-4 sm:mx-0'>
-					<button
-						type='button'
-						disabled={photoPending}
-						onClick={() => onPhotoModalOpenChange(true)}
-						// Without a photo the visible initials must be part of the name (WCAG 2.5.3).
-						aria-label={
-							image ? t.profilePhotoChange : `${initials}, ${t.profilePhotoAdd}`
-						}
-						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
-					>
-						{image ? (
-							<Image
-								src={image}
-								alt={displayName}
-								fill
-								sizes='220px'
-								className='object-cover'
-								unoptimized={shouldSkipImageOptimization(image)}
-							/>
-						) : (
-							<div className='flex h-full w-full items-center justify-center text-3xl font-medium text-accent'>
-								{initials}
-							</div>
-						)}
-						<span className='pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100 group-focus-visible:bg-black/40 group-focus-visible:opacity-100'>
-							<span className='flex h-11 w-11 items-center justify-center rounded-lg border border-white bg-accent/55 text-accent-foreground'>
-								<CameraIcon />
-							</span>
-						</span>
-					</button>
-
-					<div className='flex w-full flex-col gap-2'>
-						<Button
-							fullWidth
-							disabled={photoPending}
-							onClick={() => onPhotoModalOpenChange(true)}
-						>
-							{image ? t.profilePhotoChange : t.profilePhotoAdd}
-						</Button>
-						{image ? (
-							<Button
-								variant='secondary'
-								fullWidth
-								disabled={photoPending}
-								onClick={onDeletePhoto}
-							>
-								{t.profilePhotoDelete}
-							</Button>
-						) : null}
-					</div>
-
-					<GalleryCropModal
-						open={photoModalOpen}
-						pending={photoPending}
-						remainingSlots={1}
-						multiple={false}
-						initialAspect='1:1'
-						lockAspect
-						title={t.profileCropTitle}
-						selectHint={t.gallerySelectPhoto}
-						addButtonLabel={image ? t.profilePhotoChange : t.profilePhotoAdd}
-						onClose={() => onPhotoModalOpenChange(false)}
-						onSave={onSaveProfilePhoto}
-					/>
-				</div>
+				<ProfilePhotoEditor
+					t={t}
+					image={image}
+					displayName={displayName}
+					initials={initials}
+					pending={photoPending}
+					modalOpen={photoModalOpen}
+					onModalOpenChange={onPhotoModalOpenChange}
+					onSave={onSaveProfilePhoto}
+					onDelete={onDeletePhoto}
+				/>
 
 				<div className='space-y-5'>
 					<div className='text-left'>

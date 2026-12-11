@@ -1,7 +1,6 @@
 'use client';
 
 import { initialsFromName } from '@/lib/initials';
-import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
@@ -9,9 +8,9 @@ import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
+import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
-import { GalleryCropModal } from '@/components/gallery-crop-modal';
 import { useLanguage } from '@/components/language-provider';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
@@ -22,7 +21,6 @@ import {
 	type CommunicationLanguageId,
 	type CommunicationLanguageValue,
 } from '@/lib/communication-languages';
-import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { clientProfileSchema, EMAIL_MAX, NAME_MAX } from '@/lib/validation';
 
 type ClientProfile = {
@@ -443,73 +441,17 @@ export function ClientProfileCard() {
 			) : null}
 
 			<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>
-				{/* Below sm the photo stacks above fields — full section width, still square. */}
-				<div className='flex w-full flex-col gap-4 sm:max-w-[220px]'>
-					<button
-						type='button'
-						disabled={photoPending}
-						onClick={() => setPhotoModalOpen(true)}
-						// Without a photo the visible initials must be part of the name (WCAG 2.5.3).
-						aria-label={
-							image ? t.profilePhotoChange : `${initials}, ${t.profilePhotoAdd}`
-						}
-						className='group relative aspect-square w-full overflow-hidden rounded-xl border border-surface-border bg-accent-soft outline-none transition hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60'
-					>
-						{image ? (
-							<Image
-								src={image}
-								alt={displayName}
-								fill
-								sizes='(min-width: 640px) 220px, 100vw'
-								className='object-cover'
-								unoptimized={shouldSkipImageOptimization(image)}
-							/>
-						) : (
-							<div className='flex h-full w-full items-center justify-center text-3xl font-medium text-accent'>
-								{initials}
-							</div>
-						)}
-						<span className='pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100 group-focus-visible:bg-black/40 group-focus-visible:opacity-100'>
-							<span className='flex h-11 w-11 items-center justify-center rounded-lg border border-white bg-accent/55 text-accent-foreground'>
-								<CameraIcon />
-							</span>
-						</span>
-					</button>
-
-					<div className='flex w-full flex-col gap-2'>
-						<Button
-							fullWidth
-							disabled={photoPending}
-							onClick={() => setPhotoModalOpen(true)}
-						>
-							{image ? t.profilePhotoChange : t.profilePhotoAdd}
-						</Button>
-						{image ? (
-							<Button
-								variant='secondary'
-								fullWidth
-								disabled={photoPending}
-								onClick={() => void deletePhoto()}
-							>
-								{t.profilePhotoDelete}
-							</Button>
-						) : null}
-					</div>
-
-					<GalleryCropModal
-						open={photoModalOpen}
-						pending={photoPending}
-						remainingSlots={1}
-						multiple={false}
-						initialAspect='1:1'
-						lockAspect
-						title={t.profileCropTitle}
-						selectHint={t.gallerySelectPhoto}
-						addButtonLabel={image ? t.profilePhotoChange : t.profilePhotoAdd}
-						onClose={() => setPhotoModalOpen(false)}
-						onSave={saveProfilePhoto}
-					/>
-				</div>
+				<ProfilePhotoEditor
+					t={t}
+					image={image}
+					displayName={displayName}
+					initials={initials}
+					pending={photoPending}
+					modalOpen={photoModalOpen}
+					onModalOpenChange={setPhotoModalOpen}
+					onSave={saveProfilePhoto}
+					onDelete={() => void deletePhoto()}
+				/>
 
 				<div className='space-y-5'>
 					<div
@@ -684,16 +626,3 @@ function mapPhotoError(
 	}
 }
 
-function CameraIcon() {
-	return (
-		<svg width='22' height='22' viewBox='0 0 24 24' fill='none' aria-hidden>
-			<path
-				d='M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z'
-				stroke='currentColor'
-				strokeWidth='1.8'
-				strokeLinejoin='round'
-			/>
-			<circle cx='12' cy='13' r='3.2' stroke='currentColor' strokeWidth='1.8' />
-		</svg>
-	);
-}
