@@ -9,6 +9,7 @@ import {
 	type MassageTypeValue,
 } from '@/lib/massage-types';
 import { Button } from '@/components/form/button';
+import { Checkbox } from '@/components/form/checkbox';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
@@ -175,11 +176,9 @@ export function ProfileGeneralSection({
 
 					<div className='text-left'>
 						<label className='flex items-center gap-3 text-sm text-foreground'>
-							<input
-								type='checkbox'
+							<Checkbox
 								checked={acceptsChildren}
 								onChange={event => onAcceptsChildrenChange(event.target.checked)}
-								className='h-4 w-4 accent-[var(--accent)]'
 							/>
 							{t.profileAcceptsChildren}
 						</label>
@@ -192,11 +191,9 @@ export function ProfileGeneralSection({
 						<div className='space-y-2'>
 							{PROFESSION_LABEL_IDS.map(id => (
 								<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
-									<input
-										type='checkbox'
+									<Checkbox
 										checked={professionLabels.includes(id)}
 										onChange={() => onToggleProfession(id)}
-										className='size-4 accent-[var(--accent)]'
 									/>
 									{professionLabelText(t, id)}
 								</label>

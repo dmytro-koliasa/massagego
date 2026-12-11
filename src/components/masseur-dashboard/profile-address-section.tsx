@@ -9,6 +9,7 @@ import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { Checkbox } from '@/components/form/checkbox';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
@@ -195,11 +196,9 @@ export function ProfileAddressSection({
 				<div className='space-y-2'>
 					{SERVICE_PLACE_IDS.map(id => (
 						<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
-							<input
-								type='checkbox'
+							<Checkbox
 								checked={servicePlaces.includes(id)}
 								onChange={() => onToggleServicePlace(id)}
-								className='size-4 accent-[var(--accent)]'
 							/>
 							{placeLabel(t, id)}
 						</label>
