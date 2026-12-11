@@ -127,12 +127,12 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 					className={`relative h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-60 ${
 						enabled
 							? 'border-accent bg-accent'
-							: 'border-surface-border bg-background/70'
+							: 'border-accent/30 bg-accent-soft'
 					}`}
 				>
 					<span
 						aria-hidden='true'
-						className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+						className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(88,82,112,0.28)] transition-all ${
 							enabled ? 'left-6' : 'left-0.5'
 						}`}
 					/>
