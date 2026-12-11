@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
+import { CheckboxSwitcher } from '@/components/form/checkbox-switcher';
 import { Input } from '@/components/form/input';
 import { ReviewSection } from '@/components/reviews/review-section';
 import type { Dictionary } from '@/lib/i18n';
@@ -116,27 +117,13 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 			</div>
 
 			<div className='flex items-center gap-3'>
-				<button
-					type='button'
-					role='switch'
+				<CheckboxSwitcher
 					id='public-profile-switch'
-					aria-checked={enabled}
 					aria-labelledby='public-profile-switch-label'
+					checked={enabled}
 					disabled={!state || pending}
-					onClick={() => void setEnabled(!enabled)}
-					className={`relative h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-60 ${
-						enabled
-							? 'border-accent bg-accent'
-							: 'border-accent/30 bg-accent-soft'
-					}`}
-				>
-					<span
-						aria-hidden='true'
-						className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow-[0_1px_3px_rgba(88,82,112,0.28)] transition-all ${
-							enabled ? 'left-6' : 'left-0.5'
-						}`}
-					/>
-				</button>
+					onCheckedChange={next => void setEnabled(next)}
+				/>
 				<span
 					id='public-profile-switch-label'
 					className='text-sm font-medium text-foreground'
