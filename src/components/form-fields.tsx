@@ -45,7 +45,6 @@ export function TextField({
 				onInput={validation?.onInput}
 				onChange={event => onChange(event.target.value)}
 				fullWidth
-				className='rounded-none'
 			/>
 		</label>
 	);
@@ -97,7 +96,7 @@ export function PasswordField({
 					onInput={validation?.onInput}
 					onChange={event => onChange(event.target.value)}
 					fullWidth
-					className='rounded-none pr-12'
+					className='pr-12'
 				/>
 				<button
 					type='button'
