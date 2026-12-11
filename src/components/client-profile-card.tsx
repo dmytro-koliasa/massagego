@@ -526,7 +526,7 @@ export function ClientProfileCard() {
 									<Button
 										key={id}
 										size='xs'
-										variant='secondary'
+										variant='primary'
 										aria-label={t.profilePreferredLanguageRemove.replace(
 											'{language}',
 											label,
@@ -537,7 +537,7 @@ export function ClientProfileCard() {
 										<span>{label}</span>
 										<span
 											aria-hidden
-											className='text-[20px] leading-none text-accent'
+											className='text-[20px] leading-none text-accent-foreground'
 										>
 											×
 										</span>
