@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Textarea } from "@/components/form/textarea";
 import { useLanguage } from "@/components/language-provider";
 import { Preloader } from "@/components/preloader";
 
@@ -244,7 +245,7 @@ export function AdminComplaintsPanel() {
                 <span className="mb-1 block text-xs text-muted">
                   {t.adminComplaintsNote}
                 </span>
-                <textarea
+                <Textarea
                   value={notes[row.id] ?? ""}
                   onChange={(event) =>
                     setNotes((current) => ({
@@ -254,7 +255,8 @@ export function AdminComplaintsPanel() {
                   }
                   rows={2}
                   maxLength={1000}
-                  className="w-full rounded-lg border border-surface-border bg-background px-3 py-2 text-sm text-foreground"
+                  fullWidth
+                  className="!bg-background !px-3 !py-2 text-sm focus:!border-surface-border focus:!ring-0"
                   disabled={pendingId === row.id}
                 />
               </label>

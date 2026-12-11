@@ -321,10 +321,14 @@ export const en = {
 			'Stated by the specialist. MassageGo does not check this profession.',
 		profileLanguageTabs: 'Profile languages',
 		profileGeneralTitle: 'General information',
+		profileServicesTitle: 'Services',
 		profilePhone: 'Phone',
 		profilePhonePublicNotice:
 			'Your phone number is visible to signed-in clients. It is never shown on your public page.',
 		profileTimezone: 'Time zone',
+		profileTimezoneSearchHint:
+			'Enter a European city or time zone (for example Kyiv or Europe/Helsinki), then press Search (or Enter).',
+		profileTimezoneSearchEmpty: 'No matching time zones found.',
 		profileTimezoneDeviceMismatch:
 			'Your device time zone differs from your profile ({profile}). Calendars use your profile.',
 		profilePreferredLanguage: 'Preferred language for communication',
@@ -409,10 +413,6 @@ export const en = {
 		profileAddress: 'Address',
 		profileAddressPlaceholder: 'Street, building, apartment',
 		profileAddressRequired: 'Please fill in city/locality and address.',
-		profileAddressEdit: 'Edit address',
-		profileAddressSave: 'Save address',
-		profileAddressCancel: 'Cancel',
-		profileAddressSaved: 'Address saved.',
 		profileAddressAdd: 'Add address',
 		profileAddressRemove: 'Remove address',
 		profileServicePlaces: 'Where you work',
@@ -461,9 +461,9 @@ export const en = {
 		cancelCutoffHoursLabel: 'Cancellation notice',
 		cancelCutoffHoursSupport:
 			'Clients may cancel only while at least this many hours remain before the session. Cannot be shorter than the lead time.',
-		bookingRulesHours: '{n} h',
-		bookingRulesSave: 'Save booking rules',
-		bookingRulesSaved: 'Booking rules saved.',
+		bookingRulesHoursOne: '{n} hour',
+		bookingRulesHoursFew: '{n} hours',
+		bookingRulesHoursMany: '{n} hours',
 		bookingRulesSaveError: 'Could not save booking rules. Please try again.',
 		bookingRulesCutoffRaised:
 			'Cancellation notice was raised to {n} h to stay at or above the booking lead time.',

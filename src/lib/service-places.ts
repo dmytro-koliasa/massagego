@@ -1,10 +1,10 @@
 /** Where a masseur works (#282). Stored as a JSON string, like massage types. */
 
 export const SERVICE_PLACE_IDS = [
-  "home_visit",
   "private_office",
   "clinic",
   "sports_center",
+  "home_visit",
 ] as const;
 
 export type ServicePlaceId = (typeof SERVICE_PLACE_IDS)[number];

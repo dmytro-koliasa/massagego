@@ -84,7 +84,6 @@ export function RegisterForm({
               onInput={validation.onInput}
               onChange={(event) => setEmail(event.target.value)}
               fullWidth
-              className="rounded-none"
             />
             <span className="mt-1.5 block text-xs text-muted">
               {t.authEmailHint}

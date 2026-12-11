@@ -327,10 +327,14 @@ export const uk = {
 			'Зазначено фахівцем. MassageGo цю професію не перевіряє.',
 		profileLanguageTabs: 'Мови профілю',
 		profileGeneralTitle: 'Загальна інформація',
+		profileServicesTitle: 'Послуги',
 		profilePhone: 'Телефон',
 		profilePhonePublicNotice:
 			'Ваш номер телефону бачать клієнти, які увійшли. На публічній сторінці його не показують.',
 		profileTimezone: 'Часовий пояс',
+		profileTimezoneSearchHint:
+			'Введіть європейське місто або часовий пояс (наприклад Київ чи Europe/Helsinki) і натисніть «Шукати» (або Enter).',
+		profileTimezoneSearchEmpty: 'Підходящих часових поясів не знайдено.',
 		profileTimezoneDeviceMismatch:
 			'Часовий пояс пристрою відрізняється від профілю ({profile}). Календарі використовують профіль.',
 		profilePreferredLanguage: 'Бажана мова спілкування',
@@ -416,10 +420,6 @@ export const uk = {
 		profileAddress: 'Адреса',
 		profileAddressPlaceholder: 'Вулиця, будинок, квартира',
 		profileAddressRequired: 'Заповніть населений пункт і адресу.',
-		profileAddressEdit: 'Редагувати адресу',
-		profileAddressSave: 'Зберегти адресу',
-		profileAddressCancel: 'Скасувати',
-		profileAddressSaved: 'Адресу збережено.',
 		profileAddressAdd: 'Додати адресу',
 		profileAddressRemove: 'Прибрати адресу',
 		profileServicePlaces: 'Де ви працюєте',
@@ -468,9 +468,9 @@ export const uk = {
 		cancelCutoffHoursLabel: 'Термін скасування',
 		cancelCutoffHoursSupport:
 			'Клієнт може скасувати запис, лише поки до сеансу залишилось не менше стількох годин. Не може бути коротшим за мінімальний час запису.',
-		bookingRulesHours: '{n} год',
-		bookingRulesSave: 'Зберегти правила запису',
-		bookingRulesSaved: 'Правила запису збережено.',
+		bookingRulesHoursOne: '{n} година',
+		bookingRulesHoursFew: '{n} години',
+		bookingRulesHoursMany: '{n} годин',
 		bookingRulesSaveError: 'Не вдалося зберегти правила запису. Спробуйте ще раз.',
 		bookingRulesCutoffRaised:
 			'Термін скасування піднято до {n} год, щоб він був не коротшим за мінімальний час запису.',

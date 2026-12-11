@@ -20,9 +20,8 @@ const SIZE_CLASS: Record<InputSize, string> = {
 };
 
 /**
- * Shared text-like input (#314). Plain `<input>` only — not textarea / PhoneInput.
+ * Shared text-like input (#314). Plain `<input>` only — not `Textarea` / PhoneInput.
  * Default size is 44px (`md`), same height tokens as `Button` and `Select`.
- * For square auth rows that must match phone fields, pass `className="rounded-none"`.
  */
 export function Input({
 	size = 'md',

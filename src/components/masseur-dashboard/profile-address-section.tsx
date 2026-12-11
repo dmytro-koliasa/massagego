@@ -1,23 +1,14 @@
 'use client';
 
-import { FormEvent } from 'react';
-import PhoneInput, { type Country } from 'react-phone-number-input/max';
-import flags from 'react-phone-number-input/flags';
-import 'react-phone-number-input/style.css';
 import type { Locale, Dictionary } from '@/lib/i18n';
-import { phoneInputLabels } from '@/lib/phone-input-labels';
 import type { CanonicalCity } from '@/lib/city';
 import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
+import { Checkbox } from '@/components/form/checkbox';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
 import { Select } from '@/components/form/select';
-import { DEFAULT_MASSEUR_TIME_ZONE } from '@/lib/booking-constants';
-import {
-	clampInternationalPhone,
-	nationalPhoneInsert,
-} from '@/lib/phone';
-import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
+import { Textarea } from '@/components/form/textarea';
 import { ADDRESS_MAX } from '@/lib/validation';
 import {
 	HOME_VISIT_MIN_HOURS_OPTIONS,
@@ -47,16 +38,6 @@ function placeLabel(t: Dictionary, place: ServicePlaceId) {
 export type ProfileAddressSectionProps = {
 	t: Dictionary;
 	locale: Locale;
-	phone: string | undefined;
-	onPhoneChange: (value: string | undefined) => void;
-	phoneCountry: Country;
-	onPhoneCountryChange: (country: Country) => void;
-	timezone: string;
-	onTimezoneChange: (value: string) => void;
-	showTimezoneMismatch: boolean;
-	showAddressForm: boolean;
-	hasSavedAddress: boolean;
-	editingAddress: boolean;
 	city: string;
 	onCityChange: (value: string) => void;
 	onSelectCity: (city: CanonicalCity | null) => void;
@@ -73,27 +54,11 @@ export type ProfileAddressSectionProps = {
 	onAddAddress: () => void;
 	onRemoveAddress: (index: number) => void;
 	addressRequired: boolean;
-	savedCity: string;
-	savedAddresses: string[];
-	addressPending: boolean;
-	onSaveAddress: () => void;
-	onCancelEditAddress: () => void;
-	onStartEditAddress: () => void;
 };
 
 export function ProfileAddressSection({
 	t,
 	locale,
-	phone,
-	onPhoneChange,
-	phoneCountry,
-	onPhoneCountryChange,
-	timezone,
-	onTimezoneChange,
-	showTimezoneMismatch,
-	showAddressForm,
-	hasSavedAddress,
-	editingAddress,
 	city,
 	onCityChange,
 	onSelectCity,
@@ -110,12 +75,6 @@ export function ProfileAddressSection({
 	onAddAddress,
 	onRemoveAddress,
 	addressRequired,
-	savedCity,
-	savedAddresses,
-	addressPending,
-	onSaveAddress,
-	onCancelEditAddress,
-	onStartEditAddress,
 }: ProfileAddressSectionProps) {
 	const homeVisitSelected = servicePlaces.includes('home_visit');
 	return (
@@ -125,81 +84,75 @@ export function ProfileAddressSection({
 			</div>
 
 			<div className='mb-6 space-y-5'>
-				<label className='block text-left'>
-					<FieldLabel>{t.profilePhone}</FieldLabel>
-					<PhoneInput
-						international
-						countryCallingCodeEditable={false}
-						defaultCountry='UA'
-						countries={[...PHONE_COUNTRIES_ALLOWED]}
-						addInternationalOption={false}
-						flags={flags}
-						labels={phoneInputLabels(locale, t.authPhoneCountry)}
-						limitMaxLength
-						value={phone}
-						onChange={value => onPhoneChange(clampInternationalPhone(value, phoneCountry))}
-						onCountryChange={country => {
-							if (!country) return;
-							onPhoneCountryChange(country);
-							onPhoneChange(clampInternationalPhone(phone, country));
-						}}
-						className='PhoneInputField'
-						numberInputProps={{
-							'aria-label': t.profilePhone,
-							name: 'tel',
-							autoComplete: 'tel',
-							required: true,
-							className:
-								'PhoneInputInput h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-1.5 text-foreground outline-none',
-							onBeforeInput: (event: FormEvent<HTMLInputElement>) => {
-								const inserted = (event.nativeEvent as InputEvent).data ?? '';
-								const input = event.currentTarget;
-								const start = input.selectionStart ?? input.value.length;
-								const end = input.selectionEnd ?? input.value.length;
-								const next = nationalPhoneInsert(
-									input.value,
-									start,
-									end,
-									inserted,
-									phoneCountry,
-								);
-								if (!next.exceeds) return;
-								event.preventDefault();
-								onPhoneChange(next.value);
-							},
-						}}
-					/>
-					<span className='mt-1.5 block text-xs text-muted'>{t.profilePhonePublicNotice}</span>
-				</label>
+				<CityAutocomplete
+					value={city}
+					onChange={onCityChange}
+					onSelectCity={onSelectCity}
+					label={t.profileCity}
+					placeholder={t.profileCityPlaceholder}
+					lang={locale === 'en' ? 'en' : 'uk'}
+					portal='masseur'
+					labelSize='md'
+					required
+				/>
 
-				<label className='block text-left'>
-					<FieldLabel>{t.profileTimezone}</FieldLabel>
-					<Input
-						type='text'
-						value={timezone}
-						onChange={event => onTimezoneChange(event.target.value)}
-						placeholder={DEFAULT_MASSEUR_TIME_ZONE}
-						fullWidth
-					/>
-					{showTimezoneMismatch ? (
-						<span className='mt-1.5 block text-xs text-muted'>
-							{t.profileTimezoneDeviceMismatch.replaceAll('{profile}', timezone)}
-						</span>
+				<div className='space-y-3'>
+					{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
+						<div key={index} className='text-left'>
+							<FieldLabel size='md' required={addressRequired && index === 0}>
+								{t.profileAddress}
+							</FieldLabel>
+							<div className='flex items-center'>
+								<Input
+									type='text'
+									value={line}
+									onChange={event => onAddressChange(index, event.target.value)}
+									placeholder={t.profileAddressPlaceholder}
+									maxLength={ADDRESS_MAX}
+									aria-label={
+										addresses.length > 1
+											? `${t.profileAddress} ${index + 1}`
+											: t.profileAddress
+									}
+									fullWidth
+									className={
+										addresses.length > 1
+											? 'min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
+											: undefined
+									}
+								/>
+								{addresses.length > 1 ? (
+									<Button
+										className='rounded-l-none'
+										onClick={() => onRemoveAddress(index)}
+									>
+										{t.profileAddressRemove}
+									</Button>
+								) : null}
+							</div>
+						</div>
+					))}
+					{addresses.length < MAX_ADDRESSES ? (
+						<button
+							type='button'
+							onClick={onAddAddress}
+							className='text-sm font-medium text-accent transition hover:opacity-80'
+						>
+							{t.profileAddressAdd}
+						</button>
 					) : null}
-				</label>
+				</div>
 			</div>
 
 			<fieldset className='mb-6 text-left'>
-				<FieldLabel as='legend'>{t.profileServicePlaces}</FieldLabel>
-				<p className='mb-3 text-xs text-muted'>{t.profileServicePlacesHint}</p>
+				<FieldLabel size='md' as='legend'>{t.profileServicePlaces}</FieldLabel>
+				<p className='mb-3 text-sm text-muted'>{t.profileServicePlacesHint}</p>
 				<div className='space-y-2'>
 					{SERVICE_PLACE_IDS.map(id => (
 						<label key={id} className='flex items-center gap-2 text-sm text-foreground'>
-							<input
-								type='checkbox'
+							<Checkbox
 								checked={servicePlaces.includes(id)}
 								onChange={() => onToggleServicePlace(id)}
-								className='size-4 accent-[var(--accent)]'
 							/>
 							{placeLabel(t, id)}
 						</label>
@@ -208,9 +161,9 @@ export function ProfileAddressSection({
 			</fieldset>
 
 			{homeVisitSelected ? (
-				<div className='mb-6 space-y-5 text-left'>
+				<div className='space-y-5 text-left'>
 					<label className='block'>
-						<FieldLabel>{t.profileHomeVisitMinHours}</FieldLabel>
+						<FieldLabel size='md'>{t.profileHomeVisitMinHours}</FieldLabel>
 						<Select
 							fullWidth
 							value={homeVisitMinHours}
@@ -228,127 +181,29 @@ export function ProfileAddressSection({
 						</Select>
 					</label>
 					<label className='block'>
-						<FieldLabel required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
-						<textarea
+						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteEn}</FieldLabel>
+						<Textarea
 							value={homeVisitTravelNoteEn}
 							onChange={event => onHomeVisitTravelNoteEnChange(event.target.value)}
 							rows={3}
 							maxLength={200}
 							placeholder={t.profileHomeVisitTravelNotePlaceholder}
-							className='w-full rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
 						/>
 					</label>
 					<label className='block'>
-						<FieldLabel required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
-						<textarea
+						<FieldLabel size='md' required>{t.profileHomeVisitTravelNoteUk}</FieldLabel>
+						<Textarea
 							value={homeVisitTravelNoteUk}
 							onChange={event => onHomeVisitTravelNoteUkChange(event.target.value)}
 							rows={3}
 							maxLength={200}
 							placeholder={t.profileHomeVisitTravelNotePlaceholder}
-							className='w-full rounded-lg border border-surface-border bg-background/70 px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-[var(--ring)]'
+							fullWidth
 						/>
 					</label>
 				</div>
 			) : null}
-
-			{showAddressForm ? (
-				<div className='space-y-5'>
-					<div className='grid gap-5 sm:grid-cols-2'>
-						<CityAutocomplete
-							value={city}
-							onChange={onCityChange}
-							onSelectCity={onSelectCity}
-							label={t.profileCity}
-							placeholder={t.profileCityPlaceholder}
-							lang={locale === 'en' ? 'en' : 'uk'}
-							portal='masseur'
-							required
-						/>
-
-						<div className='space-y-3 sm:col-span-2'>
-							{(addresses.length > 0 ? addresses : ['']).map((line, index) => (
-								<div key={index} className='text-left'>
-									<FieldLabel required={addressRequired && index === 0}>
-										{t.profileAddress}
-									</FieldLabel>
-									<div className='flex items-center gap-2'>
-										<Input
-											type='text'
-											value={line}
-											onChange={event => onAddressChange(index, event.target.value)}
-											placeholder={t.profileAddressPlaceholder}
-											maxLength={ADDRESS_MAX}
-											aria-label={
-												addresses.length > 1
-													? `${t.profileAddress} ${index + 1}`
-													: t.profileAddress
-											}
-											fullWidth
-										/>
-										{addresses.length > 1 ? (
-											<Button
-												variant='secondary'
-												onClick={() => onRemoveAddress(index)}
-											>
-												{t.profileAddressRemove}
-											</Button>
-										) : null}
-									</div>
-								</div>
-							))}
-							{addresses.length < MAX_ADDRESSES ? (
-								<button
-									type='button'
-									onClick={onAddAddress}
-									className='text-sm font-medium text-accent transition hover:opacity-80'
-								>
-									{t.profileAddressAdd}
-								</button>
-							) : null}
-						</div>
-					</div>
-
-					<div className='flex flex-wrap items-center gap-3'>
-						<Button disabled={addressPending} onClick={onSaveAddress}>
-							{addressPending ? t.authPleaseWait : t.profileAddressSave}
-						</Button>
-						{hasSavedAddress && editingAddress ? (
-							<Button
-								variant='secondary'
-								disabled={addressPending}
-								onClick={onCancelEditAddress}
-							>
-								{t.profileAddressCancel}
-							</Button>
-						) : null}
-					</div>
-				</div>
-			) : (
-				<div className='space-y-4 text-left'>
-					<div>
-						<p className='text-sm text-muted'>{t.profileCity}</p>
-						<p className='mt-1 text-base text-foreground'>{savedCity}</p>
-					</div>
-					<div>
-						<p className='text-sm text-muted'>{t.profileAddress}</p>
-						{savedAddresses.length > 0 ? (
-							<ul className='mt-1 space-y-1'>
-								{savedAddresses.map((line, index) => (
-									<li key={`${index}-${line}`} className='text-base text-foreground'>
-										{line}
-									</li>
-								))}
-							</ul>
-						) : (
-							<p className='mt-1 text-base text-foreground'>—</p>
-						)}
-					</div>
-					<Button variant='secondary' onClick={onStartEditAddress}>
-						{t.profileAddressEdit}
-					</Button>
-				</div>
-			)}
 		</SectionCard>
 	);
 }

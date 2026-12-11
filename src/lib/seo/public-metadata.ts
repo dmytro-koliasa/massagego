@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import type { Locale } from "@/lib/i18n";
+import { dictionaries, type Locale } from "@/lib/i18n";
 import {
 	DEFAULT_LOCALE,
 	hreflangLanguages,
 	localizeMarketingPath,
 	readLocaleCookie,
 } from "@/lib/i18n/routing";
+import type { PublicPortal } from "@/lib/portals";
 import {
 	buildPublicSiteUrl,
 	resolvePublicSiteOrigin,
@@ -170,3 +171,17 @@ export const portalRobots: Metadata["robots"] = {
 		noimageindex: true,
 	},
 };
+
+/** Tab title for `/client|masseur/notifications` (localized page + role + brand). */
+export function portalNotificationsMetadata(
+	portal: PublicPortal,
+	locale: Locale,
+): Metadata {
+	const t = dictionaries[locale];
+	const role =
+		portal === "client" ? t.headerPortalClient : t.headerPortalMasseur;
+	return {
+		title: `${t.notifPageTitle} — ${role} — ${SITE_NAME}`,
+		robots: portalRobots,
+	};
+}

@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
+import { CheckboxSwitcher } from '@/components/form/checkbox-switcher';
 import { Input } from '@/components/form/input';
-import { ReviewSection } from '@/components/reviews/review-section';
 import type { Dictionary } from '@/lib/i18n';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
-import type { ReviewListDto } from '@/lib/reviews/types';
 import type { ListingGap } from '@/lib/masseur-listing';
 import type { OwnPublicProfileState } from '@/lib/public-profile-state';
 import { portalRequestHeaders } from '@/lib/portals';
@@ -44,26 +43,16 @@ function gapLabel(t: Dictionary, gap: ListingGap) {
 
 export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps) {
 	const [state, setState] = useState<OwnPublicProfileState | null>(null);
-	const [reviews, setReviews] = useState<ReviewListDto | null>(null);
 	const [pending, setPending] = useState(false);
 
 	const load = useCallback(async () => {
 		try {
-			const [response, reviewResponse] = await Promise.all([
-				fetch('/api/masseur/public-profile', {
-					headers: portalRequestHeaders('masseur'),
-				}),
-				fetch('/api/masseur/reviews', {
-					headers: portalRequestHeaders('masseur'),
-				}),
-			]);
+			const response = await fetch('/api/masseur/public-profile', {
+				headers: portalRequestHeaders('masseur'),
+			});
 			if (response.ok) {
 				const data = (await response.json()) as { state: OwnPublicProfileState };
 				setState(data.state);
-			}
-			if (reviewResponse.ok) {
-				const data = (await reviewResponse.json()) as { list: ReviewListDto };
-				setReviews(data.list);
 			}
 		} catch {
 			// The switch stays disabled until the state loads.
@@ -116,27 +105,13 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 			</div>
 
 			<div className='flex items-center gap-3'>
-				<button
-					type='button'
-					role='switch'
+				<CheckboxSwitcher
 					id='public-profile-switch'
-					aria-checked={enabled}
 					aria-labelledby='public-profile-switch-label'
+					checked={enabled}
 					disabled={!state || pending}
-					onClick={() => void setEnabled(!enabled)}
-					className={`relative h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-60 ${
-						enabled
-							? 'border-accent bg-accent'
-							: 'border-surface-border bg-background/70'
-					}`}
-				>
-					<span
-						aria-hidden='true'
-						className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-							enabled ? 'left-6' : 'left-0.5'
-						}`}
-					/>
-				</button>
+					onCheckedChange={next => void setEnabled(next)}
+				/>
 				<span
 					id='public-profile-switch-label'
 					className='text-sm font-medium text-foreground'
@@ -165,17 +140,18 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 							{state.visible ? (
 								<p className='mb-2 text-sm text-muted'>{t.publicProfileVisible}</p>
 							) : null}
-							<div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+							<div className='flex items-center'>
 								<Input
 									type='text'
 									readOnly
 									value={url}
 									aria-label={t.publicProfileLinkLabel}
 									onFocus={event => event.currentTarget.select()}
-									className='min-w-0 flex-1'
+									fullWidth
+									className='min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
 								/>
 								<Button
-									variant='secondary'
+									className='rounded-l-none'
 									onClick={() => {
 										void navigator.clipboard.writeText(url).then(
 											() => toast.success(t.publicProfileCopied),
@@ -190,11 +166,6 @@ export function PublicProfileSection({ t, reloadKey }: PublicProfileSectionProps
 					)}
 				</div>
 			) : null}
-			<div id='reviews'>
-				{reviews ? (
-					<ReviewSection mode='masseur' masseurId='' initial={reviews} />
-				) : null}
-			</div>
 		</SectionCard>
 	);
 }

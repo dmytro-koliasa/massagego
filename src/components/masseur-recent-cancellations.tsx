@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/language-provider";
+import { MASSEUR_SECTION_STATUS_CLASS } from "@/components/masseur-ui";
 import { Preloader } from "@/components/preloader";
 import { SectionCard } from "@/components/section-card";
 import { SectionTitle } from "@/components/section-title";
@@ -76,7 +77,9 @@ export function MasseurRecentCancellations({ timeZone }: Props) {
       {loading ? (
         <Preloader />
       ) : !rows || rows.length === 0 ? (
-        <p className="text-sm text-muted">{t.recentCancellationsEmpty}</p>
+        <p className={MASSEUR_SECTION_STATUS_CLASS}>
+          {t.recentCancellationsEmpty}
+        </p>
       ) : (
         <ul className="divide-y divide-surface-border">
           {rows.map((row) => (

@@ -49,9 +49,11 @@ import { cityFromProfile, cityLabelFromProfile, mapPhotoError } from './helpers'
 import type { DashboardViewProps, Profile } from './types';
 import { EmailVerifyBanner } from './email-verify-banner';
 import { ProfileGeneralSection } from './profile-general-section';
+import { ProfileServicesSection } from './profile-services-section';
 import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
 import { PublicProfileSection } from './public-profile-section';
+import { ProfileReviewsSection } from './profile-reviews-section';
 import { mainContentProps } from '@/lib/main-content';
 
 function yearsPayload(raw: string): number | null {
@@ -79,9 +81,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		profile.professionLabels,
 	);
 	const [customMassageType, setCustomMassageType] = useState('');
-	const [savedCity, setSavedCity] = useState(initialCityLabel);
-	const [savedCityObj, setSavedCityObj] = useState<CanonicalCity | null>(initialCity);
-	const [savedAddresses, setSavedAddresses] = useState(profile.addresses);
 	const [city, setCity] = useState(initialCityLabel);
 	const [selectedCity, setSelectedCity] = useState<CanonicalCity | null>(initialCity);
 	const [addresses, setAddresses] = useState(
@@ -104,13 +103,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [timezone, setTimezone] = useState(
 		profile.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE,
 	);
-	const [editingAddress, setEditingAddress] = useState(
-		!Boolean(
-			initialCity &&
-				(!placesRequireAddress(profile.servicePlaces) ||
-					profile.addresses.some(line => line.trim())),
-		),
-	);
 	const [image, setImage] = useState(profile.image);
 	const [visibilityReload, setVisibilityReload] = useState(0);
 	const [resendPending, setResendPending] = useState(false);
@@ -124,19 +116,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [reminderHours, setReminderHours] = useState<ResolvedReminderHours>(
 		initialSettings.reminderHours,
 	);
-	const [bookingRulesPending, setBookingRulesPending] = useState(false);
 	const [descriptionLocale, setDescriptionLocale] = useState<'en' | 'uk'>('uk');
 	const [pending, setPending] = useState(false);
-	const [addressPending, setAddressPending] = useState(false);
 	const [photoPending, setPhotoPending] = useState(false);
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
 
 	const addressRequiredNow = placesRequireAddress(servicePlaces);
-	const hasSavedAddress = Boolean(
-		savedCityObj &&
-			(!addressRequiredNow || savedAddresses.some(line => line.trim())),
-	);
-	const showAddressForm = editingAddress || !hasSavedAddress;
 	const deviceTz = deviceTimeZone();
 	const showTimezoneMismatch = Boolean(timezone && deviceTz && timezone !== deviceTz);
 
@@ -155,11 +140,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	function syncProfileCityFields(user: Profile) {
 		const nextCity = cityFromProfile(user);
 		const nextLabel = cityLabelFromProfile(user, locale);
-		setSavedCity(nextLabel);
-		setSavedCityObj(nextCity);
 		setCity(nextLabel);
 		setSelectedCity(nextCity);
-		setSavedAddresses(user.addresses);
 		setAddresses(user.addresses.length > 0 ? user.addresses : ['']);
 		setServicePlaces(user.servicePlaces);
 		setHomeVisitMinHours(parseHomeVisitMinHours(user.homeVisitMinHours));
@@ -265,12 +247,10 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	}
 
 	async function saveProfile() {
-		const cityObj = showAddressForm ? selectedCity : savedCityObj;
-		const addressLines = showAddressForm ? addresses : savedAddresses;
-		const parsed = buildProfilePayload(cityObj, addressLines);
+		const parsed = buildProfilePayload(selectedCity, addresses);
 
 		if (!parsed.success) {
-			toast.error(saveErrorText(zodErrorCode(parsed.error), !cityObj));
+			toast.error(saveErrorText(zodErrorCode(parsed.error), !selectedCity));
 			return;
 		}
 
@@ -282,93 +262,34 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				return;
 			}
 
-			const response = await fetch('/api/masseur/profile', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(parsed.data),
-			});
-
-			if (!response.ok) {
-				const data = (await response.json().catch(() => null)) as {
-					error?: string;
-				} | null;
-				toast.error(saveErrorText(data?.error, false));
-				return;
-			}
-
-			const data = (await response.json()) as { user: Profile };
-			setName(data.user.name ?? '');
-			setDescriptionEn(data.user.descriptionEn ?? '');
-			setDescriptionUk(data.user.descriptionUk ?? '');
-			setMassageTypes(data.user.massageTypes ?? []);
-			setYearsOfExperience(
-				data.user.yearsOfExperience == null ? '' : String(data.user.yearsOfExperience),
-			);
-			setAcceptsChildren(data.user.acceptsChildren);
-			setProfessionLabels(data.user.professionLabels);
-			syncProfileCityFields(data.user);
-			setVisibilityReload(key => key + 1);
-			setEditingAddress(false);
-			toast.success(t.profileSaved);
-			await updateSession();
-		} catch {
-			toast.error(t.profileSaveError);
-		} finally {
-			setPending(false);
-		}
-	}
-
-	async function saveAddress() {
-		const parsed = buildProfilePayload(selectedCity, addresses);
-
-		if (!parsed.success) {
-			toast.error(saveErrorText(zodErrorCode(parsed.error), !selectedCity));
-			return;
-		}
-
-		setAddressPending(true);
-
-		try {
-			const response = await fetch('/api/masseur/profile', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(parsed.data),
-			});
-
-			if (!response.ok) {
-				const data = (await response.json().catch(() => null)) as {
-					error?: string;
-				} | null;
-				toast.error(saveErrorText(data?.error, false));
-				return;
-			}
-
-			const data = (await response.json()) as { user: Profile };
-			syncProfileCityFields(data.user);
-			setVisibilityReload(key => key + 1);
-			setEditingAddress(false);
-			toast.success(t.profileAddressSaved);
-			await updateSession();
-		} catch {
-			toast.error(t.profileSaveError);
-		} finally {
-			setAddressPending(false);
-		}
-	}
-
-	async function saveBookingRules() {
-		setBookingRulesPending(true);
-		try {
-			const response = await fetch('/api/masseur/booking-settings', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					bookingLeadHours,
-					cancelCutoffHours,
-					reminderHours,
+			const [profileResponse, bookingSettingsResponse] = await Promise.all([
+				fetch('/api/masseur/profile', {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(parsed.data),
 				}),
-			});
-			const data = (await response.json().catch(() => null)) as {
+				fetch('/api/masseur/booking-settings', {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						bookingLeadHours,
+						cancelCutoffHours,
+						reminderHours,
+					}),
+				}),
+			]);
+
+			const profileData = (await profileResponse.json().catch(() => null)) as {
+				error?: string;
+				user?: Profile;
+			} | null;
+
+			if (!profileResponse.ok || !profileData?.user) {
+				toast.error(saveErrorText(profileData?.error, false));
+				return;
+			}
+
+			const bookingData = (await bookingSettingsResponse.json().catch(() => null)) as {
 				error?: string;
 				cutoffRaised?: boolean;
 				settings?: {
@@ -378,43 +299,41 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				};
 			} | null;
 
-			if (!response.ok || !data?.settings) {
+			if (!bookingSettingsResponse.ok || !bookingData?.settings) {
 				toast.error(t.bookingRulesSaveError);
 				return;
 			}
 
-			setBookingLeadHours(data.settings.bookingLeadHours);
-			setCancelCutoffHours(data.settings.cancelCutoffHours);
-			setReminderHours(data.settings.reminderHours);
-			if (data.cutoffRaised) {
+			const user = profileData.user;
+			setName(user.name ?? '');
+			setDescriptionEn(user.descriptionEn ?? '');
+			setDescriptionUk(user.descriptionUk ?? '');
+			setMassageTypes(user.massageTypes ?? []);
+			setYearsOfExperience(
+				user.yearsOfExperience == null ? '' : String(user.yearsOfExperience),
+			);
+			setAcceptsChildren(user.acceptsChildren);
+			setProfessionLabels(user.professionLabels);
+			syncProfileCityFields(user);
+			setBookingLeadHours(bookingData.settings.bookingLeadHours);
+			setCancelCutoffHours(bookingData.settings.cancelCutoffHours);
+			setReminderHours(bookingData.settings.reminderHours);
+			setVisibilityReload(key => key + 1);
+			toast.success(t.profileSaved);
+			if (bookingData.cutoffRaised) {
 				toast.success(
 					t.bookingRulesCutoffRaised.replaceAll(
 						'{n}',
-						String(data.settings.cancelCutoffHours),
+						String(bookingData.settings.cancelCutoffHours),
 					),
 				);
-			} else {
-				toast.success(t.bookingRulesSaved);
 			}
+			await updateSession();
 		} catch {
-			toast.error(t.bookingRulesSaveError);
+			toast.error(t.profileSaveError);
 		} finally {
-			setBookingRulesPending(false);
+			setPending(false);
 		}
-	}
-
-	function startEditAddress() {
-		setCity(savedCity);
-		setSelectedCity(savedCityObj);
-		setAddresses(savedAddresses.length > 0 ? savedAddresses : ['']);
-		setEditingAddress(true);
-	}
-
-	function cancelEditAddress() {
-		setCity(savedCity);
-		setSelectedCity(savedCityObj);
-		setAddresses(savedAddresses.length > 0 ? savedAddresses : ['']);
-		setEditingAddress(false);
 	}
 
 	async function saveProfilePhoto(payload: {
@@ -530,6 +449,13 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onDeletePhoto={() => void deletePhoto()}
 					name={name}
 					onNameChange={setName}
+					phone={phone}
+					onPhoneChange={setPhone}
+					phoneCountry={phoneCountry}
+					onPhoneCountryChange={setPhoneCountry}
+					timezone={timezone}
+					onTimezoneChange={setTimezone}
+					showTimezoneMismatch={showTimezoneMismatch}
 					descriptionLocale={descriptionLocale}
 					onDescriptionLocaleChange={setDescriptionLocale}
 					descriptionEn={descriptionEn}
@@ -540,6 +466,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onYearsOfExperienceChange={setYearsOfExperience}
 					acceptsChildren={acceptsChildren}
 					onAcceptsChildrenChange={setAcceptsChildren}
+				/>
+
+				<ProfileServicesSection
+					t={t}
+					locale={locale}
 					professionLabels={professionLabels}
 					onToggleProfession={toggleProfession}
 					massageTypes={massageTypes}
@@ -549,21 +480,15 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onAddCustomMassageType={addCustomMassageType}
 				/>
 
+				<MasseurGallery editable />
+
 				<PublicProfileSection t={t} reloadKey={visibilityReload} />
+
+				<ProfileReviewsSection />
 
 				<ProfileAddressSection
 					t={t}
 					locale={locale}
-					phone={phone}
-					onPhoneChange={setPhone}
-					phoneCountry={phoneCountry}
-					onPhoneCountryChange={setPhoneCountry}
-					timezone={timezone}
-					onTimezoneChange={setTimezone}
-					showTimezoneMismatch={showTimezoneMismatch}
-					showAddressForm={showAddressForm}
-					hasSavedAddress={hasSavedAddress}
-					editingAddress={editingAddress}
 					city={city}
 					onCityChange={setCity}
 					onSelectCity={applyCitySelection}
@@ -593,32 +518,17 @@ export function DashboardView({ profile }: DashboardViewProps) {
 						})
 					}
 					addressRequired={addressRequiredNow}
-					savedCity={savedCity}
-					savedAddresses={savedAddresses}
-					addressPending={addressPending}
-					onSaveAddress={() => void saveAddress()}
-					onCancelEditAddress={cancelEditAddress}
-					onStartEditAddress={startEditAddress}
 				/>
 
 				<BookingRulesSection
 					t={t}
+					locale={locale}
 					bookingLeadHours={bookingLeadHours}
 					onBookingLeadHoursChange={setBookingLeadHours}
 					cancelCutoffHours={cancelCutoffHours}
 					onCancelCutoffHoursChange={setCancelCutoffHours}
 					reminderHours={reminderHours}
 					onReminderHoursChange={setReminderHours}
-					bookingRulesPending={bookingRulesPending}
-					onSaveBookingRules={() => void saveBookingRules()}
-				/>
-
-				<MasseurGallery editable />
-
-				<MasseurBulkCancel
-					onCancelled={() => {
-						void availabilityRef.current?.reload();
-					}}
 				/>
 
 				<MasseurAvailabilityCalendar
@@ -632,6 +542,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<Suspense fallback={null}>
 					<MasseurSlotDeepLink calendarRef={availabilityRef} />
 				</Suspense>
+
+				<MasseurBulkCancel
+					onCancelled={() => {
+						void availabilityRef.current?.reload();
+					}}
+				/>
 
 				<MasseurRecentCancellations timeZone={timezone} />
 
