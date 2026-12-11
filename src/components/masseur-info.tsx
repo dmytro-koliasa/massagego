@@ -1,6 +1,5 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { LocationIcon, PhoneIcon } from "@/components/contact-icons";
 import { useLanguage } from "@/components/language-provider";
@@ -33,39 +32,23 @@ export type MasseurInfoProfile = {
   phone?: string | null;
 };
 
-/** Matches `sm:gap-8` between photo and text. */
-const PROFILE_PHOTO_GAP_PX = 32;
-/** Keep enough room for the copy column on mid widths. */
-const PROFILE_TEXT_MIN_PX = 280;
-/** Photo never claims more than this share of the row. */
-const PROFILE_PHOTO_MAX_SHARE = 0.45;
-
 function ProfilePhoto({
   image,
   name,
   initials,
-  size,
 }: {
   image: string | null | undefined;
   name: string;
   initials: string;
-  size: number | null;
 }) {
   return (
-    <div
-      className="relative aspect-square w-full overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:w-auto sm:max-w-[min(45%,24rem)] sm:shrink-0"
-      style={
-        size != null && size > 0
-          ? { width: size, height: size, maxWidth: "none" }
-          : undefined
-      }
-    >
+    <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[5px] border border-surface-border bg-accent-soft sm:w-[min(45%,24rem)]">
       {image ? (
         <Image
           src={image}
           alt={name}
           fill
-          sizes="(max-width: 639px) 100vw, 40vw"
+          sizes="(max-width: 639px) 100vw, min(45vw, 24rem)"
           className="object-cover"
           unoptimized={shouldSkipImageOptimization(image)}
         />
@@ -196,53 +179,6 @@ export function MasseurInfo({
   const hasDescription = Boolean(description);
   const showContacts =
     contacts === "locked" || addressLines.length > 0 || Boolean(phone);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const [photoSize, setPhotoSize] = useState<number | null>(null);
-
-  useLayoutEffect(() => {
-    const row = rowRef.current;
-    const text = textRef.current;
-    if (!row || !text) return;
-
-    let measuring = false;
-    const update = () => {
-      if (measuring) return;
-      if (!window.matchMedia("(min-width: 640px)").matches) {
-        setPhotoSize(null);
-        return;
-      }
-      const rowW = row.getBoundingClientRect().width;
-      const maxPhoto = Math.max(
-        0,
-        Math.min(
-          rowW - PROFILE_PHOTO_GAP_PX - PROFILE_TEXT_MIN_PX,
-          rowW * PROFILE_PHOTO_MAX_SHARE,
-        ),
-      );
-      const textWidth = Math.max(
-        PROFILE_TEXT_MIN_PX,
-        rowW - PROFILE_PHOTO_GAP_PX - maxPhoto,
-      );
-      measuring = true;
-      const prevWidth = text.style.width;
-      text.style.width = `${textWidth}px`;
-      const textH = text.scrollHeight;
-      text.style.width = prevWidth;
-      measuring = false;
-      setPhotoSize(Math.max(0, Math.round(Math.min(textH, maxPhoto))));
-    };
-
-    const ro = new ResizeObserver(update);
-    ro.observe(row);
-    ro.observe(text);
-    update();
-    window.addEventListener("resize", update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, []);
 
   return (
     <SectionCard
@@ -251,20 +187,17 @@ export function MasseurInfo({
     >
       {/*
         Section padding = equal top/left/bottom inset around the photo.
-        gap-8 = space between photo and copy. Photo size tracks text height.
+        gap-8 = space between photo and copy. Photo width is CSS-only so the
+        square slot is reserved before the image bytes arrive.
       */}
-      <div
-        ref={rowRef}
-        className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8"
-      >
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
         <ProfilePhoto
           image={profile.image}
           name={name}
           initials={initials}
-          size={photoSize}
         />
 
-        <div ref={textRef} className="min-w-0 flex-1 space-y-3 text-left">
+        <div className="min-w-0 flex-1 space-y-3 text-left">
           <h1
             id="masseur-info-name"
             className="font-display text-4xl font-semibold tracking-[-0.03em] text-foreground"
