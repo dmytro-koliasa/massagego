@@ -56,7 +56,6 @@ export type ProfileAddressSectionProps = {
 	timezone: string;
 	onTimezoneChange: (value: string) => void;
 	showTimezoneMismatch: boolean;
-	hasSavedAddress: boolean;
 	city: string;
 	onCityChange: (value: string) => void;
 	onSelectCity: (city: CanonicalCity | null) => void;
@@ -73,9 +72,6 @@ export type ProfileAddressSectionProps = {
 	onAddAddress: () => void;
 	onRemoveAddress: (index: number) => void;
 	addressRequired: boolean;
-	addressPending: boolean;
-	onSaveAddress: () => void;
-	onCancelEditAddress: () => void;
 };
 
 export function ProfileAddressSection({
@@ -88,7 +84,6 @@ export function ProfileAddressSection({
 	timezone,
 	onTimezoneChange,
 	showTimezoneMismatch,
-	hasSavedAddress,
 	city,
 	onCityChange,
 	onSelectCity,
@@ -105,9 +100,6 @@ export function ProfileAddressSection({
 	onAddAddress,
 	onRemoveAddress,
 	addressRequired,
-	addressPending,
-	onSaveAddress,
-	onCancelEditAddress,
 }: ProfileAddressSectionProps) {
 	const homeVisitSelected = servicePlaces.includes('home_visit');
 	return (
@@ -299,21 +291,6 @@ export function ProfileAddressSection({
 						>
 							{t.profileAddressAdd}
 						</button>
-					) : null}
-				</div>
-
-				<div className='flex flex-wrap items-center gap-3'>
-					<Button disabled={addressPending} onClick={onSaveAddress}>
-						{addressPending ? t.authPleaseWait : t.profileAddressSave}
-					</Button>
-					{hasSavedAddress ? (
-						<Button
-							variant='secondary'
-							disabled={addressPending}
-							onClick={onCancelEditAddress}
-						>
-							{t.profileAddressCancel}
-						</Button>
 					) : null}
 				</div>
 			</div>
