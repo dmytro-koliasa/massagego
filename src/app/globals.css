@@ -363,7 +363,7 @@ select:not(.PhoneInputCountrySelect):disabled {
   gap: 0.25rem;
   height: 2.75rem;
   width: 100%;
-  border-radius: 0;
+  border-radius: var(--radius-control);
   border: 1px solid var(--surface-border);
   background: var(--background);
   padding-inline: 0.75rem;
