@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/form/button";
 import { Textarea } from "@/components/form/textarea";
+import { CheckIcon } from "@/components/icons/check-icon";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
 import { ReviewLikeControl } from "@/components/reviews/review-like";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
@@ -28,7 +29,6 @@ import { SectionTitle } from "@/components/section-title";
 import { REVIEW_TEXT_MAX } from "@/lib/reviews/text";
 import type { ReviewDto, ReviewListDto } from "@/lib/reviews/types";
 import {
-  portalHomePath,
   portalRequestHeaders,
   type PublicPortal,
 } from "@/lib/portals";
@@ -212,9 +212,9 @@ export function ReviewSection({
       if (!slug) return;
       writePendingLike(target);
       const focus = focusParamForLike(target);
-      const next = `/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(focus)}`;
+      // Always the client target (#332); proxy sends guests to login with `next`.
       window.location.assign(
-        `${portalHomePath("client")}?next=${encodeURIComponent(next)}`,
+        `/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(focus)}`,
       );
       return;
     }
@@ -441,7 +441,8 @@ export function ReviewSection({
           </div>
           <Button
             type="submit"
-            disabled={pending}
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
             className="gap-2"
           >
             <CheckIcon />
@@ -515,6 +516,7 @@ function ReviewRow({
   onSaveReview: (id: string, stars: number, body: string) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
+    authPleaseWait: string;
     reviewEdit: string;
     reviewDelete: string;
     reviewEdited: string;
@@ -627,7 +629,8 @@ function ReviewRow({
           <div className="flex gap-2">
             <Button
               type="submit"
-              disabled={pending}
+              loading={pending}
+              loadingLabel={labels.authPleaseWait}
               className="gap-2"
             >
               <CheckIcon />
@@ -758,6 +761,7 @@ function ReplyRow({
   onLike: (target: PendingLike) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
+    authPleaseWait: string;
     reviewEdit: string;
     reviewDelete: string;
     reviewEdited: string;
@@ -870,6 +874,7 @@ function ReplyForm({
   onKeyDown: (event: KeyboardEvent<HTMLFormElement>) => void;
   onSubmit: () => void;
   labels: {
+    authPleaseWait: string;
     reviewTextLabel: string;
     reviewShortcut: string;
     reviewSave: string;
@@ -903,7 +908,9 @@ function ReplyForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          disabled={pending || body.trim().length === 0}
+          disabled={body.trim().length === 0}
+          loading={pending}
+          loadingLabel={labels.authPleaseWait}
           className="gap-2"
         >
           <CheckIcon />
@@ -950,14 +957,6 @@ function TrashIcon() {
       <path d="M5 7h14" />
       <path d="M9 7V5h6v2" />
       <path d="M8 7l1 12h6l1-12" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7" />
     </svg>
   );
 }

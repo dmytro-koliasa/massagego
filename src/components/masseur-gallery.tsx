@@ -304,10 +304,11 @@ export function MasseurGallery({
             {t.galleryDeleteCancel}
           </Button>
           <Button
-            disabled={Boolean(deletingId)}
+            loading={Boolean(deletingId)}
+            loadingLabel={t.authPleaseWait}
             onClick={() => void confirmDelete()}
           >
-            {deletingId ? t.authPleaseWait : t.galleryDeleteConfirmAction}
+            {t.galleryDeleteConfirmAction}
           </Button>
         </div>
       </ModalDialog>

@@ -186,87 +186,90 @@ export function TimezoneCitySearch({
 			<FieldLabel size={labelSize} as='label' htmlFor={id}>
 				{label}
 			</FieldLabel>
-			<div className='flex items-center'>
-				<Input
-					ref={inputRef}
-					id={id}
-					type='text'
-					role='combobox'
-					aria-expanded={open && hits.length > 0}
-					aria-controls={listId}
-					aria-autocomplete='list'
-					autoComplete='off'
-					data-testid='timezone-search-input'
-					value={value}
-					onChange={event => {
-						onChange(event.target.value);
-						setHits([]);
-						setSearched(false);
-						setError(null);
-						setOpen(false);
-					}}
-					onKeyDown={event => {
-						if (event.key === 'Enter') {
-							event.preventDefault();
+			<div className='relative'>
+				<div className='flex items-center'>
+					<Input
+						ref={inputRef}
+						id={id}
+						type='text'
+						role='combobox'
+						aria-expanded={open && hits.length > 0}
+						aria-controls={listId}
+						aria-autocomplete='list'
+						autoComplete='off'
+						data-testid='timezone-search-input'
+						value={value}
+						onChange={event => {
+							onChange(event.target.value);
+							setHits([]);
+							setSearched(false);
+							setError(null);
+							setOpen(false);
+						}}
+						onKeyDown={event => {
+							if (event.key === 'Enter') {
+								event.preventDefault();
+								void runSearch();
+							}
+						}}
+						onFocus={() => {
+							if (hits.length > 0 || searched || error) setOpen(true);
+						}}
+						placeholder='Europe/Kyiv'
+						fullWidth
+						className='min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
+					/>
+					<Button
+						data-testid='timezone-search-button'
+						loading={loading}
+						loadingLabel={t.authPleaseWait}
+						className='rounded-l-none'
+						onClick={() => {
 							void runSearch();
-						}
-					}}
-					onFocus={() => {
-						if (hits.length > 0 || searched || error) setOpen(true);
-					}}
-					placeholder='Europe/Kyiv'
-					fullWidth
-					className='min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0'
-				/>
-				<Button
-					data-testid='timezone-search-button'
-					disabled={loading}
-					className='rounded-l-none'
-					onClick={() => {
-						void runSearch();
-					}}
-				>
-					{loading ? t.authPleaseWait : t.citySearchAction}
-				</Button>
+						}}
+					>
+						{t.citySearchAction}
+					</Button>
+				</div>
+
+				{open && (hits.length > 0 || loading || searched || error) ? (
+					<ul
+						id={listId}
+						role='listbox'
+						className='absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-auto rounded-lg border border-surface-border bg-surface py-1 shadow-lg'
+					>
+						{error ? (
+							<li className='px-3 py-2 text-sm text-muted'>{error}</li>
+						) : null}
+						{loading && hits.length === 0 && !error ? (
+							<li className='px-3 py-2 text-sm text-muted'>…</li>
+						) : null}
+						{!loading && searched && hits.length === 0 && !error ? (
+							<li className='px-3 py-2 text-sm text-muted'>
+								{t.profileTimezoneSearchEmpty}
+							</li>
+						) : null}
+						{hits.map(hit => (
+							<li
+								key={hit.key}
+								role='option'
+								aria-selected={hit.timeZone === value}
+							>
+								<button
+									type='button'
+									className='flex w-full flex-col gap-0.5 px-3 py-2 text-left transition hover:bg-accent-soft'
+									onMouseDown={event => event.preventDefault()}
+									onClick={() => pickHit(hit)}
+								>
+									<span className='text-sm text-foreground'>{hit.label}</span>
+									<span className='text-xs text-muted'>{hit.detail}</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				) : null}
 			</div>
 			<p className='mt-1.5 text-sm text-muted'>{t.profileTimezoneSearchHint}</p>
-
-			{open && (hits.length > 0 || loading || searched || error) ? (
-				<ul
-					id={listId}
-					role='listbox'
-					className='absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-surface-border bg-surface py-1 shadow-lg'
-				>
-					{error ? (
-						<li className='px-3 py-2 text-sm text-muted'>{error}</li>
-					) : null}
-					{loading && hits.length === 0 && !error ? (
-						<li className='px-3 py-2 text-sm text-muted'>…</li>
-					) : null}
-					{!loading && searched && hits.length === 0 && !error ? (
-						<li className='px-3 py-2 text-sm text-muted'>
-							{t.profileTimezoneSearchEmpty}
-						</li>
-					) : null}
-					{hits.map(hit => (
-						<li
-							key={hit.key}
-							role='option'
-							aria-selected={hit.timeZone === value}
-						>
-							<button
-								type='button'
-								className='flex w-full flex-col gap-0.5 px-3 py-2 text-left transition hover:bg-accent-soft'
-								onMouseDown={event => event.preventDefault()}
-								onClick={() => pickHit(hit)}
-							>
-								<span className='text-sm text-foreground'>{hit.label}</span>
-								<span className='text-xs text-muted'>{hit.detail}</span>
-							</button>
-						</li>
-					))}
-				</ul>
-			) : null}
 		</div>
 	);
 }

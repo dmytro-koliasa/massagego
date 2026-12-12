@@ -1,8 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
-import { MasseurGallery } from "@/components/masseur-gallery";
 import { MasseurInfo } from "@/components/masseur-info";
 import { MasseurMassageTypes } from "@/components/masseur-massage-types";
 import { DAY_END_HOUR, DAY_START_HOUR } from "@/lib/booking-constants";
@@ -163,10 +163,13 @@ export function PublicMasseurView({
   profile,
   availability,
   reviews = EMPTY_REVIEW_LIST,
+  gallery = null,
 }: {
   profile: PublicMasseurProfile;
   availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
   reviews?: ReviewListDto;
+  /** Server-rendered public gallery (passed from the page as a Server Component). */
+  gallery?: ReactNode;
 }) {
   const { t, locale } = useLanguage();
 
@@ -177,7 +180,7 @@ export function PublicMasseurView({
 
         <MasseurMassageTypes types={profile.massageTypes} />
 
-        <MasseurGallery initialImages={profile.galleryImages} />
+        {gallery}
 
         <SectionCard
           aria-labelledby="public-masseur-book"

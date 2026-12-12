@@ -1,10 +1,13 @@
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth/client";
+import { PublicMasseurGallery } from "@/components/public-masseur-gallery";
 import {
   isMasseurListed,
   nearestAvailabilityForMasseur,
 } from "@/lib/masseur-catalog";
 import { parseHomeVisitMinHours } from "@/lib/home-visit-rules";
+import { readLocaleCookie } from "@/lib/i18n/routing";
 import { portalHomePath } from "@/lib/portals";
 import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
@@ -160,6 +163,11 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     }),
   ]);
 
+  const cookieStore = await cookies();
+  const locale = readLocaleCookie(
+    cookieStore.get("serein-locale")?.value,
+  );
+
   return (
     <MasseurBookingView
       masseur={{
@@ -182,6 +190,9 @@ export default async function MasseurBookingPage({ params }: PageProps) {
       }}
       reviews={reviews}
       canWrite={!clientUser?.blockedAt && !clientUser?.deletedAt}
+      gallery={
+        <PublicMasseurGallery images={galleryImages} locale={locale} />
+      }
     />
   );
 }

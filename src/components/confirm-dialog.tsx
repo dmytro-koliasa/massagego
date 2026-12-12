@@ -48,10 +48,10 @@ export function ConfirmDialog({
 				</Button>
 				<Button
 					variant={danger ? 'dangerSolid' : 'primary'}
-					disabled={pending}
+					loading={pending}
 					onClick={onConfirm}
 				>
-					{pending ? '…' : confirmLabel}
+					{confirmLabel}
 				</Button>
 			</div>
 		</ModalDialog>

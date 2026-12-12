@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
 import { Button } from "@/components/form/button";
@@ -9,7 +9,6 @@ import { Input } from "@/components/form/input";
 import { Select } from "@/components/form/select";
 import { Textarea } from "@/components/form/textarea";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
-import { MasseurGallery } from "@/components/masseur-gallery";
 import { MasseurInfo } from "@/components/masseur-info";
 import { MasseurMassageTypes } from "@/components/masseur-massage-types";
 import { DEFAULT_CANCEL_CUTOFF_HOURS } from "@/lib/booking-constants";
@@ -92,6 +91,7 @@ export function MasseurBookingView({
   homeVisitAvailability = null,
   reviews,
   canWrite = false,
+  gallery = null,
 }: {
   masseur: MasseurProfile;
   listed?: boolean;
@@ -100,6 +100,8 @@ export function MasseurBookingView({
   homeVisitAvailability?: NearestAvailability | null;
   reviews: ReviewListDto;
   canWrite?: boolean;
+  /** Server-rendered read-only gallery (passed from the page as a Server Component). */
+  gallery?: ReactNode;
 }) {
   const { t, locale } = useLanguage();
   const accountName = clientProfile?.name?.trim() || "";
@@ -340,7 +342,7 @@ export function MasseurBookingView({
 
         <MasseurMassageTypes types={masseur.massageTypes} />
 
-        <MasseurGallery initialImages={masseur.galleryImages} />
+        {gallery}
 
         {!listed ? (
           <section className="mt-8 rounded-2xl border border-dashed border-surface-border bg-surface p-6 sm:p-8">
@@ -518,8 +520,13 @@ export function MasseurBookingView({
                   </p>
                 ) : null}
 
-                <Button type="submit" disabled={pending || !bookingEnabled}>
-                  {pending ? t.authPleaseWait : t.bookingSubmit}
+                <Button
+                  type="submit"
+                  disabled={!bookingEnabled}
+                  loading={pending}
+                  loadingLabel={t.authPleaseWait}
+                >
+                  {t.bookingSubmit}
                 </Button>
               </div>
             </SectionCard>

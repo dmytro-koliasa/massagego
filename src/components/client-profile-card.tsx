@@ -8,6 +8,7 @@ import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
+import { CheckIcon } from '@/components/icons/check-icon';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
@@ -355,11 +356,13 @@ export function ClientProfileCard({
 						</div>
 					</div>
 					<Button
-						className='mt-4'
-						disabled={completePending}
+						className='mt-4 gap-2'
+						loading={completePending}
+						loadingLabel={t.authPleaseWait}
 						onClick={() => void saveProfileComplete()}
 					>
-						{completePending ? t.authPleaseWait : t.profileCompleteSave}
+						<CheckIcon />
+						{t.profileCompleteSave}
 					</Button>
 				</div>
 			) : null}
@@ -369,10 +372,11 @@ export function ClientProfileCard({
 					<p className='text-sm text-muted'>{t.profileEmailUnverified}</p>
 					<Button
 						variant='secondary'
-						disabled={resendPending}
+						loading={resendPending}
+						loadingLabel={t.authPleaseWait}
 						onClick={() => void resendVerification()}
 					>
-						{resendPending ? t.authPleaseWait : t.profileResendVerification}
+						{t.profileResendVerification}
 					</Button>
 				</div>
 			) : null}
@@ -519,7 +523,7 @@ export function ClientProfileCard({
 									<ul
 										id={languageListId}
 										role='listbox'
-										className='absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
+										className='absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
 									>
 										{languageSuggestions.map(suggestion => (
 											<li key={suggestion.id} role='option'>
@@ -540,8 +544,14 @@ export function ClientProfileCard({
 						</div>
 					</div>
 
-					<Button disabled={pending} onClick={() => void saveName()}>
-						{pending ? t.authPleaseWait : t.profileSave}
+					<Button
+						className='gap-2'
+						loading={pending}
+						loadingLabel={t.authPleaseWait}
+						onClick={() => void saveName()}
+					>
+						<CheckIcon />
+						{t.profileSave}
 					</Button>
 				</div>
 			</div>

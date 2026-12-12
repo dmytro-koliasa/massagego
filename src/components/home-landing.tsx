@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   HomeLandingMotion,
   HOME_HERO_PHOTO_ID,
@@ -10,6 +9,7 @@ import {
   HOME_HERO_IMAGE,
   HOME_MASSEUR_CARD_IMAGE,
 } from "@/lib/home-media";
+import { portalDefaultCallback } from "@/lib/portals";
 
 /**
  * Server-rendered home landing (#302 A1/B/D): copy + static WebP imgs in HTML.
@@ -79,7 +79,7 @@ export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
             aria-label={copy.roleGroupLabel}
           >
             <PathCard
-              href="/masseur/login"
+              href={portalDefaultCallback("masseur")}
               title={copy.masseurTitle}
               description={copy.masseurDescription}
               tag={copy.pathCardEnter}
@@ -87,7 +87,7 @@ export function HomeLanding({ copy }: { copy: HomeLandingCopy }) {
               imageSrc={HOME_MASSEUR_CARD_IMAGE}
             />
             <PathCard
-              href="/client/login"
+              href={portalDefaultCallback("client")}
               title={copy.clientTitle}
               description={copy.clientDescription}
               tag={copy.pathCardEnter}
@@ -116,8 +116,10 @@ function PathCard({
   imageAlt: string;
   imageSrc: string;
 }) {
+  // Hard navigation into the portal group (#311 / #332): soft Link can hang
+  // behind NavigationPreloader while that route tree compiles in dev.
   return (
-    <Link
+    <a
       href={href}
       className="landing-path-card group relative flex flex-col overflow-hidden rounded-md border border-[var(--landing-border)] bg-[var(--landing-card)] backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-[var(--landing-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)]"
     >
@@ -163,6 +165,6 @@ function PathCard({
           </span>
         </div>
       </div>
-    </Link>
+    </a>
   );
 }

@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import type { Country } from 'react-phone-number-input/max';
 import { Button } from '@/components/form/button';
+import { CheckIcon } from '@/components/icons/check-icon';
 import { useLanguage } from '@/components/language-provider';
 import {
 	getMassageTypeLabel,
@@ -556,8 +557,14 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 			<div className='fixed inset-x-0 bottom-0 z-40 border-t border-surface-border bg-background/90 py-3 backdrop-blur-md'>
 				<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
-					<Button disabled={pending} onClick={() => void saveProfile()}>
-						{pending ? t.authPleaseWait : t.profileSave}
+					<Button
+						className='gap-2'
+						loading={pending}
+						loadingLabel={t.authPleaseWait}
+						onClick={() => void saveProfile()}
+					>
+						<CheckIcon />
+						{t.profileSave}
 					</Button>
 				</div>
 			</div>

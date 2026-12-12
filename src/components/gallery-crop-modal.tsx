@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { getCroppedImageBlob } from "@/lib/crop-image";
 import { Button } from "@/components/form/button";
+import { CheckIcon } from "@/components/icons/check-icon";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import "react-easy-crop/react-easy-crop.css";
@@ -314,14 +315,16 @@ export function GalleryCropModal({
           {t.galleryCropCancel}
         </Button>
         <Button
-          disabled={busy || !imageSrc || !croppedAreaPixels}
+          className="gap-2"
+          disabled={!imageSrc || !croppedAreaPixels}
+          loading={busy}
+          loadingLabel={t.authPleaseWait}
           onClick={() => void handleSave()}
         >
-          {busy
-            ? t.authPleaseWait
-            : isLast || queue.length <= 1
-              ? t.galleryCropApply
-              : t.galleryCropApplyNext}
+          <CheckIcon />
+          {isLast || queue.length <= 1
+            ? t.galleryCropApply
+            : t.galleryCropApplyNext}
         </Button>
       </div>
     </ModalDialog>

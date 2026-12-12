@@ -1,5 +1,6 @@
 import { FormEvent } from "react";
 import { Button } from "@/components/form/button";
+import { CheckIcon } from "@/components/icons/check-icon";
 import { PasswordField } from "@/components/form-fields";
 import type { Dictionary } from "@/lib/i18n";
 import type { createNativeValidationHandlers } from "@/lib/native-validation";
@@ -72,8 +73,15 @@ export function ResetPasswordForm({
             maxLength={PASSWORD_MAX}
             validation={validation}
           />
-          <Button type="submit" fullWidth disabled={pending}>
-            {pending ? t.authPleaseWait : t.authResetPasswordSubmit}
+          <Button
+            type="submit"
+            fullWidth
+            className="gap-2"
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
+          >
+            <CheckIcon />
+            {t.authResetPasswordSubmit}
           </Button>
         </form>
       </div>

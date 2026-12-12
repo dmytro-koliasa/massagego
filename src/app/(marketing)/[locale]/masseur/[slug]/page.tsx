@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PublicMasseurGallery } from "@/components/public-masseur-gallery";
 import { PublicMasseurView } from "@/components/public-masseur-view";
 import { isLocale } from "@/lib/i18n/routing";
 import {
@@ -63,6 +64,12 @@ export default async function PublicMasseurPage({ params }: PageProps) {
       profile={profile}
       availability={availability}
       reviews={reviews}
+      gallery={
+        <PublicMasseurGallery
+          images={profile.galleryImages}
+          locale={raw}
+        />
+      }
     />
   );
 }

@@ -10,11 +10,12 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/components/theme-provider";
 import { DESKTOP_MEDIA_QUERY } from "@/lib/breakpoints";
 import { isMasseurPortalPath } from "@/lib/i18n/routing";
+import { portalDefaultCallback } from "@/lib/portals";
 
 /**
- * Portal login entry from marketing chrome: full document navigation (#311 follow-up).
- * Soft `Link` to `/client/login` / `/masseur/login` can hang behind NavigationPreloader
- * while the portal route group compiles in dev.
+ * Portal entry from marketing chrome: full document navigation (#311 follow-up).
+ * Soft `Link` into the portal group can hang behind NavigationPreloader in dev.
+ * Destinations are dashboards (#332); proxy sends guests to login with `next`.
  */
 function HeaderNavLink({
 	href,
@@ -71,8 +72,8 @@ function MenuIcon({ open }: { open: boolean }) {
 /**
  * Marketing chrome (#206): no next-auth / useSession.
  * Portal header with session UI remains `SiteHeader`.
- * Home relies on hero CTAs for portal entry (#190); privacy/terms/about keep login nav
- * via hard navigation (not soft Link) so portal login is not stuck behind the preloader.
+ * Home relies on hero CTAs for portal entry (#190); privacy/terms/about keep portal nav
+ * via hard navigation (not soft Link) so the portal group is not stuck behind the preloader.
  * ≤991px: centered logo + burger (lang/theme/roles in drawer); desktop from 992px (`nav:`).
  */
 export function SiteHeaderMarketing() {
@@ -175,13 +176,13 @@ export function SiteHeaderMarketing() {
 							className="mt-1.5 hidden w-full flex-wrap items-center gap-1 sm:gap-2 nav:mt-0 nav:flex nav:w-auto"
 						>
 							<HeaderNavLink
-								href="/masseur/login"
+								href={portalDefaultCallback("masseur")}
 								label={t.masseurTitle}
 								active={isMasseurPortalPath(pathname)}
 								onDark={homeOnDark}
 							/>
 							<HeaderNavLink
-								href="/client/login"
+								href={portalDefaultCallback("client")}
 								label={t.clientTitle}
 								active={pathname.startsWith("/client")}
 								onDark={homeOnDark}
@@ -253,13 +254,13 @@ export function SiteHeaderMarketing() {
 						className="mt-[31px] flex flex-col gap-[13px]"
 					>
 						<HeaderNavLink
-							href="/masseur/login"
+							href={portalDefaultCallback("masseur")}
 							label={t.masseurTitle}
 							active={isMasseurPortalPath(pathname)}
 							onDark={homeOnDark}
 						/>
 						<HeaderNavLink
-							href="/client/login"
+							href={portalDefaultCallback("client")}
 							label={t.clientTitle}
 							active={pathname.startsWith("/client")}
 							onDark={homeOnDark}

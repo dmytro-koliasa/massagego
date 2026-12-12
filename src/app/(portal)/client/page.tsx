@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { portalHomePath } from "@/lib/portals";
+import { portalDefaultCallback } from "@/lib/portals";
 
-/** `/client` → `/client/login` (same pattern as `/masseur` → login). */
+/** `/client` → dashboard; guests are sent to login by proxy (#332). */
 export default function ClientIndexPage() {
-  redirect(portalHomePath("client"));
+  redirect(portalDefaultCallback("client"));
 }
