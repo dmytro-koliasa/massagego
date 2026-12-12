@@ -747,55 +747,55 @@ function ReplyRow({
     <div
       id={`reply-${reply.id}`}
       data-review-reply=""
-      className="ml-8 border-l border-surface-border pl-4"
+      className="ml-[49px] space-y-3 border-l-2 border-surface-border pl-4"
     >
-      <div className="flex gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-xs font-medium text-accent">
+      <div className="flex items-start gap-3">
+        <span className="flex size-[49px] shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-medium text-accent">
           {initialsFromName(name)}
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-semibold text-foreground">{name}</p>
-            {mode === "masseur" && !editing ? (
-              <span className="flex shrink-0 gap-2.5">
-                <button
-                  type="button"
-                  id={editId}
-                  aria-label={labels.reviewEdit}
-                  onClick={() =>
-                    onStart({ kind: "reply", id: reviewId, body: reply.body })
-                  }
-                  className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
-                >
-                  <PencilIcon />
-                </button>
-                <button
-                  type="button"
-                  aria-label={labels.reviewDelete}
-                  onClick={() => onDelete({ kind: "reply", id: reviewId })}
-                  className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
-                >
-                  <TrashIcon />
-                </button>
-              </span>
-            ) : null}
-          </div>
-          {editing && editor.kind === "reply" ? (
-            <ReplyForm
-              body={editor.body}
-              pending={pending}
-              fieldRef={fieldRef}
-              onChange={(body) => onStart({ ...editor, body })}
-              onCancel={() => onClose(editId)}
-              onKeyDown={(event) => onEditKeyDown(event, () => onClose(editId))}
-              onSubmit={() => onSaveReply(reviewId, editor.body, "PATCH")}
-              labels={labels}
-            />
-          ) : (
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
-              {reply.body}
-            </p>
-          )}
+        <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+          <p className="font-semibold text-foreground">{name}</p>
+          {mode === "masseur" && !editing ? (
+            <span className="flex shrink-0 gap-2.5">
+              <button
+                type="button"
+                id={editId}
+                aria-label={labels.reviewEdit}
+                onClick={() =>
+                  onStart({ kind: "reply", id: reviewId, body: reply.body })
+                }
+                className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
+              >
+                <PencilIcon />
+              </button>
+              <button
+                type="button"
+                aria-label={labels.reviewDelete}
+                onClick={() => onDelete({ kind: "reply", id: reviewId })}
+                className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
+              >
+                <TrashIcon />
+              </button>
+            </span>
+          ) : null}
+        </div>
+      </div>
+      {editing && editor.kind === "reply" ? (
+        <ReplyForm
+          body={editor.body}
+          pending={pending}
+          fieldRef={fieldRef}
+          onChange={(body) => onStart({ ...editor, body })}
+          onCancel={() => onClose(editId)}
+          onKeyDown={(event) => onEditKeyDown(event, () => onClose(editId))}
+          onSubmit={() => onSaveReply(reviewId, editor.body, "PATCH")}
+          labels={labels}
+        />
+      ) : (
+        <div className="-translate-y-[10px]">
+          <p className="whitespace-pre-wrap break-words text-[18px] text-foreground">
+            {reply.body}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <DateLine
               iso={reply.editedAt ?? reply.createdAt}
@@ -814,7 +814,7 @@ function ReplyRow({
             />
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
