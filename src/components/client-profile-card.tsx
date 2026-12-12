@@ -523,7 +523,7 @@ export function ClientProfileCard({
 									<ul
 										id={languageListId}
 										role='listbox'
-										className='absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
+										className='absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
 									>
 										{languageSuggestions.map(suggestion => (
 											<li key={suggestion.id} role='option'>

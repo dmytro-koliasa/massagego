@@ -166,96 +166,98 @@ export function CityAutocomplete({
       <FieldLabel required={required} size={labelSize}>
         {label}
       </FieldLabel>
-      <div className="flex items-center">
-        <Input
-          ref={inputRef}
-          type="text"
-          required={required}
-          role="combobox"
-          aria-expanded={open && suggestions.length > 0}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          autoComplete="off"
-          data-testid="city-search-input"
-          value={value}
-          onChange={(event) => {
-            onChange(event.target.value);
-            onSelectCity?.(null);
-            setSuggestions([]);
-            setSearched(false);
-            setError(null);
-            setOpen(false);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
+      <div className="relative">
+        <div className="flex items-center">
+          <Input
+            ref={inputRef}
+            type="text"
+            required={required}
+            role="combobox"
+            aria-expanded={open && suggestions.length > 0}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            autoComplete="off"
+            data-testid="city-search-input"
+            value={value}
+            onChange={(event) => {
+              onChange(event.target.value);
+              onSelectCity?.(null);
+              setSuggestions([]);
+              setSearched(false);
+              setError(null);
+              setOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void runSearch();
+              }
+            }}
+            onFocus={() => {
+              if (suggestions.length > 0 || searched || error) setOpen(true);
+            }}
+            placeholder={placeholder}
+            maxLength={CITY_MAX}
+            fullWidth
+            className={[
+              "min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0",
+              inputClassName,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          />
+          <Button
+            data-testid="city-search-button"
+            loading={loading}
+            loadingLabel={t.authPleaseWait}
+            className="rounded-l-none"
+            onClick={() => {
               void runSearch();
-            }
-          }}
-          onFocus={() => {
-            if (suggestions.length > 0 || searched || error) setOpen(true);
-          }}
-          placeholder={placeholder}
-          maxLength={CITY_MAX}
-          fullWidth
-          className={[
-            "min-w-0 flex-1 rounded-l-[var(--radius-control)] rounded-r-none border-r-0",
-            inputClassName,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-        <Button
-          data-testid="city-search-button"
-          loading={loading}
-          loadingLabel={t.authPleaseWait}
-          className="rounded-l-none"
-          onClick={() => {
-            void runSearch();
-          }}
-        >
-          {t.citySearchAction}
-        </Button>
+            }}
+          >
+            {t.citySearchAction}
+          </Button>
+        </div>
+
+        {open && (suggestions.length > 0 || loading || searched || error) ? (
+          <ul
+            id={listId}
+            role="listbox"
+            className="absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-auto rounded-lg border border-surface-border bg-surface py-1 shadow-lg"
+          >
+            {error ? (
+              <li className="px-3 py-2 text-sm text-muted">{error}</li>
+            ) : loading && suggestions.length === 0 ? (
+              <li className="px-3 py-2 text-sm text-muted">…</li>
+            ) : suggestions.length === 0 ? (
+              <li className="px-3 py-2 text-sm text-muted">{t.citySearchEmpty}</li>
+            ) : (
+              suggestions.map((item) => (
+                <li
+                  key={item.id}
+                  role="option"
+                  aria-selected={
+                    item.label === value ||
+                    item.nameEn === value ||
+                    item.nameUk === value
+                  }
+                >
+                  <button
+                    type="button"
+                    className="flex w-full flex-col gap-0.5 px-3 py-2 text-left transition hover:bg-accent-soft"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => pickSuggestion(item)}
+                  >
+                    <span className="text-sm text-foreground">{item.label}</span>
+                    <span className="text-xs text-muted">{item.detail}</span>
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        ) : null}
       </div>
       <p className="mt-1.5 text-sm text-muted">{t.citySearchHint}</p>
-
-      {open && (suggestions.length > 0 || loading || searched || error) ? (
-        <ul
-          id={listId}
-          role="listbox"
-          className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-surface-border bg-surface py-1 shadow-lg"
-        >
-          {error ? (
-            <li className="px-3 py-2 text-sm text-muted">{error}</li>
-          ) : loading && suggestions.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-muted">…</li>
-          ) : suggestions.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-muted">{t.citySearchEmpty}</li>
-          ) : (
-            suggestions.map((item) => (
-              <li
-                key={item.id}
-                role="option"
-                aria-selected={
-                  item.label === value ||
-                  item.nameEn === value ||
-                  item.nameUk === value
-                }
-              >
-                <button
-                  type="button"
-                  className="flex w-full flex-col gap-0.5 px-3 py-2 text-left transition hover:bg-accent-soft"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => pickSuggestion(item)}
-                >
-                  <span className="text-sm text-foreground">{item.label}</span>
-                  <span className="text-xs text-muted">{item.detail}</span>
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-      ) : null}
     </div>
   );
 }
