@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/form/button";
 import { Textarea } from "@/components/form/textarea";
+import { CheckIcon } from "@/components/icons/check-icon";
 import { useLanguage } from "@/components/language-provider";
 import { Preloader } from "@/components/preloader";
 
@@ -261,18 +263,21 @@ export function AdminComplaintsPanel() {
                 />
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={pendingId === row.id}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="gap-2"
+                  loading={pendingId === row.id}
+                  loadingLabel={t.authPleaseWait}
                   onClick={() =>
                     void patchComplaint(row.id, {
                       adminNote: notes[row.id] ?? "",
                     })
                   }
-                  className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-foreground transition hover:border-accent disabled:opacity-60"
                 >
+                  <CheckIcon />
                   {t.adminComplaintsSaveNote}
-                </button>
+                </Button>
                 {row.status !== "resolved" ? (
                   <button
                     type="button"

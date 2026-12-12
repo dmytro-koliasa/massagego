@@ -8,6 +8,7 @@ import { CityAutocomplete } from '@/components/city-autocomplete';
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
+import { CheckIcon } from '@/components/icons/check-icon';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
@@ -355,11 +356,12 @@ export function ClientProfileCard({
 						</div>
 					</div>
 					<Button
-						className='mt-4'
+						className='mt-4 gap-2'
 						loading={completePending}
 						loadingLabel={t.authPleaseWait}
 						onClick={() => void saveProfileComplete()}
 					>
+						<CheckIcon />
 						{t.profileCompleteSave}
 					</Button>
 				</div>
@@ -543,10 +545,12 @@ export function ClientProfileCard({
 					</div>
 
 					<Button
+						className='gap-2'
 						loading={pending}
 						loadingLabel={t.authPleaseWait}
 						onClick={() => void saveName()}
 					>
+						<CheckIcon />
 						{t.profileSave}
 					</Button>
 				</div>

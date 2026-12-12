@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/form/button";
 import { Textarea } from "@/components/form/textarea";
+import { CheckIcon } from "@/components/icons/check-icon";
 import { ReportReviewDialog } from "@/components/report-review-dialog";
 import { ReviewLikeControl } from "@/components/reviews/review-like";
 import { ReviewSummary, StarInput, StarRow } from "@/components/reviews/star-rating";
@@ -956,14 +957,6 @@ function TrashIcon() {
       <path d="M5 7h14" />
       <path d="M9 7V5h6v2" />
       <path d="M8 7l1 12h6l1-12" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7" />
     </svg>
   );
 }
