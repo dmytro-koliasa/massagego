@@ -11,7 +11,7 @@ function HeartIcon({ filled }: { filled: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-4 w-4"
+      className={`h-4 w-4 ${filled ? "text-accent" : ""}`}
       aria-hidden="true"
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
@@ -49,11 +49,11 @@ export function ReviewLikeControl({
   const countText = countLabel(likeCount, t);
 
   const pillClass =
-    "inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-accent-soft px-3 py-1.5 text-sm font-medium text-foreground transition disabled:opacity-60";
+    "inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-accent-soft px-3 py-1.5 text-sm font-medium transition disabled:opacity-60";
 
   if (!interactive) {
     return (
-      <span className={pillClass} title={countText}>
+      <span className={`${pillClass} text-foreground`} title={countText}>
         <HeartIcon filled={false} />
         <span>{likeCount}</span>
       </span>
@@ -68,7 +68,7 @@ export function ReviewLikeControl({
       disabled={pending}
       onClick={onToggle}
       className={`${pillClass} ${
-        likedByMe ? "text-accent" : "hover:opacity-90"
+        likedByMe ? "text-accent" : "text-foreground hover:opacity-90"
       }`}
     >
       <HeartIcon filled={likedByMe} />
