@@ -4,7 +4,7 @@ import {
   resolveTrustedAppOrigin,
 } from "@/lib/auth/trusted-origin";
 import { consumeVerificationToken } from "@/lib/email/verification";
-import { portalDefaultCallback, portalHomePath } from "@/lib/portals";
+import { portalDefaultCallback } from "@/lib/portals";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
   return NextResponse.redirect(
     buildTrustedAppUrl(
       origin,
-      `${portalHomePath("client")}?emailVerified=ok`,
+      `${portalDefaultCallback("client")}?emailVerified=ok`,
     ),
   );
 }

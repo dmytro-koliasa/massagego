@@ -214,20 +214,20 @@ export function SiteHeader() {
               className="hidden items-center gap-1 sm:gap-2 nav:flex"
             >
               <HeaderNavLink
-                href="/masseur/login"
+                href={portalDefaultCallback("masseur")}
                 label={t.masseurTitle}
                 active={isMasseurPortalPath(pathname)}
                 onDark={homeOnDark}
               />
               <HeaderNavLink
-                href="/client/login"
+                href={portalDefaultCallback("client")}
                 label={t.clientTitle}
                 active={pathname.startsWith("/client")}
                 onDark={homeOnDark}
               />
               {showAdminNav ? (
                 <HeaderNavLink
-                  href="/admin/login"
+                  href={portalDefaultCallback("admin")}
                   label={t.adminTitle}
                   active={pathname.startsWith("/admin")}
                   onDark={homeOnDark}
@@ -435,20 +435,20 @@ export function SiteHeader() {
             className="mt-[23px] flex flex-col gap-[13px]"
           >
             <HeaderNavLink
-              href="/masseur/login"
+              href={portalDefaultCallback("masseur")}
               label={t.masseurTitle}
               active={isMasseurPortalPath(pathname)}
               onDark={false}
             />
             <HeaderNavLink
-              href="/client/login"
+              href={portalDefaultCallback("client")}
               label={t.clientTitle}
               active={pathname.startsWith("/client")}
               onDark={false}
             />
             {showAdminNav ? (
               <HeaderNavLink
-                href="/admin/login"
+                href={portalDefaultCallback("admin")}
                 label={t.adminTitle}
                 active={pathname.startsWith("/admin")}
                 onDark={false}
