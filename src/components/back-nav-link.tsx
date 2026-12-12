@@ -4,12 +4,20 @@ type BackNavLinkProps = {
   href: string;
   children: React.ReactNode;
   className?: string;
+  /** Pass `false` when the destination page scrolls to a focused section. */
+  scroll?: boolean;
 };
 
-export function BackNavLink({ href, children, className = "" }: BackNavLinkProps) {
+export function BackNavLink({
+  href,
+  children,
+  className = "",
+  scroll,
+}: BackNavLinkProps) {
   return (
     <Link
       href={href}
+      scroll={scroll}
       className={`inline-flex items-center gap-2 text-sm font-medium text-accent underline-offset-4 transition hover:underline ${className}`.trim()}
     >
       <BackIcon />

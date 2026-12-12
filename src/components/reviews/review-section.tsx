@@ -75,7 +75,25 @@ async function sendReview(
   return { ok: true, list: data.list };
 }
 
-function DateLine({
+function CalendarIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4 shrink-0"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M8 3.5v3.5M16 3.5v3.5M3.5 10h17" />
+    </svg>
+  );
+}
+
+function DatePill({
   iso,
   edited,
   timeZone,
@@ -89,9 +107,15 @@ function DateLine({
   editedWord: string;
 }) {
   return (
-    <time dateTime={iso} className="text-sm text-muted">
-      {formatReviewDateTime(iso, locale, timeZone)}
-      {edited ? ` · ${editedWord}` : null}
+    <time
+      dateTime={iso}
+      className="inline-flex max-w-full items-center gap-1.5 rounded-[var(--radius-control)] bg-accent-soft px-3 py-1.5 text-sm text-foreground"
+    >
+      <CalendarIcon />
+      <span className="min-w-0 truncate">
+        {formatReviewDateTime(iso, locale, timeZone)}
+        {edited ? ` · ${editedWord}` : null}
+      </span>
     </time>
   );
 }
@@ -289,7 +313,10 @@ export function ReviewSection({
 
   async function submitNew(event: FormEvent) {
     event.preventDefault();
-    if (newStars < 1) return;
+    if (newStars < 1) {
+      toast.error(t.reviewStarsRequired);
+      return;
+    }
     setPending(true);
     try {
       const result = await sendReview("/api/client/reviews", "POST", "client", {
@@ -331,17 +358,7 @@ export function ReviewSection({
       <SectionTitle id={headingId}>{t.reviewTitle}</SectionTitle>
       <ReviewSummary summary={list.summary} />
       {list.items.length === 0 ? (
-        <div className="mt-3 space-y-4">
-          <p className="text-base leading-relaxed text-muted">{t.reviewEmpty}</p>
-          {mode === "public" && slug ? (
-            <Link
-              href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
-              className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
-            >
-              {t.reviewAdd}
-            </Link>
-          ) : null}
-        </div>
+        <p className="mt-3 text-base leading-relaxed text-muted">{t.reviewEmpty}</p>
       ) : (
         <ul className="mt-4 space-y-5">
           {list.items.map((review) => (
@@ -373,6 +390,16 @@ export function ReviewSection({
           ))}
         </ul>
       )}
+      {mode === "public" && slug ? (
+        <div className="mt-6">
+          <Link
+            href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
+            className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+          >
+            {t.reviewAdd}
+          </Link>
+        </div>
+      ) : null}
 
       {showNewForm ? (
         <form
@@ -414,7 +441,7 @@ export function ReviewSection({
           </div>
           <Button
             type="submit"
-            disabled={pending || newStars < 1}
+            disabled={pending}
             className="gap-2"
           >
             <CheckIcon />
@@ -500,6 +527,7 @@ function ReviewRow({
     reviewLikeCount: string;
     reviewLikeCountOne: string;
     reviewStarsLabel: string;
+    reviewStarsRequired: string;
     reviewTextLabel: string;
     reviewShortcut: string;
   };
@@ -513,7 +541,7 @@ function ReviewRow({
   return (
     <li
       id={`review-${review.id}`}
-      className="space-y-3 rounded-xl border border-surface-border bg-background/60 p-[10px]"
+      className="space-y-3 rounded-[var(--radius-control)] bg-background p-[11px] shadow-[0_10px_28px_color-mix(in_srgb,var(--accent)_14%,transparent)]"
     >
       <div className="flex items-start gap-3">
         <span className="flex size-[49px] shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-medium text-accent">
@@ -568,10 +596,13 @@ function ReviewRow({
       </div>
       {editing && editor.kind === "review" ? (
         <form
-          className="-translate-y-[5px] space-y-3"
+          className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (editor.stars < 1) return;
+            if (editor.stars < 1) {
+              toast.error(labels.reviewStarsRequired);
+              return;
+            }
             onSaveReview(review.id, editor.stars, editor.body);
           }}
           onKeyDown={(event) =>
@@ -589,14 +620,14 @@ function ReviewRow({
                 onStart({ ...editor, body: event.target.value })
               }
               fullWidth
-              className="mt-1 resize-y text-[18px] font-normal"
+              className="mt-1 resize-y text-base font-normal"
             />
           </label>
           <p className="text-sm text-muted">{labels.reviewShortcut}</p>
           <div className="flex gap-2">
             <Button
               type="submit"
-              disabled={pending || editor.stars < 1}
+              disabled={pending}
               className="gap-2"
             >
               <CheckIcon />
@@ -608,14 +639,14 @@ function ReviewRow({
           </div>
         </form>
       ) : (
-        <div className="-translate-y-[10px]">
+        <div className="space-y-3">
           {review.body ? (
-            <p className="whitespace-pre-wrap break-words text-[18px] text-foreground">
+            <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-foreground">
               {review.body}
             </p>
           ) : null}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <DateLine
+          <div className="flex flex-wrap items-center gap-2">
+            <DatePill
               iso={review.editedAt ?? review.createdAt}
               edited={review.editedAt !== null}
               timeZone={timeZone}
@@ -676,16 +707,18 @@ function ReviewRow({
         />
       ) : null}
       {editor?.kind === "new-reply" && editor.id === review.id ? (
-        <ReplyForm
-          body={editor.body}
-          pending={pending}
-          fieldRef={fieldRef}
-          onChange={(body) => onStart({ ...editor, body })}
-          onCancel={() => onClose(null)}
-          onKeyDown={(event) => onEditKeyDown(event, () => onClose(null))}
-          onSubmit={() => onSaveReply(review.id, editor.body, "POST")}
-          labels={labels}
-        />
+        <div className="ml-[calc(49px+0.75rem)]">
+          <ReplyForm
+            body={editor.body}
+            pending={pending}
+            fieldRef={fieldRef}
+            onChange={(body) => onStart({ ...editor, body })}
+            onCancel={() => onClose(null)}
+            onKeyDown={(event) => onEditKeyDown(event, () => onClose(null))}
+            onSubmit={() => onSaveReply(review.id, editor.body, "POST")}
+            labels={labels}
+          />
+        </div>
       ) : null}
     </li>
   );
@@ -747,57 +780,57 @@ function ReplyRow({
     <div
       id={`reply-${reply.id}`}
       data-review-reply=""
-      className="ml-8 border-l border-surface-border pl-4"
+      className="ml-[calc(49px+0.75rem)] space-y-3 rounded-[var(--radius-control)] border-l-[3px] border-accent bg-accent-soft p-[7px] sm:p-[11px]"
     >
-      <div className="flex gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-xs font-medium text-accent">
+      <div className="flex items-start gap-3">
+        <span className="flex size-[49px] shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-medium text-accent">
           {initialsFromName(name)}
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-semibold text-foreground">{name}</p>
-            {mode === "masseur" && !editing ? (
-              <span className="flex shrink-0 gap-2.5">
-                <button
-                  type="button"
-                  id={editId}
-                  aria-label={labels.reviewEdit}
-                  onClick={() =>
-                    onStart({ kind: "reply", id: reviewId, body: reply.body })
-                  }
-                  className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
-                >
-                  <PencilIcon />
-                </button>
-                <button
-                  type="button"
-                  aria-label={labels.reviewDelete}
-                  onClick={() => onDelete({ kind: "reply", id: reviewId })}
-                  className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
-                >
-                  <TrashIcon />
-                </button>
-              </span>
-            ) : null}
-          </div>
-          {editing && editor.kind === "reply" ? (
-            <ReplyForm
-              body={editor.body}
-              pending={pending}
-              fieldRef={fieldRef}
-              onChange={(body) => onStart({ ...editor, body })}
-              onCancel={() => onClose(editId)}
-              onKeyDown={(event) => onEditKeyDown(event, () => onClose(editId))}
-              onSubmit={() => onSaveReply(reviewId, editor.body, "PATCH")}
-              labels={labels}
-            />
-          ) : (
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
-              {reply.body}
-            </p>
-          )}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <DateLine
+        <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+          <p className="font-semibold text-foreground">{name}</p>
+          {mode === "masseur" && !editing ? (
+            <span className="flex shrink-0 gap-2.5">
+              <button
+                type="button"
+                id={editId}
+                aria-label={labels.reviewEdit}
+                onClick={() =>
+                  onStart({ kind: "reply", id: reviewId, body: reply.body })
+                }
+                className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
+              >
+                <PencilIcon />
+              </button>
+              <button
+                type="button"
+                aria-label={labels.reviewDelete}
+                onClick={() => onDelete({ kind: "reply", id: reviewId })}
+                className="inline-flex size-[38px] items-center justify-center rounded-lg border border-surface-border bg-background text-muted transition hover:border-accent hover:bg-accent-soft hover:text-foreground"
+              >
+                <TrashIcon />
+              </button>
+            </span>
+          ) : null}
+        </div>
+      </div>
+      {editing && editor.kind === "reply" ? (
+        <ReplyForm
+          body={editor.body}
+          pending={pending}
+          fieldRef={fieldRef}
+          onChange={(body) => onStart({ ...editor, body })}
+          onCancel={() => onClose(editId)}
+          onKeyDown={(event) => onEditKeyDown(event, () => onClose(editId))}
+          onSubmit={() => onSaveReply(reviewId, editor.body, "PATCH")}
+          labels={labels}
+        />
+      ) : (
+        <div className="space-y-3">
+          <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-foreground">
+            {reply.body}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <DatePill
               iso={reply.editedAt ?? reply.createdAt}
               edited={reply.editedAt !== null}
               timeZone={timeZone}
@@ -814,7 +847,7 @@ function ReplyRow({
             />
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

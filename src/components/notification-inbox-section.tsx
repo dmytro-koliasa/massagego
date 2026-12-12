@@ -168,7 +168,7 @@ export function NotificationInboxSection({ portal, initialInbox }: Props) {
 			{loading ? (
 				<p className='mt-4 text-base text-muted'>{t.notifInboxLoading}</p>
 			) : items.length === 0 ? (
-				<p className='mt-4 text-base text-muted'>{t.notifInboxEmpty}</p>
+				<p className='mt-4 text-lg text-muted'>{t.notifInboxEmpty}</p>
 			) : (
 				<ul className='mt-4 divide-y divide-surface-border'>
 					{items.map(item => {

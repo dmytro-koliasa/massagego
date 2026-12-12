@@ -505,7 +505,7 @@ export async function notifyBookingCreated(bookingId: string): Promise<void> {
       booking,
       recipientLocale: clientLocale,
       otherPartyName: displayName(booking.masseur, clientLocale),
-      appPath: "/client",
+      appPath: "/client/dashboard",
     }),
   });
 }
@@ -551,7 +551,7 @@ export async function notifyMasseurCancelledBooking(
       booking,
       recipientLocale: clientLocale,
       otherPartyName: displayName(booking.masseur, clientLocale),
-      appPath: "/client",
+      appPath: "/client/dashboard",
     }),
   });
 }
@@ -605,7 +605,7 @@ export async function notifyBookingReminder(bookingId: string): Promise<void> {
       booking,
       recipientLocale: clientLocale,
       otherPartyName: displayName(booking.masseur, clientLocale),
-      appPath: "/client",
+      appPath: "/client/dashboard",
     }),
   });
 }

@@ -122,7 +122,7 @@ test.describe("screen reader tree (#243)", () => {
     const fixture = await ensureBookingFixture("book");
     await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
     for (const [key, path] of [
-      ["client-catalog", "/client"],
+      ["client-catalog", "/client/dashboard"],
       ["client-masseur", `/client/masseur/${fixture.masseurSlug}`],
       ["client-notifications", "/client/notifications"],
     ] as const) {

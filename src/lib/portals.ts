@@ -49,6 +49,6 @@ export function isPortalLoginPath(path: string, portal: Portal) {
 
 export function portalDefaultCallback(portal: Portal) {
   if (portal === "masseur") return "/masseur/dashboard";
-  if (portal === "client") return "/client";
+  if (portal === "client") return "/client/dashboard";
   return "/admin";
 }

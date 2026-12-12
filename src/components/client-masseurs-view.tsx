@@ -29,7 +29,11 @@ import { NotificationNavLink } from '@/components/notification-nav-link';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import { SegmentedControl } from '@/components/segmented-control';
-import { buildClientCatalogHref } from '@/lib/catalog-url';
+import {
+	buildClientCatalogHref,
+	CLIENT_MASSEURS_FOCUS_ID,
+} from '@/lib/catalog-url';
+import type { ClientProfile } from '@/lib/client-profile';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
 
@@ -90,9 +94,10 @@ export type ClientCatalogSeed = {
 
 type Props = {
 	initialCatalog: ClientCatalogSeed;
+	initialProfile: ClientProfile;
 };
 
-export function ClientMasseursView({ initialCatalog }: Props) {
+export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 	const { t, locale } = useLanguage();
 	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
@@ -108,7 +113,6 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 		cityFilter,
 		page,
 	} = initialCatalog;
-
 	useEffect(() => {
 		if (
 			cityFilter !== 'all' &&
@@ -120,6 +124,21 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 			});
 		}
 	}, [cities, cityFilter, router]);
+
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		if (params.get('focus') !== CLIENT_MASSEURS_FOCUS_ID) return;
+		const url = new URL(window.location.href);
+		url.searchParams.delete('focus');
+		window.history.replaceState(
+			{},
+			'',
+			`${url.pathname}${url.search}${url.hash}`,
+		);
+		document
+			.getElementById(CLIENT_MASSEURS_FOCUS_ID)
+			?.scrollIntoView({ block: 'start' });
+	}, []);
 
 	function navigateCatalog(nextCity: string, nextPage: number) {
 		const generation = ++navGeneration.current;
@@ -174,9 +193,13 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					<NotificationNavLink href='/client/notifications' portal='client' />
 				</div>
 
-				<ClientProfileCard />
+				<ClientProfileCard initialProfile={initialProfile} />
 
-				<SectionCard className='mt-10' aria-label={t.masseursGridLabel}>
+				<SectionCard
+					id={CLIENT_MASSEURS_FOCUS_ID}
+					className='mt-10 scroll-mt-24'
+					aria-label={t.masseursGridLabel}
+				>
 					<div className='mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
 						<div className='text-left'>
 							<SectionTitle>{t.masseursGridLabel}</SectionTitle>

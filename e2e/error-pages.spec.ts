@@ -88,7 +88,7 @@ for (const locale of ["en", "uk"] as const) {
       await checkNotFoundPage(page, "/client/masseur/no-such-masseur", {
         title: t.masseurNotFoundTitle,
         action: t.masseurNotFoundAction,
-        href: "/client",
+        href: "/client/dashboard?focus=client-masseurs",
       });
       // The portal shell stays around the missing profile.
       await expect(page.getByRole("banner")).toBeVisible();

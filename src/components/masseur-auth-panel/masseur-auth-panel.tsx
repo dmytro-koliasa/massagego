@@ -47,7 +47,7 @@ export function MasseurAuthPanel({
     callbackUrl ??
     (resolvedPortal === "masseur"
       ? "/masseur/dashboard"
-      : "/client");
+      : "/client/dashboard");
 
   const { t, locale } = useLanguage();
   const router = useRouter();

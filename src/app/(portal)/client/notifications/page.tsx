@@ -35,7 +35,7 @@ export default async function ClientNotificationsPage() {
 
   return (
     <NotificationSettingsView
-      backHref="/client"
+      backHref="/client/dashboard"
       portal="client"
       initialPreferences={{
         preferences: preferencesPayload.preferences,

@@ -221,7 +221,7 @@ export function inAppNotificationHref(
     case "booking_confirmed":
     case "booking_cancelled_by_masseur":
     case "booking_reminder":
-      return "/client";
+      return "/client/dashboard";
     default: {
       const _exhaustive: never = eventType;
       throw new Error(`Unknown event: ${_exhaustive}`);

@@ -84,6 +84,10 @@ export function resolveSafePortalCallback(
     if (pathname !== "/client" && !pathname.startsWith("/client/")) {
       return fallback;
     }
+    // `/client` is only a login redirect; keep query on the dashboard.
+    if (pathname === "/client") {
+      return `/client/dashboard${search}`;
+    }
   } else if (portal === "masseur") {
     if (pathname !== "/masseur" && !pathname.startsWith("/masseur/")) {
       return fallback;

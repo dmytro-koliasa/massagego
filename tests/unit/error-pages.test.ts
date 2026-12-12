@@ -45,7 +45,7 @@ describe("error pages (#226)", () => {
     });
 
     it.each([
-      ["/client/masseur/anna", "/client"],
+      ["/client/masseur/anna", "/client/dashboard"],
       ["/masseur/dashboard", "/masseur/dashboard"],
       ["/admin/audit", "/admin"],
     ])(`portal error on %s links to %s (${locale})`, (path, href) => {

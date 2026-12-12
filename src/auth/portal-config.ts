@@ -88,7 +88,13 @@ export function createPortalAuthConfig(portal: Portal): NextAuthConfig {
           return Response.redirect(loginUrl);
         }
 
-        if (portal === "client" && (path === "/client" || path.startsWith("/client/"))) {
+        if (
+          portal === "client" &&
+          (path.startsWith("/client/dashboard") ||
+            path.startsWith("/client/notifications") ||
+            path.startsWith("/client/masseur") ||
+            /^\/client\/[^/]+/.test(path))
+        ) {
           if (isLoggedIn) return true;
           const loginUrl = new URL(portalHomePath("client"), request.nextUrl);
           loginUrl.searchParams.set(

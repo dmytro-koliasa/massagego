@@ -12,7 +12,7 @@ test("new client can register and reach the client shell", async ({ page }) => {
   const creds = uniqueClientCredentials("register");
   await registerClientViaUi(page, creds);
 
-  await expect(page).toHaveURL(/\/client\/?$/);
+  await expect(page).toHaveURL(/\/client\/dashboard\/?$/);
   await expect(
     page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible();

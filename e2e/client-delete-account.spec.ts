@@ -25,7 +25,7 @@ test("client can delete their account and cannot sign in again", async ({
 
   await signInAsClient(page, fixture.phone, fixture.password);
 
-  await page.goto("/client", { waitUntil: "domcontentloaded" });
+  await page.goto("/client/dashboard", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: /Delete account|Видалити акаунт/i }),
   ).toBeVisible({ timeout: 20_000 });

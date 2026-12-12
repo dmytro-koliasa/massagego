@@ -49,5 +49,5 @@ export async function signInAsClient(
   await expect(
     page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 15_000 });
-  await expect(page).toHaveURL(/\/client\/?$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/client\/dashboard\/?$/, { timeout: 15_000 });
 }

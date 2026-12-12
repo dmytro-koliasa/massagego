@@ -255,7 +255,7 @@ export function NotificationSettingsView({
 						<p className='mt-3 text-base text-muted'>{t.notifLoading}</p>
 					) : (
 						<div className='mt-3 space-y-3'>
-							<p className='text-base text-muted'>
+							<p className='text-lg text-muted'>
 								{telegram.connected
 									? t.telegramConnected
 									: t.telegramNotConnected}

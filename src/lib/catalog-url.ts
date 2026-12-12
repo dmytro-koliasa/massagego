@@ -3,6 +3,9 @@
  * City identifiers match GET /api/masseurs (`all`, `id:…`, `name:…`).
  */
 
+/** Dashboard “Available masseurs” section; used by booking back-link `?focus=`. */
+export const CLIENT_MASSEURS_FOCUS_ID = "client-masseurs";
+
 export function buildClientCatalogHref(options: {
   city: string;
   page: number;
@@ -18,7 +21,7 @@ export function buildClientCatalogHref(options: {
     params.set("page", String(options.page));
   }
   const qs = params.toString();
-  return qs ? `/client?${qs}` : "/client";
+  return qs ? `/client/dashboard?${qs}` : "/client/dashboard";
 }
 
 export function parseCatalogSearchParams(input: {
