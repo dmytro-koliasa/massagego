@@ -35,6 +35,7 @@ import {
   getMassageTypeLabel,
   type MassageTypeValue,
 } from "@/lib/massage-types";
+import { CLIENT_MASSEURS_FOCUS_ID } from "@/lib/catalog-url";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
 import { MasseurReviews } from "@/components/masseur-reviews";
@@ -310,7 +311,12 @@ export function MasseurBookingView({
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-page px-[15px]">
-        <BackNavLink href="/client/dashboard">{t.bookingBackToList}</BackNavLink>
+        <BackNavLink
+          href={`/client/dashboard?focus=${encodeURIComponent(CLIENT_MASSEURS_FOCUS_ID)}`}
+          scroll={false}
+        >
+          {t.bookingBackToList}
+        </BackNavLink>
 
         <MasseurInfo
           className="mt-8"
