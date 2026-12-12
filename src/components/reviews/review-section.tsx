@@ -331,17 +331,7 @@ export function ReviewSection({
       <SectionTitle id={headingId}>{t.reviewTitle}</SectionTitle>
       <ReviewSummary summary={list.summary} />
       {list.items.length === 0 ? (
-        <div className="mt-3 space-y-4">
-          <p className="text-base leading-relaxed text-muted">{t.reviewEmpty}</p>
-          {mode === "public" && slug ? (
-            <Link
-              href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
-              className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
-            >
-              {t.reviewAdd}
-            </Link>
-          ) : null}
-        </div>
+        <p className="mt-3 text-base leading-relaxed text-muted">{t.reviewEmpty}</p>
       ) : (
         <ul className="mt-4 space-y-5">
           {list.items.map((review) => (
@@ -373,6 +363,16 @@ export function ReviewSection({
           ))}
         </ul>
       )}
+      {mode === "public" && slug ? (
+        <div className="mt-6">
+          <Link
+            href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
+            className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+          >
+            {t.reviewAdd}
+          </Link>
+        </div>
+      ) : null}
 
       {showNewForm ? (
         <form
