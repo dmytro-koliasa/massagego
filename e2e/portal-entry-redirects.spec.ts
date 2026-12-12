@@ -31,6 +31,9 @@ async function expectGuestLoginRedirect(
 }
 
 test.describe("portal entry redirects (#332)", () => {
+  // Signed-in cases share the `book` fixture; parallel workers race password upserts.
+  test.describe.configure({ mode: "serial" });
+
   test("guest protected routes bounce to the matching login with ?next=", async ({
     request,
   }) => {
