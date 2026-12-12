@@ -399,6 +399,7 @@ export const uk = {
 		reviewDeleteReplyTitle: 'Видалити цю відповідь?',
 		reviewDeleteReplyMessage: 'Відповідь зникає з відгуку.',
 		reviewCap: 'Ви можете залишити щонайбільше три відгуки одному масажисту.',
+		reviewStarsRequired: 'Оберіть оцінку зірками, щоб надіслати відгук.',
 		reviewSaveError: 'Не вдалося зберегти.',
 		reviewInboxTitle: 'Новий відгук',
 		reviewInboxBody: 'Новий відгук від {name}.',

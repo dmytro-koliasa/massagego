@@ -392,6 +392,7 @@ export const en = {
 		reviewDeleteReplyTitle: 'Delete this reply?',
 		reviewDeleteReplyMessage: 'The reply is removed from the review.',
 		reviewCap: 'You can leave at most three reviews of one masseur.',
+		reviewStarsRequired: 'Choose a star rating to send your review.',
 		reviewSaveError: 'Could not save.',
 		reviewInboxTitle: 'New review',
 		reviewInboxBody: 'New review from {name}.',

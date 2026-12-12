@@ -313,7 +313,10 @@ export function ReviewSection({
 
   async function submitNew(event: FormEvent) {
     event.preventDefault();
-    if (newStars < 1) return;
+    if (newStars < 1) {
+      toast.error(t.reviewStarsRequired);
+      return;
+    }
     setPending(true);
     try {
       const result = await sendReview("/api/client/reviews", "POST", "client", {
@@ -438,7 +441,7 @@ export function ReviewSection({
           </div>
           <Button
             type="submit"
-            disabled={pending || newStars < 1}
+            disabled={pending}
             className="gap-2"
           >
             <CheckIcon />
@@ -524,6 +527,7 @@ function ReviewRow({
     reviewLikeCount: string;
     reviewLikeCountOne: string;
     reviewStarsLabel: string;
+    reviewStarsRequired: string;
     reviewTextLabel: string;
     reviewShortcut: string;
   };
@@ -595,7 +599,10 @@ function ReviewRow({
           className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (editor.stars < 1) return;
+            if (editor.stars < 1) {
+              toast.error(labels.reviewStarsRequired);
+              return;
+            }
             onSaveReview(review.id, editor.stars, editor.body);
           }}
           onKeyDown={(event) =>
@@ -620,7 +627,7 @@ function ReviewRow({
           <div className="flex gap-2">
             <Button
               type="submit"
-              disabled={pending || editor.stars < 1}
+              disabled={pending}
               className="gap-2"
             >
               <CheckIcon />
