@@ -48,12 +48,12 @@ export function ReviewLikeControl({
   const label = likedByMe ? t.reviewUnlike : t.reviewLike;
   const countText = countLabel(likeCount, t);
 
+  const pillClass =
+    "inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-accent-soft px-3 py-1.5 text-sm font-medium text-foreground transition disabled:opacity-60";
+
   if (!interactive) {
     return (
-      <span
-        className="inline-flex items-center gap-1.5 text-sm text-muted"
-        title={countText}
-      >
+      <span className={pillClass} title={countText}>
         <HeartIcon filled={false} />
         <span>{likeCount}</span>
       </span>
@@ -67,8 +67,8 @@ export function ReviewLikeControl({
       aria-pressed={likedByMe}
       disabled={pending}
       onClick={onToggle}
-      className={`inline-flex items-center gap-1.5 bg-transparent p-0 text-sm font-medium transition disabled:opacity-60 ${
-        likedByMe ? "text-accent" : "text-muted hover:text-foreground"
+      className={`${pillClass} ${
+        likedByMe ? "text-accent" : "hover:opacity-90"
       }`}
     >
       <HeartIcon filled={likedByMe} />
