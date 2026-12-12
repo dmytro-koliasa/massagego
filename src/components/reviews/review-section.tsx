@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/form/button";
@@ -28,6 +27,7 @@ import { SectionTitle } from "@/components/section-title";
 import { REVIEW_TEXT_MAX } from "@/lib/reviews/text";
 import type { ReviewDto, ReviewListDto } from "@/lib/reviews/types";
 import {
+  portalAuthBasePath,
   portalHomePath,
   portalRequestHeaders,
   type PublicPortal,
@@ -35,6 +35,23 @@ import {
 
 /** Client return target after guest “Add a review” (#306). */
 const NEW_REVIEW_FOCUS_ID = "new-review";
+
+/** Marketing has no SessionProvider; probe client Auth.js session on click (#332). */
+async function hasClientSession(): Promise<boolean> {
+  try {
+    const response = await fetch(`${portalAuthBasePath("client")}/session`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!response.ok) return false;
+    const data = (await response.json().catch(() => null)) as {
+      user?: unknown;
+    } | null;
+    return Boolean(data?.user);
+  } catch {
+    return false;
+  }
+}
 
 type Editor =
   | { kind: "review"; id: string; stars: number; body: string }
@@ -146,6 +163,7 @@ export function ReviewSection({
   const [reportReviewId, setReportReviewId] = useState<string | null>(null);
   const [newStars, setNewStars] = useState(0);
   const [newBody, setNewBody] = useState("");
+  const [addReviewPending, setAddReviewPending] = useState(false);
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
 
   const editorKey = editor ? `${editor.kind}:${editor.id}` : "";
@@ -392,12 +410,27 @@ export function ReviewSection({
       )}
       {mode === "public" && slug ? (
         <div className="mt-6">
-          <Link
-            href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
-            className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+          <button
+            type="button"
+            disabled={addReviewPending}
+            aria-busy={addReviewPending || undefined}
+            className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:pointer-events-none disabled:opacity-60"
+            onClick={() => {
+              if (addReviewPending) return;
+              const next = `/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`;
+              setAddReviewPending(true);
+              void (async () => {
+                const signedIn = await hasClientSession();
+                window.location.assign(
+                  signedIn
+                    ? next
+                    : `${portalHomePath("client")}?next=${encodeURIComponent(next)}`,
+                );
+              })();
+            }}
           >
             {t.reviewAdd}
-          </Link>
+          </button>
         </div>
       ) : null}
 
