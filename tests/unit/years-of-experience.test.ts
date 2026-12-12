@@ -80,6 +80,7 @@ const publicProfile: PublicMasseurProfile = {
   servicePlaces: [],
   professionLabels: [],
   galleryImages: [],
+  socialNetworks: [],
 };
 
 describe("public page years label (#278)", () => {

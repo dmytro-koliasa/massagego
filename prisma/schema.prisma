@@ -46,6 +46,8 @@ model User {
   preferredLocale String   @default("en")
   /// Spoken languages for human contact (JSON array). Client hint for masseurs (#326).
   communicationLanguages String @default("[]")
+  /// Optional social profile URLs (JSON array of { network, url }). #310.
+  socialLinks String @default("[]")
   /// Client booking lead time in hours (1/2/3/4). Masseur-only (BR-002).
   bookingLeadHours   Int       @default(1)
   /// Client cancellation cutoff in hours; never below bookingLeadHours (BR-004).

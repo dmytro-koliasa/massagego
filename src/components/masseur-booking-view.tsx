@@ -10,6 +10,8 @@ import { Select } from "@/components/form/select";
 import { Textarea } from "@/components/form/textarea";
 import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
 import { MasseurInfo } from "@/components/masseur-info";
+import { SocialLinksRow } from "@/components/social-links-row";
+import type { SocialLink } from "@/lib/social-links";
 import { MasseurMassageTypes } from "@/components/masseur-massage-types";
 import { DEFAULT_CANCEL_CUTOFF_HOURS } from "@/lib/booking-constants";
 import { isNonCancellableAtBookingTime } from "@/lib/client-booking-rules";
@@ -65,6 +67,8 @@ type MasseurProfile = {
   homeVisitMinHours?: number;
   homeVisitTravelNoteEn?: string | null;
   homeVisitTravelNoteUk?: string | null;
+  /** Real links for signed-in clients (#310). */
+  socialLinks?: SocialLink[];
   galleryImages: {
     id: string;
     url: string;
@@ -338,6 +342,11 @@ export function MasseurBookingView({
             addresses: masseur.addresses,
             phone: listed ? masseur.phone : null,
           }}
+        />
+
+        <SocialLinksRow
+          mode="linked"
+          links={masseur.socialLinks ?? []}
         />
 
         <MasseurMassageTypes types={masseur.massageTypes} />

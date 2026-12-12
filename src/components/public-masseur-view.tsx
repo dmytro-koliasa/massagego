@@ -12,6 +12,7 @@ import { NearestFreeTime } from "@/components/nearest-free-time";
 import { ReviewSection } from "@/components/reviews/review-section";
 import { SectionCard } from "@/components/section-card";
 import { SectionTitle } from "@/components/section-title";
+import { PublicSocialLinksSection } from "@/components/public-social-links-section";
 import {
   EMPTY_REVIEW_LIST,
   type ReviewListDto,
@@ -177,6 +178,11 @@ export function PublicMasseurView({
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-page px-[15px]">
         <MasseurInfo profile={profile} />
+
+        <PublicSocialLinksSection
+          slug={profile.slug}
+          networks={profile.socialNetworks}
+        />
 
         <MasseurMassageTypes types={profile.massageTypes} />
 

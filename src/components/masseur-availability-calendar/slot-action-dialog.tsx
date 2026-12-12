@@ -30,6 +30,7 @@ import {
 } from '@/lib/service-places';
 import { ClientTags } from './client-tags';
 import { isSlotExpired } from './helpers';
+import { SocialLinksRow } from '@/components/social-links-row';
 import type { SlotActionState } from './types';
 
 export type SlotActionDialogProps = {
@@ -187,6 +188,12 @@ export function SlotActionDialog({
 										{t.availabilityBookClientPhone}:{' '}
 										{slotAction.clientPhone.trim()}
 									</p>
+								) : null}
+								{(slotAction.clientSocialLinks?.length ?? 0) > 0 ? (
+									<SocialLinksRow
+										mode='linked'
+										links={slotAction.clientSocialLinks ?? []}
+									/>
 								) : null}
 							</div>
 						) : null}

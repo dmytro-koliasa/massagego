@@ -4,6 +4,7 @@ import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
 import { parseProfessionLabels } from "@/lib/profession-labels";
 import { parseServicePlaces } from "@/lib/service-places";
+import { parseSocialLinks } from "@/lib/social-links";
 import { portalHomePath } from "@/lib/portals";
 import { prisma } from "@/lib/prisma";
 import { DashboardView } from "@/components/masseur-dashboard";
@@ -57,6 +58,7 @@ export default async function MasseurDashboardPage() {
       bookingLeadHours: true,
       cancelCutoffHours: true,
       reminderHours: true,
+      socialLinks: true,
     },
   });
 
@@ -73,6 +75,7 @@ export default async function MasseurDashboardPage() {
         servicePlaces: parseServicePlaces(profile!.servicePlaces),
         professionLabels: parseProfessionLabels(profile!.professionLabels),
         addresses: profile!.addresses.map((row) => row.text),
+        socialLinks: parseSocialLinks(profile!.socialLinks),
       }}
     />
   );

@@ -16,6 +16,10 @@ import {
   MAX_COMMUNICATION_LANGUAGES,
 } from "@/lib/communication-languages";
 import {
+  refineSocialLinksInput,
+  SOCIAL_NETWORK_IDS,
+} from "@/lib/social-links";
+import {
   ADDRESS_MAX,
   canonicalCitySchema,
   DESCRIPTION_MAX,
@@ -26,6 +30,21 @@ import {
   realEmailSchema,
   timeZoneSchema,
 } from "@/lib/validation/common";
+
+/** Omitted leaves stored links; [] clears all (#310). */
+const socialLinksSchema = z
+  .array(
+    z.object({
+      network: z.string(),
+      url: z.string(),
+    }),
+  )
+  .max(SOCIAL_NETWORK_IDS.length)
+  .optional()
+  .refine(
+    (value) => value === undefined || refineSocialLinksInput(value),
+    { message: "invalid_social_link" },
+  );
 
 const homeVisitMinHoursSchema = z
   .number()
@@ -108,6 +127,8 @@ export const masseurProfileSchema = z
           value.every((item) => isProfessionLabelId(item)),
         { message: "invalid_profession_label" },
       ),
+    /** Omitted leaves stored social links (#310). */
+    socialLinks: socialLinksSchema,
   })
   .strict();
 
@@ -153,6 +174,8 @@ export const clientProfileSchema = z
           value.every((item) => isCommunicationLanguageValue(item)),
         { message: "invalid_communication_language" },
       ),
+    /** Omitted leaves stored social links (#310). */
+    socialLinks: socialLinksSchema,
   })
   .strict();
 

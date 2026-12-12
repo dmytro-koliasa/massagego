@@ -110,10 +110,12 @@ describeDb("public masseur profile query (#235)", () => {
         "acceptsChildren",
         "servicePlaces",
         "professionLabels",
+        "socialNetworks",
         "name",
         "slug",
       ].sort(),
     );
+    expect(profile?.socialNetworks).toEqual([]);
   });
 
   it("returns the nearest-time labels without phone, address or id (#281)", async () => {

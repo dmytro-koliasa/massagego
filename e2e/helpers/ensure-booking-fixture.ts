@@ -614,6 +614,7 @@ export async function ensureBookingFixture(
         deletedAt: null,
         blockedAt: null,
         publicProfileEnabled: false,
+        socialLinks: "[]",
         preferredLocale: "en",
       },
       select: { id: true },

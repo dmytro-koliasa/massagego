@@ -13,6 +13,7 @@ import { userHasPortal } from "@/lib/portals.server";
 import { parseMassageTypes } from "@/lib/massage-types";
 import { parseProfessionLabels } from "@/lib/profession-labels";
 import { parseServicePlaces } from "@/lib/service-places";
+import { parseSocialLinks } from "@/lib/social-links";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
@@ -41,6 +42,7 @@ const masseurSelect = {
   homeVisitTravelNoteEn: true,
   homeVisitTravelNoteUk: true,
   professionLabels: true,
+  socialLinks: true,
   addresses: {
     orderBy: { sortOrder: "asc" },
     select: { text: true },
@@ -108,6 +110,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     addresses,
     servicePlaces,
     professionLabels,
+    socialLinks: rawSocialLinks,
     ...profile
   } = masseur;
   const homeVisitMinHours = parseHomeVisitMinHours(masseur.homeVisitMinHours);
@@ -175,6 +178,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
         massageTypes: parseMassageTypes(profile.massageTypes),
         servicePlaces: parseServicePlaces(servicePlaces),
         professionLabels: parseProfessionLabels(professionLabels),
+        socialLinks: parseSocialLinks(rawSocialLinks),
         addresses: addresses.map((row) => row.text),
         galleryImages,
         homeVisitMinHours,

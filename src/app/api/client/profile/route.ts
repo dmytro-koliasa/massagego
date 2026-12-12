@@ -6,6 +6,7 @@ import {
 } from "@/lib/client-profile";
 import { requireClientSession } from "@/lib/client-session.server";
 import { serializeCommunicationLanguages } from "@/lib/communication-languages";
+import { serializeSocialLinks } from "@/lib/social-links";
 import { createAndSendVerificationLink } from "@/lib/email/verification";
 import {
   enforceIpAccountRateLimit,
@@ -66,8 +67,14 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const { name, email, city, preferredLocale, communicationLanguages } =
-      parsed.data;
+    const {
+      name,
+      email,
+      city,
+      preferredLocale,
+      communicationLanguages,
+      socialLinks,
+    } = parsed.data;
     const current = await prisma.user.findUnique({
       where: { id: client.userId },
       select: {
@@ -90,6 +97,10 @@ export async function PATCH(request: Request) {
       data.communicationLanguages = serializeCommunicationLanguages(
         communicationLanguages,
       );
+    }
+
+    if (socialLinks !== undefined) {
+      data.socialLinks = serializeSocialLinks(socialLinks);
     }
 
     if (name !== undefined) data.name = name;

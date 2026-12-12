@@ -10,12 +10,18 @@ import {
 } from "@/lib/profession-labels";
 import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { prisma } from "@/lib/prisma";
+import {
+  parseSocialLinks,
+  socialNetworksPublic,
+  type SocialNetworkId,
+} from "@/lib/social-links";
 
 /**
  * What a stranger may see on /masseur/<slug> (#235). Phone, address, email,
  * coordinates and the account id are deliberately absent: the query does not
  * select them, so they cannot leak into the HTML or the data sent to the
  * browser. Add a field here only after checking it against the spec.
+ * Social URLs are also omitted for guests (#310) — only network ids.
  */
 export type PublicMasseurProfile = {
   slug: string;
@@ -37,6 +43,8 @@ export type PublicMasseurProfile = {
   /** Professions the masseur states (#285). Empty is not listed. */
   professionLabels: ProfessionLabelId[];
   galleryImages: { id: string; url: string; width: number; height: number }[];
+  /** Networks only — never URLs (#310). */
+  socialNetworks: SocialNetworkId[];
 };
 
 /**
@@ -69,6 +77,7 @@ export async function getPublicMasseurProfile(
       acceptsChildren: true,
       servicePlaces: true,
       professionLabels: true,
+      socialLinks: true,
       galleryImages: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
         select: { id: true, url: true, width: true, height: true },
@@ -77,12 +86,17 @@ export async function getPublicMasseurProfile(
   });
   if (!user?.slug) return null;
 
+  const { socialLinks: rawSocialLinks, ...rest } = user;
+
   return {
-    ...user,
+    ...rest,
     slug: user.slug,
     massageTypes: parseMassageTypes(user.massageTypes),
     servicePlaces: parseServicePlaces(user.servicePlaces),
     professionLabels: parseProfessionLabels(user.professionLabels),
+    socialNetworks: socialNetworksPublic(parseSocialLinks(rawSocialLinks)).map(
+      (row) => row.network,
+    ),
   };
 }
 

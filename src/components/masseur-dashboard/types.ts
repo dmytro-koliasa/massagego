@@ -6,6 +6,7 @@ import type {
 	CancelCutoffHours,
 } from '@/lib/booking-constants';
 import type { ResolvedReminderHours } from '@/lib/booking-reminder';
+import type { SocialLink } from '@/lib/social-links';
 
 export type Profile = {
 	id: string;
@@ -39,6 +40,7 @@ export type Profile = {
 	bookingLeadHours?: number;
 	cancelCutoffHours?: number;
 	reminderHours?: number | null;
+	socialLinks?: SocialLink[];
 };
 
 export type DashboardViewProps = {
