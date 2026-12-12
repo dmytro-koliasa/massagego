@@ -884,13 +884,15 @@ export const MasseurAvailabilityCalendar = forwardRef<
 								>
 									<Button
 										variant='secondary'
-										disabled={!showRepeatButton || loading || repeating}
+										disabled={!showRepeatButton || loading}
+										loading={repeating}
+										loadingLabel={t.authPleaseWait}
 										title={t.availabilityRepeatHint}
 										aria-describedby='availability-repeat-hint'
 										tabIndex={showRepeatButton ? 0 : -1}
 										onClick={() => void repeatCurrentWeek()}
 									>
-										{repeating ? t.authPleaseWait : t.availabilityRepeat}
+										{t.availabilityRepeat}
 									</Button>
 									<span
 										id='availability-repeat-hint'

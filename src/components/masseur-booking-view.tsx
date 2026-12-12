@@ -518,8 +518,13 @@ export function MasseurBookingView({
                   </p>
                 ) : null}
 
-                <Button type="submit" disabled={pending || !bookingEnabled}>
-                  {pending ? t.authPleaseWait : t.bookingSubmit}
+                <Button
+                  type="submit"
+                  disabled={!bookingEnabled}
+                  loading={pending}
+                  loadingLabel={t.authPleaseWait}
+                >
+                  {t.bookingSubmit}
                 </Button>
               </div>
             </SectionCard>

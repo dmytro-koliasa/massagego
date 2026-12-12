@@ -314,14 +314,14 @@ export function GalleryCropModal({
           {t.galleryCropCancel}
         </Button>
         <Button
-          disabled={busy || !imageSrc || !croppedAreaPixels}
+          disabled={!imageSrc || !croppedAreaPixels}
+          loading={busy}
+          loadingLabel={t.authPleaseWait}
           onClick={() => void handleSave()}
         >
-          {busy
-            ? t.authPleaseWait
-            : isLast || queue.length <= 1
-              ? t.galleryCropApply
-              : t.galleryCropApplyNext}
+          {isLast || queue.length <= 1
+            ? t.galleryCropApply
+            : t.galleryCropApplyNext}
         </Button>
       </div>
     </ModalDialog>

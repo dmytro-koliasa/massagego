@@ -152,8 +152,12 @@ export function CancelBookingDialog({
 				<Button variant='secondary' disabled={pending} onClick={onClose}>
 					{t.bookingCancelKeep}
 				</Button>
-				<Button disabled={pending} onClick={submit}>
-					{pending ? t.authPleaseWait : t.bookingCancelConfirmAction}
+				<Button
+					loading={pending}
+					loadingLabel={t.authPleaseWait}
+					onClick={submit}
+				>
+					{t.bookingCancelConfirmAction}
 				</Button>
 			</div>
 		</ModalDialog>

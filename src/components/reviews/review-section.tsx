@@ -440,7 +440,8 @@ export function ReviewSection({
           </div>
           <Button
             type="submit"
-            disabled={pending}
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
             className="gap-2"
           >
             <CheckIcon />
@@ -514,6 +515,7 @@ function ReviewRow({
   onSaveReview: (id: string, stars: number, body: string) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
+    authPleaseWait: string;
     reviewEdit: string;
     reviewDelete: string;
     reviewEdited: string;
@@ -626,7 +628,8 @@ function ReviewRow({
           <div className="flex gap-2">
             <Button
               type="submit"
-              disabled={pending}
+              loading={pending}
+              loadingLabel={labels.authPleaseWait}
               className="gap-2"
             >
               <CheckIcon />
@@ -757,6 +760,7 @@ function ReplyRow({
   onLike: (target: PendingLike) => void;
   onSaveReply: (id: string, body: string, method: "POST" | "PATCH") => void;
   labels: {
+    authPleaseWait: string;
     reviewEdit: string;
     reviewDelete: string;
     reviewEdited: string;
@@ -869,6 +873,7 @@ function ReplyForm({
   onKeyDown: (event: KeyboardEvent<HTMLFormElement>) => void;
   onSubmit: () => void;
   labels: {
+    authPleaseWait: string;
     reviewTextLabel: string;
     reviewShortcut: string;
     reviewSave: string;
@@ -902,7 +907,9 @@ function ReplyForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          disabled={pending || body.trim().length === 0}
+          disabled={body.trim().length === 0}
+          loading={pending}
+          loadingLabel={labels.authPleaseWait}
           className="gap-2"
         >
           <CheckIcon />

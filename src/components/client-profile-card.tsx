@@ -356,10 +356,11 @@ export function ClientProfileCard({
 					</div>
 					<Button
 						className='mt-4'
-						disabled={completePending}
+						loading={completePending}
+						loadingLabel={t.authPleaseWait}
 						onClick={() => void saveProfileComplete()}
 					>
-						{completePending ? t.authPleaseWait : t.profileCompleteSave}
+						{t.profileCompleteSave}
 					</Button>
 				</div>
 			) : null}
@@ -369,10 +370,11 @@ export function ClientProfileCard({
 					<p className='text-sm text-muted'>{t.profileEmailUnverified}</p>
 					<Button
 						variant='secondary'
-						disabled={resendPending}
+						loading={resendPending}
+						loadingLabel={t.authPleaseWait}
 						onClick={() => void resendVerification()}
 					>
-						{resendPending ? t.authPleaseWait : t.profileResendVerification}
+						{t.profileResendVerification}
 					</Button>
 				</div>
 			) : null}
@@ -540,8 +542,12 @@ export function ClientProfileCard({
 						</div>
 					</div>
 
-					<Button disabled={pending} onClick={() => void saveName()}>
-						{pending ? t.authPleaseWait : t.profileSave}
+					<Button
+						loading={pending}
+						loadingLabel={t.authPleaseWait}
+						onClick={() => void saveName()}
+					>
+						{t.profileSave}
 					</Button>
 				</div>
 			</div>

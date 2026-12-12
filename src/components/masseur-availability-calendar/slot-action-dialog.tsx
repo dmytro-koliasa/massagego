@@ -220,10 +220,12 @@ export function SlotActionDialog({
 					) : null}
 					<Button
 						fullWidth
-						disabled={resolvePending || isSlotExpired(slotAction.startIso)}
+						disabled={isSlotExpired(slotAction.startIso)}
+						loading={resolvePending}
+						loadingLabel={t.authPleaseWait}
 						onClick={() => void resolveBookedSlot('available')}
 					>
-						{resolvePending ? t.authPleaseWait : t.availabilityMakeAvailable}
+						{t.availabilityMakeAvailable}
 					</Button>
 					<Button
 						variant='secondary'
@@ -438,8 +440,12 @@ export function SlotActionDialog({
 						>
 							{t.availabilityBookBack}
 						</Button>
-						<Button type='submit' disabled={bookPending}>
-							{bookPending ? t.authPleaseWait : t.availabilityBookSubmit}
+						<Button
+							type='submit'
+							loading={bookPending}
+							loadingLabel={t.authPleaseWait}
+						>
+							{t.availabilityBookSubmit}
 						</Button>
 					</div>
 				</form>

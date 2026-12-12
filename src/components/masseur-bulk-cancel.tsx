@@ -165,10 +165,12 @@ export function MasseurBulkCancel({ onCancelled }: Props) {
 				</div>
 				<Button
 					variant='danger'
-					disabled={pending || loadingCount || count === 0}
+					disabled={pending || count === 0}
+					loading={loadingCount}
+					loadingLabel={t.authPleaseWait}
 					onClick={() => void openDialog()}
 				>
-					{loadingCount ? t.authPleaseWait : t.bulkCancelButton}
+					{t.bulkCancelButton}
 				</Button>
 			</div>
 

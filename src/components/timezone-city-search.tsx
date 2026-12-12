@@ -220,13 +220,14 @@ export function TimezoneCitySearch({
 				/>
 				<Button
 					data-testid='timezone-search-button'
-					disabled={loading}
+					loading={loading}
+					loadingLabel={t.authPleaseWait}
 					className='rounded-l-none'
 					onClick={() => {
 						void runSearch();
 					}}
 				>
-					{loading ? t.authPleaseWait : t.citySearchAction}
+					{t.citySearchAction}
 				</Button>
 			</div>
 			<p className='mt-1.5 text-sm text-muted'>{t.profileTimezoneSearchHint}</p>

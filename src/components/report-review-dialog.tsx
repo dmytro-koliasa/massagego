@@ -139,8 +139,13 @@ export function ReportReviewDialog({
           />
         </label>
         <div className="flex flex-col gap-2 pt-1">
-          <Button type="submit" fullWidth disabled={pending}>
-            {pending ? t.authPleaseWait : t.complaintSubmit}
+          <Button
+            type="submit"
+            fullWidth
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
+          >
+            {t.complaintSubmit}
           </Button>
           <Button
             variant="ghost"

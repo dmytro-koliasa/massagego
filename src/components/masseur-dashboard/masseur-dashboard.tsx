@@ -556,8 +556,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 			<div className='fixed inset-x-0 bottom-0 z-40 border-t border-surface-border bg-background/90 py-3 backdrop-blur-md'>
 				<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
-					<Button disabled={pending} onClick={() => void saveProfile()}>
-						{pending ? t.authPleaseWait : t.profileSave}
+					<Button
+						loading={pending}
+						loadingLabel={t.authPleaseWait}
+						onClick={() => void saveProfile()}
+					>
+						{t.profileSave}
 					</Button>
 				</div>
 			</div>
