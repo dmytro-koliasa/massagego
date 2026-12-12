@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { cityDisplayName, toCityWriteData } from "@/lib/city";
-import { requireClientSession } from "@/lib/client-session.server";
+import { toCityWriteData } from "@/lib/city";
 import {
-  parseCommunicationLanguages,
-  serializeCommunicationLanguages,
-} from "@/lib/communication-languages";
+  CLIENT_PROFILE_SELECT,
+  toClientProfile,
+} from "@/lib/client-profile";
+import { requireClientSession } from "@/lib/client-session.server";
+import { serializeCommunicationLanguages } from "@/lib/communication-languages";
 import { createAndSendVerificationLink } from "@/lib/email/verification";
 import {
   enforceIpAccountRateLimit,
@@ -33,63 +34,13 @@ async function enforceClientProfileWriteLimit(request: Request, userId: string) 
   });
 }
 
-const profileSelect = {
-  id: true,
-  name: true,
-  email: true,
-  emailVerified: true,
-  image: true,
-  city: true,
-  cityPlaceId: true,
-  cityCountryCode: true,
-  cityNameEn: true,
-  cityNameUk: true,
-  cityLat: true,
-  cityLon: true,
-  preferredLocale: true,
-  communicationLanguages: true,
-} as const;
-
-function toProfile(
-  user: {
-    id: string;
-    name: string | null;
-    email: string;
-    emailVerified: Date | null;
-    image: string | null;
-    city: string | null;
-    cityPlaceId: string | null;
-    cityCountryCode: string | null;
-    cityNameEn: string | null;
-    cityNameUk: string | null;
-    cityLat: number | null;
-    cityLon: number | null;
-    preferredLocale: string;
-    communicationLanguages: string;
-  },
-  displayLocale: "en" | "uk",
-) {
-  const { communicationLanguages: rawLanguages, ...rest } = user;
-  return {
-    ...rest,
-    communicationLanguages: parseCommunicationLanguages(rawLanguages),
-    cityLabel: cityDisplayName(user, displayLocale),
-    profileComplete: Boolean(
-      user.cityPlaceId?.trim() &&
-        user.email &&
-        !user.email.toLowerCase().endsWith("@client.local"),
-    ),
-    emailVerified: Boolean(user.emailVerified),
-  };
-}
-
 export async function GET(request: Request) {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
   const user = await prisma.user.findUnique({
     where: { id: client.userId },
-    select: profileSelect,
+    select: CLIENT_PROFILE_SELECT,
   });
 
   if (!user) {
@@ -97,7 +48,7 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
-    user: toProfile(user, resolveRequestLocale(request)),
+    user: toClientProfile(user, resolveRequestLocale(request)),
   });
 }
 
@@ -161,7 +112,7 @@ export async function PATCH(request: Request) {
     const user = await prisma.user.update({
       where: { id: client.userId },
       data,
-      select: profileSelect,
+      select: CLIENT_PROFILE_SELECT,
     });
 
     if (emailChanged) {
@@ -172,7 +123,7 @@ export async function PATCH(request: Request) {
       });
     }
 
-    return NextResponse.json({ user: toProfile(user, uiLocale) });
+    return NextResponse.json({ user: toClientProfile(user, uiLocale) });
   } catch (error) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
@@ -212,13 +163,13 @@ export async function POST(request: Request) {
     const user = await prisma.user.update({
       where: { id: client.userId },
       data: { image: uploaded.url },
-      select: profileSelect,
+      select: CLIENT_PROFILE_SELECT,
     });
 
     await deleteUpload(current?.image);
 
     return NextResponse.json({
-      user: toProfile(user, resolveRequestLocale(request)),
+      user: toClientProfile(user, resolveRequestLocale(request)),
     });
   } catch (error) {
     if (error instanceof ImageProcessError) {
@@ -245,13 +196,13 @@ export async function DELETE(request: Request) {
     const user = await prisma.user.update({
       where: { id: client.userId },
       data: { image: null },
-      select: profileSelect,
+      select: CLIENT_PROFILE_SELECT,
     });
 
     await deleteUpload(current?.image);
 
     return NextResponse.json({
-      user: toProfile(user, resolveRequestLocale(request)),
+      user: toClientProfile(user, resolveRequestLocale(request)),
     });
   } catch (error) {
     logRouteError("client/profile", error);

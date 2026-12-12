@@ -14,6 +14,7 @@ import { SectionTitle } from '@/components/section-title';
 import { useLanguage } from '@/components/language-provider';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
+import type { ClientProfile } from '@/lib/client-profile';
 import {
 	filterCommunicationLanguageSuggestions,
 	getCommunicationLanguageLabel,
@@ -22,24 +23,6 @@ import {
 	type CommunicationLanguageValue,
 } from '@/lib/communication-languages';
 import { clientProfileSchema, EMAIL_MAX, NAME_MAX } from '@/lib/validation';
-
-type ClientProfile = {
-	id: string;
-	name: string | null;
-	email: string;
-	emailVerified: boolean;
-	image: string | null;
-	city: string | null;
-	cityPlaceId: string | null;
-	cityCountryCode: string | null;
-	cityNameEn: string | null;
-	cityNameUk: string | null;
-	cityLat: number | null;
-	cityLon: number | null;
-	cityLabel?: string | null;
-	communicationLanguages: CommunicationLanguageValue[];
-	profileComplete: boolean;
-};
 
 function isRealEmail(email: string | null | undefined) {
 	const value = email?.trim().toLowerCase() ?? '';
@@ -61,21 +44,30 @@ function cityFromProfile(profile: ClientProfile): CanonicalCity | null {
 	return isCanonicalCity(candidate) ? candidate : null;
 }
 
-export function ClientProfileCard() {
+export function ClientProfileCard({
+	initialProfile,
+}: {
+	initialProfile: ClientProfile;
+}) {
 	const { t, locale } = useLanguage();
-	const { data: session, status, update: updateSession } = useSession();
-	const [profile, setProfile] = useState<ClientProfile | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [name, setName] = useState('');
-	const [email, setEmail] = useState('');
-	const [cityLabel, setCityLabel] = useState('');
-	const [city, setCity] = useState<CanonicalCity | null>(null);
+	const { update: updateSession } = useSession();
+	const [profile, setProfile] = useState(initialProfile);
+	const [name, setName] = useState(initialProfile.name?.trim() || '');
+	const [email, setEmail] = useState(
+		isRealEmail(initialProfile.email) ? initialProfile.email : '',
+	);
+	const [cityLabel, setCityLabel] = useState(
+		initialProfile.cityLabel?.trim() || initialProfile.city?.trim() || '',
+	);
+	const [city, setCity] = useState<CanonicalCity | null>(() =>
+		cityFromProfile(initialProfile),
+	);
 	const [communicationLanguages, setCommunicationLanguages] = useState<
 		CommunicationLanguageValue[]
-	>([]);
+	>(() => initialProfile.communicationLanguages ?? []);
 	const [customLanguage, setCustomLanguage] = useState('');
 	const [languageSuggestionsOpen, setLanguageSuggestionsOpen] = useState(false);
-	const [image, setImage] = useState<string | null>(null);
+	const [image, setImage] = useState<string | null>(initialProfile.image);
 	const [pending, setPending] = useState(false);
 	const [completePending, setCompletePending] = useState(false);
 	const [resendPending, setResendPending] = useState(false);
@@ -100,41 +92,6 @@ export function ClientProfileCard() {
 		setCommunicationLanguages(data.communicationLanguages ?? []);
 		setImage(data.image);
 	}
-
-	const isAuthed = status === 'authenticated' && Boolean(session?.user);
-
-	if (!isAuthed && (loading || profile !== null)) {
-		setLoading(false);
-		setProfile(null);
-	}
-
-	useEffect(() => {
-		if (!isAuthed) return;
-
-		let cancelled = false;
-
-		(async () => {
-			try {
-				const response = await fetch('/api/client/profile', { cache: 'no-store' });
-				if (cancelled) return;
-				if (!response.ok) {
-					setProfile(null);
-					return;
-				}
-				const data = (await response.json()) as { user: ClientProfile };
-				if (cancelled) return;
-				applyProfile(data.user);
-			} catch {
-				if (!cancelled) setProfile(null);
-			} finally {
-				if (!cancelled) setLoading(false);
-			}
-		})();
-
-		return () => {
-			cancelled = true;
-		};
-	}, [isAuthed, session?.user?.id]);
 
 	async function saveName() {
 		if (!profile) return;
@@ -349,26 +306,6 @@ export function ClientProfileCard() {
 		} finally {
 			setPhotoPending(false);
 		}
-	}
-
-	if (status === 'loading') {
-		return null;
-	}
-
-	if (status !== 'authenticated') {
-		return null;
-	}
-
-	if (loading) {
-		return (
-			<SectionCard className='mt-10'>
-				<div className='h-40 animate-pulse rounded-lg bg-accent-soft' />
-			</SectionCard>
-		);
-	}
-
-	if (!profile) {
-		return null;
 	}
 
 	const displayName = name.trim() || profile.email || '?';

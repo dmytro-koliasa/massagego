@@ -30,6 +30,7 @@ import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import { SegmentedControl } from '@/components/segmented-control';
 import { buildClientCatalogHref } from '@/lib/catalog-url';
+import type { ClientProfile } from '@/lib/client-profile';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
 
@@ -90,9 +91,10 @@ export type ClientCatalogSeed = {
 
 type Props = {
 	initialCatalog: ClientCatalogSeed;
+	initialProfile: ClientProfile;
 };
 
-export function ClientMasseursView({ initialCatalog }: Props) {
+export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 	const { t, locale } = useLanguage();
 	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
@@ -174,7 +176,7 @@ export function ClientMasseursView({ initialCatalog }: Props) {
 					<NotificationNavLink href='/client/notifications' portal='client' />
 				</div>
 
-				<ClientProfileCard />
+				<ClientProfileCard initialProfile={initialProfile} />
 
 				<SectionCard className='mt-10' aria-label={t.masseursGridLabel}>
 					<div className='mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
