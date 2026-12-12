@@ -56,6 +56,7 @@ const card = {
   servicePlaces: [],
   professionLabels: ["physiotherapist", "masseur"],
   galleryImages: [],
+  socialNetworks: [],
 } satisfies PublicMasseurProfile;
 
 function renderPublic(locale: "en" | "uk") {

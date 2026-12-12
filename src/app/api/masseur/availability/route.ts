@@ -28,6 +28,7 @@ import {
 import { logRouteError } from "@/lib/http/route-error";
 import { requireMasseurSession } from "@/lib/masseur-session.server";
 import { prisma } from "@/lib/prisma";
+import { parseSocialLinks } from "@/lib/social-links";
 import { RATE_LIMITS } from "@/lib/rate-limit";
 import { parseWithSchema } from "@/lib/validation/common";
 import { availabilityChangesBatchSchema } from "@/lib/validation/availability";
@@ -79,7 +80,7 @@ export async function GET(request: Request) {
         servicePlace: true,
         clientAddress: true,
         client: {
-          select: { phoneConfirmedAt: true },
+          select: { phoneConfirmedAt: true, socialLinks: true },
         },
       },
     }),
@@ -119,6 +120,7 @@ export async function GET(request: Request) {
           servicePlace: booking.servicePlace,
           clientAddress: booking.clientAddress,
           clientPhoneConfirmed: Boolean(booking.client?.phoneConfirmedAt),
+          clientSocialLinks: parseSocialLinks(booking.client?.socialLinks),
         },
       ]),
   );
@@ -141,6 +143,7 @@ export async function GET(request: Request) {
           massageType: booked?.massageType ?? null,
           servicePlace: booked?.servicePlace ?? null,
           clientAddress: booked?.clientAddress ?? null,
+          clientSocialLinks: booked?.clientSocialLinks ?? [],
           bookingId: booked?.id ?? null,
           lastCancellation: lastByStart.get(start) ?? null,
         },
@@ -164,6 +167,7 @@ export async function GET(request: Request) {
       massageType: booked.massageType,
       servicePlace: booked.servicePlace,
       clientAddress: booked.clientAddress,
+      clientSocialLinks: booked.clientSocialLinks,
       bookingId: booked.id,
       lastCancellation: lastByStart.get(startIso) ?? null,
     });

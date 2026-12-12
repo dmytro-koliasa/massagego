@@ -1,6 +1,7 @@
 import type { HomeVisitMinHours } from '@/lib/home-visit-rules';
 import type { MassageTypeValue } from '@/lib/massage-types';
 import type { ServicePlaceId } from '@/lib/service-places';
+import type { SocialLink } from '@/lib/social-links';
 
 export type AvailabilityCalendarHandle = {
 	save: () => Promise<boolean>;
@@ -28,6 +29,7 @@ export type AvailabilitySlot = {
 	massageType?: string | null;
 	servicePlace?: string | null;
 	clientAddress?: string | null;
+	clientSocialLinks?: SocialLink[];
 	bookingId?: string | null;
 	clientUserId?: string | null;
 	lastCancellation?: LastCancellation | null;
@@ -42,6 +44,7 @@ export type SlotActionState = {
 	massageType?: string | null;
 	servicePlace?: string | null;
 	clientAddress?: string | null;
+	clientSocialLinks?: SocialLink[];
 	bookingId?: string | null;
 	clientUserId?: string | null;
 	lastCancellation?: LastCancellation | null;

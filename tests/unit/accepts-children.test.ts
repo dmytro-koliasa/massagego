@@ -50,6 +50,7 @@ const card = {
   servicePlaces: [],
   professionLabels: [],
   galleryImages: [],
+  socialNetworks: [],
 } satisfies PublicMasseurProfile;
 
 function renderCard(next: PublicMasseurProfile, locale: "en" | "uk") {

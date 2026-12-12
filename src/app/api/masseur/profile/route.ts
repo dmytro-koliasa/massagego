@@ -33,6 +33,10 @@ import {
   ImageProcessError,
   MAX_UPLOAD_BYTES,
 } from "@/lib/image-process";
+import {
+  parseSocialLinks,
+  serializeSocialLinks,
+} from "@/lib/social-links";
 import { normalizePhoneForCompare } from "@/lib/telegram/phone";
 import { deleteUpload, storeUpload } from "@/lib/uploads";
 import { masseurProfileSchema, parseWithSchema } from "@/lib/validation";
@@ -82,6 +86,7 @@ const profileSelect = {
   preferredLocale: true,
   bookingLeadHours: true,
   cancelCutoffHours: true,
+  socialLinks: true,
 } as const;
 
 function toProfileResponse(
@@ -115,12 +120,19 @@ function toProfileResponse(
     preferredLocale: string;
     bookingLeadHours: number;
     cancelCutoffHours: number;
+    socialLinks: string;
   },
   locale: "en" | "uk" = "en",
 ) {
   const settings = resolveBookingSettings(user);
-  const { addresses, servicePlaces, professionLabels, homeVisitMinHours, ...rest } =
-    user;
+  const {
+    addresses,
+    servicePlaces,
+    professionLabels,
+    homeVisitMinHours,
+    socialLinks,
+    ...rest
+  } = user;
   return {
     ...rest,
     emailVerified: Boolean(user.emailVerified),
@@ -130,6 +142,7 @@ function toProfileResponse(
     professionLabels: parseProfessionLabels(professionLabels),
     homeVisitMinHours: parseHomeVisitMinHours(homeVisitMinHours),
     addresses: addresses.map((row) => row.text),
+    socialLinks: parseSocialLinks(socialLinks),
     bookingLeadHours: settings.bookingLeadHours,
     cancelCutoffHours: settings.cancelCutoffHours,
   };
@@ -183,6 +196,7 @@ export async function PATCH(request: Request) {
       yearsOfExperience,
       acceptsChildren,
       professionLabels,
+      socialLinks,
     } = parsed.data;
 
     const massageTypes = normalizeMassageTypesInput(massageTypesRaw);
@@ -226,6 +240,9 @@ export async function PATCH(request: Request) {
         );
       }
       data.professionLabels = serializeProfessionLabels(nextLabels);
+    }
+    if (socialLinks !== undefined) {
+      data.socialLinks = serializeSocialLinks(socialLinks);
     }
 
     const current = await prisma.user.findUnique({

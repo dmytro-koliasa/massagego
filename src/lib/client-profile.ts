@@ -4,6 +4,10 @@ import {
   type CommunicationLanguageValue,
 } from "@/lib/communication-languages";
 import type { Locale } from "@/lib/i18n";
+import {
+  parseSocialLinks,
+  type SocialLink,
+} from "@/lib/social-links";
 
 /** Prisma select shared by GET/PATCH/POST/DELETE and the client dashboard page. */
 export const CLIENT_PROFILE_SELECT = {
@@ -21,6 +25,7 @@ export const CLIENT_PROFILE_SELECT = {
   cityLon: true,
   preferredLocale: true,
   communicationLanguages: true,
+  socialLinks: true,
 } as const;
 
 export type ClientProfileRow = {
@@ -38,6 +43,7 @@ export type ClientProfileRow = {
   cityLon: number | null;
   preferredLocale: string;
   communicationLanguages: string;
+  socialLinks: string;
 };
 
 /** Serializable client profile for RSC → client and API responses. */
@@ -56,6 +62,7 @@ export type ClientProfile = {
   cityLon: number | null;
   cityLabel: string | null;
   communicationLanguages: CommunicationLanguageValue[];
+  socialLinks: SocialLink[];
   profileComplete: boolean;
 };
 
@@ -65,6 +72,7 @@ export function toClientProfile(
 ): ClientProfile {
   const {
     communicationLanguages: rawLanguages,
+    socialLinks: rawSocialLinks,
     emailVerified,
     preferredLocale: _preferredLocale,
     ...rest
@@ -72,6 +80,7 @@ export function toClientProfile(
   return {
     ...rest,
     communicationLanguages: parseCommunicationLanguages(rawLanguages),
+    socialLinks: parseSocialLinks(rawSocialLinks),
     cityLabel: cityDisplayName(user, displayLocale),
     profileComplete: Boolean(
       user.cityPlaceId?.trim() &&

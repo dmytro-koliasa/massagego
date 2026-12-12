@@ -42,6 +42,7 @@ const profile = {
   servicePlaces: [],
   professionLabels: ["masseur"],
   galleryImages: [],
+  socialNetworks: [],
 } satisfies PublicMasseurProfile;
 
 const scriptReview: ReviewListDto = {

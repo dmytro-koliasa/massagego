@@ -49,7 +49,9 @@ import {
 import { cityFromProfile, cityLabelFromProfile, mapPhotoError } from './helpers';
 import type { DashboardViewProps, Profile } from './types';
 import { EmailVerifyBanner } from './email-verify-banner';
+import type { SocialLink } from '@/lib/social-links';
 import { ProfileGeneralSection } from './profile-general-section';
+import { ProfileSocialSection } from './profile-social-section';
 import { ProfileServicesSection } from './profile-services-section';
 import { ProfileAddressSection } from './profile-address-section';
 import { BookingRulesSection } from './booking-rules-section';
@@ -78,6 +80,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		profile.yearsOfExperience == null ? '' : String(profile.yearsOfExperience),
 	);
 	const [acceptsChildren, setAcceptsChildren] = useState(profile.acceptsChildren);
+	const [socialLinks, setSocialLinks] = useState<SocialLink[]>(
+		profile.socialLinks ?? [],
+	);
 	const [professionLabels, setProfessionLabels] = useState<ProfessionLabelId[]>(
 		profile.professionLabels,
 	);
@@ -166,6 +171,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			yearsOfExperience: yearsPayload(yearsOfExperience),
 			acceptsChildren,
 			professionLabels,
+			socialLinks,
 			city: cityObj,
 			servicePlaces,
 			homeVisitMinHours,
@@ -194,6 +200,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			return t.profileAddressRequired;
 		}
 		if (code === 'invalid_years_of_experience') return t.profileYearsInvalid;
+		if (code === 'invalid_social_link') return t.socialLinkInvalid;
 		if (code === 'phone_country_excluded') return t.authPhoneCountryExcluded;
 		if (code === 'invalid_phone') return t.authInvalidPhone;
 		return t.profileSaveError;
@@ -315,6 +322,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			);
 			setAcceptsChildren(user.acceptsChildren);
 			setProfessionLabels(user.professionLabels);
+			setSocialLinks(user.socialLinks ?? []);
 			syncProfileCityFields(user);
 			setBookingLeadHours(bookingData.settings.bookingLeadHours);
 			setCancelCutoffHours(bookingData.settings.cancelCutoffHours);
@@ -467,6 +475,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onYearsOfExperienceChange={setYearsOfExperience}
 					acceptsChildren={acceptsChildren}
 					onAcceptsChildrenChange={setAcceptsChildren}
+				/>
+
+				<ProfileSocialSection
+					t={t}
+					socialLinks={socialLinks}
+					onSocialLinksChange={setSocialLinks}
 				/>
 
 				<ProfileServicesSection

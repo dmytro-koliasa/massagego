@@ -190,6 +190,71 @@ test("a guest sees the card, never the phone or address, and can go on to book",
   ).toBeVisible();
 });
 
+test("public social icons stay locked without URLs; signed-in sees real links (#310)", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const fixture = await ensureBookingFixture("publicProfile");
+  const socialUrl = "https://instagram.com/e2e_public_profile_masseur";
+  await setMasseur(fixture.masseurEmail, {
+    publicProfileEnabled: true,
+    socialLinks: JSON.stringify([
+      { network: "instagram", url: socialUrl },
+    ]),
+  });
+  const path = `/masseur/${fixture.masseurSlug}`;
+  await revalidatePublicMasseurCard(request, fixture.masseurSlug);
+
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: fixture.masseurName }),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.getByText(/Available after sign-in|Доступні після входу/),
+  ).toBeVisible();
+  const lockedIcon = page.getByRole("button", { name: /Instagram/i });
+  await expect(lockedIcon).toBeVisible();
+  await expect(page.locator(`a[href="${socialUrl}"]`)).toHaveCount(0);
+
+  const html = await (await page.request.get(path)).text();
+  const flight = await (
+    await page.request.get(path, { headers: { RSC: "1" } })
+  ).text();
+  expect(html).not.toContain(socialUrl);
+  expect(flight).not.toContain(socialUrl);
+  expect(html).not.toContain('href="https://instagram.com');
+  expect(flight).not.toContain('href="https://instagram.com');
+
+  await lockedIcon.click();
+  await expect(
+    page.getByText(
+      /Social links are available after you sign in|посилання на соцмережі доступні після входу/i,
+    ),
+  ).toBeVisible({ timeout: 10_000 });
+
+  await page.getByRole("link", {
+    name: /^(Book a masseur|Записатися до масажиста)$/,
+  }).click();
+  await expect(page).toHaveURL(/\/client\/login\?next=/, { timeout: 20_000 });
+  await signInAfterRedirect(page, fixture.clientPhone, fixture.clientPassword);
+  await expect(page).toHaveURL(
+    new RegExp(`/client/masseur/${fixture.masseurSlug}$`),
+    { timeout: 30_000 },
+  );
+  const linked = page.locator(`a[href="${socialUrl}"]`);
+  await expect(linked).toBeVisible();
+  await expect(linked).toHaveAttribute("target", "_blank");
+  await expect(linked).toHaveAttribute("rel", /noopener/);
+
+  // Same client session on the public card: real links, not the locked toast.
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  const publicLinked = page.locator(`a[href="${socialUrl}"]`);
+  await expect(publicLinked).toBeVisible({ timeout: 20_000 });
+  await expect(publicLinked).toHaveAttribute("target", "_blank");
+  await expect(page.getByRole("button", { name: /Instagram/i })).toHaveCount(0);
+});
+
 test("the card is a 404 when it must not be shown", async ({ page, request }) => {
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("publicProfile");

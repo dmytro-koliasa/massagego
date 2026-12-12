@@ -12,6 +12,7 @@ import { CheckIcon } from '@/components/icons/check-icon';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
+import { SocialLinksEditor } from '@/components/social-links-editor';
 import { useLanguage } from '@/components/language-provider';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
@@ -23,6 +24,7 @@ import {
 	type CommunicationLanguageId,
 	type CommunicationLanguageValue,
 } from '@/lib/communication-languages';
+import type { SocialLink } from '@/lib/social-links';
 import { clientProfileSchema, EMAIL_MAX, NAME_MAX } from '@/lib/validation';
 
 function isRealEmail(email: string | null | undefined) {
@@ -66,6 +68,9 @@ export function ClientProfileCard({
 	const [communicationLanguages, setCommunicationLanguages] = useState<
 		CommunicationLanguageValue[]
 	>(() => initialProfile.communicationLanguages ?? []);
+	const [socialLinks, setSocialLinks] = useState<SocialLink[]>(
+		() => initialProfile.socialLinks ?? [],
+	);
 	const [customLanguage, setCustomLanguage] = useState('');
 	const [languageSuggestionsOpen, setLanguageSuggestionsOpen] = useState(false);
 	const [image, setImage] = useState<string | null>(initialProfile.image);
@@ -91,6 +96,7 @@ export function ClientProfileCard({
 		setCityLabel(data.cityLabel?.trim() || data.city?.trim() || '');
 		setCity(cityFromProfile(data));
 		setCommunicationLanguages(data.communicationLanguages ?? []);
+		setSocialLinks(data.socialLinks ?? []);
 		setImage(data.image);
 	}
 
@@ -100,10 +106,16 @@ export function ClientProfileCard({
 		const parsed = clientProfileSchema.safeParse({
 			name,
 			communicationLanguages,
+			socialLinks,
 			city: city ?? undefined,
 		});
 		if (!parsed.success || !parsed.data.city) {
-			toast.error(t.profileSaveError);
+			toast.error(
+				!parsed.success &&
+					parsed.error.issues.some((i) => i.message === 'invalid_social_link')
+					? t.socialLinkInvalid
+					: t.profileSaveError,
+			);
 			return;
 		}
 
@@ -139,9 +151,15 @@ export function ClientProfileCard({
 			email: email.trim() || undefined,
 			city: city ?? undefined,
 			communicationLanguages,
+			socialLinks,
 		});
 		if (!parsed.success || !parsed.data.email || !parsed.data.city) {
-			toast.error(t.profileSaveError);
+			toast.error(
+				!parsed.success &&
+					parsed.error.issues.some((i) => i.message === 'invalid_social_link')
+					? t.socialLinkInvalid
+					: t.profileSaveError,
+			);
 			return;
 		}
 
@@ -543,6 +561,12 @@ export function ClientProfileCard({
 							</div>
 						</div>
 					</div>
+
+					<SocialLinksEditor
+						value={socialLinks}
+						onChange={setSocialLinks}
+						disabled={pending || completePending}
+					/>
 
 					<Button
 						className='gap-2'

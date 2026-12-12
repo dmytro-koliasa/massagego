@@ -297,6 +297,7 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							massageType?: string | null;
 							servicePlace?: string | null;
 							clientAddress?: string | null;
+							clientSocialLinks?: AvailabilitySlot['clientSocialLinks'];
 							bookingId?: string | null;
 							clientUserId?: string | null;
 							lastCancellation?: LastCancellation | null;
@@ -317,6 +318,7 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							massageType: slot.massageType ?? null,
 							servicePlace: slot.servicePlace ?? null,
 							clientAddress: slot.clientAddress ?? null,
+							clientSocialLinks: slot.clientSocialLinks ?? [],
 							bookingId: slot.bookingId ?? null,
 							clientUserId: slot.clientUserId ?? null,
 							lastCancellation: slot.lastCancellation ?? null,
@@ -394,6 +396,7 @@ export const MasseurAvailabilityCalendar = forwardRef<
 				massageType: slot?.massageType ?? null,
 				servicePlace: slot?.servicePlace ?? null,
 				clientAddress: slot?.clientAddress ?? null,
+				clientSocialLinks: slot?.clientSocialLinks ?? [],
 				bookingId: slot?.bookingId ?? null,
 				clientUserId: slot?.clientUserId ?? null,
 				lastCancellation: slot?.lastCancellation ?? null,
@@ -412,6 +415,7 @@ export const MasseurAvailabilityCalendar = forwardRef<
 					massageType: slot.massageType ?? null,
 					servicePlace: slot.servicePlace ?? null,
 					clientAddress: slot.clientAddress ?? null,
+					clientSocialLinks: slot.clientSocialLinks ?? [],
 					bookingId: slot.bookingId ?? null,
 					clientUserId: slot.clientUserId ?? null,
 					lastCancellation: slot.lastCancellation ?? null,

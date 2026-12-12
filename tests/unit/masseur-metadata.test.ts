@@ -20,6 +20,7 @@ const profile: PublicMasseurProfile = {
   cityNameEn: "Kyiv",
   cityNameUk: "Київ",
   galleryImages: [],
+  socialNetworks: [],
 };
 
 const withOrigin = { SITE_URL: "https://massage.example" };

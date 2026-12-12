@@ -238,6 +238,13 @@ export function zodErrorCode(error: z.ZodError): string {
         ? "invalid_profession_label"
         : "profession_label_required";
     }
+    if (
+      path === "socialLinks" ||
+      path.startsWith("socialLinks.") ||
+      issue.message === "invalid_social_link"
+    ) {
+      return "invalid_social_link";
+    }
   }
   return "missing_fields";
 }

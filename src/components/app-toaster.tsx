@@ -14,7 +14,9 @@ export function AppToaster() {
       duration={3500}
       toastOptions={{
         classNames: {
-          toast: "font-sans",
+          toast: "font-sans text-[15px]",
+          title: "text-[15px]",
+          description: "text-[14px]",
         },
       }}
     />
