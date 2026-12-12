@@ -12,7 +12,7 @@ import { CheckIcon } from '@/components/icons/check-icon';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
-import { SocialLinksEditor } from '@/components/social-links-editor';
+import { ProfileSocialSection } from '@/components/masseur-dashboard/profile-social-section';
 import { useLanguage } from '@/components/language-provider';
 import type { CanonicalCity } from '@/lib/city';
 import { isCanonicalCity } from '@/lib/city';
@@ -332,33 +332,138 @@ export function ClientProfileCard({
 	const showEmailUnverified =
 		isRealEmail(profile.email) && !profile.emailVerified;
 
-	return (
-		<SectionCard className='mt-10'>
-			<div className='mb-6 text-left'>
-				<SectionTitle>{t.profileGeneralTitle}</SectionTitle>
-			</div>
+return (
+		<>
+			<SectionCard className='mt-10'>
+				<div className='mb-6 text-left'>
+					<SectionTitle>{t.profileGeneralTitle}</SectionTitle>
+				</div>
 
-			{!profile.profileComplete ? (
-				<div className='mb-6 rounded-xl border border-accent/30 bg-accent-soft/40 p-4 text-left sm:p-5'>
-					<h3 className='text-base font-semibold text-foreground'>
-						{t.profileCompleteTitle}
-					</h3>
-					<p className='mt-1 text-sm text-muted'>{t.profileCompleteSupport}</p>
-					<div className='mt-4 grid gap-4 sm:grid-cols-2'>
-						<label className='block text-left sm:col-span-2'>
-							<FieldLabel size='md'>{t.authEmail}</FieldLabel>
-							<Input
-								type='email'
-								value={email}
-								onChange={event => setEmail(event.target.value)}
-								maxLength={EMAIL_MAX}
-								required
-								fullWidth
-								className={CLIENT_PROFILE_INPUT_TEXT}
-							/>
-							<span className='mt-1.5 block text-xs text-muted'>{t.authEmailHint}</span>
-						</label>
-						<div className='sm:col-span-2'>
+				{!profile.profileComplete ? (
+					<div className='mb-6 rounded-xl border border-accent/30 bg-accent-soft/40 p-4 text-left sm:p-5'>
+						<h3 className='text-base font-semibold text-foreground'>
+							{t.profileCompleteTitle}
+						</h3>
+						<p className='mt-1 text-sm text-muted'>{t.profileCompleteSupport}</p>
+						<div className='mt-4 grid gap-4 sm:grid-cols-2'>
+							<label className='block text-left sm:col-span-2'>
+								<FieldLabel size='md'>{t.authEmail}</FieldLabel>
+								<Input
+									type='email'
+									value={email}
+									onChange={event => setEmail(event.target.value)}
+									maxLength={EMAIL_MAX}
+									required
+									fullWidth
+									className={CLIENT_PROFILE_INPUT_TEXT}
+								/>
+								<span className='mt-1.5 block text-xs text-muted'>
+									{t.authEmailHint}
+								</span>
+							</label>
+							<div className='sm:col-span-2'>
+								<CityAutocomplete
+									value={cityLabel}
+									onChange={setCityLabel}
+									onSelectCity={setCity}
+									label={t.profileCity}
+									placeholder={t.profileCityPlaceholder}
+									lang={locale === 'en' ? 'en' : 'uk'}
+									portal='client'
+									labelSize='md'
+									inputClassName={CLIENT_PROFILE_INPUT_TEXT}
+									required
+								/>
+							</div>
+						</div>
+						<Button
+							className='mt-4 gap-2'
+							loading={completePending}
+							loadingLabel={t.authPleaseWait}
+							onClick={() => void saveProfileComplete()}
+						>
+							<CheckIcon />
+							{t.profileCompleteSave}
+						</Button>
+					</div>
+				) : null}
+
+				{showEmailUnverified ? (
+					<div className='mb-6 flex flex-col gap-3 rounded-xl border border-surface-border bg-background/50 p-4 text-left sm:flex-row sm:items-center sm:justify-between'>
+						<p className='text-sm text-muted'>{t.profileEmailUnverified}</p>
+						<Button
+							variant='secondary'
+							loading={resendPending}
+							loadingLabel={t.authPleaseWait}
+							onClick={() => void resendVerification()}
+						>
+							{t.profileResendVerification}
+						</Button>
+					</div>
+				) : null}
+
+				<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>
+					<ProfilePhotoEditor
+						t={t}
+						image={image}
+						displayName={displayName}
+						initials={initials}
+						pending={photoPending}
+						modalOpen={photoModalOpen}
+						onModalOpenChange={setPhotoModalOpen}
+						onSave={saveProfilePhoto}
+						onDelete={() => void deletePhoto()}
+					/>
+
+					<div className='space-y-5'>
+						<div
+							className={
+								profile.profileComplete
+									? 'grid gap-x-2 gap-y-5 sm:grid-cols-2'
+									: undefined
+							}
+						>
+							<div className='text-left'>
+								<FieldLabel as='label' htmlFor='client-profile-name' size='md'>
+									{t.profileName}
+								</FieldLabel>
+								<Input
+									id='client-profile-name'
+									type='text'
+									autoComplete='name'
+									value={name}
+									onChange={event => setName(event.target.value)}
+									maxLength={NAME_MAX}
+									placeholder={t.profileNamePlaceholder}
+									fullWidth
+									className={CLIENT_PROFILE_INPUT_TEXT}
+								/>
+							</div>
+
+							{profile.profileComplete ? (
+								<div className='text-left'>
+									<FieldLabel
+										as='label'
+										htmlFor='client-profile-email'
+										size='md'
+									>
+										{t.authEmail}
+									</FieldLabel>
+									<Input
+										id='client-profile-email'
+										type='email'
+										value={profile.email}
+										readOnly
+										tabIndex={-1}
+										onFocus={event => event.currentTarget.blur()}
+										fullWidth
+										className={`cursor-default focus:border-surface-border focus:ring-0 ${CLIENT_PROFILE_INPUT_TEXT}`}
+									/>
+								</div>
+							) : null}
+						</div>
+
+						{profile.profileComplete ? (
 							<CityAutocomplete
 								value={cityLabel}
 								onChange={setCityLabel}
@@ -371,215 +476,121 @@ export function ClientProfileCard({
 								inputClassName={CLIENT_PROFILE_INPUT_TEXT}
 								required
 							/>
-						</div>
-					</div>
-					<Button
-						className='mt-4 gap-2'
-						loading={completePending}
-						loadingLabel={t.authPleaseWait}
-						onClick={() => void saveProfileComplete()}
-					>
-						<CheckIcon />
-						{t.profileCompleteSave}
-					</Button>
-				</div>
-			) : null}
-
-			{showEmailUnverified ? (
-				<div className='mb-6 flex flex-col gap-3 rounded-xl border border-surface-border bg-background/50 p-4 text-left sm:flex-row sm:items-center sm:justify-between'>
-					<p className='text-sm text-muted'>{t.profileEmailUnverified}</p>
-					<Button
-						variant='secondary'
-						loading={resendPending}
-						loadingLabel={t.authPleaseWait}
-						onClick={() => void resendVerification()}
-					>
-						{t.profileResendVerification}
-					</Button>
-				</div>
-			) : null}
-
-			<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>
-				<ProfilePhotoEditor
-					t={t}
-					image={image}
-					displayName={displayName}
-					initials={initials}
-					pending={photoPending}
-					modalOpen={photoModalOpen}
-					onModalOpenChange={setPhotoModalOpen}
-					onSave={saveProfilePhoto}
-					onDelete={() => void deletePhoto()}
-				/>
-
-				<div className='space-y-5'>
-					<div
-						className={
-							profile.profileComplete
-								? 'grid gap-x-2 gap-y-5 sm:grid-cols-2'
-								: undefined
-						}
-					>
-						<div className='text-left'>
-							<FieldLabel as='label' htmlFor='client-profile-name' size='md'>
-								{t.profileName}
-							</FieldLabel>
-							<Input
-								id='client-profile-name'
-								type='text'
-								autoComplete='name'
-								value={name}
-								onChange={event => setName(event.target.value)}
-								maxLength={NAME_MAX}
-								placeholder={t.profileNamePlaceholder}
-								fullWidth
-								className={CLIENT_PROFILE_INPUT_TEXT}
-							/>
-						</div>
-
-						{profile.profileComplete ? (
-							<div className='text-left'>
-								<FieldLabel as='label' htmlFor='client-profile-email' size='md'>
-									{t.authEmail}
-								</FieldLabel>
-								<Input
-									id='client-profile-email'
-									type='email'
-									value={profile.email}
-									readOnly
-									tabIndex={-1}
-									onFocus={event => event.currentTarget.blur()}
-									fullWidth
-									className={`cursor-default focus:border-surface-border focus:ring-0 ${CLIENT_PROFILE_INPUT_TEXT}`}
-								/>
-							</div>
 						) : null}
-					</div>
 
-					{profile.profileComplete ? (
-						<CityAutocomplete
-							value={cityLabel}
-							onChange={setCityLabel}
-							onSelectCity={setCity}
-							label={t.profileCity}
-							placeholder={t.profileCityPlaceholder}
-							lang={locale === 'en' ? 'en' : 'uk'}
-							portal='client'
-							labelSize='md'
-							inputClassName={CLIENT_PROFILE_INPUT_TEXT}
-							required
-						/>
-					) : null}
-
-					<div className='text-left'>
-						<FieldLabel as='p' size='md'>
-							{t.profilePreferredLanguage}
-						</FieldLabel>
-						<p className='mb-3 text-sm text-muted'>
-							{t.profilePreferredLanguageSupport}
-						</p>
-						<div className='flex flex-wrap gap-2'>
-							{communicationLanguages.map(id => {
-								const label = getCommunicationLanguageLabel(id, uiLocale);
-								return (
-									<Button
-										key={id}
-										size='xs'
-										variant='primary'
-										aria-label={t.profilePreferredLanguageRemove.replace(
-											'{language}',
-											label,
-										)}
-										onClick={() => toggleCommunicationLanguage(id)}
-										className='h-auto min-h-0 min-w-0 gap-1.5 px-3 py-1.5 text-xs'
-									>
-										<span>{label}</span>
-										<span
-											aria-hidden
-											className='text-[20px] leading-none text-accent-foreground'
+						<div className='text-left'>
+							<FieldLabel as='p' size='md'>
+								{t.profilePreferredLanguage}
+							</FieldLabel>
+							<p className='mb-3 text-sm text-muted'>
+								{t.profilePreferredLanguageSupport}
+							</p>
+							<div className='flex flex-wrap gap-2'>
+								{communicationLanguages.map(id => {
+									const label = getCommunicationLanguageLabel(id, uiLocale);
+									return (
+										<Button
+											key={id}
+											size='xs'
+											variant='primary'
+											aria-label={t.profilePreferredLanguageRemove.replace(
+												'{language}',
+												label,
+											)}
+											onClick={() => toggleCommunicationLanguage(id)}
+											className='h-auto min-h-0 min-w-0 gap-1.5 px-3 py-1.5 text-xs'
 										>
-											×
-										</span>
-									</Button>
-								);
-							})}
-						</div>
-						<div className='mt-3'>
-							<div ref={languageSuggestRef} className='relative'>
-								<Input
-									type='text'
-									value={customLanguage}
-									placeholder={t.profilePreferredLanguageCustomPlaceholder}
-									role='combobox'
-									aria-autocomplete='list'
-									aria-expanded={
-										languageSuggestionsOpen && languageSuggestions.length > 0
-									}
-									aria-controls={languageListId}
-									onChange={event => {
-										setCustomLanguage(event.target.value);
-										setLanguageSuggestionsOpen(true);
-									}}
-									onFocus={() => setLanguageSuggestionsOpen(true)}
-									onKeyDown={event => {
-										if (event.key === 'Escape') {
-											setLanguageSuggestionsOpen(false);
-											return;
+											<span>{label}</span>
+											<span
+												aria-hidden
+												className='text-[20px] leading-none text-accent-foreground'
+											>
+												×
+											</span>
+										</Button>
+									);
+								})}
+							</div>
+							<div className='mt-3'>
+								<div ref={languageSuggestRef} className='relative'>
+									<Input
+										type='text'
+										value={customLanguage}
+										placeholder={t.profilePreferredLanguageCustomPlaceholder}
+										role='combobox'
+										aria-autocomplete='list'
+										aria-expanded={
+											languageSuggestionsOpen && languageSuggestions.length > 0
 										}
-										if (event.key === 'Enter') {
-											event.preventDefault();
-											const first = languageSuggestions[0];
-											if (first) {
-												addSuggestedCommunicationLanguage(first.id);
+										aria-controls={languageListId}
+										onChange={event => {
+											setCustomLanguage(event.target.value);
+											setLanguageSuggestionsOpen(true);
+										}}
+										onFocus={() => setLanguageSuggestionsOpen(true)}
+										onKeyDown={event => {
+											if (event.key === 'Escape') {
+												setLanguageSuggestionsOpen(false);
+												return;
 											}
-										}
-									}}
-									fullWidth
-									className={CLIENT_PROFILE_INPUT_TEXT}
-								/>
-								{languageSuggestionsOpen && languageSuggestions.length > 0 ? (
-									<ul
-										id={languageListId}
-										role='listbox'
-										className='absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
-									>
-										{languageSuggestions.map(suggestion => (
-											<li key={suggestion.id} role='option'>
-												<button
-													type='button'
-													className='w-full px-3 py-2 text-left text-sm text-foreground hover:bg-accent/15'
-													onClick={() =>
-														addSuggestedCommunicationLanguage(suggestion.id)
-													}
-												>
-													{suggestion.label}
-												</button>
-											</li>
-										))}
-									</ul>
-								) : null}
+											if (event.key === 'Enter') {
+												event.preventDefault();
+												const first = languageSuggestions[0];
+												if (first) {
+													addSuggestedCommunicationLanguage(first.id);
+												}
+											}
+										}}
+										fullWidth
+										className={CLIENT_PROFILE_INPUT_TEXT}
+									/>
+									{languageSuggestionsOpen && languageSuggestions.length > 0 ? (
+										<ul
+											id={languageListId}
+											role='listbox'
+											className='absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-lg border border-surface-border bg-background py-1 shadow-md'
+										>
+											{languageSuggestions.map(suggestion => (
+												<li key={suggestion.id} role='option'>
+													<button
+														type='button'
+														className='w-full px-3 py-2 text-left text-sm text-foreground hover:bg-accent/15'
+														onClick={() =>
+															addSuggestedCommunicationLanguage(suggestion.id)
+														}
+													>
+														{suggestion.label}
+													</button>
+												</li>
+											))}
+										</ul>
+									) : null}
+								</div>
 							</div>
 						</div>
 					</div>
-
-					<SocialLinksEditor
-						value={socialLinks}
-						onChange={setSocialLinks}
-						disabled={pending || completePending}
-					/>
-
-					<Button
-						className='gap-2'
-						loading={pending}
-						loadingLabel={t.authPleaseWait}
-						onClick={() => void saveName()}
-					>
-						<CheckIcon />
-						{t.profileSave}
-					</Button>
 				</div>
+			</SectionCard>
+
+			<ProfileSocialSection
+				t={t}
+				socialLinks={socialLinks}
+				onSocialLinksChange={setSocialLinks}
+				disabled={pending || completePending}
+			/>
+
+			<div className='mt-6'>
+				<Button
+					className='gap-2'
+					loading={pending}
+					loadingLabel={t.authPleaseWait}
+					onClick={() => void saveName()}
+				>
+					<CheckIcon />
+					{t.profileSave}
+				</Button>
 			</div>
-		</SectionCard>
+		</>
 	);
 }
 

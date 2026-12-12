@@ -10,12 +10,14 @@ export type ProfileSocialSectionProps = {
 	t: Dictionary;
 	socialLinks: SocialLink[];
 	onSocialLinksChange: (value: SocialLink[]) => void;
+	disabled?: boolean;
 };
 
 export function ProfileSocialSection({
 	t,
 	socialLinks,
 	onSocialLinksChange,
+	disabled = false,
 }: ProfileSocialSectionProps) {
 	return (
 		<SectionCard className='mt-10' aria-labelledby='profile-social-title'>
@@ -27,6 +29,7 @@ export function ProfileSocialSection({
 			<SocialLinksEditor
 				value={socialLinks}
 				onChange={onSocialLinksChange}
+				disabled={disabled}
 				showHeading={false}
 			/>
 		</SectionCard>
