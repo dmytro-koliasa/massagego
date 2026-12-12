@@ -72,8 +72,13 @@ export function ResetPasswordForm({
             maxLength={PASSWORD_MAX}
             validation={validation}
           />
-          <Button type="submit" fullWidth disabled={pending}>
-            {pending ? t.authPleaseWait : t.authResetPasswordSubmit}
+          <Button
+            type="submit"
+            fullWidth
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
+          >
+            {t.authResetPasswordSubmit}
           </Button>
         </form>
       </div>

@@ -63,8 +63,13 @@ export function ForgotForm({
               validation={validation}
             />
           )}
-          <Button type="submit" fullWidth disabled={pending}>
-            {pending ? t.authPleaseWait : t.authForgotSubmit}
+          <Button
+            type="submit"
+            fullWidth
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
+          >
+            {t.authForgotSubmit}
           </Button>
           <button
             type="button"

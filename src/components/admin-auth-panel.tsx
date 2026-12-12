@@ -95,8 +95,13 @@ export function AdminAuthPanel() {
           showLabel={t.authShowPassword}
           hideLabel={t.authHidePassword}
         />
-        <Button type="submit" fullWidth disabled={pending}>
-          {pending ? t.authPleaseWait : t.adminSignIn}
+        <Button
+          type="submit"
+          fullWidth
+          loading={pending}
+          loadingLabel={t.authPleaseWait}
+        >
+          {t.adminSignIn}
         </Button>
       </form>
     </div>

@@ -531,12 +531,13 @@ export function MasseurAuthPanel({
             />
           )}
 
-          <Button type="submit" fullWidth disabled={pending}>
-            {pending
-              ? t.authPleaseWait
-              : mode === "login"
-                ? t.authSignIn
-                : t.authCreateAccount}
+          <Button
+            type="submit"
+            fullWidth
+            loading={pending}
+            loadingLabel={t.authPleaseWait}
+          >
+            {mode === "login" ? t.authSignIn : t.authCreateAccount}
           </Button>
         </form>
 
