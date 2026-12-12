@@ -614,6 +614,12 @@ function ReviewRow({
               {review.body}
             </p>
           ) : null}
+          {review.body ? (
+            <div
+              role="presentation"
+              className="mt-3 h-px w-full bg-accent"
+            />
+          ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <DateLine
               iso={review.editedAt ?? review.createdAt}
@@ -796,6 +802,10 @@ function ReplyRow({
           <p className="whitespace-pre-wrap break-words text-[18px] text-foreground">
             {reply.body}
           </p>
+          <div
+            role="presentation"
+            className="mt-3 h-px w-full bg-accent"
+          />
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <DateLine
               iso={reply.editedAt ?? reply.createdAt}
