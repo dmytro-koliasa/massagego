@@ -105,7 +105,7 @@ function PortalLoginIsland({ portal }: Props) {
     Boolean(session?.user?.id) &&
     session?.user?.portal === portal;
 
-  if (waitingForRedirect && portal === "masseur") {
+  if (waitingForRedirect) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center">
         <Preloader label={t.authPleaseWait} />
@@ -122,11 +122,7 @@ function PortalLoginIsland({ portal }: Props) {
         <p className="text-muted">{support}</p>
       </div>
 
-      {waitingForRedirect ? (
-        <p className="text-sm text-muted">{t.authPleaseWait}</p>
-      ) : (
-        <MasseurAuthPanel portal={portal} callbackUrl={callbackUrl} />
-      )}
+      <MasseurAuthPanel portal={portal} callbackUrl={callbackUrl} />
 
       <BackNavLink href="/">{t.backHome}</BackNavLink>
     </>
