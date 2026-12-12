@@ -103,7 +103,11 @@ test("portal links work on a narrow screen", async ({ page }) => {
     .getByRole("link")
     .nth(1)
     .click();
-  await expect(page).toHaveURL(/\/client\/login$/);
+  // Header Client CTA goes to the dashboard; guests then bounce to login?next= (#332).
+  await expect(page).toHaveURL(/\/client\/login/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe(
+    "/client/dashboard",
+  );
 });
 
 for (const portal of ["client", "masseur", "admin"] as const) {
