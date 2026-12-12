@@ -57,6 +57,9 @@ const SPINNER_CLASS: Record<ButtonSize, string> = {
 /**
  * Shared form / chrome button (#314).
  * Default size is 44px (`md`). Use `sm` (40px) for compact labels, `lg` (48px) for tall auth submits, `xs` (28px) for compact icon actions.
+ *
+ * Idle: children are direct flex items so caller `gap-*` (icon + label) works.
+ * Loading: invisible clone keeps size; spinner overlays without reflow (#332).
  */
 export function Button({
 	children,
@@ -85,7 +88,7 @@ export function Button({
 			disabled={disabled || busy}
 			aria-busy={busy || undefined}
 			className={[
-				"box-border inline-flex shrink-0 items-center justify-center rounded-[var(--radius-control)] transition disabled:cursor-not-allowed disabled:opacity-60",
+				"relative box-border inline-flex shrink-0 items-center justify-center rounded-[var(--radius-control)] transition disabled:cursor-not-allowed disabled:opacity-60",
 				SIZE_CLASS[size],
 				VARIANT_CLASS[variant],
 				fullWidth ? "w-full" : "",
@@ -95,19 +98,21 @@ export function Button({
 				.join(" ")}
 			{...rest}
 		>
-			<span className="relative inline-flex items-center justify-center">
-				<span
-					className={busy ? "invisible" : undefined}
-					aria-hidden={busy || undefined}
-				>
-					{children}
-				</span>
-				{busy ? (
+			{busy ? (
+				<>
+					<span
+						className="invisible inline-flex items-center justify-center gap-2"
+						aria-hidden
+					>
+						{children}
+					</span>
 					<span className="pointer-events-none absolute inset-0 flex items-center justify-center">
 						<Preloader className={SPINNER_CLASS[size]} label={statusLabel} />
 					</span>
-				) : null}
-			</span>
+				</>
+			) : (
+				children
+			)}
 		</button>
 	);
 }
