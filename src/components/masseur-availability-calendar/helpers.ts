@@ -1,5 +1,8 @@
 import { SLOT_MS } from '@/lib/booking-constants';
+import { fillTimeHint } from '@/lib/calendar-time';
 import type { AvailabilitySlot } from './types';
+
+export { fillTimeHint } from '@/lib/calendar-time';
 
 export function waitUntil(predicate: () => boolean, timeoutMs: number): Promise<boolean> {
 	return new Promise(resolve => {
@@ -24,10 +27,6 @@ export function isSlotExpired(startIso: string) {
 	const startMs = Date.parse(startIso);
 	if (Number.isNaN(startMs)) return false;
 	return startMs <= Date.now();
-}
-
-export function fillTimeHint(template: string, start: string, end: string) {
-	return template.replaceAll('{start}', start).replaceAll('{end}', end);
 }
 
 export function fillBookedSlotHint(

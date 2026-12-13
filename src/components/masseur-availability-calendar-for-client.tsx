@@ -1,11 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import FullCalendar from '@fullcalendar/react';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import luxonPlugin from '@fullcalendar/luxon3';
-import ukLocale from '@fullcalendar/core/locales/uk';
+import type FullCalendar from '@fullcalendar/react';
 import { toast } from 'sonner';
 import {
 	CancelBookingDialog,
@@ -15,19 +11,21 @@ import {
 import { useLanguage } from '@/components/language-provider';
 import { showPersistentThaiHint } from '@/lib/thai-hints';
 import {
-	CALENDAR_SLOT_DURATION,
-	CALENDAR_SLOT_MAX_TIME,
-	CALENDAR_SLOT_MIN_TIME,
 	DEFAULT_CANCEL_CUTOFF_HOURS,
 	DEFAULT_MASSEUR_TIME_ZONE,
 } from '@/lib/booking-constants';
 import {
 	alignToHourIso,
+	fillTimeHint,
 	formatCalendarTimeZoneLine,
 	formatHourRange,
 	formatSlotDateTime,
 	formatWeekTitle,
 } from '@/lib/calendar-time';
+import {
+	WeekGridTooltip,
+	WeekTimeGrid,
+} from '@/components/week-time-grid';
 import { isWithinClientCancelWindow } from '@/lib/client-booking-rules';
 import type { ClientCancelReasonKey } from '@/lib/client-booking-rules';
 import {
@@ -72,10 +70,6 @@ type MasseurAvailabilityCalendarForClientProps = {
 		masseurPhone: string | null;
 	}) => void;
 };
-
-function fillTimeHint(template: string, start: string, end: string) {
-	return template.replaceAll('{start}', start).replaceAll('{end}', end);
-}
 
 /** Masseur free/booked slots timegrid shown to a signed-in client. */
 export function MasseurAvailabilityCalendarForClient({
@@ -619,28 +613,11 @@ export function MasseurAvailabilityCalendarForClient({
 					</div>
 				</div>
 
-				<FullCalendar
+				<WeekTimeGrid
 					key={`${locale}-${timeZone}`}
-					ref={calendarRef}
-					plugins={[luxonPlugin, timeGridPlugin, interactionPlugin]}
-					initialView='timeGridWeek'
+					calendarRef={calendarRef}
+					appLocale={locale}
 					timeZone={timeZone}
-					locale={locale === 'uk' ? ukLocale : 'en'}
-					headerToolbar={false}
-					allDaySlot={false}
-					slotMinTime={CALENDAR_SLOT_MIN_TIME}
-					slotMaxTime={CALENDAR_SLOT_MAX_TIME}
-					slotDuration={CALENDAR_SLOT_DURATION}
-					slotLabelInterval={CALENDAR_SLOT_DURATION}
-					slotLabelFormat={{
-						hour: '2-digit',
-						minute: '2-digit',
-						hour12: false,
-					}}
-					snapDuration={CALENDAR_SLOT_DURATION}
-					height='auto'
-					expandRows
-					nowIndicator
 					selectable={false}
 					editable={false}
 					eventStartEditable={false}
@@ -676,20 +653,10 @@ export function MasseurAvailabilityCalendarForClient({
 									);
 						handleSlotInteraction(startIso);
 					}}
-					slotEventOverlap={false}
-					firstDay={1}
 				/>
 			</div>
 
-			{hoverTip ? (
-				<div
-					role='tooltip'
-					className='pointer-events-none fixed z-[80] max-w-xs -translate-x-1/2 -translate-y-full whitespace-pre-line rounded-lg border border-surface-border bg-background px-3 py-2 text-left text-xs leading-relaxed text-foreground shadow-[0_12px_30px_rgba(0,0,0,0.16)]'
-					style={{ left: hoverTip.x, top: hoverTip.y - 8 }}
-				>
-					{hoverTip.text}
-				</div>
-			) : null}
+			<WeekGridTooltip tip={hoverTip} />
 
 			{cancelTarget ? (
 				<CancelBookingDialog

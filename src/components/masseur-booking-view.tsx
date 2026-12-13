@@ -8,7 +8,7 @@ import { FieldLabel } from "@/components/form/field-label";
 import { Input } from "@/components/form/input";
 import { Select } from "@/components/form/select";
 import { Textarea } from "@/components/form/textarea";
-import { MasseurBookingCalendar } from "@/components/masseur-booking-calendar";
+import { MasseurAvailabilityCalendarForClient } from "@/components/masseur-availability-calendar-for-client";
 import { MasseurInfo } from "@/components/masseur-info";
 import { SocialLinksRow } from "@/components/social-links-row";
 import type { SocialLink } from "@/lib/social-links";
@@ -361,15 +361,23 @@ export function MasseurBookingView({
           </section>
         ) : (
           <>
-            <MasseurBookingCalendar
-              masseurId={masseur.id}
-              selectedStarts={selectedSlotStarts}
-              onChangeSelected={handleSelectedSlotsChange}
-              refreshKey={calendarRefreshKey}
-              onRulesLoaded={(rules) =>
-                setCancelCutoffHours(rules.cancelCutoffHours)
-              }
-            />
+            <SectionCard className="mt-8">
+              <div className="mb-4 text-left">
+                <SectionTitle>{t.bookingSelectSlot}</SectionTitle>
+                <p className="mt-1 text-sm text-muted">
+                  {t.bookingSelectSlotSupport}
+                </p>
+              </div>
+              <MasseurAvailabilityCalendarForClient
+                masseurId={masseur.id}
+                selectedStarts={selectedSlotStarts}
+                onChangeSelected={handleSelectedSlotsChange}
+                refreshKey={calendarRefreshKey}
+                onRulesLoaded={(rules) =>
+                  setCancelCutoffHours(rules.cancelCutoffHours)
+                }
+              />
+            </SectionCard>
 
             <SectionCard
               as="form"

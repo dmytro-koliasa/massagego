@@ -1,7 +1,6 @@
 'use client';
 
 import {
-	forwardRef,
 	FormEvent,
 	useCallback,
 	useEffect,
@@ -9,12 +8,9 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	type Ref,
 } from 'react';
-import FullCalendar from '@fullcalendar/react';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import luxonPlugin from '@fullcalendar/luxon3';
-import ukLocale from '@fullcalendar/core/locales/uk';
+import type FullCalendar from '@fullcalendar/react';
 import type { Country } from 'react-phone-number-input/max';
 import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
@@ -24,9 +20,6 @@ import { getMassageTypeLabel } from '@/lib/massage-types';
 import { parseHomeVisitMinHours } from '@/lib/home-visit-rules';
 import { masseurBookingCreateSchema, zodErrorCode } from '@/lib/validation';
 import {
-	CALENDAR_SLOT_DURATION,
-	CALENDAR_SLOT_MAX_TIME,
-	CALENDAR_SLOT_MIN_TIME,
 	DEFAULT_MASSEUR_TIME_ZONE,
 	SLOT_MS,
 	WEEKLY_COPY_DEFAULT_WEEKS,
@@ -54,6 +47,7 @@ import {
 	isCurrentWeekRange,
 	mergeSlotsWithPending,
 } from './helpers';
+import { WeekGridTooltip, WeekTimeGrid } from '@/components/week-time-grid';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import {
@@ -64,19 +58,16 @@ import {
 	type SlotActionState,
 	type SlotStatus,
 } from './types';
-export const MasseurAvailabilityCalendar = forwardRef<
-	AvailabilityCalendarHandle,
-	AvailabilityCalendarProps
->(function MasseurAvailabilityCalendar(
-	{
-		massageTypes = [],
-		servicePlaces = [],
-		homeVisitMinHours: homeVisitMinHoursProp,
-		homeVisitTravelNoteEn = null,
-		homeVisitTravelNoteUk = null,
-	},
+export function MasseurAvailabilityCalendar({
 	ref,
-) {
+	massageTypes = [],
+	servicePlaces = [],
+	homeVisitMinHours: homeVisitMinHoursProp,
+	homeVisitTravelNoteEn = null,
+	homeVisitTravelNoteUk = null,
+}: AvailabilityCalendarProps & {
+	ref?: Ref<AvailabilityCalendarHandle>;
+}) {
 		const homeVisitMinHours = parseHomeVisitMinHours(homeVisitMinHoursProp);
 		const { t, locale } = useLanguage();
 		const calendarRef = useRef<FullCalendar | null>(null);
@@ -910,28 +901,11 @@ export const MasseurAvailabilityCalendar = forwardRef<
 						</div>
 					</div>
 
-					<FullCalendar
+					<WeekTimeGrid
 						key={`${locale}-${timeZone}`}
-						ref={calendarRef}
-						plugins={[luxonPlugin, timeGridPlugin, interactionPlugin]}
-						initialView='timeGridWeek'
+						calendarRef={calendarRef}
+						appLocale={locale}
 						timeZone={timeZone}
-						locale={locale === 'uk' ? ukLocale : 'en'}
-						headerToolbar={false}
-						allDaySlot={false}
-						slotMinTime={CALENDAR_SLOT_MIN_TIME}
-						slotMaxTime={CALENDAR_SLOT_MAX_TIME}
-						slotDuration={CALENDAR_SLOT_DURATION}
-						slotLabelInterval={CALENDAR_SLOT_DURATION}
-						slotLabelFormat={{
-							hour: '2-digit',
-							minute: '2-digit',
-							hour12: false,
-						}}
-						snapDuration={CALENDAR_SLOT_DURATION}
-						height='auto'
-						expandRows
-						nowIndicator
 						selectable
 						selectMirror={false}
 						selectOverlap
@@ -1028,20 +1002,10 @@ export const MasseurAvailabilityCalendar = forwardRef<
 							openAvailableSlotActions(startIso);
 						}}
 						eventBorderColor='transparent'
-						slotEventOverlap={false}
-						firstDay={1}
 					/>
 				</div>
 
-				{hoverTip ? (
-					<div
-						role='tooltip'
-						className='pointer-events-none fixed z-[80] max-w-xs -translate-x-1/2 -translate-y-full whitespace-pre-line rounded-lg border border-surface-border bg-background px-3 py-2 text-left text-xs leading-relaxed text-foreground shadow-[0_12px_30px_rgba(0,0,0,0.16)]'
-						style={{ left: hoverTip.x, top: hoverTip.y - 8 }}
-					>
-						{hoverTip.text}
-					</div>
-				) : null}
+				<WeekGridTooltip tip={hoverTip} />
 
 				{slotAction ? (
 					<SlotActionDialog
@@ -1100,5 +1064,4 @@ export const MasseurAvailabilityCalendar = forwardRef<
 				) : null}
 			</SectionCard>
 		);
-	},
-);
+}
