@@ -433,8 +433,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const initials = initialsFromName(displayName);
 
 	return (
-		<main {...mainContentProps} className='flex flex-1 flex-col bg-background py-10 pb-28'>
-			<div className='mx-auto w-full max-w-page px-[15px]'>
+		<main {...mainContentProps} className='flex flex-1 flex-col bg-background pt-10'>
+			<div className='mx-auto w-full max-w-page flex-1 px-[15px] pb-10'>
 				<div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4'>
 					<h1 className='font-display text-4xl tracking-[-0.03em] text-foreground sm:text-5xl'>
 						{t.masseurPageTitle}
@@ -577,7 +577,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<DeleteAccountSection portal='masseur' />
 			</div>
 
-			<div className='fixed inset-x-0 bottom-0 z-40 border-t border-surface-border bg-background/90 py-3 backdrop-blur-md'>
+			<div className='sticky bottom-0 z-40 border-t border-surface-border bg-background/90 py-3 backdrop-blur-md'>
 				<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
 					<Button
 						className='gap-2'
