@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: likes on masseur reviews (#293)
 
-Status: the owner grilled and accepted this spec on 2026-12-07. Branch `feat/293-review-likes`. Plan next, then one PR.
+Status: merged ([#293](https://github.com/dmytro-koliasa/massagego/issues/293)). The owner grilled and accepted this spec on 2026-12-07.
 
 ## Goals
 

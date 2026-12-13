@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: Ukrainian-default language URLs and cached public masseur pages (#272)
 
-Status: the owner grilled and accepted this spec on 2026-12-07. Issue #222 is superseded by this work and should be closed as duplicate/superseded after this spec lands. Plan next, then implementation on a dedicated branch / one PR (or a thin series if the owner asks to split).
+Status: merged ([#272](https://github.com/dmytro-koliasa/massagego/issues/272)). Issue #222 is superseded by this work.
 
 ## Goals
 

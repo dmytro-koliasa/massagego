@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: reviews and ratings (#284)
 
-Status: the owner accepted this spec on 2026-12-06. Stages 1 to 3 are in pull request #292. The plan is [plan.md](plan.md).
+Status: merged ([#284](https://github.com/dmytro-koliasa/massagego/issues/284)). Stages 1 to 3 landed in pull request #292. The plan is [plan.md](plan.md).
 
 ## Goals
 

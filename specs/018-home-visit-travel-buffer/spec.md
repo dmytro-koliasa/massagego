@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: Home-visit travel as multi-hour block (#298)
 
-Status: owner grilled and accepted (2026-12-08). Plan next, then implementation. Follow-up to [#283](https://github.com/dmytro-koliasa/massagego/issues/283) / [specs/017](../017-home-visit-booking/spec.md). Travel **cost** stays deferred (BR-012). Issue title still says “buffer”; product model is **consecutive hours + travel note**, not minute padding.
+Status: merged ([#298](https://github.com/dmytro-koliasa/massagego/issues/298)). Follow-up to [#283](https://github.com/dmytro-koliasa/massagego/issues/283) / [specs/017](../017-home-visit-booking/spec.md). Travel **cost** stays deferred (BR-012). Issue title still says “buffer”; product model is **consecutive hours + travel note**, not minute padding.
 
 ## Goals
 

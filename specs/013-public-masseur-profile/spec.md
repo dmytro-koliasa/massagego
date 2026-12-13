@@ -1,6 +1,6 @@
 # Spec: public masseur profile page (#235)
 
-Status: groomed with the owner on 2026-12-05; implementation needs a separate go-ahead. Follow-up: [#272](https://github.com/dmytro-koliasa/massagego/issues/272) (Ukrainian-default language URLs and cached or static profile pages).
+Status: merged ([#235](https://github.com/dmytro-koliasa/massagego/issues/235)). Follow-up: [#272](https://github.com/dmytro-koliasa/massagego/issues/272) (Ukrainian-default language URLs and cached or static profile pages).
 
 ## Goals
 
