@@ -20,7 +20,9 @@ export function StatusScreen({
   return (
     <main {...mainContentProps} className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-[15px] py-16 text-center">
       {eyebrow ? (
-        <p className="mb-3 font-display text-sm text-muted">{eyebrow}</p>
+        <p className="mb-3 font-display text-[74px] leading-none font-semibold text-muted md:text-[106px]">
+          {eyebrow}
+        </p>
       ) : null}
       <h1 className="font-display text-3xl tracking-[-0.03em] text-foreground">
         {title}

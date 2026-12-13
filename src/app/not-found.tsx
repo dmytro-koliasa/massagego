@@ -30,7 +30,7 @@ export default function NotFound() {
       </head>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
         <StatusScreen
-          eyebrow="MassageGo"
+          eyebrow="404"
           title={t.notFoundTitle}
           message={t.notFoundText}
         >
