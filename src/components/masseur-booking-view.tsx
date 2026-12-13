@@ -339,15 +339,17 @@ export function MasseurBookingView({
             acceptsChildren: masseur.acceptsChildren ?? false,
             servicePlaces: masseur.servicePlaces,
             professionLabels: masseur.professionLabels,
-            addresses: masseur.addresses,
+            addresses: listed ? masseur.addresses : [],
             phone: listed ? masseur.phone : null,
           }}
         />
 
-        <SocialLinksRow
-          mode="linked"
-          links={masseur.socialLinks ?? []}
-        />
+        {listed ? (
+          <SocialLinksRow
+            mode="linked"
+            links={masseur.socialLinks ?? []}
+          />
+        ) : null}
 
         <MasseurMassageTypes types={masseur.massageTypes} />
 
