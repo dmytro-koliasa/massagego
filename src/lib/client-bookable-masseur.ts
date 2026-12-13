@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { parseHomeVisitMinHours, type HomeVisitMinHours } from "@/lib/home-visit-rules";
+import { bookableMasseurSelect } from "@/lib/listed-masseur-card-select";
 import { listedMasseurWhere } from "@/lib/masseur-catalog";
 import { parseMassageTypes, type MassageTypeValue } from "@/lib/massage-types";
 import {
@@ -43,40 +44,8 @@ export type ClientBookableMasseur = {
   homeVisitTravelNoteUk: string | null;
 };
 
-const bookableSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  image: true,
-  descriptionEn: true,
-  descriptionUk: true,
-  massageTypes: true,
-  city: true,
-  cityNameEn: true,
-  cityNameUk: true,
-  yearsOfExperience: true,
-  acceptsChildren: true,
-  servicePlaces: true,
-  professionLabels: true,
-  socialLinks: true,
-  phone: true,
-  timezone: true,
-  bookingLeadHours: true,
-  homeVisitMinHours: true,
-  homeVisitTravelNoteEn: true,
-  homeVisitTravelNoteUk: true,
-  addresses: {
-    orderBy: { sortOrder: "asc" },
-    select: { text: true },
-  },
-  galleryImages: {
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    select: { id: true, url: true, width: true, height: true },
-  },
-} satisfies Prisma.UserSelect;
-
 function toBookable(
-  user: Prisma.UserGetPayload<{ select: typeof bookableSelect }>,
+  user: Prisma.UserGetPayload<{ select: typeof bookableMasseurSelect }>,
 ): ClientBookableMasseur | null {
   if (!user.slug) return null;
   return {
@@ -109,7 +78,7 @@ function toBookable(
 async function findListed(where: Prisma.UserWhereInput) {
   return prisma.user.findFirst({
     where: { AND: [where, listedMasseurWhere] },
-    select: bookableSelect,
+    select: bookableMasseurSelect,
   });
 }
 
