@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ReviewSection } from '@/components/reviews/review-section';
+import { MasseurReviewSection } from '@/components/reviews/review-section';
 import type { ReviewListDto } from '@/lib/reviews/types';
 import { portalRequestHeaders } from '@/lib/portals';
 
@@ -35,7 +35,7 @@ export function ProfileReviewsSection() {
 
 	return (
 		<div id='reviews'>
-			<ReviewSection mode='masseur' masseurId='' initial={reviews} />
+			<MasseurReviewSection initial={reviews} />
 		</div>
 	);
 }

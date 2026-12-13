@@ -1,12 +1,16 @@
 /**
  * #284 — review text, star drawing, keyboard, and plain-text rendering.
  */
-import { createElement, type ComponentProps } from "react";
+import { createElement, type ComponentProps, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/components/language-provider";
 import { PublicMasseurView } from "@/components/public-masseur-view";
-import { ReviewSection } from "@/components/reviews/review-section";
+import {
+  ClientReviewSection,
+  MasseurReviewSection,
+  PublicReviewList,
+} from "@/components/reviews/review-section";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { reviewComposerKey } from "@/lib/reviews/keys";
 import { averageToOneDecimal, roundAverageToHalf, starFills } from "@/lib/reviews/score";
@@ -143,33 +147,37 @@ describe("review rules (#284)", () => {
         },
       ],
     };
-    const wrap = (mode: "public" | "client" | "masseur", initial: ReviewListDto) =>
+    const markup = (node: ReactNode) =>
       renderToStaticMarkup(
         createElement(
           LanguageProvider,
           { initialLocale: "en" } as ComponentProps<typeof LanguageProvider>,
-          createElement(ReviewSection, {
-            mode,
-            masseurId: "masseur-1",
-            initial,
-          }),
+          node,
         ),
       );
-    expect(wrap("public", bare)).not.toContain(">Reply<");
-    expect(wrap("public", bare)).not.toContain(">Report<");
-    expect(wrap("public", bare)).toContain('aria-label="Like. 0 likes"');
-    expect(wrap("masseur", bare)).toContain(">Reply<");
-    expect(wrap("masseur", bare)).toContain(">Report<");
-    expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).not.toContain(
-      ">Report<",
+    const publicMarkup = markup(
+      createElement(PublicReviewList, { slug: "olena", initial: bare }),
     );
-    expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).not.toContain(
-      'aria-label="Like',
+    expect(publicMarkup).not.toContain(">Reply<");
+    expect(publicMarkup).not.toContain(">Report<");
+    expect(publicMarkup).toContain('aria-label="Like. 0 likes"');
+    const masseurMarkup = markup(
+      createElement(MasseurReviewSection, { initial: bare }),
     );
-    expect(wrap("client", { ...bare, items: [{ ...bare.items[0], mine: true }] })).toContain(
-      ">0<",
+    expect(masseurMarkup).toContain(">Reply<");
+    expect(masseurMarkup).toContain(">Report<");
+    const own = markup(
+      createElement(ClientReviewSection, {
+        masseurId: "masseur-1",
+        initial: { ...bare, items: [{ ...bare.items[0], mine: true }] },
+      }),
     );
-    const withReply = wrap("masseur", answered);
+    expect(own).not.toContain(">Report<");
+    expect(own).not.toContain('aria-label="Like');
+    expect(own).toContain(">0<");
+    const withReply = markup(
+      createElement(MasseurReviewSection, { initial: answered }),
+    );
     expect(withReply).not.toContain(">Reply<");
     expect(withReply).toContain("data-review-reply");
     expect(withReply).toContain("Thank you");

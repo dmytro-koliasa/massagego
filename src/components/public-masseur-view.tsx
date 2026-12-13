@@ -9,7 +9,7 @@ import { DAY_END_HOUR, DAY_START_HOUR } from "@/lib/booking-constants";
 import { mainContentProps } from "@/lib/main-content";
 import type { PublicMasseurProfile } from "@/lib/public-masseur-profile";
 import { NearestFreeTime } from "@/components/nearest-free-time";
-import { ReviewSection } from "@/components/reviews/review-section";
+import { PublicReviewList } from "@/components/reviews/review-section";
 import { SectionCard } from "@/components/section-card";
 import { SectionTitle } from "@/components/section-title";
 import { PublicSocialLinksSection } from "@/components/public-social-links-section";
@@ -214,12 +214,7 @@ export function PublicMasseurView({
           <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
         </SectionCard>
 
-        <ReviewSection
-          mode="public"
-          masseurId=""
-          slug={profile.slug}
-          initial={reviews}
-        />
+        <PublicReviewList slug={profile.slug} initial={reviews} />
       </div>
     </main>
   );
