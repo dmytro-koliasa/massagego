@@ -11,7 +11,7 @@ export default function MarketingNotFound() {
 
   return (
     <StatusScreen
-      eyebrow="MassageGo"
+      eyebrow="404"
       title={t.notFoundTitle}
       message={t.notFoundText}
     >

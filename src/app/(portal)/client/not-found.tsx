@@ -10,7 +10,7 @@ export default function ClientNotFound() {
 
   return (
     <StatusScreen
-      eyebrow="MassageGo"
+      eyebrow="404"
       title={t.notFoundTitle}
       message={t.notFoundText}
     >
