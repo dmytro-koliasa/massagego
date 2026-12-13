@@ -38,10 +38,9 @@ import type { AuthMode, AuthPanelProps } from "./types";
 
 export function MasseurAuthPanel({
   portal,
-  role,
   callbackUrl,
 }: AuthPanelProps) {
-  const resolvedPortal: Portal = portal ?? role ?? "masseur";
+  const resolvedPortal: Portal = portal ?? "masseur";
   const isClient = resolvedPortal === "client";
   const resolvedCallback =
     callbackUrl ??

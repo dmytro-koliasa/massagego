@@ -4,7 +4,7 @@ grilled: true
 
 # Spec: Home-visit booking — place + client address (#283)
 
-Status: owner grilled and accepted this MVP scope (2026-12-07). Plan next, then one implementation PR. Follow-up to #282. Travel **time** buffer → [#298](https://github.com/dmytro-koliasa/massagego/issues/298). Travel **cost** stays deferred with BR-012.
+Status: merged ([#283](https://github.com/dmytro-koliasa/massagego/issues/283)). Follow-up to #282. Travel **time** buffer → [#298](https://github.com/dmytro-koliasa/massagego/issues/298). Travel **cost** stays deferred with BR-012.
 
 ## Goals
 
