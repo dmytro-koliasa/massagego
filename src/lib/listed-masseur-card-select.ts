@@ -18,6 +18,7 @@ export const listedCardSelect = {
   acceptsChildren: true,
   servicePlaces: true,
   professionLabels: true,
+  communicationLanguages: true,
   socialLinks: true,
   galleryImages: {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],

@@ -20,6 +20,7 @@ const profile: PublicMasseurProfile = {
   cityNameEn: "Kyiv",
   cityNameUk: "Київ",
   galleryImages: [],
+  communicationLanguages: [],
   socialNetworks: [],
 };
 

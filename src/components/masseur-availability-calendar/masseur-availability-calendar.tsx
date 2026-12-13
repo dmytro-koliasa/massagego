@@ -286,6 +286,7 @@ export function MasseurAvailabilityCalendar({
 							massageType?: string | null;
 							servicePlace?: string | null;
 							clientAddress?: string | null;
+							clientLanguages?: AvailabilitySlot['clientLanguages'];
 							clientSocialLinks?: AvailabilitySlot['clientSocialLinks'];
 							bookingId?: string | null;
 							clientUserId?: string | null;
@@ -307,6 +308,7 @@ export function MasseurAvailabilityCalendar({
 							massageType: slot.massageType ?? null,
 							servicePlace: slot.servicePlace ?? null,
 							clientAddress: slot.clientAddress ?? null,
+							clientLanguages: slot.clientLanguages ?? [],
 							clientSocialLinks: slot.clientSocialLinks ?? [],
 							bookingId: slot.bookingId ?? null,
 							clientUserId: slot.clientUserId ?? null,
@@ -380,6 +382,7 @@ export function MasseurAvailabilityCalendar({
 				massageType: slot?.massageType ?? null,
 				servicePlace: slot?.servicePlace ?? null,
 				clientAddress: slot?.clientAddress ?? null,
+				clientLanguages: slot?.clientLanguages ?? [],
 				clientSocialLinks: slot?.clientSocialLinks ?? [],
 				bookingId: slot?.bookingId ?? null,
 				clientUserId: slot?.clientUserId ?? null,
@@ -399,6 +402,7 @@ export function MasseurAvailabilityCalendar({
 					massageType: slot.massageType ?? null,
 					servicePlace: slot.servicePlace ?? null,
 					clientAddress: slot.clientAddress ?? null,
+					clientLanguages: slot.clientLanguages ?? [],
 					clientSocialLinks: slot.clientSocialLinks ?? [],
 					bookingId: slot.bookingId ?? null,
 					clientUserId: slot.clientUserId ?? null,

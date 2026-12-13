@@ -19,6 +19,7 @@ import {
   isWithinWorkingHours,
 } from "@/lib/masseur-time";
 import { prisma } from "@/lib/prisma";
+import { parseCommunicationLanguages } from "@/lib/communication-languages";
 import { parseSocialLinks } from "@/lib/social-links";
 
 type SlotChangeResult =
@@ -62,7 +63,7 @@ export async function listMasseurAvailability(input: {
         servicePlace: true,
         clientAddress: true,
         client: {
-          select: { phoneConfirmedAt: true, socialLinks: true },
+          select: { phoneConfirmedAt: true, socialLinks: true, communicationLanguages: true },
         },
       },
     }),
@@ -102,6 +103,7 @@ export async function listMasseurAvailability(input: {
           servicePlace: booking.servicePlace,
           clientAddress: booking.clientAddress,
           clientPhoneConfirmed: Boolean(booking.client?.phoneConfirmedAt),
+          clientLanguages: parseCommunicationLanguages(booking.client?.communicationLanguages),
           clientSocialLinks: parseSocialLinks(booking.client?.socialLinks),
         },
       ]),
@@ -125,6 +127,7 @@ export async function listMasseurAvailability(input: {
           massageType: booked?.massageType ?? null,
           servicePlace: booked?.servicePlace ?? null,
           clientAddress: booked?.clientAddress ?? null,
+          clientLanguages: booked?.clientLanguages ?? [],
           clientSocialLinks: booked?.clientSocialLinks ?? [],
           bookingId: booked?.id ?? null,
           lastCancellation: lastByStart.get(start) ?? null,
@@ -148,6 +151,7 @@ export async function listMasseurAvailability(input: {
       massageType: booked.massageType,
       servicePlace: booked.servicePlace,
       clientAddress: booked.clientAddress,
+      clientLanguages: booked.clientLanguages,
       clientSocialLinks: booked.clientSocialLinks,
       bookingId: booked.id,
       lastCancellation: lastByStart.get(startIso) ?? null,

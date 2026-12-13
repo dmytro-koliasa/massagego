@@ -50,6 +50,7 @@ const card = {
   servicePlaces: [],
   professionLabels: [],
   galleryImages: [],
+  communicationLanguages: [],
   socialNetworks: [],
 } satisfies PublicMasseurProfile;
 

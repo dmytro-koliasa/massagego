@@ -39,6 +39,7 @@ export type BookingFixtureSuite =
   | "yearsOfExperience"
   | "acceptsChildren"
   | "communicationLanguages"
+  | "languageDisplay"
   | "servicePlaces"
   | "professionLabels"
   | "homeVisitTravel";
@@ -217,6 +218,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000096",
     slug: "e2e-years-masseur",
   },
+  languageDisplay: {
+    clientEmail: "e2e-client-language-display@test.local",
+    clientPhone: "+380501000183",
+    masseurEmail: "e2e-masseur-language-display@test.local",
+    masseurPhone: "+380501000184",
+    slug: "e2e-language-display-masseur",
+  },
   communicationLanguages: {
     clientEmail: "e2e-client-languages@test.local",
     clientPhone: "+380501000181",
@@ -322,6 +330,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "yearsOfExperience") return "E2E Years Masseur";
   if (suite === "acceptsChildren") return "E2E Children Masseur";
   if (suite === "communicationLanguages") return "E2E Languages Masseur";
+  if (suite === "languageDisplay") return "E2E Language Display Masseur";
   if (suite === "servicePlaces") return "E2E Places Masseur";
   if (suite === "professionLabels") return "E2E Professions Masseur";
   if (suite === "homeVisitTravel") return "E2E Home Visit Travel Masseur";
@@ -340,6 +349,7 @@ function seedsConfirmedBooking(suite: BookingFixtureSuite) {
     suite === "masseurUnavailable" ||
     suite === "complaint" ||
     suite === "sessionsCancel" ||
+    suite === "languageDisplay" ||
     suite === "masseurReport" ||
     suite === "bulkCancel"
   );

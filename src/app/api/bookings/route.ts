@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseCommunicationLanguages } from "@/lib/communication-languages";
 import { SLOT_MS } from "@/lib/booking-constants";
 import { createClientBookings } from "@/lib/create-client-booking";
 import { requireClientSession } from "@/lib/client-session.server";
@@ -72,6 +73,7 @@ export async function GET(request: Request) {
             id: true,
             name: true,
             timezone: true,
+            communicationLanguages: true,
             phone: true,
             cancelCutoffHours: true,
           },
@@ -92,6 +94,7 @@ export async function GET(request: Request) {
           id: booking.masseur.id,
           name: booking.masseur.name,
           timezone: resolveTimeZone(booking.masseur.timezone),
+          communicationLanguages: parseCommunicationLanguages(booking.masseur.communicationLanguages),
           phone: booking.masseur.phone,
           cancelCutoffHours: booking.masseur.cancelCutoffHours,
         },

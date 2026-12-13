@@ -143,6 +143,46 @@ describeDb("availability event ids (#87)", () => {
     expect(slot!.id).toBe(syntheticBookedSlotEventId(slotStart.toISOString()));
     expect(eventIdExposesBookingPrimaryKey(slot!.id, bookingId)).toBe(false);
     expect(slot!.bookingId).toBeNull();
+    expect(slot).not.toHaveProperty("clientLanguages");
+  });
+
+  it("limits current communication languages to booking participants (#357)", async () => {
+    const { GET } = await import("@/app/api/bookings/route");
+    const range = new URLSearchParams({
+      from: new Date(slotStart.getTime() - SLOT_MS).toISOString(),
+      to: new Date(slotStart.getTime() + 2 * SLOT_MS).toISOString(),
+    });
+    async function bookings() {
+      const response = await GET(new Request(`http://test/api/bookings?${range}`));
+      expect(response.status).toBe(200);
+      return (await response.json()).bookings;
+    }
+    async function slot() {
+      const response = await masseurAvailabilityGet(
+        new Request(`http://test/api/masseur/availability?${range}`),
+      );
+      expect(response.status).toBe(200);
+      return (await response.json()).slots.find((s: { bookingId: string }) => s.bookingId === bookingId);
+    }
+    await prisma.user.update({
+      where: { id: masseurId },
+      data: { communicationLanguages: '["de","uk"]' },
+    });
+    await prisma.user.update({
+      where: { id: otherClientId },
+      data: { communicationLanguages: '["en"]' },
+    });
+    expect(await bookings()).toEqual([]);
+    session.clientId = otherClientId;
+    expect(await bookings()).toMatchObject([{ masseur: { communicationLanguages: ["de", "uk"] } }]);
+    expect(await slot()).toMatchObject({ clientLanguages: ["en"] });
+    await prisma.user.update({
+      where: { id: otherClientId },
+      data: { communicationLanguages: '["it","pl"]' },
+    });
+    expect(await slot()).toMatchObject({ clientLanguages: ["it", "pl"] });
+    await prisma.booking.update({ where: { id: bookingId }, data: { clientUserId: null } });
+    expect(await slot()).toMatchObject({ clientLanguages: [] });
   });
 
   it("masseur availability keeps bookingId but uses opaque calendar id", async () => {

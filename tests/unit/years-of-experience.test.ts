@@ -80,6 +80,7 @@ const publicProfile: PublicMasseurProfile = {
   servicePlaces: [],
   professionLabels: [],
   galleryImages: [],
+  communicationLanguages: [],
   socialNetworks: [],
 };
 

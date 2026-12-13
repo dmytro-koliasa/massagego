@@ -1,6 +1,8 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CommunicationLanguageList } from "@/components/communication-language-list";
+import type { CommunicationLanguageValue } from "@/lib/communication-languages";
 import type FullCalendar from "@fullcalendar/react";
 import { toast } from "sonner";
 import {
@@ -50,6 +52,7 @@ type ClientSession = {
     id: string;
     name: string | null;
     timezone: string;
+    communicationLanguages: CommunicationLanguageValue[];
     phone?: string | null;
     cancelCutoffHours?: number;
   };
@@ -379,6 +382,10 @@ export function ClientSessionsCalendar() {
     calendarRef.current?.getApi().today();
   }
 
+  const selectedMasseur = sessionAction
+    ? sessions.find(session => session.id === sessionAction.bookingId)?.masseur
+    : null;
+
   return (
     <div className="text-left">
       <div
@@ -495,7 +502,7 @@ export function ClientSessionsCalendar() {
         onClose={() => setSessionAction(null)}
         labelledBy="session-actions-title"
         overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
-        panelClassName="w-full max-w-sm rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
+        panelClassName="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
       >
         <h2
           id="session-actions-title"
@@ -503,6 +510,12 @@ export function ClientSessionsCalendar() {
         >
           {t.sessionActionsTitle}
         </h2>
+        {selectedMasseur && (
+          <div className="mt-3">
+            <p className="text-sm font-medium">{selectedMasseur.name?.trim() || t.masseurFallbackName}</p>
+            <CommunicationLanguageList compact languages={selectedMasseur.communicationLanguages} />
+          </div>
+        )}
         {sessionAction?.servicePlace || sessionAction?.massageType ? (
           <div className="mt-3 space-y-0.5 text-sm text-muted">
             {sessionAction.massageType ? (

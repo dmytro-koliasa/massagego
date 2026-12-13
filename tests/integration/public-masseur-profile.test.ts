@@ -85,7 +85,9 @@ describeDb("public masseur profile query (#235)", () => {
 
   it("returns the card with no phone, address, email or id", async () => {
     await reset();
+    await setState({ communicationLanguages: '["pl","invalid","en","pl"]' });
     const profile = await getPublicMasseurProfile(slug);
+    expect(profile?.communicationLanguages).toEqual(["pl", "en"]);
     expect(profile).not.toBeNull();
     expect(profile?.name).toBe("Олена Коваленко");
     expect(profile?.massageTypes).toEqual(["thai"]);
@@ -110,6 +112,7 @@ describeDb("public masseur profile query (#235)", () => {
         "acceptsChildren",
         "servicePlaces",
         "professionLabels",
+        "communicationLanguages",
         "socialNetworks",
         "name",
         "slug",

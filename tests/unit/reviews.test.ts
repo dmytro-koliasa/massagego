@@ -46,6 +46,7 @@ const profile = {
   servicePlaces: [],
   professionLabels: ["masseur"],
   galleryImages: [],
+  communicationLanguages: [],
   socialNetworks: [],
 } satisfies PublicMasseurProfile;
 

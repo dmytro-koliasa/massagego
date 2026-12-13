@@ -77,7 +77,9 @@ describeDb("client bookable masseur (#336)", () => {
 
   it("returns phone, address, and social URLs for a listed masseur", async () => {
     await reset();
+    await setState({ communicationLanguages: '["uk","it"]' });
     const profile = await getClientBookableMasseur(slug);
+    expect(profile?.communicationLanguages).toEqual(["uk", "it"]);
     expect(profile?.phone).toBe(PHONE);
     expect(profile?.addresses).toEqual([ADDRESS]);
     expect(profile?.socialLinks).toEqual([
