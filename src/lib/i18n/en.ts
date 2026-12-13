@@ -347,6 +347,8 @@ export const en = {
 		profileTimezoneDeviceMismatch:
 			'Your device time zone differs from your profile ({profile}). Calendars use your profile.',
 		profilePreferredLanguage: 'Preferred language for communication',
+		masseurPreferredLanguageSupport:
+			'Choose the languages you feel comfortable speaking with clients. This does not change the site language.',
 		profilePreferredLanguageSupport:
 			'Tells masseurs which languages you prefer when they contact you. Does not change the site language.',
 		profilePreferredLanguageCustomPlaceholder: 'Search a language',

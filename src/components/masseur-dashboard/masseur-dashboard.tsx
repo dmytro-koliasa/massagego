@@ -1,5 +1,6 @@
 'use client';
 
+import type { CommunicationLanguageValue } from '@/lib/communication-languages';
 import { initialsFromName } from '@/lib/initials';
 import { Suspense, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
@@ -80,6 +81,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		profile.yearsOfExperience == null ? '' : String(profile.yearsOfExperience),
 	);
 	const [acceptsChildren, setAcceptsChildren] = useState(profile.acceptsChildren);
+	const [communicationLanguages, setCommunicationLanguages] = useState<
+		CommunicationLanguageValue[]
+	>(profile.communicationLanguages ?? []);
 	const [socialLinks, setSocialLinks] = useState<SocialLink[]>(
 		profile.socialLinks ?? [],
 	);
@@ -154,6 +158,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		setHomeVisitTravelNoteEn(user.homeVisitTravelNoteEn ?? '');
 		setHomeVisitTravelNoteUk(user.homeVisitTravelNoteUk ?? '');
 		setProfessionLabels(user.professionLabels);
+		setCommunicationLanguages(user.communicationLanguages ?? []);
 		setPhone(user.phone ?? undefined);
 		setTimezone(user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE);
 	}
@@ -171,6 +176,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			yearsOfExperience: yearsPayload(yearsOfExperience),
 			acceptsChildren,
 			professionLabels,
+			communicationLanguages: communicationLanguages.length ? communicationLanguages : undefined,
 			socialLinks,
 			city: cityObj,
 			servicePlaces,
@@ -458,6 +464,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onDeletePhoto={() => void deletePhoto()}
 					name={name}
 					onNameChange={setName}
+					communicationLanguages={communicationLanguages}
+					setCommunicationLanguages={setCommunicationLanguages}
 					phone={phone}
 					onPhoneChange={setPhone}
 					phoneCountry={phoneCountry}
