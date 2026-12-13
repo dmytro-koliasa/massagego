@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { BadgeListItem } from "@/components/badge-list-item";
 import { useLanguage } from "@/components/language-provider";
 import { SectionCard } from "@/components/section-card";
 import { SectionTitle } from "@/components/section-title";
@@ -29,12 +30,9 @@ export function MasseurMassageTypes({
       <SectionTitle id={headingId}>{t.publicProfileTypesTitle}</SectionTitle>
       <ul className="mt-4 flex flex-wrap gap-2">
         {types.map((type) => (
-          <li
-            key={type}
-            className="rounded-full border border-transparent bg-gradient-to-br from-[color-mix(in_srgb,var(--accent)_72%,white)] to-[color-mix(in_srgb,var(--accent)_78%,black)] px-3.5 py-1.5 text-sm font-semibold text-white dark:from-[color-mix(in_srgb,var(--accent)_55%,#2a1840)] dark:to-[color-mix(in_srgb,var(--accent)_22%,#0c0814)] dark:text-white/95"
-          >
+          <BadgeListItem key={type}>
             {getMassageTypeLabel(type, locale)}
-          </li>
+          </BadgeListItem>
         ))}
       </ul>
     </SectionCard>

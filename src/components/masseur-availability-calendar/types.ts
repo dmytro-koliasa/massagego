@@ -1,3 +1,4 @@
+import type { CommunicationLanguageValue } from '@/lib/communication-languages';
 import type { HomeVisitMinHours } from '@/lib/home-visit-rules';
 import type { MassageTypeValue } from '@/lib/massage-types';
 import type { ServicePlaceId } from '@/lib/service-places';
@@ -29,6 +30,7 @@ export type AvailabilitySlot = {
 	massageType?: string | null;
 	servicePlace?: string | null;
 	clientAddress?: string | null;
+	clientLanguages?: CommunicationLanguageValue[];
 	clientSocialLinks?: SocialLink[];
 	bookingId?: string | null;
 	clientUserId?: string | null;
@@ -44,6 +46,7 @@ export type SlotActionState = {
 	massageType?: string | null;
 	servicePlace?: string | null;
 	clientAddress?: string | null;
+	clientLanguages?: CommunicationLanguageValue[];
 	clientSocialLinks?: SocialLink[];
 	bookingId?: string | null;
 	clientUserId?: string | null;

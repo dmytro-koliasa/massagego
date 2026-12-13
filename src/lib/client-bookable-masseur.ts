@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { parseHomeVisitMinHours, type HomeVisitMinHours } from "@/lib/home-visit-rules";
 import { bookableMasseurSelect } from "@/lib/listed-masseur-card-select";
 import { listedMasseurWhere } from "@/lib/masseur-catalog";
+import { parseCommunicationLanguages, type CommunicationLanguageValue } from "@/lib/communication-languages";
 import { parseMassageTypes, type MassageTypeValue } from "@/lib/massage-types";
 import {
   parseProfessionLabels,
@@ -25,6 +26,7 @@ export type ClientBookableMasseur = {
   image: string | null;
   descriptionEn: string | null;
   descriptionUk: string | null;
+  communicationLanguages: CommunicationLanguageValue[];
   massageTypes: MassageTypeValue[];
   city: string | null;
   cityNameEn: string | null;
@@ -55,6 +57,7 @@ function toBookable(
     image: user.image,
     descriptionEn: user.descriptionEn,
     descriptionUk: user.descriptionUk,
+    communicationLanguages: parseCommunicationLanguages(user.communicationLanguages),
     massageTypes: parseMassageTypes(user.massageTypes),
     city: user.city,
     cityNameEn: user.cityNameEn,

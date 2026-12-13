@@ -311,6 +311,9 @@ export const en = {
 		profileSpecialization: 'Specialization',
 		profileLocation: 'Location',
 		profileContacts: 'Contacts',
+		communicationLanguagesTitle: 'Communication languages',
+		expandLanguages: 'Show all languages',
+		collapseLanguages: 'Show fewer languages',
 		socialLinksTitle: 'Social links',
 		socialLinksHint:
 			'Optional https links. They appear as icons on your public page; full links open after a visitor signs in.',

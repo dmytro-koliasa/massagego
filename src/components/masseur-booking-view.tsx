@@ -9,6 +9,8 @@ import { Input } from "@/components/form/input";
 import { Select } from "@/components/form/select";
 import { Textarea } from "@/components/form/textarea";
 import { MasseurAvailabilityCalendarForClient } from "@/components/masseur-availability-calendar-for-client";
+import { CommunicationLanguageList } from "@/components/communication-language-list";
+import type { CommunicationLanguageValue } from "@/lib/communication-languages";
 import { MasseurInfo } from "@/components/masseur-info";
 import { SocialLinksRow } from "@/components/social-links-row";
 import type { SocialLink } from "@/lib/social-links";
@@ -68,6 +70,7 @@ type MasseurProfile = {
   homeVisitTravelNoteEn?: string | null;
   homeVisitTravelNoteUk?: string | null;
   /** Real links for signed-in clients (#310). */
+  communicationLanguages: CommunicationLanguageValue[];
   socialLinks?: SocialLink[];
   galleryImages: {
     id: string;
@@ -343,6 +346,8 @@ export function MasseurBookingView({
             phone: listed ? masseur.phone : null,
           }}
         />
+
+        <CommunicationLanguageList languages={masseur.communicationLanguages} />
 
         {listed ? (
           <SocialLinksRow

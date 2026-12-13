@@ -324,6 +324,9 @@ export const uk = {
 		profileSpecialization: 'Спеціалізація',
 		profileLocation: 'Місцеположення',
 		profileContacts: 'Контакти',
+		communicationLanguagesTitle: 'Мови спілкування',
+		expandLanguages: 'Показати всі мови',
+		collapseLanguages: 'Згорнути список мов',
 		socialLinksTitle: 'Соцмережі',
 		socialLinksHint:
 			'Необов’язкові посилання https. На публічній сторінці — іконки; повні посилання відкриваються після входу відвідувача.',

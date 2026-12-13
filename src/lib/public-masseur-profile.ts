@@ -3,6 +3,7 @@ import {
   nearestAvailabilityForMasseur,
   type NearestAvailability,
 } from "@/lib/masseur-catalog";
+import { parseCommunicationLanguages, type CommunicationLanguageValue } from "@/lib/communication-languages";
 import { parseMassageTypes, type MassageTypeValue } from "@/lib/massage-types";
 import {
   parseProfessionLabels,
@@ -30,6 +31,7 @@ export type PublicMasseurProfile = {
   image: string | null;
   descriptionEn: string | null;
   descriptionUk: string | null;
+  communicationLanguages: CommunicationLanguageValue[];
   massageTypes: MassageTypeValue[];
   /** Legacy free-text city, used when no canonical name is stored. */
   city: string | null;
@@ -73,6 +75,7 @@ export async function getPublicMasseurProfile(
   return {
     ...rest,
     slug: user.slug,
+    communicationLanguages: parseCommunicationLanguages(user.communicationLanguages),
     massageTypes: parseMassageTypes(user.massageTypes),
     servicePlaces: parseServicePlaces(user.servicePlaces),
     professionLabels: parseProfessionLabels(user.professionLabels),

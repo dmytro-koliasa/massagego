@@ -5,6 +5,7 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import PhoneInput from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
+import { CommunicationLanguageList } from '@/components/communication-language-list';
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
@@ -108,7 +109,7 @@ export function SlotActionDialog({
 			closeDisabled={bookPending || resolvePending}
 			labelledBy='availability-slot-action-title'
 			overlayClassName='fixed inset-0 z-[90] flex items-center justify-center bg-black/35 p-4'
-			panelClassName='w-full max-w-sm rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]'
+			panelClassName='max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]'
 		>
 			{(() => {
 				const start = new Date(slotAction.startIso);
@@ -166,6 +167,7 @@ export function SlotActionDialog({
 										) : null}
 									</p>
 								) : null}
+								<CommunicationLanguageList compact languages={slotAction.clientLanguages} />
 								{slotAction.massageType?.trim() ? (
 									<p>
 										{t.bookingMassageType}:{' '}

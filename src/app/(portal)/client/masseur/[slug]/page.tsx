@@ -89,6 +89,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
         servicePlaces: masseur.servicePlaces,
         professionLabels: masseur.professionLabels,
         massageTypes: masseur.massageTypes,
+        communicationLanguages: masseur.communicationLanguages,
         socialLinks: masseur.socialLinks,
         addresses: masseur.addresses,
         phone: masseur.phone,

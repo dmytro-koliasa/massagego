@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
+import { CommunicationLanguageList } from "@/components/communication-language-list";
 import { MasseurInfo } from "@/components/masseur-info";
 import { MasseurMassageTypes } from "@/components/masseur-massage-types";
 import { DAY_END_HOUR, DAY_START_HOUR } from "@/lib/booking-constants";
@@ -178,6 +179,7 @@ export function PublicMasseurView({
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-page px-[15px]">
         <MasseurInfo profile={profile} />
+        <CommunicationLanguageList asSection languages={profile.communicationLanguages} />
 
         <PublicSocialLinksSection
           slug={profile.slug}
