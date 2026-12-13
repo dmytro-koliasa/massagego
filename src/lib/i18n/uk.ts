@@ -1,3 +1,10 @@
+import { en } from './en';
+
+/** Ukrainian copy must have every English key and no extras (#341). */
+type EnglishDictionaryShape = {
+	[Key in keyof typeof en]: string;
+};
+
 export const uk = {
 		heroAlt: 'Руки виконують спокійний, зосереджений масаж',
 		headlineLine1: 'Тихі руки.',
@@ -732,4 +739,4 @@ export const uk = {
 		themeSwitchToLight: 'Перейти на світлу тему',
 		themeSwitchToDark: 'Перейти на темну тему',
 		toastRegionLabel: 'Сповіщення',
-} as const;
+} as const satisfies EnglishDictionaryShape;
