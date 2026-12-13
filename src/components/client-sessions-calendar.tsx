@@ -1,10 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import FullCalendar from "@fullcalendar/react";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import ukLocale from "@fullcalendar/core/locales/uk";
+import type FullCalendar from "@fullcalendar/react";
 import { toast } from "sonner";
 import {
   CancelBookingDialog,
@@ -17,13 +14,19 @@ import { ModalDialog } from "@/components/modal-dialog";
 import { ReportUserDialog } from "@/components/report-user-dialog";
 import { showPersistentThaiHint } from "@/lib/thai-hints";
 import {
-  CALENDAR_SLOT_DURATION,
-  CALENDAR_SLOT_MAX_TIME,
-  CALENDAR_SLOT_MIN_TIME,
   DEFAULT_CANCEL_CUTOFF_HOURS,
   DEFAULT_MASSEUR_TIME_ZONE,
 } from "@/lib/booking-constants";
-import { formatHourRange, formatWeekTitle } from "@/lib/calendar-time";
+import {
+  fillTimeHint,
+  formatHourRange,
+  formatWeekTitle,
+} from "@/lib/calendar-time";
+import {
+  WeekGridTooltip,
+  WeekTimeGrid,
+  weekGridPlugins,
+} from "@/components/week-time-grid";
 import {
   isWithinClientCancelWindow,
   type ClientCancelReasonKey,
@@ -70,10 +73,6 @@ type SessionActionTarget = {
   masseurPhone: string | null;
   cancelCutoffHours: number;
 };
-
-function fillTimeHint(template: string, start: string, end: string) {
-  return template.replaceAll("{start}", start).replaceAll("{end}", end);
-}
 
 function browserTimeZone() {
   return (
@@ -418,27 +417,11 @@ export function ClientSessionsCalendar() {
           </h3>
         </div>
 
-        <FullCalendar
+        <WeekTimeGrid
           key={locale}
-          ref={calendarRef}
-          plugins={[timeGridPlugin, interactionPlugin]}
-          initialView="timeGridWeek"
-          locale={locale === "uk" ? ukLocale : "en"}
-          headerToolbar={false}
-          allDaySlot={false}
-          slotMinTime={CALENDAR_SLOT_MIN_TIME}
-          slotMaxTime={CALENDAR_SLOT_MAX_TIME}
-          slotDuration={CALENDAR_SLOT_DURATION}
-          slotLabelInterval={CALENDAR_SLOT_DURATION}
-          slotLabelFormat={{
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          }}
-          snapDuration={CALENDAR_SLOT_DURATION}
-          height="auto"
-          expandRows
-          nowIndicator
+          calendarRef={calendarRef}
+          appLocale={locale}
+          plugins={weekGridPlugins}
           selectable={false}
           editable={false}
           eventStartEditable={false}
@@ -502,20 +485,10 @@ export function ClientSessionsCalendar() {
                   : DEFAULT_CANCEL_CUTOFF_HOURS,
             });
           }}
-          slotEventOverlap={false}
-          firstDay={1}
         />
       </div>
 
-      {hoverTip ? (
-        <div
-          role="tooltip"
-          className="pointer-events-none fixed z-[80] max-w-xs -translate-x-1/2 -translate-y-full whitespace-pre-line rounded-lg border border-surface-border bg-background px-3 py-2 text-left text-xs leading-relaxed text-foreground shadow-[0_12px_30px_rgba(0,0,0,0.16)]"
-          style={{ left: hoverTip.x, top: hoverTip.y - 8 }}
-        >
-          {hoverTip.text}
-        </div>
-      ) : null}
+      <WeekGridTooltip tip={hoverTip} />
 
       <ModalDialog
         open={Boolean(sessionAction)}

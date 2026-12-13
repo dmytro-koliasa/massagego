@@ -151,6 +151,11 @@ export function getWeekSlotStarts(
   return starts;
 }
 
+/** `{start}` / `{end}` in a calendar hover template. */
+export function fillTimeHint(template: string, start: string, end: string) {
+  return template.replaceAll("{start}", start).replaceAll("{end}", end);
+}
+
 /** Fill `Times in {label}` / `Час: {label}` with the zone label at `instant`. */
 export function formatCalendarTimeZoneLine(
   template: string,
