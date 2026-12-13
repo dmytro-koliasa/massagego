@@ -3,6 +3,8 @@ import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { goToNextWeek } from "./helpers/calendar";
 
+test.use({ hasTouch: true });
+
 test("client can cancel a booking from My sessions", async ({ page }) => {
   test.setTimeout(90_000);
   const fixture = await ensureBookingFixture("sessionsCancel");
@@ -20,7 +22,24 @@ test("client can cancel a booking from My sessions", async ({ page }) => {
 
   const session = page.locator(".fc-event-booked-mine").first();
   await expect(session).toBeVisible({ timeout: 20_000 });
-  await session.click();
+  const tip = page.locator(".AvailabilityCalendar [role=tooltip]");
+  await session.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await session.hover();
+  await expect(tip).toBeVisible();
+  const hint = await tip.innerText();
+  await page.mouse.move(0, 0);
+  await expect(tip).toBeHidden();
+  await page.keyboard.press("Tab");
+  await session.focus();
+  await expect(tip).toHaveText(hint);
+  await expect(session).toHaveAttribute("aria-describedby", await tip.evaluate(el => el.id));
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await expect(session).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await session.blur();
+  await session.tap();
+  await expect(tip).toBeHidden();
 
   const actions = page.getByRole("dialog");
   await expect(actions).toBeVisible();

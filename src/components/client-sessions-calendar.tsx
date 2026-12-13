@@ -1,9 +1,8 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CommunicationLanguageList } from "@/components/communication-language-list";
 import type { CommunicationLanguageValue } from "@/lib/communication-languages";
-import type FullCalendar from "@fullcalendar/react";
 import { toast } from "sonner";
 import {
   CancelBookingDialog,
@@ -22,10 +21,8 @@ import {
 import {
   fillTimeHint,
   formatHourRange,
-  formatWeekTitle,
 } from "@/lib/calendar-time";
 import {
-  WeekGridTooltip,
   WeekTimeGrid,
   weekGridPlugins,
 } from "@/components/week-time-grid";
@@ -85,7 +82,6 @@ function browserTimeZone() {
 
 export function ClientSessionsCalendar() {
   const { t, locale } = useLanguage();
-  const calendarRef = useRef<FullCalendar | null>(null);
   const [sessions, setSessions] = useState<ClientSession[]>([]);
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const [isCurrentWeek, setIsCurrentWeek] = useState(false);
@@ -96,37 +92,6 @@ export function ClientSessionsCalendar() {
   const [sessionAction, setSessionAction] =
     useState<SessionActionTarget | null>(null);
   const [reportBookingId, setReportBookingId] = useState<string | null>(null);
-  const [hoverTip, setHoverTip] = useState<{
-    text: string;
-    x: number;
-    y: number;
-  } | null>(null);
-
-  const showSlotTip = useCallback((text: string, el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    setHoverTip({
-      text,
-      x: rect.left + rect.width / 2,
-      y: rect.top,
-    });
-  }, []);
-
-  const hideSlotTip = useCallback(() => {
-    setHoverTip(null);
-  }, []);
-
-  const showSlotTipRef = useRef(showSlotTip);
-  const hideSlotTipRef = useRef(hideSlotTip);
-  useEffect(() => {
-    showSlotTipRef.current = showSlotTip;
-    hideSlotTipRef.current = hideSlotTip;
-  }, [showSlotTip, hideSlotTip]);
-
-  const viewTitle = useMemo(() => {
-    if (!range) return "";
-    return formatWeekTitle(range.from, range.to, locale, localZone);
-  }, [range, locale, localZone]);
-
   const events = useMemo(
     () =>
       sessions.map((session) => {
@@ -197,11 +162,6 @@ export function ClientSessionsCalendar() {
       sessions,
       locale,
       t,
-      t.masseurFallbackName,
-      t.bookingBookedSlotHint,
-      t.bookingMassageType,
-      t.bookingServicePlace,
-      t.bookingClientAddress,
     ],
   );
 
@@ -262,7 +222,6 @@ export function ClientSessionsCalendar() {
     cancelCutoffHours: number;
   }) {
     if (cancelPending) return;
-    hideSlotTip();
     const zone = resolveTimeZone(session.masseurTimeZone);
     if (
       !isWithinClientCancelWindow(
@@ -370,18 +329,6 @@ export function ClientSessionsCalendar() {
     }
   }
 
-  function goToPrev() {
-    calendarRef.current?.getApi().prev();
-  }
-
-  function goToNext() {
-    calendarRef.current?.getApi().next();
-  }
-
-  function goToToday() {
-    calendarRef.current?.getApi().today();
-  }
-
   const selectedMasseur = sessionAction
     ? sessions.find(session => session.id === sessionAction.bookingId)?.masseur
     : null;
@@ -391,60 +338,15 @@ export function ClientSessionsCalendar() {
       <div
         className={`AvailabilityCalendar AvailabilityCalendar--noEmptyHover ${loading ? "opacity-80" : ""}`}
       >
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={goToPrev}
-              className="AvailabilityCalendarNavBtn"
-              aria-label={t.calendarPreviousWeek}
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={goToNext}
-              className="AvailabilityCalendarNavBtn"
-              aria-label={t.calendarNextWeek}
-            >
-              ›
-            </button>
-            <button
-              type="button"
-              onClick={goToToday}
-              disabled={isCurrentWeek}
-              className="AvailabilityCalendarNavBtn AvailabilityCalendarNavBtnWide disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {t.availabilityToday}
-            </button>
-          </div>
-
-          <h3 className="pt-1 text-base font-bold text-foreground sm:text-lg">
-            {viewTitle}
-          </h3>
-        </div>
-
         <WeekTimeGrid
           key={locale}
-          calendarRef={calendarRef}
-          appLocale={locale}
+          range={range}
+          isCurrentWeek={isCurrentWeek}
+          titleTimeZone={localZone}
           plugins={weekGridPlugins}
           selectable={false}
-          editable={false}
-          eventStartEditable={false}
-          eventDurationEditable={false}
           events={events}
-          eventDidMount={(info) => {
-            const hint = info.event.extendedProps.hint;
-            if (typeof hint !== "string" || !hint) return;
-
-            const onEnter = () => showSlotTipRef.current(hint, info.el);
-            const onLeave = () => hideSlotTipRef.current();
-            info.el.addEventListener("mouseenter", onEnter);
-            info.el.addEventListener("mouseleave", onLeave);
-          }}
           datesSet={(arg) => {
-            hideSlotTipRef.current();
             const from = arg.start.toISOString();
             const to = arg.end.toISOString();
             const now = Date.now();
@@ -461,7 +363,6 @@ export function ClientSessionsCalendar() {
             ) {
               return;
             }
-            hideSlotTip();
             setSessionAction({
               bookingId: props.bookingId,
               startIso: props.startIso,
@@ -494,8 +395,6 @@ export function ClientSessionsCalendar() {
           }}
         />
       </div>
-
-      <WeekGridTooltip tip={hoverTip} />
 
       <ModalDialog
         open={Boolean(sessionAction)}

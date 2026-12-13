@@ -47,36 +47,6 @@ export function fillBookedSlotHint(
 		.replaceAll('{phone}', `${details.phoneLabel}: ${details.clientPhone}`);
 }
 
-/** Slot lanes span the full week; pin the tip to the day column under the pointer. */
-export function resolveHoverAnchorRect(el: HTMLElement, clientX: number) {
-	const elRect = el.getBoundingClientRect();
-
-	if (el.classList.contains('fc-timegrid-slot-lane')) {
-		const root = el.closest('.fc');
-		if (root) {
-			const cols = root.querySelectorAll<HTMLElement>('.fc-timegrid-col.fc-day');
-			for (const col of cols) {
-				const colRect = col.getBoundingClientRect();
-				if (clientX >= colRect.left && clientX < colRect.right) {
-					return {
-						left: colRect.left,
-						top: elRect.top,
-						width: colRect.width,
-						height: colRect.height,
-					};
-				}
-			}
-		}
-	}
-
-	return {
-		left: elRect.left,
-		top: elRect.top,
-		width: elRect.width,
-		height: elRect.height,
-	};
-}
-
 export function isCurrentWeekRange(fromIso: string, toIso: string) {
 	const now = Date.now();
 	return now >= new Date(fromIso).getTime() && now < new Date(toIso).getTime();

@@ -25,9 +25,7 @@ import {
 } from '@/lib/booking-constants';
 import {
 	alignToHourIso,
-	formatCalendarTimeZoneLine,
 	formatHourRange,
-	formatWeekTitle,
 	getWeekSlotStarts,
 } from '@/lib/calendar-time';
 import { displayBookingClientName } from '@/lib/deleted-user';
@@ -42,11 +40,10 @@ import {
 	isSlotExpired,
 	fillTimeHint,
 	fillBookedSlotHint,
-	resolveHoverAnchorRect,
 	isCurrentWeekRange,
 	mergeSlotsWithPending,
 } from './helpers';
-import { WeekGridTooltip, WeekTimeGrid } from '@/components/week-time-grid';
+import { WeekTimeGrid } from '@/components/week-time-grid';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import {
@@ -79,11 +76,6 @@ export function MasseurAvailabilityCalendar({
 	const [loading, setLoading] = useState(false);
 	const [highlightStartIso, setHighlightStartIso] = useState<string | null>(null);
 	const [repeating, setRepeating] = useState(false);
-	const [hoverTip, setHoverTip] = useState<{
-		text: string;
-		x: number;
-		y: number;
-	} | null>(null);
 	const [slotAction, setSlotAction] = useState<SlotActionState | null>(null);
 	const [bookName, setBookName] = useState('');
 	const [bookPhone, setBookPhone] = useState<string | undefined>();
@@ -96,28 +88,6 @@ export function MasseurAvailabilityCalendar({
 	const [bookPending, setBookPending] = useState(false);
 	const [resolvePending, setResolvePending] = useState(false);
 	const [reportBookingId, setReportBookingId] = useState<string | null>(null);
-
-	const showSlotTip = useCallback((text: string, el: HTMLElement, clientX: number) => {
-		const rect = resolveHoverAnchorRect(el, clientX);
-		setHoverTip({
-			text,
-			x: rect.left + rect.width / 2,
-			y: rect.top,
-		});
-	}, []);
-
-	const hideSlotTip = useCallback(() => {
-		setHoverTip(null);
-	}, []);
-
-	const emptyHintRef = useRef(t.availabilitySlotEmptyHint);
-	emptyHintRef.current = t.availabilitySlotEmptyHint;
-	const localeRef = useRef(locale);
-	localeRef.current = locale;
-	const showSlotTipRef = useRef(showSlotTip);
-	showSlotTipRef.current = showSlotTip;
-	const hideSlotTipRef = useRef(hideSlotTip);
-	hideSlotTipRef.current = hideSlotTip;
 
 	const pendingChangesRef = useRef(pendingChanges);
 	pendingChangesRef.current = pendingChanges;
@@ -135,16 +105,6 @@ export function MasseurAvailabilityCalendar({
 		const showRepeatButton = useMemo(
 			() => (range ? isCurrentWeekRange(range.from, range.to) : false),
 			[range],
-		);
-
-		const viewTitle = useMemo(() => {
-			if (!range) return '';
-			return formatWeekTitle(range.from, range.to, locale, timeZone);
-		}, [range, locale, timeZone]);
-
-		const timeZoneLine = useMemo(
-			() => formatCalendarTimeZoneLine(t.calendarTimeZoneLabel, timeZone),
-			[t.calendarTimeZoneLabel, timeZone],
 		);
 
 		const weekSlotStarts = useMemo(
@@ -351,7 +311,6 @@ export function MasseurAvailabilityCalendar({
 				toast.error(t.availabilityBookSlotPast);
 				return;
 			}
-			hideSlotTip();
 			setBookName('');
 			setBookPhone(undefined);
 			setBookPhoneCountry('UA');
@@ -372,7 +331,6 @@ export function MasseurAvailabilityCalendar({
 				return;
 			}
 			const slot = slotsRef.current.find(item => item.start === startIso);
-			hideSlotTip();
 			setSlotAction({
 				startIso,
 				mode: 'booked',
@@ -391,7 +349,6 @@ export function MasseurAvailabilityCalendar({
 		}
 
 		function openSlotDetailsForDeepLink(startIso: string, slot: AvailabilitySlot) {
-			hideSlotTip();
 			if (slot.status === 'booked') {
 				setSlotAction({
 					startIso,
@@ -693,18 +650,6 @@ export function MasseurAvailabilityCalendar({
 			});
 		}
 
-		function goToPrev() {
-			calendarRef.current?.getApi().prev();
-		}
-
-		function goToNext() {
-			calendarRef.current?.getApi().next();
-		}
-
-		function goToToday() {
-			calendarRef.current?.getApi().today();
-		}
-
 		async function persistPendingChanges() {
 			const booked = bookedStartsRef.current;
 			const changes = [...pendingChangesRef.current.entries()]
@@ -821,44 +766,12 @@ export function MasseurAvailabilityCalendar({
 				</div>
 
 				<div className={`AvailabilityCalendar ${loading || repeating ? 'opacity-80' : ''}`}>
-					<div className='mb-3 flex flex-wrap items-start justify-between gap-3'>
-						<div className='flex w-full flex-col items-stretch gap-3'>
-							<div className='flex flex-wrap items-start justify-between gap-3'>
-								<div className='flex flex-wrap items-center gap-1'>
-									<button
-										type='button'
-										onClick={goToPrev}
-										className='AvailabilityCalendarNavBtn'
-										aria-label={t.calendarPreviousWeek}
-									>
-										‹
-									</button>
-									<button
-										type='button'
-										onClick={goToNext}
-										className='AvailabilityCalendarNavBtn'
-										aria-label={t.calendarNextWeek}
-									>
-										›
-									</button>
-									<button
-										type='button'
-										onClick={goToToday}
-										disabled={showRepeatButton}
-										className='AvailabilityCalendarNavBtn AvailabilityCalendarNavBtnWide disabled:cursor-not-allowed disabled:opacity-45'
-									>
-										{t.availabilityToday}
-									</button>
-								</div>
-
-								<div className='pt-1 text-right'>
-									<h3 className='text-base font-bold text-foreground sm:text-lg'>
-										{viewTitle}
-									</h3>
-									<p className='mt-0.5 text-xs text-muted'>{timeZoneLine}</p>
-								</div>
-							</div>
-
+					<WeekTimeGrid
+						key={`${locale}-${timeZone}`}
+						calendarRef={calendarRef}
+						range={range}
+						isCurrentWeek={showRepeatButton}
+						extraControls={
 							<div className='mt-2 mb-3 flex min-h-11 w-full flex-wrap items-center justify-between gap-3'>
 								<label className='flex cursor-pointer items-center gap-2 py-1 text-sm text-foreground'>
 									<input
@@ -895,58 +808,31 @@ export function MasseurAvailabilityCalendar({
 									</span>
 								</div>
 							</div>
-						</div>
-					</div>
-
-					<WeekTimeGrid
-						key={`${locale}-${timeZone}`}
-						calendarRef={calendarRef}
-						appLocale={locale}
+						}
 						timeZone={timeZone}
 						selectable
 						selectMirror={false}
 						selectOverlap
 						unselectAuto={false}
-						editable={false}
-						eventStartEditable={false}
-						eventDurationEditable={false}
 						events={events}
-						slotLaneDidMount={arg => {
-							if (!arg.date) return;
+						emptySlotHint={date => {
 							const start = new Date(
-								alignToHourIso(new Date(arg.date), timeZoneRef.current),
+								alignToHourIso(date, timeZone),
 							);
 							const end = new Date(start.getTime() + SLOT_MS);
 							const hours = formatHourRange(
 								start,
 								end,
-								localeRef.current,
-								timeZoneRef.current,
+								locale,
+								timeZone,
 							);
-							const text = fillTimeHint(
-								emptyHintRef.current,
+							return fillTimeHint(
+								t.availabilitySlotEmptyHint,
 								hours.start,
 								hours.end,
 							);
-
-							const onMove = (e: MouseEvent) =>
-								showSlotTipRef.current(text, arg.el, e.clientX);
-							const onLeave = () => hideSlotTipRef.current();
-							arg.el.addEventListener('mouseenter', onMove);
-							arg.el.addEventListener('mousemove', onMove);
-							arg.el.addEventListener('mouseleave', onLeave);
 						}}
 						eventDidMount={info => {
-							const hint = info.event.extendedProps.hint;
-							if (typeof hint === 'string' && hint) {
-								const onMove = (e: MouseEvent) =>
-									showSlotTipRef.current(hint, info.el, e.clientX);
-								const onLeave = () => hideSlotTipRef.current();
-								info.el.addEventListener('mouseenter', onMove);
-								info.el.addEventListener('mousemove', onMove);
-								info.el.addEventListener('mouseleave', onLeave);
-							}
-
 							if (
 								!info.el.classList.contains('fc-event-available') &&
 								!info.el.classList.contains('fc-event-booked')
@@ -961,7 +847,6 @@ export function MasseurAvailabilityCalendar({
 							main.appendChild(icon);
 						}}
 						datesSet={arg => {
-							hideSlotTip();
 							const from = arg.start.toISOString();
 							const to = arg.end.toISOString();
 							const current = rangeRef.current;
@@ -1006,7 +891,6 @@ export function MasseurAvailabilityCalendar({
 					/>
 				</div>
 
-				<WeekGridTooltip tip={hoverTip} />
 
 				{slotAction ? (
 					<SlotActionDialog

@@ -41,6 +41,16 @@ test("masseur can add an availability hour and keep it after save", async ({
     timeout: 20_000,
   });
 
+  const lane = page.locator(".fc-timegrid-slot-lane").nth(3);
+  await lane.evaluate(el => el.scrollIntoView({ block: "center" }));
+  const box = await lane.boundingBox();
+  if (!box) throw new Error("Missing calendar row");
+  const tip = page.locator(".AvailabilityCalendar [role=tooltip].fixed");
+  await page.mouse.move(box.x + box.width / 14, box.y + box.height / 2);
+  await expect(tip).toBeVisible();
+  const firstDay = await tip.evaluate(el => el.style.left);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(() => tip.evaluate(el => el.style.left)).not.toBe(firstDay);
   await selectEmptyCalendarHour(page, fixture.slotStartIso);
 
   await expect(page.locator(".fc-event-available")).toHaveCount(1, {
