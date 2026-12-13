@@ -1,3 +1,4 @@
+import { parseCommunicationLanguages } from "@/lib/communication-languages";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth/masseur";
 import { userHasPortal } from "@/lib/portals.server";
@@ -58,6 +59,7 @@ export default async function MasseurDashboardPage() {
       bookingLeadHours: true,
       cancelCutoffHours: true,
       reminderHours: true,
+      communicationLanguages: true,
       socialLinks: true,
     },
   });
@@ -75,6 +77,7 @@ export default async function MasseurDashboardPage() {
         servicePlaces: parseServicePlaces(profile!.servicePlaces),
         professionLabels: parseProfessionLabels(profile!.professionLabels),
         addresses: profile!.addresses.map((row) => row.text),
+        communicationLanguages: parseCommunicationLanguages(profile!.communicationLanguages),
         socialLinks: parseSocialLinks(profile!.socialLinks),
       }}
     />

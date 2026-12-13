@@ -38,6 +38,7 @@ export type BookingFixtureSuite =
   | "publicProfileA11y"
   | "yearsOfExperience"
   | "acceptsChildren"
+  | "communicationLanguages"
   | "servicePlaces"
   | "professionLabels"
   | "homeVisitTravel";
@@ -216,6 +217,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000096",
     slug: "e2e-years-masseur",
   },
+  communicationLanguages: {
+    clientEmail: "e2e-client-languages@test.local",
+    clientPhone: "+380501000181",
+    masseurEmail: "e2e-masseur-languages@test.local",
+    masseurPhone: "+380501000182",
+    slug: "e2e-languages-masseur",
+  },
   acceptsChildren: {
     clientEmail: "e2e-client-children@test.local",
     clientPhone: "+380501000097",
@@ -313,6 +321,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "publicProfileA11y") return "E2E Public Card Masseur";
   if (suite === "yearsOfExperience") return "E2E Years Masseur";
   if (suite === "acceptsChildren") return "E2E Children Masseur";
+  if (suite === "communicationLanguages") return "E2E Languages Masseur";
   if (suite === "servicePlaces") return "E2E Places Masseur";
   if (suite === "professionLabels") return "E2E Professions Masseur";
   if (suite === "homeVisitTravel") return "E2E Home Visit Travel Masseur";

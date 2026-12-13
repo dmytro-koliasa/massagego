@@ -31,6 +31,19 @@ import {
   timeZoneSchema,
 } from "@/lib/validation/common";
 
+/** Omit to preserve the stored selection. Explicit selections require a language. */
+const communicationLanguagesSchema = z
+  .array(z.string())
+  .min(1, { message: "communication_language_required" })
+  .max(MAX_COMMUNICATION_LANGUAGES)
+  .optional()
+  .refine(
+    (value) =>
+      value === undefined ||
+      value.every((item) => isCommunicationLanguageValue(item)),
+    { message: "invalid_communication_language" },
+  );
+
 /** Omitted leaves stored links; [] clears all (#310). */
 const socialLinksSchema = z
   .array(
@@ -127,6 +140,7 @@ export const masseurProfileSchema = z
           value.every((item) => isProfessionLabelId(item)),
         { message: "invalid_profession_label" },
       ),
+    communicationLanguages: communicationLanguagesSchema,
     /** Omitted leaves stored social links (#310). */
     socialLinks: socialLinksSchema,
   })
@@ -162,18 +176,7 @@ export const clientProfileSchema = z
     email: realEmailSchema.optional(),
     city: canonicalCitySchema.optional(),
     preferredLocale: localeSchema.optional(),
-    /** Spoken-language chips for masseurs (#326). Omitted leaves stored; empty rejected. */
-    communicationLanguages: z
-      .array(z.string())
-      .min(1, { message: "communication_language_required" })
-      .max(MAX_COMMUNICATION_LANGUAGES)
-      .optional()
-      .refine(
-        (value) =>
-          value === undefined ||
-          value.every((item) => isCommunicationLanguageValue(item)),
-        { message: "invalid_communication_language" },
-      ),
+    communicationLanguages: communicationLanguagesSchema,
     /** Omitted leaves stored social links (#310). */
     socialLinks: socialLinksSchema,
   })

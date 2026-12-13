@@ -360,6 +360,8 @@ export const uk = {
 		profileTimezoneDeviceMismatch:
 			'Часовий пояс пристрою відрізняється від профілю ({profile}). Календарі використовують профіль.',
 		profilePreferredLanguage: 'Бажана мова спілкування',
+		masseurPreferredLanguageSupport:
+			'Вкажіть, якими мовами вам зручно спілкуватися з клієнтами. Мову сайту це не змінює.',
 		profilePreferredLanguageSupport:
 			'Підказка масажисту, якими мовами з вами зручніше спілкуватися. Мову сайту не змінює.',
 		profilePreferredLanguageCustomPlaceholder: 'Шукати мову',

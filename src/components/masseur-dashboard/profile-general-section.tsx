@@ -1,5 +1,7 @@
 'use client';
 
+import type { CommunicationLanguageValue } from '@/lib/communication-languages';
+import { CommunicationLanguagesField } from '@/components/communication-languages-field';
 import { FormEvent } from 'react';
 import PhoneInput, { type Country } from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
@@ -40,6 +42,8 @@ export type ProfileGeneralSectionProps = {
 	onDeletePhoto: () => void;
 	name: string;
 	onNameChange: (value: string) => void;
+	communicationLanguages: CommunicationLanguageValue[];
+	setCommunicationLanguages: (languages: CommunicationLanguageValue[]) => void;
 	phone: string | undefined;
 	onPhoneChange: (value: string | undefined) => void;
 	phoneCountry: Country;
@@ -73,6 +77,8 @@ export function ProfileGeneralSection({
 	onDeletePhoto,
 	name,
 	onNameChange,
+	communicationLanguages,
+	setCommunicationLanguages,
 	phone,
 	onPhoneChange,
 	phoneCountry,
@@ -233,6 +239,12 @@ export function ProfileGeneralSection({
 							) : null}
 						</div>
 					</div>
+
+					<CommunicationLanguagesField
+						communicationLanguages={communicationLanguages}
+						setCommunicationLanguages={setCommunicationLanguages}
+						support={t.masseurPreferredLanguageSupport}
+					/>
 
 					<div className='text-left'>
 						<FieldLabel size='md'>{t.profileDescription}</FieldLabel>

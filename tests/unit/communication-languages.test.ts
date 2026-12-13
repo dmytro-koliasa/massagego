@@ -1,3 +1,4 @@
+import { masseurProfileSchema } from "@/lib/validation/profile";
 import { describe, expect, it } from "vitest";
 import {
   filterCommunicationLanguageSuggestions,
@@ -43,5 +44,20 @@ describe("communication languages", () => {
         (s) => s.label,
       ),
     ).not.toContain("Польська");
+  });
+});
+
+describe("masseur communication languages", () => {
+  const languages = masseurProfileSchema.shape.communicationLanguages;
+
+  it("allows existing accounts to omit languages and accepts catalog IDs", () => {
+    expect(languages.parse(undefined)).toBeUndefined();
+    expect(languages.parse(["en", "uk"])).toEqual(["en", "uk"]);
+  });
+
+  it("rejects empty, unknown and oversized selections", () => {
+    for (const value of [[], ["unknown"], Array(9).fill("en")]) {
+      expect(languages.safeParse(value).success).toBe(false);
+    }
   });
 });

@@ -1,3 +1,4 @@
+import type { CommunicationLanguageValue } from '@/lib/communication-languages';
 import type { MassageTypeValue } from '@/lib/massage-types';
 import type { ProfessionLabelId } from '@/lib/profession-labels';
 import type { ServicePlaceId } from '@/lib/service-places';
@@ -40,6 +41,7 @@ export type Profile = {
 	bookingLeadHours?: number;
 	cancelCutoffHours?: number;
 	reminderHours?: number | null;
+	communicationLanguages?: CommunicationLanguageValue[];
 	socialLinks?: SocialLink[];
 };
 

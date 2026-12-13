@@ -1,3 +1,4 @@
+import { parseCommunicationLanguages, serializeCommunicationLanguages } from "@/lib/communication-languages";
 import { NextResponse } from "next/server";
 import { resolveBookingSettings } from "@/lib/booking-settings";
 import { cityDisplayName, toCityWriteData } from "@/lib/city";
@@ -86,6 +87,7 @@ const profileSelect = {
   preferredLocale: true,
   bookingLeadHours: true,
   cancelCutoffHours: true,
+  communicationLanguages: true,
   socialLinks: true,
 } as const;
 
@@ -120,6 +122,7 @@ function toProfileResponse(
     preferredLocale: string;
     bookingLeadHours: number;
     cancelCutoffHours: number;
+    communicationLanguages: string;
     socialLinks: string;
   },
   locale: "en" | "uk" = "en",
@@ -142,6 +145,7 @@ function toProfileResponse(
     professionLabels: parseProfessionLabels(professionLabels),
     homeVisitMinHours: parseHomeVisitMinHours(homeVisitMinHours),
     addresses: addresses.map((row) => row.text),
+    communicationLanguages: parseCommunicationLanguages(user.communicationLanguages),
     socialLinks: parseSocialLinks(socialLinks),
     bookingLeadHours: settings.bookingLeadHours,
     cancelCutoffHours: settings.cancelCutoffHours,
@@ -196,6 +200,7 @@ export async function PATCH(request: Request) {
       yearsOfExperience,
       acceptsChildren,
       professionLabels,
+      communicationLanguages,
       socialLinks,
     } = parsed.data;
 
@@ -240,6 +245,9 @@ export async function PATCH(request: Request) {
         );
       }
       data.professionLabels = serializeProfessionLabels(nextLabels);
+    }
+    if (communicationLanguages !== undefined) {
+      data.communicationLanguages = serializeCommunicationLanguages(communicationLanguages);
     }
     if (socialLinks !== undefined) {
       data.socialLinks = serializeSocialLinks(socialLinks);
