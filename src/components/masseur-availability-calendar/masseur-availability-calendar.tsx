@@ -3,7 +3,6 @@
 import {
 	FormEvent,
 	useCallback,
-	useEffect,
 	useImperativeHandle,
 	useMemo,
 	useRef,
@@ -132,7 +131,6 @@ export function MasseurAvailabilityCalendar({
 		bookedStartsRef.current = bookedStarts;
 
 		const rangeRef = useRef(range);
-		rangeRef.current = range;
 
 		const showRepeatButton = useMemo(
 			() => (range ? isCurrentWeekRange(range.from, range.to) : false),
@@ -323,11 +321,6 @@ export function MasseurAvailabilityCalendar({
 			},
 			[t.availabilityLoadError],
 		);
-
-		useEffect(() => {
-			if (!range) return;
-			void loadSlots(range.from, range.to);
-		}, [range, loadSlots]);
 
 		function toggleSlot(startIso: string) {
 			if (bookedStarts.has(startIso)) {
@@ -967,10 +960,14 @@ export function MasseurAvailabilityCalendar({
 							hideSlotTip();
 							const from = arg.start.toISOString();
 							const to = arg.end.toISOString();
-							setRange(current => {
-								if (current?.from === from && current?.to === to) return current;
-								return { from, to };
-							});
+							const current = rangeRef.current;
+							if (current?.from === from && current.to === to) return;
+
+							// FullCalendar can emit datesSet again before React commits the range.
+							const nextRange = { from, to };
+							rangeRef.current = nextRange;
+							setRange(nextRange);
+							void loadSlots(from, to);
 						}}
 						select={arg => {
 							arg.view.calendar.unselect();
