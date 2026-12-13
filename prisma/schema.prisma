@@ -16,7 +16,7 @@ model User {
   slug           String?   @unique
   email          String
   emailVerified  DateTime?
-  /// E.164 phone for client credentials auth; required and public for masseurs (BR-004).
+  /// E.164 phone. Clients sign in with it. A masseur must set one; only a signed-in client sees it, and the public card omits it (BR-004).
   phone          String?
   image          String?
   descriptionEn  String?
