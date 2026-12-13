@@ -1,12 +1,18 @@
-import { mkdir, unlink, writeFile } from "fs/promises";
+import { randomBytes } from "crypto";
+import { mkdir, readFile, unlink, writeFile } from "fs/promises";
 import path from "path";
-import { del, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 import {
   assertUploadSize,
   processUploadImage,
   type ProcessedUploadImage,
 } from "@/lib/image-process";
-import { isLocalUploadUrl } from "@/lib/upload-url";
+import {
+  clientPhotoPath,
+  isClientPhotoFilename,
+  isClientPhotoUrl,
+  isLocalUploadUrl,
+} from "@/lib/upload-url";
 
 export type UploadFolder = "gallery" | "masseurs" | "clients";
 
@@ -29,6 +35,25 @@ function localUploadDir(folder: UploadFolder) {
   return path.join(process.cwd(), "public", "uploads", folder);
 }
 
+function privateClientDir() {
+  return path.join(process.cwd(), "storage", "uploads", "clients");
+}
+
+export function clientPhotoDiskPath(filename: string) {
+  if (!isClientPhotoFilename(filename)) {
+    throw new Error("invalid_client_photo");
+  }
+  return path.join(privateClientDir(), filename);
+}
+
+/** Not `{userId}-{Date.now()}`: the suffix is random, so the name is not guessable. */
+function uploadFilename(ownerId: string, extension: string) {
+  if (!/^[a-zA-Z0-9]+$/.test(ownerId)) {
+    throw new Error("invalid_owner");
+  }
+  return `${ownerId}-${randomBytes(8).toString("hex")}.${extension}`;
+}
+
 export function isBlobUploadUrl(url: string | null | undefined) {
   return Boolean(
     url &&
@@ -43,7 +68,22 @@ async function writeProcessedUpload(options: {
   processed: ProcessedUploadImage;
 }): Promise<string> {
   const { folder, ownerId, processed } = options;
-  const filename = `${ownerId}-${Date.now()}.${processed.extension}`;
+  const filename = uploadFilename(ownerId, processed.extension);
+
+  if (folder === "clients") {
+    if (usesBlobStorage()) {
+      await put(`clients/${filename}`, processed.buffer, {
+        access: "private",
+        contentType: processed.contentType,
+        addRandomSuffix: false,
+      });
+    } else {
+      const dir = privateClientDir();
+      await mkdir(dir, { recursive: true });
+      await writeFile(clientPhotoDiskPath(filename), processed.buffer);
+    }
+    return clientPhotoPath(filename);
+  }
 
   if (usesBlobStorage()) {
     const blob = await put(`${folder}/${filename}`, processed.buffer, {
@@ -58,6 +98,29 @@ async function writeProcessedUpload(options: {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, filename), processed.buffer);
   return `/uploads/${folder}/${filename}`;
+}
+
+export async function openClientPhoto(filename: string): Promise<{
+  body: Uint8Array | ReadableStream<Uint8Array>;
+  contentType: string;
+} | null> {
+  if (!isClientPhotoFilename(filename)) return null;
+  const contentType = filename.endsWith(".png") ? "image/png" : "image/jpeg";
+
+  if (usesBlobStorage()) {
+    const result = await get(`clients/${filename}`, { access: "private" });
+    if (!result || result.stream === null || !result.blob.contentType) {
+      return null;
+    }
+    return { body: result.stream, contentType: result.blob.contentType };
+  }
+
+  try {
+    const bytes = await readFile(clientPhotoDiskPath(filename));
+    return { body: new Uint8Array(bytes), contentType };
+  } catch {
+    return null;
+  }
 }
 
 export async function storeUpload(options: {
@@ -81,6 +144,25 @@ export async function storeUpload(options: {
 
 export async function deleteUpload(url: string | null | undefined) {
   if (!url) return;
+
+  if (isClientPhotoUrl(url)) {
+    const filename = url.slice(clientPhotoPath("").length);
+    if (!isClientPhotoFilename(filename)) return;
+    if (usesBlobStorage()) {
+      try {
+        await del(`clients/${filename}`);
+      } catch {
+        // Object may already be gone.
+      }
+      return;
+    }
+    try {
+      await unlink(clientPhotoDiskPath(filename));
+    } catch {
+      // File may already be gone.
+    }
+    return;
+  }
 
   if (isBlobUploadUrl(url)) {
     if (!usesBlobStorage()) return;
