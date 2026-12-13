@@ -9,6 +9,7 @@ import {
   type ProfessionLabelId,
 } from "@/lib/profession-labels";
 import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
+import { listedCardSelect } from "@/lib/listed-masseur-card-select";
 import { prisma } from "@/lib/prisma";
 import {
   parseSocialLinks,
@@ -63,26 +64,7 @@ export async function getPublicMasseurProfile(
         listedMasseurWhere,
       ],
     },
-    select: {
-      slug: true,
-      name: true,
-      image: true,
-      descriptionEn: true,
-      descriptionUk: true,
-      massageTypes: true,
-      city: true,
-      cityNameEn: true,
-      cityNameUk: true,
-      yearsOfExperience: true,
-      acceptsChildren: true,
-      servicePlaces: true,
-      professionLabels: true,
-      socialLinks: true,
-      galleryImages: {
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-        select: { id: true, url: true, width: true, height: true },
-      },
-    },
+    select: listedCardSelect,
   });
   if (!user?.slug) return null;
 
