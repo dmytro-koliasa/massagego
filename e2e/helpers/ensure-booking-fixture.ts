@@ -30,6 +30,7 @@ export type BookingFixtureSuite =
   | "slotDeepLinkMissing"
   | "gallery"
   | "availabilityAdd"
+  | "saveBar"
   | "headers"
   | "errorPages"
   | "skipLink"
@@ -267,6 +268,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000044",
     slug: "e2e-gallery-masseur",
   },
+  saveBar: {
+    clientEmail: "e2e-client-save-bar@test.local",
+    clientPhone: "+380501000201",
+    masseurEmail: "e2e-masseur-save-bar@test.local",
+    masseurPhone: "+380501000202",
+    slug: "e2e-save-bar-masseur",
+  },
   availabilityAdd: {
     clientEmail: "e2e-client-availability-add@test.local",
     clientPhone: "+380501000045",
@@ -335,6 +343,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "professionLabels") return "E2E Professions Masseur";
   if (suite === "homeVisitTravel") return "E2E Home Visit Travel Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
+  if (suite === "saveBar") return "E2E Save Bar Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
   if (suite === "skipLink") return "E2E Skip Masseur";
