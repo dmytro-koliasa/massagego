@@ -39,7 +39,7 @@ import {
 import { CLIENT_MASSEURS_FOCUS_ID } from "@/lib/catalog-url";
 import { mainContentProps } from "@/lib/main-content";
 import { NearestFreeTime } from "@/components/nearest-free-time";
-import { MasseurReviews } from "@/components/masseur-reviews";
+import { ClientReviewSection } from "@/components/reviews/review-section";
 import type { ReviewListDto } from "@/lib/reviews/types";
 import { SectionCard } from "@/components/section-card";
 import { SectionTitle } from "@/components/section-title";
@@ -551,7 +551,7 @@ export function MasseurBookingView({
             </SectionCard>
           </>
         )}
-        <MasseurReviews
+        <ClientReviewSection
           masseurId={masseur.id}
           initial={reviews}
           canWrite={canWrite}

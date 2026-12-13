@@ -120,19 +120,30 @@ function DatePill({
   );
 }
 
-export function ReviewSection({
-  mode,
+type ReviewCapabilities = {
+  /** Guest like sends the reader to the client card. Null when likes post in place. */
+  redirectLikesToSlug: string | null;
+  likePortal: PublicPortal | null;
+  resumePendingLike: boolean;
+  compose: boolean;
+  /** Guest "add a review" link. Null when the composer is on this page. */
+  publicAddSlug: string | null;
+  reportPortal: PublicPortal | null;
+  editOwnReview: boolean;
+  reply: boolean;
+  editOwnReply: boolean;
+  /** Public cards can like a review even when it is the viewer's. */
+  likeOwn: boolean;
+};
+
+function ReviewList({
   masseurId,
   initial,
-  canWrite = false,
-  slug = "",
+  capabilities,
 }: {
-  mode: "public" | "client" | "masseur";
   masseurId: string;
   initial: ReviewListDto;
-  canWrite?: boolean;
-  /** Public page slug for guest sign-in return (#293). */
-  slug?: string;
+  capabilities: ReviewCapabilities;
 }) {
   const { t, locale } = useLanguage();
   const headingId = useId();
@@ -208,28 +219,27 @@ export function ReviewSection({
   }
 
   async function onLike(target: PendingLike) {
-    if (mode === "public") {
-      if (!slug) return;
+    if (capabilities.redirectLikesToSlug) {
       writePendingLike(target);
       const focus = focusParamForLike(target);
       // Always the client target (#332); proxy sends guests to login with `next`.
       window.location.assign(
-        `/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(focus)}`,
+        `/client/masseur/${encodeURIComponent(capabilities.redirectLikesToSlug)}?focus=${encodeURIComponent(focus)}`,
       );
       return;
     }
-    const portal: PublicPortal = mode === "masseur" ? "masseur" : "client";
+    if (!capabilities.likePortal) return;
     const key = `${target.kind}:${target.id}`;
     setLikePendingKey(key);
     try {
-      await sendLike(target, portal);
+      await sendLike(target, capabilities.likePortal);
     } finally {
       setLikePendingKey(null);
     }
   }
 
   useEffect(() => {
-    if (mode !== "client" || pendingLikeStarted.current) return;
+    if (!capabilities.resumePendingLike || pendingLikeStarted.current) return;
     pendingLikeStarted.current = true;
 
     const params = new URLSearchParams(window.location.search);
@@ -255,10 +265,10 @@ export function ReviewSection({
     })();
     // Apply once on the client page after guest sign-in.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only intent
-  }, [mode]);
+  }, [capabilities.resumePendingLike]);
 
   const mineCount = list.items.filter((item) => item.mine).length;
-  const showNewForm = mode === "client" && canWrite && mineCount < REVIEW_CAP;
+  const showNewForm = capabilities.compose && mineCount < REVIEW_CAP;
 
   function fail(result: { error: string; message?: string }) {
     if (result.error === "review_cap") toast.error(t.reviewCap);
@@ -365,8 +375,11 @@ export function ReviewSection({
             <ReviewRow
               key={review.id}
               review={review}
-              mode={mode}
-              canWrite={canWrite}
+              editOwnReview={capabilities.editOwnReview}
+              likeOwn={capabilities.likeOwn}
+              canReport={capabilities.reportPortal !== null}
+              canReply={capabilities.reply}
+              editOwnReply={capabilities.editOwnReply}
               timeZone={list.timeZone}
               locale={locale}
               editor={editor}
@@ -390,10 +403,10 @@ export function ReviewSection({
           ))}
         </ul>
       )}
-      {mode === "public" && slug ? (
+      {capabilities.publicAddSlug ? (
         <div className="mt-6">
           <Link
-            href={`/client/masseur/${encodeURIComponent(slug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
+            href={`/client/masseur/${encodeURIComponent(capabilities.publicAddSlug)}?focus=${encodeURIComponent(NEW_REVIEW_FOCUS_ID)}`}
             className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
           >
             {t.reviewAdd}
@@ -470,7 +483,7 @@ export function ReviewSection({
       />
       <ReportReviewDialog
         reviewId={reportReviewId}
-        portal={mode === "masseur" ? "masseur" : "client"}
+        portal={capabilities.reportPortal ?? "client"}
         open={reportReviewId !== null}
         onClose={() => setReportReviewId(null)}
       />
@@ -480,8 +493,11 @@ export function ReviewSection({
 
 function ReviewRow({
   review,
-  mode,
-  canWrite,
+  editOwnReview,
+  likeOwn,
+  canReport,
+  canReply,
+  editOwnReply,
   timeZone,
   locale,
   editor,
@@ -499,8 +515,11 @@ function ReviewRow({
   labels,
 }: {
   review: ReviewDto;
-  mode: "public" | "client" | "masseur";
-  canWrite: boolean;
+  editOwnReview: boolean;
+  likeOwn: boolean;
+  canReport: boolean;
+  canReply: boolean;
+  editOwnReply: boolean;
   timeZone: string;
   locale: "en" | "uk";
   editor: Editor | null;
@@ -536,9 +555,9 @@ function ReviewRow({
 }) {
   const name = displayBookingClientName(review.authorName, locale);
   const editing = editor?.kind === "review" && editor.id === review.id;
-  const showOwn = mode === "client" && canWrite && review.mine && !editing;
+  const showOwn = editOwnReview && review.mine && !editing;
   const editId = `review-edit-${review.id}`;
-  const likeInteractive = mode === "public" || !review.mine;
+  const likeInteractive = likeOwn || !review.mine;
 
   return (
     <li
@@ -664,7 +683,7 @@ function ReviewRow({
               onToggle={() => onLike({ kind: "review", id: review.id })}
               t={labels}
             />
-            {mode !== "public" && !review.mine ? (
+            {canReport && !review.mine ? (
               <button
                 type="button"
                 onClick={() => onReport(review.id)}
@@ -673,7 +692,7 @@ function ReviewRow({
                 {labels.reviewReport}
               </button>
             ) : null}
-            {mode === "masseur" &&
+            {canReply &&
             !review.reply &&
             editor?.kind !== "new-reply" ? (
               <button
@@ -693,7 +712,8 @@ function ReviewRow({
         <ReplyRow
           reviewId={review.id}
           reply={review.reply}
-          mode={mode}
+          likeOwn={likeOwn}
+          editOwnReply={editOwnReply}
           timeZone={timeZone}
           locale={locale}
           editor={editor}
@@ -730,7 +750,8 @@ function ReviewRow({
 function ReplyRow({
   reviewId,
   reply,
-  mode,
+  likeOwn,
+  editOwnReply,
   timeZone,
   locale,
   editor,
@@ -747,7 +768,8 @@ function ReplyRow({
 }: {
   reviewId: string;
   reply: NonNullable<ReviewDto["reply"]>;
-  mode: "public" | "client" | "masseur";
+  likeOwn: boolean;
+  editOwnReply: boolean;
   timeZone: string;
   locale: "en" | "uk";
   editor: Editor | null;
@@ -778,7 +800,7 @@ function ReplyRow({
   const name = displayBookingClientName(reply.authorName, locale);
   const editing = editor?.kind === "reply" && editor.id === reviewId;
   const editId = `reply-edit-${reviewId}`;
-  const likeInteractive = mode === "public" || !reply.mine;
+  const likeInteractive = likeOwn || !reply.mine;
 
   return (
     <div
@@ -792,7 +814,7 @@ function ReplyRow({
         </span>
         <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
           <p className="font-semibold text-foreground">{name}</p>
-          {mode === "masseur" && !editing ? (
+          {editOwnReply && !editing ? (
             <span className="flex shrink-0 gap-2.5">
               <button
                 type="button"
@@ -958,5 +980,89 @@ function TrashIcon() {
       <path d="M9 7V5h6v2" />
       <path d="M8 7l1 12h6l1-12" />
     </svg>
+  );
+}
+
+/** Guest card: list and likes, no composer (#339). */
+export function PublicReviewList({
+  slug,
+  initial,
+}: {
+  slug: string;
+  initial: ReviewListDto;
+}) {
+  return (
+    <ReviewList
+      masseurId=""
+      initial={initial}
+      capabilities={{
+        redirectLikesToSlug: slug,
+        likePortal: null,
+        resumePendingLike: false,
+        compose: false,
+        publicAddSlug: slug,
+        reportPortal: null,
+        editOwnReview: false,
+        reply: false,
+        editOwnReply: false,
+        likeOwn: true,
+      }}
+    />
+  );
+}
+
+/** Signed-in client: write, edit, and delete their own review. */
+export function ClientReviewSection({
+  masseurId,
+  initial,
+  canWrite = false,
+}: {
+  masseurId: string;
+  initial: ReviewListDto;
+  canWrite?: boolean;
+}) {
+  return (
+    <ReviewList
+      masseurId={masseurId}
+      initial={initial}
+      capabilities={{
+        redirectLikesToSlug: null,
+        likePortal: "client",
+        resumePendingLike: true,
+        compose: canWrite,
+        publicAddSlug: null,
+        reportPortal: "client",
+        editOwnReview: canWrite,
+        reply: false,
+        editOwnReply: false,
+        likeOwn: false,
+      }}
+    />
+  );
+}
+
+/** Masseur dashboard: reply to reviews. */
+export function MasseurReviewSection({
+  initial,
+}: {
+  initial: ReviewListDto;
+}) {
+  return (
+    <ReviewList
+      masseurId=""
+      initial={initial}
+      capabilities={{
+        redirectLikesToSlug: null,
+        likePortal: "masseur",
+        resumePendingLike: false,
+        compose: false,
+        publicAddSlug: null,
+        reportPortal: "masseur",
+        editOwnReview: false,
+        reply: true,
+        editOwnReply: true,
+        likeOwn: false,
+      }}
+    />
   );
 }
