@@ -9,6 +9,8 @@ import { CommunicationLanguageList } from '@/components/communication-language-l
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
+import { Textarea } from '@/components/form/textarea';
+import { BookingNote } from './booking-note';
 import { Select } from '@/components/form/select';
 import { ModalDialog } from '@/components/modal-dialog';
 import { PHONE_COUNTRIES_ALLOWED } from '@/lib/phone-countries';
@@ -18,7 +20,7 @@ import {
 } from '@/lib/phone';
 import { getMassageTypeLabel, type MassageTypeValue } from '@/lib/massage-types';
 import type { HomeVisitMinHours } from '@/lib/home-visit-rules';
-import { ADDRESS_MAX, NAME_MAX } from '@/lib/validation';
+import { ADDRESS_MAX, NAME_MAX, NOTE_MAX } from '@/lib/validation';
 import { SLOT_MS } from '@/lib/booking-constants';
 import { formatHourRange } from '@/lib/calendar-time';
 import { displayBookingClientName } from '@/lib/deleted-user';
@@ -49,6 +51,8 @@ export type SlotActionDialogProps = {
 	bookServicePlace: string;
 	setBookServicePlace: Dispatch<SetStateAction<string>>;
 	bookClientAddress: string;
+	bookNote: string;
+	setBookNote: (value: string) => void;
 	setBookClientAddress: Dispatch<SetStateAction<string>>;
 	massageTypes: MassageTypeValue[];
 	servicePlaces: ServicePlaceId[];
@@ -82,6 +86,8 @@ export function SlotActionDialog({
 	bookServicePlace,
 	setBookServicePlace,
 	bookClientAddress,
+	bookNote,
+	setBookNote,
 	setBookClientAddress,
 	massageTypes,
 	servicePlaces,
@@ -140,7 +146,7 @@ export function SlotActionDialog({
 						<p className='mt-1 text-sm text-muted'>
 							{dayLabel}, {hours.start} - {hours.end}
 						</p>
-						{!isWithinClientBookingWindow(start, timeZone) ? (
+						{!slotExpiredNotice && !isWithinClientBookingWindow(start, timeZone) ? (
 							<p className='mt-2 text-sm text-muted'>
 								{t.availabilityNotYetVisibleToClients}
 							</p>
@@ -198,6 +204,9 @@ export function SlotActionDialog({
 									/>
 								) : null}
 							</div>
+						) : null}
+						{slotAction.mode === 'booked' && slotAction.note?.trim() ? (
+							<BookingNote key={slotAction.bookingId} text={slotAction.note} t={t} />
 						) : null}
 						{slotAction.lastCancellation ? (
 							<p className='mt-2 text-sm text-muted'>
@@ -438,6 +447,17 @@ export function SlotActionDialog({
 									setBookPhone(next.value);
 								},
 							}}
+						/>
+					</label>
+
+					<label className='block text-left'>
+						<FieldLabel>{t.bookingNote}</FieldLabel>
+						<Textarea
+							fullWidth
+							rows={3}
+							maxLength={NOTE_MAX}
+							value={bookNote}
+							onChange={event => setBookNote(event.target.value)}
 						/>
 					</label>
 

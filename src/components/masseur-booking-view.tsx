@@ -526,6 +526,7 @@ export function MasseurBookingView({
                   <FieldLabel>{t.bookingNote}</FieldLabel>
                   <Textarea
                     value={note}
+                    aria-describedby="booking-note-visibility"
                     onChange={(event) => setNote(event.target.value)}
                     rows={4}
                     maxLength={NOTE_MAX}
@@ -534,6 +535,10 @@ export function MasseurBookingView({
                     className="resize-y"
                   />
                 </label>
+
+                <p id="booking-note-visibility" className="text-left text-sm text-muted">
+                  {t.bookingNoteVisibility}
+                </p>
 
                 {showNonCancellableNotice ? (
                   <p className="text-sm text-accent">

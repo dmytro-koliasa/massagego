@@ -180,6 +180,9 @@ export function renderNotificationEmail(
 
   if (massage) lines.push(massage);
   lines.push(...placeLines(locale, payload));
+  if (eventType === "booking_created" && payload.hasClientNote) {
+    lines.push(dictionaries[locale].bookingClientNoteFlag);
+  }
   if (reason) lines.push(reason);
   lines.push(link);
 

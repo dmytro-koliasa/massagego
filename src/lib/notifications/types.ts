@@ -39,6 +39,7 @@ export type NotificationPayload = {
   massageType: string | null;
   servicePlace?: string | null;
   clientAddress?: string | null;
+  hasClientNote?: boolean;
   otherPartyName: string;
   cancelReasonKey?: string | null;
   cancelReasonText?: string | null;

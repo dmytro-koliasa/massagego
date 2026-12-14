@@ -162,6 +162,19 @@ describe("notification retry backoff", () => {
 });
 
 describe("notification templates", () => {
+  it.each([
+    ["uk", "Є примітка від клієнта"],
+    ["en", "The client left a note"],
+  ] as const)("only flags a client note on new bookings in %s", (locale, flag) => {
+    const origin = "https://example.com";
+    const payload = { ...basePayload, locale, hasClientNote: true };
+    expect(renderNotificationEmail("booking_created", payload, origin).html).toContain(flag);
+    expect(renderNotificationTelegram("booking_created", payload, origin).text).toContain(flag);
+    expect(renderInAppNotification("booking_created", payload).body).toContain(flag);
+    expect(renderInAppNotification("booking_confirmed", payload).body).not.toContain(flag);
+    expect(renderInAppNotification("booking_created", { ...basePayload, locale }).body).not.toContain(flag);
+  });
+
   it("renders short transactional copy without phones", () => {
     const rendered = renderNotificationEmail(
       "booking_confirmed",

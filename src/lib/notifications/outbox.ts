@@ -476,7 +476,7 @@ function buildPayload(options: {
 }
 
 /** Events 1 + 5 after a client booking create. Skips walk-ins (no client). */
-export async function notifyBookingCreated(bookingId: string): Promise<void> {
+export async function notifyBookingCreated(bookingId: string, hasClientNote: boolean): Promise<void> {
   const booking = await loadBooking(bookingId);
   if (!booking?.client || !booking.slotStart) return;
 
@@ -489,12 +489,15 @@ export async function notifyBookingCreated(bookingId: string): Promise<void> {
     recipientUserId: booking.masseur.id,
     bookingId: booking.id,
     eventType: "booking_created",
-    payload: buildPayload({
-      booking,
-      recipientLocale: masseurLocale,
-      otherPartyName: displayName(booking.client, masseurLocale),
-      appPath: "/masseur/dashboard",
-    }),
+    payload: {
+      ...buildPayload({
+        booking,
+        recipientLocale: masseurLocale,
+        otherPartyName: displayName(booking.client, masseurLocale),
+        appPath: "/masseur/dashboard",
+      }),
+      hasClientNote,
+    },
   });
 
   await enqueueChannels({
