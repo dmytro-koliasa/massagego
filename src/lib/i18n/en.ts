@@ -273,6 +273,13 @@ export const en = {
 		authPhoneCountryExcluded: 'This country code is not supported.',
 		authPasswordMismatch: 'Passwords do not match.',
 		authVerifyEmailSent: 'We sent a confirmation link to your email.',
+		authAccountCreatedSendFailed: 'Your account was created. We couldn’t send the confirmation email.',
+		authAccountCreatedEmailSignIn: 'Your account was created. Sign in to resend the confirmation email.',
+		authVerifyEmailFailed: 'We couldn’t send the confirmation email.',
+		authVerifyEmailRetry: 'Please wait before requesting another email.',
+		authVerifyEmailRetryTime: 'You can resend in {n} s.',
+		profileEmailSavedAndSent: 'Your new email address was saved. We sent you a confirmation link.',
+		profileEmailSavedSendFailed: 'Your new email address was saved. We couldn’t send the confirmation email.',
 		masseurEmailVerifyBannerTitle: 'Confirm your email',
 		masseurEmailVerifyBannerSupport:
 			'Your profile stays private in the client catalog until you confirm this email. You can still sign in and edit your dashboard.',

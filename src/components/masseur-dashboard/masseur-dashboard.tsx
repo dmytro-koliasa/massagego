@@ -39,7 +39,7 @@ import {
 	type HomeVisitMinHours,
 } from '@/lib/home-visit-rules';
 import { deviceTimeZone } from '@/lib/timezone';
-import { portalRequestHeaders } from '@/lib/portals';
+import { EmailVerificationBanner } from '@/components/email-verification-banner';
 import { masseurProfileSchema, zodErrorCode } from '@/lib/validation';
 import type { ProfessionLabelId } from '@/lib/profession-labels';
 import {
@@ -49,7 +49,6 @@ import {
 } from '@/lib/service-places';
 import { cityFromProfile, cityLabelFromProfile, mapPhotoError } from './helpers';
 import type { DashboardViewProps, Profile } from './types';
-import { EmailVerifyBanner } from './email-verify-banner';
 import type { SocialLink } from '@/lib/social-links';
 import { ProfileGeneralSection } from './profile-general-section';
 import { ProfileSocialSection } from './profile-social-section';
@@ -117,7 +116,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	);
 	const [image, setImage] = useState(profile.image);
 	const [visibilityReload, setVisibilityReload] = useState(0);
-	const [resendPending, setResendPending] = useState(false);
 	const emailVerified = Boolean(profile.emailVerified);
 	const [bookingLeadHours, setBookingLeadHours] = useState<BookingLeadHours>(
 		initialSettings.bookingLeadHours,
@@ -417,25 +415,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		}
 	}
 
-	async function resendVerification() {
-		setResendPending(true);
-		try {
-			const response = await fetch('/api/auth/verify-email/resend', {
-				method: 'POST',
-				headers: portalRequestHeaders('masseur'),
-			});
-			if (!response.ok) {
-				toast.error(t.profileSaveError);
-				return;
-			}
-			toast.success(t.authVerifyEmailSent);
-		} catch {
-			toast.error(t.profileSaveError);
-		} finally {
-			setResendPending(false);
-		}
-	}
-
 	const displayName = name.trim() || profile.email || '?';
 	const initials = initialsFromName(displayName);
 
@@ -450,11 +429,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				</div>
 
 				{!emailVerified ? (
-					<EmailVerifyBanner
-						t={t}
-						resendPending={resendPending}
-						onResend={() => void resendVerification()}
-					/>
+					<EmailVerificationBanner portal='masseur' />
 				) : null}
 
 				<ProfileGeneralSection

@@ -286,6 +286,13 @@ export const uk = {
 		authPhoneCountryExcluded: 'Цей код країни не підтримується.',
 		authPasswordMismatch: 'Паролі не збігаються.',
 		authVerifyEmailSent: 'Ми надіслали посилання для підтвердження на вашу електронну пошту.',
+		authAccountCreatedSendFailed: 'Акаунт створено. Не вдалося надіслати лист для підтвердження.',
+		authAccountCreatedEmailSignIn: 'Акаунт створено. Увійдіть, щоб повторно надіслати лист.',
+		authVerifyEmailFailed: 'Не вдалося надіслати лист для підтвердження.',
+		authVerifyEmailRetry: 'Зачекайте перед повторною відправкою листа.',
+		authVerifyEmailRetryTime: 'Повторне надсилання доступне через {n} с.',
+		profileEmailSavedAndSent: 'Нову адресу збережено. Ми надіслали посилання для підтвердження.',
+		profileEmailSavedSendFailed: 'Нову адресу збережено. Не вдалося надіслати лист для підтвердження.',
 		masseurEmailVerifyBannerTitle: 'Підтвердіть email',
 		masseurEmailVerifyBannerSupport:
 			'Профіль не з’явиться в каталозі клієнтів, доки ви не підтвердите цю пошту. Увійти й редагувати кабінет можна вже зараз.',

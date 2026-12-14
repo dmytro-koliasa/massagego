@@ -7,7 +7,7 @@ import {
 import { requireClientSession } from "@/lib/client-session.server";
 import { serializeCommunicationLanguages } from "@/lib/communication-languages";
 import { serializeSocialLinks } from "@/lib/social-links";
-import { createAndSendVerificationLink } from "@/lib/email/verification";
+import { verificationDelivery, verificationIdentifier } from "@/lib/email/verification";
 import {
   enforceIpAccountRateLimit,
   resolveRequestLocale,
@@ -120,21 +120,24 @@ export async function PATCH(request: Request) {
       emailChanged = true;
     }
 
-    const user = await prisma.user.update({
-      where: { id: client.userId },
-      data,
-      select: CLIENT_PROFILE_SELECT,
+    const user = await prisma.$transaction(async tx => {
+      const updated = await tx.user.update({
+        where: { id: client.userId },
+        data,
+        select: CLIENT_PROFILE_SELECT,
+      });
+      if (emailChanged) {
+        await tx.verificationToken.deleteMany({
+          where: { identifier: verificationIdentifier(client.userId) },
+        });
+      }
+      return updated;
     });
 
-    if (emailChanged) {
-      await createAndSendVerificationLink({
-        userId: client.userId,
-        email: user.email,
-        locale: uiLocale,
-      });
-    }
-
-    return NextResponse.json({ user: toClientProfile(user, uiLocale) });
+    const verification = emailChanged
+      ? await verificationDelivery({ userId: client.userId, email: user.email, locale: uiLocale })
+      : undefined;
+    return NextResponse.json({ user: toClientProfile(user, uiLocale), verification });
   } catch (error) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });

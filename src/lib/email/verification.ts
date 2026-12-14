@@ -12,7 +12,7 @@ export const EMAIL_VERIFY_MAX_PER_HOUR = 5;
 
 const VERIFY_PREFIX = "email-verify:";
 
-function identifierFor(userId: string) {
+export function verificationIdentifier(userId: string) {
   return `${VERIFY_PREFIX}${userId}`;
 }
 
@@ -88,28 +88,37 @@ export async function createAndSendVerificationLink(options: {
     sendCount = 0;
   }
   if (sendCount >= EMAIL_VERIFY_MAX_PER_HOUR) {
-    return { ok: false, error: "resend_limit" };
+    return {
+      ok: false, error: "resend_limit",
+      retryAfterSec: Math.ceil((windowStart.getTime() + 60 * 60 * 1000 - now) / 1000),
+    };
   }
 
   const rawToken = randomBytes(32).toString("hex");
   const tokenHash = hashToken(rawToken);
   const expires = new Date(now + EMAIL_VERIFY_TTL_MS);
-  const identifier = identifierFor(options.userId);
+  const identifier = verificationIdentifier(options.userId);
 
-  await prisma.$transaction([
-    prisma.verificationToken.deleteMany({ where: { identifier } }),
-    prisma.verificationToken.create({
-      data: { identifier, token: tokenHash, expires },
-    }),
-    prisma.user.update({
-      where: { id: options.userId },
+  const claimed = await prisma.$transaction(async tx => {
+    const changed = await tx.user.updateMany({
+      where: {
+        id: options.userId, email: options.email, emailVerified: null,
+        emailVerifyLastSentAt: user.emailVerifyLastSentAt,
+      },
       data: {
         emailVerifyLastSentAt: new Date(now),
         emailVerifySendWindowStart: windowStart,
         emailVerifySendCount: sendCount + 1,
       },
-    }),
-  ]);
+    });
+    if (!changed.count) return false;
+    await tx.verificationToken.deleteMany({ where: { identifier } });
+    await tx.verificationToken.create({
+      data: { identifier, token: tokenHash, expires },
+    });
+    return true;
+  });
+  if (!claimed) return { ok: false, error: "resend_too_soon", retryAfterSec: 60 };
 
   const verifyUrl = buildTrustedAppUrl(
     trusted.origin,
@@ -132,9 +141,21 @@ export async function createAndSendVerificationLink(options: {
     html,
   });
   if (!sent.ok) {
-    return { ok: false, error: sent.error };
+    return { ok: false, error: sent.error, retryAfterSec: 60 };
   }
   return { ok: true };
+}
+
+/** Report the email attempt separately from the already-committed account change. */
+export async function verificationDelivery(options: Parameters<typeof createAndSendVerificationLink>[0]) {
+  try {
+    const result = await createAndSendVerificationLink(options);
+    if (result.ok) return { sent: true, retryAfterSec: EMAIL_VERIFY_RESEND_MIN_MS / 1000 };
+    return { sent: false, retryAfterSec: result.retryAfterSec };
+  } catch {
+    console.error("[email-verify] verification delivery interrupted");
+    return { sent: false };
+  }
 }
 
 export async function consumeVerificationToken(
@@ -156,13 +177,20 @@ export async function consumeVerificationToken(
   const userId = row.identifier.slice(VERIFY_PREFIX.length);
   if (!userId) return { ok: false, error: "invalid_token" };
 
-  await prisma.$transaction([
-    prisma.user.update({
+  const consumed = await prisma.$transaction(async tx => {
+    const locked = await tx.user.updateMany({
       where: { id: userId },
-      data: { emailVerified: new Date() },
-    }),
-    prisma.verificationToken.deleteMany({ where: { identifier: row.identifier } }),
-  ]);
+      data: { updatedAt: new Date() },
+    });
+    if (!locked.count) return false;
+    const claim = await tx.verificationToken.deleteMany({
+      where: { token: tokenHash, identifier: row.identifier, expires: { gt: new Date() } },
+    });
+    if (!claim.count) return false;
+    await tx.user.update({ where: { id: userId }, data: { emailVerified: new Date() } });
+    return true;
+  });
+  if (!consumed) return { ok: false, error: "invalid_token" };
 
   return { ok: true, userId };
 }

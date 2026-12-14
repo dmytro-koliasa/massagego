@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { toCityWriteData } from "@/lib/city";
-import { createAndSendVerificationLink } from "@/lib/email/verification";
+import { verificationDelivery } from "@/lib/email/verification";
 import {
   rateLimitJsonResponse,
   resolveRequestLocale,
@@ -98,13 +98,13 @@ export async function POST(request: Request) {
         },
       });
 
-      await createAndSendVerificationLink({
+      const verification = await verificationDelivery({
         userId: user.id,
         email,
         locale,
       });
 
-      return NextResponse.json({ user }, { status: 201 });
+      return NextResponse.json({ user, verification }, { status: 201 });
     }
 
     const parsed = parseWithSchema(registerSchema, body);
@@ -147,15 +147,10 @@ export async function POST(request: Request) {
 
     // Masseur password accounts must prove mailbox ownership before catalog
     // listing / email-dependent features (#78). Login itself stays allowed.
-    if (portal === "masseur") {
-      await createAndSendVerificationLink({
-        userId: user.id,
-        email,
-        locale,
-      });
-    }
-
-    return NextResponse.json({ user }, { status: 201 });
+    const verification = portal === "masseur"
+      ? await verificationDelivery({ userId: user.id, email, locale })
+      : undefined;
+    return NextResponse.json({ user, verification }, { status: 201 });
   } catch (error) {
     logRouteError("auth/register", error);
     const code = prismaErrorCode(error);

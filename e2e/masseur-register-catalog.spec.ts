@@ -40,8 +40,12 @@ test("a new masseur stays out of the catalog until the email is verified", async
   await page
     .getByRole("button", { name: /Create account|Створити акаунт/i })
     .click();
-  expect((await registerResponse).ok()).toBeTruthy();
+  const registration = await registerResponse;
+  expect(registration.ok()).toBeTruthy();
   await expect(page).toHaveURL(/\/masseur\/dashboard/, { timeout: 30_000 });
+  if (!(await registration.json()).verification.sent) {
+    await expect(page.locator("#email-verification")).toContainText(/account was created|Акаунт створено/);
+  }
 
   const prisma = createE2EPrismaClient();
   let masseurId = "";
@@ -65,6 +69,7 @@ test("a new masseur stays out of the catalog until the email is verified", async
         cityNameEn: "Kyiv",
         cityNameUk: "Київ",
         servicePlaces: '["private_office"]',
+        massageTypes: '["classic"]',
         professionLabels: '["masseur"]',
         addresses: { create: [{ text: "9 Catalog Lane", sortOrder: 0 }] },
         availabilitySlots: {

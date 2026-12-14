@@ -4,13 +4,14 @@ import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { rememberRegistrationDelivery, type EmailDelivery } from "@/components/email-verification-banner";
 import type { Country } from "react-phone-number-input/max";
 import { Button } from "@/components/form/button";
 import { PasswordField } from "@/components/form-fields";
 import { useLanguage } from "@/components/language-provider";
 import { formCardClassName } from "@/lib/ui-classes";
 import type { CanonicalCity } from "@/lib/city";
-import { portalHomePath, type Portal } from "@/lib/portals";
+import { portalDefaultCallback, portalHomePath, type Portal } from "@/lib/portals";
 import { createNativeValidationHandlers } from "@/lib/native-validation";
 import {
   clientLoginSchema,
@@ -67,6 +68,7 @@ export function MasseurAuthPanel({
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [pending, setPending] = useState(false);
+  const [registrationNeedsVerification, setRegistrationNeedsVerification] = useState(false);
   const [googleConfigured, setGoogleConfigured] = useState(true);
   // SSR markup is submittable before React handlers attach. E2E waits for this.
   const hydrated = useSyncExternalStore(
@@ -108,6 +110,22 @@ export function MasseurAuthPanel({
       resolvedPortal,
       mode === "register" ? "register" : "login",
     );
+
+    let registration: EmailDelivery | undefined;
+    const registerResult = async (response: Response, portal: "client" | "masseur") => {
+      const data = await response.json().catch(() => null) as { verification?: EmailDelivery } | null;
+      const delivery = data?.verification ?? { sent: false };
+      setRegistrationNeedsVerification(!delivery.sent);
+      if (delivery.sent) toast.success(t.authVerifyEmailSent);
+      else rememberRegistrationDelivery(portal, delivery);
+      return delivery;
+    };
+    const signInAfterRegistrationFailed = () => {
+      toast.info(registration?.sent ? t.authAccountCreatedSignIn : t.authAccountCreatedEmailSignIn);
+      setMode("login");
+      setPassword("");
+      setPasswordConfirm("");
+    };
 
     try {
       if (isClient) {
@@ -157,25 +175,25 @@ export function MasseurAuthPanel({
             return;
           }
 
-          toast.success(t.authVerifyEmailSent);
+          const delivery = await registerResult(response, "client");
+          registration = delivery;
 
           const result = await signIn("credentials", {
             phone: parsed.data.phone,
             password: parsed.data.password,
             redirect: false,
-            callbackUrl: resolvedCallback,
+            callbackUrl: delivery.sent ? resolvedCallback : portalDefaultCallback("client"),
           });
 
           if (!result || result.error) {
             const limited = rateLimitedMessage(result?.code, t);
-            if (limited) {
-              toast.error(limited);
-              return;
-            }
-            toast.success(t.authAccountCreatedSignIn);
-            setMode("login");
-            setPassword("");
-            setPasswordConfirm("");
+            signInAfterRegistrationFailed();
+            if (limited) toast.error(limited);
+            return;
+          }
+          if (!delivery.sent) {
+            router.push(portalDefaultCallback("client"));
+            router.refresh();
             return;
           }
         } else {
@@ -200,7 +218,7 @@ export function MasseurAuthPanel({
           }
         }
 
-        router.push(resolvedCallback);
+        router.push(registrationNeedsVerification ? portalDefaultCallback("client") : resolvedCallback);
         router.refresh();
         return;
       }
@@ -240,7 +258,7 @@ export function MasseurAuthPanel({
         }
 
         if (resolvedPortal === "masseur") {
-          toast.success(t.authVerifyEmailSent);
+          registration = await registerResult(response, "masseur");
         }
       } else {
         const parsed = loginSchema.safeParse({ email, password });
@@ -256,6 +274,12 @@ export function MasseurAuthPanel({
         redirect: false,
       });
 
+      if (registration && (!result || result.error)) {
+        signInAfterRegistrationFailed();
+        const limited = rateLimitedMessage(result?.code, t);
+        if (limited) toast.error(limited);
+        return;
+      }
       if (result?.error) {
         toast.error(
           signInErrorMessage(
@@ -267,10 +291,12 @@ export function MasseurAuthPanel({
         return;
       }
 
-      router.push(resolvedCallback);
+      router.push(registration?.sent === false || registrationNeedsVerification
+        ? portalDefaultCallback("masseur") : resolvedCallback);
       router.refresh();
     } catch {
-      toast.error(t.authGenericError);
+      if (registration) signInAfterRegistrationFailed();
+      else toast.error(t.authGenericError);
     } finally {
       setPending(false);
     }
