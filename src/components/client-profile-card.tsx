@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
+import { EmailVerificationBanner, type EmailDelivery } from '@/components/email-verification-banner';
 import { Button } from '@/components/form/button';
 import { FieldLabel } from '@/components/form/field-label';
 import { Input } from '@/components/form/input';
@@ -69,7 +70,7 @@ export function ClientProfileCard({
 	const [image, setImage] = useState<string | null>(initialProfile.image);
 	const [pending, setPending] = useState(false);
 	const [completePending, setCompletePending] = useState(false);
-	const [resendPending, setResendPending] = useState(false);
+	const [changedEmail, setChangedEmail] = useState<{ delivery: EmailDelivery; receivedAt: number }>();
 	const [photoPending, setPhotoPending] = useState(false);
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
 	function applyProfile(data: ClientProfile) {
@@ -164,36 +165,18 @@ export function ClientProfileCard({
 				return;
 			}
 
-			const data = (await response.json()) as { user: ClientProfile };
-			const emailChanged =
-				!isRealEmail(profile.email) ||
-				email.trim().toLowerCase() !== profile.email.toLowerCase();
+			const data = (await response.json()) as { user: ClientProfile; verification?: EmailDelivery };
 			applyProfile(data.user);
-			toast.success(emailChanged ? t.authVerifyEmailSent : t.profileSaved);
+			if (data.verification) {
+				setChangedEmail({ delivery: data.verification, receivedAt: Date.now() });
+			} else {
+				toast.success(t.profileSaved);
+			}
 			await updateSession();
 		} catch {
 			toast.error(t.profileSaveError);
 		} finally {
 			setCompletePending(false);
-		}
-	}
-
-	async function resendVerification() {
-		setResendPending(true);
-		try {
-			const response = await fetch('/api/auth/verify-email/resend', {
-				method: 'POST',
-				headers: { 'x-portal': 'client' },
-			});
-			if (!response.ok) {
-				toast.error(t.profileSaveError);
-				return;
-			}
-			toast.success(t.authVerifyEmailSent);
-		} catch {
-			toast.error(t.profileSaveError);
-		} finally {
-			setResendPending(false);
 		}
 	}
 
@@ -318,17 +301,7 @@ return (
 				) : null}
 
 				{showEmailUnverified ? (
-					<div className='mb-6 flex flex-col gap-3 rounded-xl border border-surface-border bg-background/50 p-4 text-left sm:flex-row sm:items-center sm:justify-between'>
-						<p className='text-sm text-muted'>{t.profileEmailUnverified}</p>
-						<Button
-							variant='secondary'
-							loading={resendPending}
-							loadingLabel={t.authPleaseWait}
-							onClick={() => void resendVerification()}
-						>
-							{t.profileResendVerification}
-						</Button>
-					</div>
+					<EmailVerificationBanner key={changedEmail?.receivedAt} portal='client' changedEmail={changedEmail} />
 				) : null}
 
 				<div className='grid gap-8 sm:grid-cols-[220px_1fr]'>

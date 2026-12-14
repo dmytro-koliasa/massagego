@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     userId: gate.userId,
     email: user.email,
     locale,
-  });
+  }).catch(() => ({ ok: false, error: "send_failed", retryAfterSec: undefined }) as const);
 
   if (!result.ok) {
     const status =
@@ -53,10 +53,10 @@ export async function POST(request: Request) {
         ? 429
         : 400;
     return NextResponse.json(
-      { error: result.error, retryAfterSec: result.retryAfterSec },
+      { error: status === 429 ? "rate_limited" : "send_failed", retryAfterSec: result.retryAfterSec },
       { status },
     );
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, retryAfterSec: 60 });
 }

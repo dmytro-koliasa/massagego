@@ -16,19 +16,19 @@ vi.mock("@/lib/email/sender", () => ({
   sendEmail: sendEmailMock,
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const tx = {
     user: {
       findUnique,
-      update: updateUser,
+      updateMany: updateUser,
     },
-    $transaction: (ops: unknown) => Promise.all(ops as Promise<unknown>[]),
     verificationToken: {
       deleteMany,
       create: createToken,
     },
-  },
-}));
+  };
+  return { prisma: { ...tx, $transaction: (run: (client: typeof tx) => unknown) => run(tx) } };
+});
 
 import { createAndSendVerificationLink } from "@/lib/email/verification";
 
@@ -43,7 +43,7 @@ describe("createAndSendVerificationLink origin (#124)", () => {
     updateUser.mockReset();
     deleteMany.mockResolvedValue({ count: 0 });
     createToken.mockResolvedValue({});
-    updateUser.mockResolvedValue({});
+    updateUser.mockResolvedValue({ count: 1 });
     findUnique.mockResolvedValue({
       id: "u1",
       emailVerified: null,
