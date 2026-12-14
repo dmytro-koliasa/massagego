@@ -33,6 +33,7 @@ export type BookingFixtureSuite =
   | "saveBar"
   | "dashboardSave"
   | "multiweekSave"
+  | "clientPhotoDraft"
   | "headers"
   | "errorPages"
   | "skipLink"
@@ -291,6 +292,13 @@ const SUITE_IDS: Record<
     masseurEmail: "e2e-masseur-multiweek-save@test.local",
     masseurPhone: "+380501000208",
     slug: "e2e-multiweek-save-masseur",
+  },
+  clientPhotoDraft: {
+    clientEmail: "e2e-client-photo-draft@test.local",
+    clientPhone: "+380501000209",
+    masseurEmail: "e2e-masseur-photo-draft@test.local",
+    masseurPhone: "+380501000210",
+    slug: "e2e-photo-draft-masseur",
   },
   saveBar: {
     clientEmail: "e2e-client-save-bar@test.local",
@@ -615,6 +623,13 @@ export async function ensureBookingFixture(
       },
       select: { id: true, name: true, phone: true },
     });
+
+    if (suite === "clientPhotoDraft") {
+      await prisma.user.update({
+        where: { id: client.id },
+        data: { communicationLanguages: '["en"]' },
+      });
+    }
 
     const masseur = await prisma.user.upsert({
       where: { email_portal: { email: ids.masseurEmail, portal: "masseur" } },
