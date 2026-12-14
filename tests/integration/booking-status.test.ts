@@ -52,6 +52,7 @@ describeDb("booking status and cancellation data (database)", () => {
       post("/api/bookings", {
         masseurId,
         servicePlace: "private_office",
+        massageType: "classic",
         slotStarts: [start.toISOString()],
       }),
     );
@@ -112,6 +113,7 @@ describeDb("booking status and cancellation data (database)", () => {
         clientName: "Walk-in",
         clientPhone: "+380501234567",
         servicePlace: "private_office",
+        massageType: "classic",
         slotStart: base.toISOString(),
       }),
     );
@@ -172,6 +174,7 @@ describeDb("booking status and cancellation data (database)", () => {
       post("/api/bookings", {
         masseurId,
         servicePlace: "private_office",
+        massageType: "classic",
         slotStarts: [base.toISOString()],
       }),
     );

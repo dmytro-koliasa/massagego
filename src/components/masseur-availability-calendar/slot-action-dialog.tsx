@@ -279,17 +279,21 @@ export function SlotActionDialog({
 					>
 						{t.availabilityMakeUnavailable}
 					</Button>
-					<Button
-						fullWidth
-						disabled={isSlotExpired(slotAction.startIso)}
-						onClick={() =>
-							setSlotAction(current =>
-								current ? { ...current, mode: 'book' } : current,
-							)
-						}
-					>
-						{t.availabilityBookForClient}
-					</Button>
+					{massageTypes.length > 0 ? (
+						<Button
+							fullWidth
+							disabled={isSlotExpired(slotAction.startIso)}
+							onClick={() =>
+								setSlotAction(current =>
+									current ? { ...current, mode: 'book' } : current,
+								)
+							}
+						>
+							{t.availabilityBookForClient}
+						</Button>
+					) : (
+						<p className='text-sm text-muted'>{t.profileHiddenNoMassageTypes}</p>
+					)}
 					<Button
 						variant='ghost'
 						fullWidth

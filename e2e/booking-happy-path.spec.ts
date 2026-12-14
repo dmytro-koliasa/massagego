@@ -41,6 +41,7 @@ test("client can book a free masseur slot", async ({ page }) => {
   await available.tap();
   await expect(page.locator(".AvailabilityCalendar [role=tooltip]")).toHaveCount(0);
 
+  await page.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
   await page.getByRole("button", { name: /Request booking|Надіслати заявку/ }).click();
 
   await expect(

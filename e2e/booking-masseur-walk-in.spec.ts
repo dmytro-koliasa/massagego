@@ -29,6 +29,7 @@ test("masseur can book a walk-in client on an available slot", async ({
     })
     .click();
 
+  await dialog.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
   await dialog.getByRole("textbox", { name: /Client name|Ім’я клієнта/ }).fill(
     "Walk-in Client",
   );

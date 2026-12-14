@@ -45,6 +45,7 @@ describeDb("public masseur profile query (#235)", () => {
       publicProfileEnabled: true,
       name: "Олена Коваленко",
       servicePlaces: '["private_office"]',
+      massageTypes: '["thai"]',
       professionLabels: '["masseur"]',
       phone: PHONE,
       emailVerified: new Date("2030-01-01T00:00:00.000Z"),
@@ -159,6 +160,7 @@ describeDb("public masseur profile query (#235)", () => {
         name: true,
         cityPlaceId: true,
         servicePlaces: true,
+        massageTypes: true,
         professionLabels: true,
         phone: true,
         emailVerified: true,
@@ -180,6 +182,31 @@ describeDb("public masseur profile query (#235)", () => {
     await reset();
     await prisma.masseurAddress.deleteMany({ where: { userId: masseurId } });
     expect(await getPublicMasseurProfile(slug)).toBeNull();
+  });
+
+  it("hides incomplete profiles on both direct links and restores visibility (#368)", async () => {
+    const { getClientBookableMasseur } = await import("@/lib/client-bookable-masseur");
+    const { getOwnPublicProfileState } = await import("@/lib/public-profile-state");
+    await reset();
+    await setState({
+      servicePlaces: '["private_office","home_visit"]',
+      massageTypes: "[]",
+      homeVisitTravelNoteEn: "Call first",
+      homeVisitTravelNoteUk: "Зателефонуйте",
+    });
+    expect(await getPublicMasseurProfile(slug)).toBeNull();
+    expect(await getClientBookableMasseur(slug)).toBeNull();
+    expect(await getClientBookableMasseur(masseurId)).toBeNull();
+    expect((await listPublicMasseurPages()).some((page) => page.slug === slug)).toBe(false);
+    expect(await getOwnPublicProfileState(masseurId)).toMatchObject({
+      enabled: true, visible: false, gaps: ["massage_type"],
+    });
+
+    await setState({ massageTypes: '["custom:Sport"]' });
+    const places = ["private_office", "home_visit"];
+    expect((await getClientBookableMasseur(slug))?.servicePlaces).toEqual(places);
+    expect((await getPublicMasseurProfile(slug))?.servicePlaces).toEqual(places);
+    expect((await getOwnPublicProfileState(masseurId))?.visible).toBe(true);
   });
 
   it("lists a home-visit-only masseur with no address (#282)", async () => {

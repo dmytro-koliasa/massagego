@@ -70,13 +70,15 @@ export async function getPublicMasseurProfile(
   });
   if (!user?.slug) return null;
 
+  const massageTypes = parseMassageTypes(user.massageTypes);
+  if (!massageTypes.length) return null;
   const { socialLinks: rawSocialLinks, ...rest } = user;
 
   return {
     ...rest,
     slug: user.slug,
     communicationLanguages: parseCommunicationLanguages(user.communicationLanguages),
-    massageTypes: parseMassageTypes(user.massageTypes),
+    massageTypes,
     servicePlaces: parseServicePlaces(user.servicePlaces),
     professionLabels: parseProfessionLabels(user.professionLabels),
     socialNetworks: socialNetworksPublic(parseSocialLinks(rawSocialLinks)).map(

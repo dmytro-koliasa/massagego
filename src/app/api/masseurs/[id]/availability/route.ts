@@ -52,6 +52,7 @@ export async function GET(request: Request, context: RouteContext) {
         name: true,
         cityPlaceId: true,
         servicePlaces: true,
+        massageTypes: true,
         homeVisitTravelNoteEn: true,
         homeVisitTravelNoteUk: true,
         professionLabels: true,

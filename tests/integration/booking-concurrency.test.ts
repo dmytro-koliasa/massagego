@@ -50,6 +50,7 @@ describeDb("booking conflicts (database)", () => {
       body: JSON.stringify({
         masseurId,
         servicePlace: "private_office",
+        massageType: "classic",
         slotStarts: starts.map((d) => d.toISOString()),
       }),
     });
@@ -62,6 +63,7 @@ describeDb("booking conflicts (database)", () => {
         clientName: "Walk-in",
         clientPhone: "+380501234567",
         servicePlace: "private_office",
+        massageType: "classic",
         slotStart: start.toISOString(),
       }),
     });

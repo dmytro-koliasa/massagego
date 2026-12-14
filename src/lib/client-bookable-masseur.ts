@@ -50,6 +50,8 @@ function toBookable(
   user: Prisma.UserGetPayload<{ select: typeof bookableMasseurSelect }>,
 ): ClientBookableMasseur | null {
   if (!user.slug) return null;
+  const massageTypes = parseMassageTypes(user.massageTypes);
+  if (!massageTypes.length) return null;
   return {
     id: user.id,
     slug: user.slug,
@@ -58,7 +60,7 @@ function toBookable(
     descriptionEn: user.descriptionEn,
     descriptionUk: user.descriptionUk,
     communicationLanguages: parseCommunicationLanguages(user.communicationLanguages),
-    massageTypes: parseMassageTypes(user.massageTypes),
+    massageTypes,
     city: user.city,
     cityNameEn: user.cityNameEn,
     cityNameUk: user.cityNameUk,

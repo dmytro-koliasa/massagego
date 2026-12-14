@@ -42,6 +42,7 @@ export type ProfileAddressSectionProps = {
 	onCityChange: (value: string) => void;
 	onSelectCity: (city: CanonicalCity | null) => void;
 	servicePlaces: ServicePlaceId[];
+	hasMassageTypes: boolean;
 	onToggleServicePlace: (id: ServicePlaceId) => void;
 	homeVisitMinHours: HomeVisitMinHours;
 	onHomeVisitMinHoursChange: (value: HomeVisitMinHours) => void;
@@ -63,6 +64,7 @@ export function ProfileAddressSection({
 	onCityChange,
 	onSelectCity,
 	servicePlaces,
+	hasMassageTypes,
 	onToggleServicePlace,
 	homeVisitMinHours,
 	onHomeVisitMinHoursChange,
@@ -158,6 +160,14 @@ export function ProfileAddressSection({
 						</label>
 					))}
 				</div>
+				{homeVisitSelected && !hasMassageTypes ? (
+					<p role='status' className='mt-3 text-sm text-foreground'>
+						{t.profileHomeVisitTypeNeeded}{' '}
+						<a href='#massage-types' className='font-medium text-accent underline underline-offset-2'>
+							{t.profileChooseMassageTypes}
+						</a>
+					</p>
+				) : null}
 			</fieldset>
 
 			{homeVisitSelected ? (

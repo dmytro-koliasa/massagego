@@ -77,6 +77,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [descriptionEn, setDescriptionEn] = useState(profile.descriptionEn ?? '');
 	const [descriptionUk, setDescriptionUk] = useState(profile.descriptionUk ?? '');
 	const [massageTypes, setMassageTypes] = useState<MassageTypeValue[]>(profile.massageTypes);
+	// Manual bookings use the persisted services, not edits still in the form.
+	const [savedProfile, setSavedProfile] = useState(profile);
 	const [yearsOfExperience, setYearsOfExperience] = useState(
 		profile.yearsOfExperience == null ? '' : String(profile.yearsOfExperience),
 	);
@@ -303,6 +305,13 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				return;
 			}
 
+			const user = profileData.user;
+			setSavedProfile(user);
+			setVisibilityReload(key => key + 1);
+			if (!user.massageTypes.length) {
+				toast.warning(t.profileSaved, { description: t.profileHiddenNoMassageTypes });
+			}
+
 			const bookingData = (await bookingSettingsResponse.json().catch(() => null)) as {
 				error?: string;
 				cutoffRaised?: boolean;
@@ -318,7 +327,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				return;
 			}
 
-			const user = profileData.user;
 			setName(user.name ?? '');
 			setDescriptionEn(user.descriptionEn ?? '');
 			setDescriptionUk(user.descriptionUk ?? '');
@@ -333,8 +341,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			setBookingLeadHours(bookingData.settings.bookingLeadHours);
 			setCancelCutoffHours(bookingData.settings.cancelCutoffHours);
 			setReminderHours(bookingData.settings.reminderHours);
-			setVisibilityReload(key => key + 1);
-			toast.success(t.profileSaved);
+			if (user.massageTypes.length > 0) toast.success(t.profileSaved);
 			if (bookingData.cutoffRaised) {
 				toast.success(
 					t.bookingRulesCutoffRaised.replaceAll(
@@ -516,6 +523,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					onCityChange={setCity}
 					onSelectCity={applyCitySelection}
 					servicePlaces={servicePlaces}
+					hasMassageTypes={massageTypes.length > 0}
 					onToggleServicePlace={toggleServicePlace}
 					homeVisitMinHours={homeVisitMinHours}
 					onHomeVisitMinHoursChange={setHomeVisitMinHours}
@@ -556,11 +564,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<MasseurAvailabilityCalendar
 					ref={availabilityRef}
-					massageTypes={massageTypes}
-					servicePlaces={servicePlaces}
-					homeVisitMinHours={homeVisitMinHours}
-					homeVisitTravelNoteEn={homeVisitTravelNoteEn}
-					homeVisitTravelNoteUk={homeVisitTravelNoteUk}
+					massageTypes={savedProfile.massageTypes}
+					servicePlaces={savedProfile.servicePlaces}
+					homeVisitMinHours={parseHomeVisitMinHours(savedProfile.homeVisitMinHours)}
+					homeVisitTravelNoteEn={savedProfile.homeVisitTravelNoteEn}
+					homeVisitTravelNoteUk={savedProfile.homeVisitTravelNoteUk}
 				/>
 				<Suspense fallback={null}>
 					<MasseurSlotDeepLink calendarRef={availabilityRef} />

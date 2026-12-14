@@ -18,6 +18,7 @@ const complete = {
   name: "Olena",
   cityPlaceId: "place-1",
   servicePlaces: ["private_office"],
+  massageTypes: '["classic"]',
   professionLabels: ["masseur"],
   addresses: ["Khreshchatyk 1"],
   phone: "+380501112233",
@@ -43,6 +44,7 @@ describe("listed masseur predicate", () => {
 
   it("requires a place type, an address unless it is only a home visit, and a phone", () => {
     expect(isCompleteMasseurProfile({ ...complete, addresses: [] })).toBe(false);
+    expect(isCompleteMasseurProfile({ ...complete, massageTypes: "[]" })).toBe(false);
     expect(isCompleteMasseurProfile({ ...complete, servicePlaces: [] })).toBe(
       false,
     );

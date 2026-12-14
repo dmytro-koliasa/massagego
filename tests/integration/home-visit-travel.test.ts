@@ -134,6 +134,32 @@ describeDb("home-visit travel block (#298)", () => {
     );
   });
 
+  it("rejects stale attempts from both portals after removing the last type (#368)", async () => {
+    const where = { id: masseurId };
+    await prisma.user.update({ where, data: { massageTypes: "[]" } });
+    try {
+      for (const servicePlace of ["home_visit", "private_office"]) {
+        const visit = {
+          servicePlace,
+          massageType: "classic",
+          clientAddress: servicePlace === "home_visit" ? "9 Road St" : undefined,
+          slotStarts: [base.toISOString(), hour2.toISOString()],
+        };
+        const client = await clientPost(post("/api/bookings", { masseurId, ...visit }));
+        expect(client.status).toBe(409);
+        expect((await client.json()).error).toBe("MASSEUR_NOT_READY");
+        const manual = await masseurPost(post("/api/masseur/bookings", {
+          ...visit, clientName: "Walk-in", clientPhone: "+380501234567",
+        }));
+        expect(manual.status).toBe(400);
+        expect((await manual.json()).error).toBe("massage_type_required");
+      }
+      expect(await prisma.booking.count({ where: { masseurId } })).toBe(0);
+    } finally {
+      await prisma.user.update({ where, data: { massageTypes: '["classic"]' } });
+    }
+  });
+
   it("creates an N-hour home visit for the client", async () => {
     const response = await clientPost(
       post("/api/bookings", {
