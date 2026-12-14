@@ -287,6 +287,7 @@ export const en = {
 		citySearchEmpty: 'No cities found.',
 		citySearchAction: 'Search',
 		citySearchHint: 'Enter a city name, then press Search (or Enter).',
+		citySearchData: 'Search data:',
 		citySearchError: 'Could not search cities. Try again.',
 		citySearchRateLimited: 'Too many city searches. Try again later.',
 		authAccountCreatedSignIn:
