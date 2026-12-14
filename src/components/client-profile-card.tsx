@@ -1,7 +1,7 @@
 'use client';
 
 import { initialsFromName } from '@/lib/initials';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { CityAutocomplete } from '@/components/city-autocomplete';
@@ -73,19 +73,60 @@ export function ClientProfileCard({
 	const [changedEmail, setChangedEmail] = useState<{ delivery: EmailDelivery; receivedAt: number }>();
 	const [photoPending, setPhotoPending] = useState(false);
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
+	const [photoUnknown, setPhotoUnknown] = useState<'upload' | 'delete' | null>(null);
+	const [photoChecking, setPhotoChecking] = useState(false);
+	const [photoChecked, setPhotoChecked] = useState(false);
+	const [photoSessionWarning, setPhotoSessionWarning] = useState(false);
+	const photoLock = useRef(false);
+	const profileLock = useRef(false);
 	function applyProfile(data: ClientProfile) {
 		setProfile(data);
-		setName(data.name?.trim() || '');
-		setEmail(isRealEmail(data.email) ? data.email : '');
-		setCityLabel(data.cityLabel?.trim() || data.city?.trim() || '');
-		setCity(cityFromProfile(data));
-		setCommunicationLanguages(data.communicationLanguages ?? []);
-		setSocialLinks(data.socialLinks ?? []);
+		setName(current => current === name ? data.name?.trim() || '' : current);
+		setEmail(current => current === email ? (isRealEmail(data.email) ? data.email : '') : current);
+		setCityLabel(current => current === cityLabel ? data.cityLabel?.trim() || data.city?.trim() || '' : current);
+		setCity(current => current === city ? cityFromProfile(data) : current);
+		setCommunicationLanguages(current => current === communicationLanguages ? data.communicationLanguages ?? [] : current);
+		setSocialLinks(current => current === socialLinks ? data.socialLinks ?? [] : current);
 		setImage(data.image);
 	}
 
+	function applyPhoto(imageUrl: string | null) {
+		setImage(imageUrl);
+		setProfile(current => ({ ...current, image: imageUrl }));
+	}
+
+	async function refreshProfileSession() {
+		try {
+			setPhotoSessionWarning(!(await updateSession()));
+		} catch {
+			setPhotoSessionWarning(true);
+		}
+	}
+
+	async function checkPhoto(kind: 'upload' | 'delete') {
+		setPhotoChecking(true);
+		setPhotoChecked(false);
+		try {
+			const response = await fetch('/api/client/profile', { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+			if (!response.ok) throw new Error('photo_check_failed');
+			const data = (await response.json()) as { user: ClientProfile };
+			if (!data.user || (data.user.image !== null && typeof data.user.image !== 'string')) throw new Error('invalid_photo_state');
+			applyPhoto(data.user.image);
+			setPhotoChecked(true);
+			if (kind === 'delete' && data.user.image === null) {
+				setPhotoUnknown(null);
+				toast.success(t.profilePhotoRemoved);
+				await refreshProfileSession();
+			}
+		} catch {
+			toast.error(t.profilePhotoCheckError);
+		} finally {
+			setPhotoChecking(false);
+		}
+	}
+
 	async function saveName() {
-		if (!profile) return;
+		if (!profile || profileLock.current || photoLock.current || photoModalOpen || photoUnknown) return;
 
 		const parsed = clientProfileSchema.safeParse({
 			name,
@@ -103,6 +144,7 @@ export function ClientProfileCard({
 			return;
 		}
 
+		profileLock.current = true;
 		setPending(true);
 		try {
 			const response = await fetch('/api/client/profile', {
@@ -119,16 +161,17 @@ export function ClientProfileCard({
 			const data = (await response.json()) as { user: ClientProfile };
 			applyProfile(data.user);
 			toast.success(t.profileSaved);
-			await updateSession();
+			await refreshProfileSession();
 		} catch {
 			toast.error(t.profileSaveError);
 		} finally {
+			profileLock.current = false;
 			setPending(false);
 		}
 	}
 
 	async function saveProfileComplete() {
-		if (!profile) return;
+		if (!profile || profileLock.current || photoLock.current || photoModalOpen || photoUnknown) return;
 
 		const parsed = clientProfileSchema.safeParse({
 			name,
@@ -147,6 +190,7 @@ export function ClientProfileCard({
 			return;
 		}
 
+		profileLock.current = true;
 		setCompletePending(true);
 		try {
 			const response = await fetch('/api/client/profile', {
@@ -172,10 +216,11 @@ export function ClientProfileCard({
 			} else {
 				toast.success(t.profileSaved);
 			}
-			await updateSession();
+			await refreshProfileSession();
 		} catch {
 			toast.error(t.profileSaveError);
 		} finally {
+			profileLock.current = false;
 			setCompletePending(false);
 		}
 	}
@@ -185,7 +230,12 @@ export function ClientProfileCard({
 		width: number;
 		height: number;
 	}) {
+		if (photoLock.current || profileLock.current || photoUnknown) return false;
+		photoLock.current = true;
 		setPhotoPending(true);
+		setPhotoModalOpen(false);
+		const controller = new AbortController();
+		const timer = window.setTimeout(() => controller.abort(), 30_000);
 		try {
 			const formData = new FormData();
 			formData.append('photo', payload.blob, 'profile.jpg');
@@ -193,9 +243,11 @@ export function ClientProfileCard({
 			const response = await fetch('/api/client/profile', {
 				method: 'POST',
 				body: formData,
+				signal: controller.signal,
 			});
 
 			if (!response.ok) {
+				if (response.status >= 500) throw new Error('photo_result_unknown');
 				const data = (await response.json().catch(() => null)) as {
 					error?: string;
 				} | null;
@@ -204,37 +256,51 @@ export function ClientProfileCard({
 			}
 
 			const data = (await response.json()) as { user: ClientProfile };
-			applyProfile(data.user);
+			if (!data.user || typeof data.user.image !== 'string') throw new Error('invalid_photo_result');
+			applyPhoto(data.user.image);
 			toast.success(t.profilePhotoUpdated);
-			await updateSession();
+			await refreshProfileSession();
 			return true;
 		} catch {
-			toast.error(t.profileSaveError);
-			return false;
+			setPhotoUnknown('upload');
+			await checkPhoto('upload');
+			return true;
 		} finally {
+			window.clearTimeout(timer);
+			photoLock.current = false;
 			setPhotoPending(false);
 		}
 	}
 
 	async function deletePhoto() {
+		if (photoLock.current || profileLock.current || photoUnknown) return;
+		photoLock.current = true;
 		setPhotoPending(true);
+		const controller = new AbortController();
+		const timer = window.setTimeout(() => controller.abort(), 30_000);
 		try {
 			const response = await fetch('/api/client/profile', {
 				method: 'DELETE',
+				signal: controller.signal,
 			});
 
 			if (!response.ok) {
+				if (response.status >= 500) throw new Error('photo_result_unknown');
 				toast.error(t.profileSaveError);
 				return;
 			}
 
 			const data = (await response.json()) as { user: ClientProfile };
-			applyProfile(data.user);
+			if (!data.user || data.user.image !== null) throw new Error('invalid_photo_result');
+			applyPhoto(data.user.image);
 			toast.success(t.profilePhotoRemoved);
-			await updateSession();
+			await refreshProfileSession();
 		} catch {
-			toast.error(t.profileSaveError);
+			setPhotoUnknown('delete');
+			await checkPhoto('delete');
 		} finally {
+			window.clearTimeout(timer);
+			photoLock.current = false;
 			setPhotoPending(false);
 		}
 	}
@@ -290,6 +356,7 @@ return (
 						</div>
 						<Button
 							className='mt-4 gap-2'
+							disabled={photoPending || pending || photoModalOpen || Boolean(photoUnknown)}
 							loading={completePending}
 							loadingLabel={t.authPleaseWait}
 							onClick={() => void saveProfileComplete()}
@@ -310,7 +377,7 @@ return (
 						image={image}
 						displayName={displayName}
 						initials={initials}
-						pending={photoPending}
+						pending={photoPending || pending || completePending || Boolean(photoUnknown)}
 						modalOpen={photoModalOpen}
 						onModalOpenChange={setPhotoModalOpen}
 						onSave={saveProfilePhoto}
@@ -389,16 +456,27 @@ return (
 				</div>
 			</SectionCard>
 
+			{photoUnknown ? (
+				<div role='status' className='mt-4 rounded-xl border border-surface-border p-4 text-sm'>
+					<p>{t.profilePhotoUnknown}</p>
+					<div className='mt-3 flex flex-wrap gap-2'>
+						<Button variant='secondary' loading={photoChecking} onClick={() => void checkPhoto(photoUnknown)}>{t.profilePhotoCheck}</Button>
+						<Button variant='secondary' disabled={photoChecking || !photoChecked} onClick={() => { setPhotoUnknown(null); void refreshProfileSession(); }}>{t.profilePhotoUseCurrent}</Button>
+					</div>
+				</div>
+			) : null}
+			{photoSessionWarning ? <p role='status' className='mt-4 text-sm text-muted'>{t.profilePhotoSessionWarning}</p> : null}
+
 			<ProfileSocialSection
 				t={t}
 				socialLinks={socialLinks}
 				onSocialLinksChange={setSocialLinks}
-				disabled={pending || completePending}
 			/>
 
 			<div className='mt-6'>
 				<Button
 					className='gap-2'
+					disabled={photoPending || completePending || photoModalOpen || Boolean(photoUnknown)}
 					loading={pending}
 					loadingLabel={t.authPleaseWait}
 					onClick={() => void saveName()}

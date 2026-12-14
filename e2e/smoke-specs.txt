@@ -4,6 +4,7 @@ e2e/home.spec.ts
 e2e/legal.spec.ts
 e2e/client-login.spec.ts
 e2e/client-login-success.spec.ts
+e2e/client-photo-draft.spec.ts
 e2e/masseur-login.spec.ts
 e2e/masseur-login-success.spec.ts
 e2e/masseur-dashboard-save-consistency.spec.ts
