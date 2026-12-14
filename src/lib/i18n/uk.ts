@@ -613,6 +613,9 @@ export const uk = {
 		availabilitySlotBookedLocked: 'Ця година вже заброньована і її не можна змінити.',
 		availabilityToday: 'Сьогодні',
 		availabilityMarkAllWeek: 'Позначити всі слоти тижня як доступні (від поточного часу)',
+		availabilityDraftCount: 'Незбережені години: {count} / {limit}',
+		availabilityDraftLimit: 'Збережіть зміни, перш ніж додавати години. Якщо ліміт перевищено, скасуйте частину змін.',
+		availabilityRepeatSaveFirst: 'Збережіть профіль і розклад, перш ніж повторити тиждень.',
 		availabilityLoadError: 'Не вдалося завантажити доступність.',
 		availabilitySaveError: 'Не вдалося оновити доступність.',
 		availabilityOutOfHours:

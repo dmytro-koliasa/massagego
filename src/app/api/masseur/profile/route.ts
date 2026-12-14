@@ -397,7 +397,7 @@ export async function PATCH(request: Request) {
         select: profileSelect,
       });
       return { user, cutoffRaised };
-    });
+    }, { timeout: 20_000 });
     const { user, cutoffRaised } = result;
 
     const { revalidatePublicMasseurPaths } = await import(

@@ -12,13 +12,13 @@ function isoHours(count: number) {
 }
 
 describe("availabilityChangesBatchSchema (#165)", () => {
-  it("documents the operational week-of-hours ceiling", () => {
-    expect(MAX_AVAILABILITY_CHANGES_PER_REQUEST).toBe(126);
+  it("documents the operational two-week ceiling", () => {
+    expect(MAX_AVAILABILITY_CHANGES_PER_REQUEST).toBe(252);
   });
 
-  it("accepts a full week of working-hour changes", () => {
+  it.each([126, 127, 252])("accepts %i changes", count => {
     const parsed = parseWithSchema(availabilityChangesBatchSchema, {
-      changes: isoHours(MAX_AVAILABILITY_CHANGES_PER_REQUEST),
+      changes: isoHours(count),
     });
     expect(parsed.ok).toBe(true);
   });

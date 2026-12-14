@@ -28,6 +28,7 @@ import { MasseurSlotDeepLink } from '@/components/masseur-slot-deep-link';
 import { NotificationNavLink } from '@/components/notification-nav-link';
 import {
 	DEFAULT_MASSEUR_TIME_ZONE,
+	MAX_AVAILABILITY_CHANGES_PER_REQUEST,
 	type BookingLeadHours,
 	type CancelCutoffHours,
 } from '@/lib/booking-constants';
@@ -453,6 +454,10 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			return;
 		}
 		const changes = availabilityRef.current?.snapshot() ?? [];
+		if (changes.length > MAX_AVAILABILITY_CHANGES_PER_REQUEST) {
+			toast.error(t.availabilityDraftLimit);
+			return;
+		}
 		const savedDraftJson = draftJson;
 		const settings = { bookingLeadHours, cancelCutoffHours, reminderHours };
 		const snapshot = { profile: parsed.data, settings, changes };
@@ -760,6 +765,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<MasseurAvailabilityCalendar
 					ref={availabilityRef}
 					onDraftChange={onScheduleDraftChange}
+					hasUnsavedDashboardChanges={() => draftJson !== baselineRef.current || scheduleDraft.length > 0}
 					savingDashboard={pending || Boolean(unknownSave) || Boolean(storedDraft)}
 					massageTypes={savedProfile.massageTypes}
 					servicePlaces={savedProfile.servicePlaces}
@@ -786,7 +792,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
 					<Button
 						className='gap-2'
-						disabled={!draftReady || Boolean(storedDraft) || Boolean(unknownSave)}
+						disabled={!draftReady || Boolean(storedDraft) || Boolean(unknownSave) || scheduleDraft.length > MAX_AVAILABILITY_CHANGES_PER_REQUEST}
 						loading={pending}
 						loadingLabel={t.authPleaseWait}
 						onClick={() => void saveProfile()}

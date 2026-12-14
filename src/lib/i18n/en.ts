@@ -600,6 +600,9 @@ export const en = {
 		availabilitySlotBookedLocked: 'This hour is already booked and cannot be changed.',
 		availabilityToday: 'Today',
 		availabilityMarkAllWeek: 'Mark all remaining slots of the week as available',
+		availabilityDraftCount: 'Unsaved hours: {count} / {limit}',
+		availabilityDraftLimit: 'Save your changes before adding more hours. If the limit is exceeded, undo changes until you are within it.',
+		availabilityRepeatSaveFirst: 'Save your profile and schedule before repeating the week.',
 		availabilityLoadError: 'Could not load availability.',
 		availabilitySaveError: 'Could not update availability.',
 		availabilityOutOfHours:
