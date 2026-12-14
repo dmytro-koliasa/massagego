@@ -1,6 +1,11 @@
 import { parseCommunicationLanguages, serializeCommunicationLanguages } from "@/lib/communication-languages";
 import { NextResponse } from "next/server";
 import { resolveBookingSettings } from "@/lib/booking-settings";
+import { applyBookingSettingsUpdate } from "@/lib/booking-settings";
+import { MAX_AVAILABILITY_CHANGES_PER_REQUEST, type BookingLeadHours, type CancelCutoffHours } from "@/lib/booking-constants";
+import { lockMasseurBookings } from "@/lib/booking-conflict";
+import { applyMasseurSlotChangesInTransaction, AvailabilityChangeError } from "@/lib/masseur-availability-store";
+import { availabilityChangesBatchSchema } from "@/lib/validation/availability";
 import { cityDisplayName, toCityWriteData } from "@/lib/city";
 import {
   enforceIpAccountRateLimit,
@@ -40,7 +45,9 @@ import {
 } from "@/lib/social-links";
 import { normalizePhoneForCompare } from "@/lib/telegram/phone";
 import { deleteUpload, storeUpload } from "@/lib/uploads";
-import { masseurProfileSchema, parseWithSchema } from "@/lib/validation";
+import { masseurProfileSchema, masseurBookingSettingsSchema, parseWithSchema } from "@/lib/validation";
+
+class DashboardSaveError extends Error {}
 
 async function enforceMasseurProfileWriteLimit(request: Request, userId: string) {
   return enforceIpAccountRateLimit({
@@ -87,6 +94,7 @@ const profileSelect = {
   preferredLocale: true,
   bookingLeadHours: true,
   cancelCutoffHours: true,
+  reminderHours: true,
   communicationLanguages: true,
   socialLinks: true,
 } as const;
@@ -122,6 +130,7 @@ function toProfileResponse(
     preferredLocale: string;
     bookingLeadHours: number;
     cancelCutoffHours: number;
+    reminderHours: number | null;
     communicationLanguages: string;
     socialLinks: string;
   },
@@ -152,21 +161,34 @@ function toProfileResponse(
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
-  const user = await prisma.user.findUnique({
-    where: { id: gate.userId },
-    select: profileSelect,
-  });
+  const starts = new URL(request.url).searchParams.getAll("start");
+  const times = starts.map(start => new Date(start));
+  if (times.length > MAX_AVAILABILITY_CHANGES_PER_REQUEST ||
+      times.some(time => Number.isNaN(time.getTime()))) {
+    return NextResponse.json({ error: "invalid_start" }, { status: 400 });
+  }
+  const { user, savedStarts } = await prisma.$transaction(async tx => {
+    const user = await tx.user.findUnique({
+      where: { id: gate.userId },
+      select: profileSelect,
+    });
+    const slots = times.length ? await tx.availabilitySlot.findMany({
+      where: { masseurId: gate.userId, start: { in: times } },
+      select: { start: true },
+    }) : [];
+    return { user, savedStarts: slots.map(slot => slot.start.toISOString()) };
+  }, { isolationLevel: "RepeatableRead" });
 
   if (!user) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
   const locale = user.preferredLocale === "uk" ? "uk" : "en";
-  return NextResponse.json({ user: toProfileResponse(user, locale) });
+  return NextResponse.json({ user: toProfileResponse(user, locale), ...(starts.length ? { savedStarts } : {}) });
 }
 
 export async function PATCH(request: Request) {
@@ -178,10 +200,15 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = parseWithSchema(masseurProfileSchema, body);
+    const combined = body && typeof body === "object" && "profile" in body;
+    const parsed = parseWithSchema(masseurProfileSchema, combined ? body.profile : body);
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
+    const settings = combined ? parseWithSchema(masseurBookingSettingsSchema, body.settings) : null;
+    const slots = combined ? parseWithSchema(availabilityChangesBatchSchema, { changes: body.changes }) : null;
+    if (settings && !settings.ok) return NextResponse.json({ error: settings.error }, { status: 400 });
+    if (slots && !slots.ok) return NextResponse.json({ error: slots.error }, { status: 400 });
 
     const {
       name,
@@ -263,6 +290,7 @@ export async function PATCH(request: Request) {
         servicePlaces: true,
         homeVisitTravelNoteEn: true,
         homeVisitTravelNoteUk: true,
+        timezone: true,
         addresses: {
           orderBy: { sortOrder: "asc" },
           select: { text: true },
@@ -329,7 +357,28 @@ export async function PATCH(request: Request) {
       data.phoneConfirmedAt = null;
     }
 
-    const user = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
+      let cutoffRaised = false;
+      if (settings?.ok && slots?.ok) {
+        await lockMasseurBookings(tx, gate.userId);
+        const currentSettings = await tx.user.findUniqueOrThrow({
+          where: { id: gate.userId },
+          select: { bookingLeadHours: true, cancelCutoffHours: true, reminderHours: true },
+        });
+        const resolved = resolveBookingSettings(currentSettings);
+        const applied = applyBookingSettingsUpdate({
+          currentLead: resolved.bookingLeadHours,
+          currentCutoff: resolved.cancelCutoffHours,
+          nextLead: settings.data.bookingLeadHours as BookingLeadHours,
+          nextCutoff: settings.data.cancelCutoffHours as CancelCutoffHours,
+        });
+        if (!applied.ok) throw new DashboardSaveError(applied.error);
+        data.bookingLeadHours = applied.bookingLeadHours;
+        data.cancelCutoffHours = applied.cancelCutoffHours;
+        data.reminderHours = settings.data.reminderHours;
+        cutoffRaised = applied.cutoffRaised;
+        await applyMasseurSlotChangesInTransaction(tx, gate.userId, current?.timezone ?? timezone, slots.data.changes);
+      }
       if (addresses !== undefined) {
         await tx.masseurAddress.deleteMany({ where: { userId: gate.userId } });
         if (nextAddresses.length > 0) {
@@ -342,12 +391,14 @@ export async function PATCH(request: Request) {
           });
         }
       }
-      return tx.user.update({
+      const user = await tx.user.update({
         where: { id: gate.userId },
         data,
         select: profileSelect,
       });
+      return { user, cutoffRaised };
     });
+    const { user, cutoffRaised } = result;
 
     const { revalidatePublicMasseurPaths } = await import(
       "@/lib/seo/revalidate-public-masseur"
@@ -356,8 +407,15 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({
       user: toProfileResponse(user, locale),
+      ...(combined ? { cutoffRaised } : {}),
     });
   } catch (error) {
+    if (error instanceof AvailabilityChangeError) {
+      return NextResponse.json({ error: error.code, start: error.start }, { status: 409 });
+    }
+    if (error instanceof DashboardSaveError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     logRouteError("masseur/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }

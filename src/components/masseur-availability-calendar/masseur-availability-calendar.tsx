@@ -3,6 +3,7 @@
 import {
 	FormEvent,
 	useCallback,
+	useEffect,
 	useImperativeHandle,
 	useMemo,
 	useRef,
@@ -59,6 +60,8 @@ export function MasseurAvailabilityCalendar({
 	homeVisitMinHours: homeVisitMinHoursProp,
 	homeVisitTravelNoteEn = null,
 	homeVisitTravelNoteUk = null,
+	onDraftChange,
+	savingDashboard = false,
 }: AvailabilityCalendarProps & {
 	ref?: Ref<AvailabilityCalendarHandle>;
 }) {
@@ -67,6 +70,9 @@ export function MasseurAvailabilityCalendar({
 		const calendarRef = useRef<FullCalendar | null>(null);
 		const [serverSlots, setServerSlots] = useState<AvailabilitySlot[]>([]);
 		const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(() => new Map());
+		useEffect(() => {
+			onDraftChange?.([...pendingChanges].map(([start, active]) => ({ start, active })));
+		}, [pendingChanges, onDraftChange]);
 		const [timeZone, setTimeZone] = useState(DEFAULT_MASSEUR_TIME_ZONE);
 		const timeZoneRef = useRef(timeZone);
 		timeZoneRef.current = timeZone;
@@ -703,6 +709,30 @@ export function MasseurAvailabilityCalendar({
 		}
 
 		useImperativeHandle(ref, () => ({
+			snapshot() {
+				return [...pendingChangesRef.current].map(([start, active]) => ({ start, active }));
+			},
+			restore(changes) {
+				setPendingChanges(new Map(changes.map(({ start, active }) => [start, active])));
+			},
+			discardChange(start) {
+				setPendingChanges(current => {
+					const next = new Map(current);
+					next.delete(start);
+					return next;
+				});
+			},
+			async acknowledge(changes) {
+				setPendingChanges(current => {
+					const next = new Map(current);
+					for (const { start, active } of changes) {
+						if (next.get(start) === active) next.delete(start);
+					}
+					return next;
+				});
+				const currentRange = rangeRef.current;
+				if (currentRange) await loadSlots(currentRange.from, currentRange.to);
+			},
 			async save() {
 				try {
 					const saved = await persistPendingChanges();
@@ -759,7 +789,7 @@ export function MasseurAvailabilityCalendar({
 								>
 									<Button
 										variant='secondary'
-										disabled={!showRepeatButton || loading}
+										disabled={!showRepeatButton || loading || savingDashboard}
 										loading={repeating}
 										loadingLabel={t.authPleaseWait}
 										title={t.availabilityRepeatHint}

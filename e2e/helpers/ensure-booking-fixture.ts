@@ -31,6 +31,7 @@ export type BookingFixtureSuite =
   | "gallery"
   | "availabilityAdd"
   | "saveBar"
+  | "dashboardSave"
   | "headers"
   | "errorPages"
   | "skipLink"
@@ -276,6 +277,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000044",
     slug: "e2e-gallery-masseur",
   },
+  dashboardSave: {
+    clientEmail: "e2e-client-dashboard-save@test.local",
+    clientPhone: "+380501000205",
+    masseurEmail: "e2e-masseur-dashboard-save@test.local",
+    masseurPhone: "+380501000206",
+    slug: "e2e-dashboard-save-masseur",
+  },
   saveBar: {
     clientEmail: "e2e-client-save-bar@test.local",
     clientPhone: "+380501000201",
@@ -353,6 +361,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "homeVisitTravel") return "E2E Home Visit Travel Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "saveBar") return "E2E Save Bar Masseur";
+  if (suite === "dashboardSave") return "E2E Dashboard Save Masseur";
   if (suite === "headers") return "E2E Headers Masseur";
   if (suite === "errorPages") return "E2E Errors Masseur";
   if (suite === "skipLink") return "E2E Skip Masseur";
@@ -536,7 +545,10 @@ export async function ensureBookingFixture(
   const masseurPasswordHash = await hash(MASSEUR_PASSWORD, 12);
   const thaiCutoffPair =
     suite === "thaiCutoff" ? pickThaiCutoffPairStarts() : null;
-  const thaiPair = suite === "thai" ? pickThaiPairStarts() : thaiCutoffPair;
+  const thaiPair =
+    suite === "thai" || suite === "homeVisitTravel"
+      ? pickThaiPairStarts()
+      : thaiCutoffPair;
   const picked =
     suite === "cutoff"
       ? pickCutoffSlotStart()

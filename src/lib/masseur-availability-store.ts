@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 
 import { syntheticBookedSlotEventId } from "@/lib/availability-event-id";
 import { lockMasseurBookings } from "@/lib/booking-conflict";
@@ -28,6 +29,12 @@ type SlotChangeResult =
       slot: { id: string; start: string; end: string };
     }
   | { error: "invalid_start" | "out_of_hours" | "slot_in_past" | "slot_booked" };
+
+export class AvailabilityChangeError extends Error {
+  constructor(public code: string, public start: string) {
+    super(code);
+  }
+}
 
 export async function listMasseurAvailability(input: {
   masseurId: string;
@@ -173,6 +180,7 @@ async function applySlotChange(
   timeZone: string,
   startRaw: string,
   active: boolean,
+  db: Pick<Prisma.TransactionClient, "availabilitySlot" | "booking"> = prisma,
 ): Promise<SlotChangeResult> {
   const startDate = new Date(startRaw);
   if (Number.isNaN(startDate.getTime())) {
@@ -188,7 +196,7 @@ async function applySlotChange(
   }
 
   const end = new Date(start.getTime() + SLOT_MS);
-  const existing = await prisma.availabilitySlot.findUnique({
+  const existing = await db.availabilitySlot.findUnique({
     where: {
       masseurId_start: {
         masseurId: userId,
@@ -209,7 +217,7 @@ async function applySlotChange(
         },
       };
     }
-    const slot = await prisma.availabilitySlot.create({
+    const slot = await db.availabilitySlot.create({
       data: { masseurId: userId, start, end },
       select: { id: true, start: true, end: true },
     });
@@ -223,20 +231,20 @@ async function applySlotChange(
     };
   }
 
-  if (existing) {
-    const booking = await prisma.booking.findFirst({
-      where: {
-        masseurId: userId,
-        slotStart: start,
-        status: { not: "cancelled" },
-      },
-      select: { id: true },
-    });
-    if (booking) {
-      return { error: "slot_booked" };
-    }
+  const booking = await db.booking.findFirst({
+    where: {
+      masseurId: userId,
+      slotStart: start,
+      status: { not: "cancelled" },
+    },
+    select: { id: true },
+  });
+  if (booking) {
+    return { error: "slot_booked" };
+  }
 
-    await prisma.availabilitySlot.delete({ where: { id: existing.id } });
+  if (existing) {
+    await db.availabilitySlot.delete({ where: { id: existing.id } });
     return {
       action: "removed",
       slot: {
@@ -263,22 +271,36 @@ export async function applyMasseurSlotChanges(
   changes: { start: string; active: boolean }[],
 ): Promise<
   | { ok: true; results: Exclude<SlotChangeResult, { error: string }>[] }
-  | { ok: false; error: string }
+  | { ok: false; error: string; start?: string }
 > {
+  try {
+    return await prisma.$transaction(async tx => {
+      await lockMasseurBookings(tx, userId);
+      const results = await applyMasseurSlotChangesInTransaction(tx, userId, timeZone, changes);
+      return { ok: true as const, results };
+    });
+  } catch (error) {
+    if (error instanceof AvailabilityChangeError) {
+      return { ok: false, error: error.code, start: error.start };
+    }
+    throw error;
+  }
+}
+
+/** Caller must acquire the masseur booking lock before applying a batch. */
+export async function applyMasseurSlotChangesInTransaction(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  timeZone: string,
+  changes: { start: string; active: boolean }[],
+) {
   const results: Exclude<SlotChangeResult, { error: string }>[] = [];
   for (const change of changes) {
-    const result = await applySlotChange(
-      userId,
-      timeZone,
-      change.start,
-      change.active,
-    );
-    if ("error" in result) {
-      return { ok: false, error: result.error };
-    }
+    const result = await applySlotChange(userId, timeZone, change.start, change.active, tx);
+    if ("error" in result) throw new AvailabilityChangeError(result.error, change.start);
     results.push(result);
   }
-  return { ok: true, results };
+  return results;
 }
 
 export async function toggleMasseurAvailabilitySlot(

@@ -2,7 +2,7 @@
 
 import type { CommunicationLanguageValue } from '@/lib/communication-languages';
 import { initialsFromName } from '@/lib/initials';
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import type { Country } from 'react-phone-number-input/max';
@@ -39,7 +39,9 @@ import {
 	type HomeVisitMinHours,
 } from '@/lib/home-visit-rules';
 import { deviceTimeZone } from '@/lib/timezone';
+import { resolveTimeZone } from '@/lib/masseur-time';
 import { EmailVerificationBanner } from '@/components/email-verification-banner';
+import { checkDashboardSave, type DashboardSaveSnapshot } from '@/lib/masseur-save-check';
 import { masseurProfileSchema, zodErrorCode } from '@/lib/validation';
 import type { ProfessionLabelId } from '@/lib/profession-labels';
 import {
@@ -130,10 +132,208 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	const [pending, setPending] = useState(false);
 	const [photoPending, setPhotoPending] = useState(false);
 	const [photoModalOpen, setPhotoModalOpen] = useState(false);
+	const [scheduleDraft, setScheduleDraft] = useState<{ start: string; active: boolean }[]>([]);
+	const onScheduleDraftChange = useCallback((changes: { start: string; active: boolean }[]) => {
+		setScheduleDraft(changes);
+	}, []);
+	const draftKey = `masseur-dashboard-draft:${profile.id}`;
+	const draft = {
+		name, descriptionEn, descriptionUk, massageTypes, yearsOfExperience,
+		acceptsChildren, communicationLanguages, socialLinks, professionLabels,
+		customMassageType, city, selectedCity, addresses, servicePlaces,
+		homeVisitMinHours, homeVisitTravelNoteEn, homeVisitTravelNoteUk,
+		phone, phoneCountry, timezone, bookingLeadHours, cancelCutoffHours, reminderHours,
+	};
+	const draftJson = JSON.stringify(draft);
+	const baselineRef = useRef(draftJson);
+	const latestDraftRef = useRef(draftJson);
+	useEffect(() => {
+		latestDraftRef.current = draftJson;
+	}, [draftJson]);
+	const [storedDraft, setStoredDraft] = useState<string | null>(null);
+	const [unknownSave, setUnknownSave] = useState<{ snapshot: DashboardSaveSnapshot; draftJson: string } | null>(null);
+	const operationRef = useRef<{ snapshot: DashboardSaveSnapshot; draftJson: string } | null>(null);
+	const [checkingSave, setCheckingSave] = useState(false);
+	const saveInFlightRef = useRef(false);
+	const checkInFlightRef = useRef(false);
+	const [saveCheckInconclusive, setSaveCheckInconclusive] = useState(false);
+	const [conflictStart, setConflictStart] = useState<string | null>(null);
+	const [draftStorageError, setDraftStorageError] = useState(false);
+	const [draftReady, setDraftReady] = useState(false);
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			try {
+				setStoredDraft(localStorage.getItem(draftKey));
+			} catch {
+				setDraftStorageError(true);
+			}
+			setDraftReady(true);
+		}, 0);
+		return () => window.clearTimeout(timer);
+	}, [draftKey]);
+	useEffect(() => {
+		if (!draftReady || storedDraft) return;
+		try {
+			if (draftJson !== baselineRef.current || scheduleDraft.length || operationRef.current) {
+				localStorage.setItem(draftKey, JSON.stringify({
+					draft: JSON.parse(draftJson), changes: scheduleDraft, operation: operationRef.current,
+				}));
+			} else {
+				localStorage.removeItem(draftKey);
+			}
+		} catch {
+			toast.error(t.profileDraftStorageError);
+		}
+	}, [draftReady, storedDraft, draftJson, scheduleDraft, draftKey, pending, unknownSave, t.profileDraftStorageError]);
 
 	const addressRequiredNow = placesRequireAddress(servicePlaces);
 	const deviceTz = deviceTimeZone();
 	const showTimezoneMismatch = Boolean(timezone && deviceTz && timezone !== deviceTz);
+
+	const applySavedSnapshot = useCallback((user: Profile, snapshotJson: string) => {
+		const sent = JSON.parse(snapshotJson) as typeof draft;
+		const nextCity = cityFromProfile(user);
+		const normalized = {
+			...sent,
+			name: user.name ?? '',
+			descriptionEn: user.descriptionEn ?? '',
+			descriptionUk: user.descriptionUk ?? '',
+			massageTypes: user.massageTypes,
+			yearsOfExperience: user.yearsOfExperience == null ? '' : String(user.yearsOfExperience),
+			acceptsChildren: user.acceptsChildren,
+			communicationLanguages: user.communicationLanguages ?? [],
+			socialLinks: user.socialLinks ?? [],
+			professionLabels: user.professionLabels,
+			customMassageType: '',
+			city: cityLabelFromProfile(user, locale),
+			selectedCity: nextCity,
+			addresses: user.addresses.length ? user.addresses : [''],
+			servicePlaces: user.servicePlaces,
+			homeVisitMinHours: parseHomeVisitMinHours(user.homeVisitMinHours),
+			homeVisitTravelNoteEn: user.homeVisitTravelNoteEn ?? '',
+			homeVisitTravelNoteUk: user.homeVisitTravelNoteUk ?? '',
+			phone: user.phone ?? undefined,
+			timezone: user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE,
+			bookingLeadHours: user.bookingLeadHours as BookingLeadHours,
+			cancelCutoffHours: user.cancelCutoffHours as CancelCutoffHours,
+			reminderHours: user.reminderHours as ResolvedReminderHours,
+		};
+		const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+		setName(current => same(current, sent.name) ? normalized.name : current);
+		setDescriptionEn(current => same(current, sent.descriptionEn) ? normalized.descriptionEn : current);
+		setDescriptionUk(current => same(current, sent.descriptionUk) ? normalized.descriptionUk : current);
+		setMassageTypes(current => same(current, sent.massageTypes) ? normalized.massageTypes : current);
+		setYearsOfExperience(current => same(current, sent.yearsOfExperience) ? normalized.yearsOfExperience : current);
+		setAcceptsChildren(current => same(current, sent.acceptsChildren) ? normalized.acceptsChildren : current);
+		setCommunicationLanguages(current => same(current, sent.communicationLanguages) ? normalized.communicationLanguages : current);
+		setSocialLinks(current => same(current, sent.socialLinks) ? normalized.socialLinks : current);
+		setProfessionLabels(current => same(current, sent.professionLabels) ? normalized.professionLabels : current);
+		setCity(current => same(current, sent.city) ? normalized.city : current);
+		setSelectedCity(current => same(current, sent.selectedCity) ? normalized.selectedCity : current);
+		setAddresses(current => same(current, sent.addresses) ? normalized.addresses : current);
+		setServicePlaces(current => same(current, sent.servicePlaces) ? normalized.servicePlaces : current);
+		setHomeVisitMinHours(current => same(current, sent.homeVisitMinHours) ? normalized.homeVisitMinHours : current);
+		setHomeVisitTravelNoteEn(current => same(current, sent.homeVisitTravelNoteEn) ? normalized.homeVisitTravelNoteEn : current);
+		setHomeVisitTravelNoteUk(current => same(current, sent.homeVisitTravelNoteUk) ? normalized.homeVisitTravelNoteUk : current);
+		setPhone(current => same(current, sent.phone) ? normalized.phone : current);
+		setTimezone(current => same(current, sent.timezone) ? normalized.timezone : current);
+		setBookingLeadHours(current => same(current, sent.bookingLeadHours) ? normalized.bookingLeadHours : current);
+		setCancelCutoffHours(current => same(current, sent.cancelCutoffHours) ? normalized.cancelCutoffHours : current);
+		setReminderHours(current => same(current, sent.reminderHours) ? normalized.reminderHours : current);
+		baselineRef.current = JSON.stringify(normalized);
+	}, [locale]);
+
+	const verifyUnknownSave = useCallback(async () => {
+		if (!unknownSave || !navigator.onLine || checkInFlightRef.current) return;
+		checkInFlightRef.current = true;
+		setCheckingSave(true);
+		setSaveCheckInconclusive(false);
+		try {
+			const user = await checkDashboardSave(unknownSave.snapshot);
+			if (!user) {
+				setSaveCheckInconclusive(true);
+				return;
+			}
+			setSavedProfile(user);
+			applySavedSnapshot(user, unknownSave.draftJson);
+			await availabilityRef.current?.acknowledge(unknownSave.snapshot.changes);
+			setVisibilityReload(key => key + 1);
+			operationRef.current = null;
+			setUnknownSave(null);
+			toast.success(t.profileSaved);
+			if (latestDraftRef.current !== baselineRef.current || (availabilityRef.current?.snapshot().length ?? 0) > 0) {
+				toast.info(t.profileUnsavedChanges);
+			}
+			try {
+				if (!(await updateSession())) toast.warning(t.profileSessionRefreshError);
+			} catch {
+				toast.warning(t.profileSessionRefreshError);
+			}
+		} catch {
+			// A failed comparison leaves the result unknown for a later check.
+			setSaveCheckInconclusive(true);
+		} finally {
+			checkInFlightRef.current = false;
+			setCheckingSave(false);
+		}
+	}, [unknownSave, updateSession, applySavedSnapshot, t.profileSaved, t.profileUnsavedChanges, t.profileSessionRefreshError]);
+	const verifyUnknownSaveRef = useRef(verifyUnknownSave);
+	useEffect(() => {
+		verifyUnknownSaveRef.current = verifyUnknownSave;
+	}, [verifyUnknownSave]);
+	useEffect(() => {
+		if (!unknownSave) return;
+		const timer = window.setTimeout(() => void verifyUnknownSaveRef.current(), 0);
+		const retry = () => void verifyUnknownSaveRef.current();
+		window.addEventListener('online', retry);
+		return () => {
+			window.clearTimeout(timer);
+			window.removeEventListener('online', retry);
+		};
+	}, [unknownSave]);
+
+	function restoreDraft() {
+		try {
+			const saved = JSON.parse(storedDraft ?? '') as {
+				draft: typeof draft;
+				changes: { start: string; active: boolean }[];
+				operation?: { snapshot: DashboardSaveSnapshot; draftJson: string } | null;
+			};
+			if (!saved.draft || !Array.isArray(saved.changes)) throw new Error('invalid draft');
+			const d = saved.draft;
+			setName(d.name);
+			setDescriptionEn(d.descriptionEn);
+			setDescriptionUk(d.descriptionUk);
+			setMassageTypes(d.massageTypes);
+			setYearsOfExperience(d.yearsOfExperience);
+			setAcceptsChildren(d.acceptsChildren);
+			setCommunicationLanguages(d.communicationLanguages);
+			setSocialLinks(d.socialLinks);
+			setProfessionLabels(d.professionLabels);
+			setCustomMassageType(d.customMassageType);
+			setCity(d.city);
+			setSelectedCity(d.selectedCity);
+			setAddresses(d.addresses);
+			setServicePlaces(d.servicePlaces);
+			setHomeVisitMinHours(d.homeVisitMinHours);
+			setHomeVisitTravelNoteEn(d.homeVisitTravelNoteEn);
+			setHomeVisitTravelNoteUk(d.homeVisitTravelNoteUk);
+			setPhone(d.phone);
+			setPhoneCountry(d.phoneCountry);
+			setTimezone(d.timezone);
+			setBookingLeadHours(d.bookingLeadHours);
+			setCancelCutoffHours(d.cancelCutoffHours);
+			setReminderHours(d.reminderHours);
+			availabilityRef.current?.restore(saved.changes);
+			if (saved.operation) {
+				operationRef.current = saved.operation;
+				setUnknownSave(saved.operation);
+			}
+			setStoredDraft(null);
+		} catch {
+			toast.error(t.profileDraftStorageError);
+		}
+	}
 
 	function applyCitySelection(next: CanonicalCity | null) {
 		setSelectedCity(next);
@@ -147,21 +347,6 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		}
 	}
 
-	function syncProfileCityFields(user: Profile) {
-		const nextCity = cityFromProfile(user);
-		const nextLabel = cityLabelFromProfile(user, locale);
-		setCity(nextLabel);
-		setSelectedCity(nextCity);
-		setAddresses(user.addresses.length > 0 ? user.addresses : ['']);
-		setServicePlaces(user.servicePlaces);
-		setHomeVisitMinHours(parseHomeVisitMinHours(user.homeVisitMinHours));
-		setHomeVisitTravelNoteEn(user.homeVisitTravelNoteEn ?? '');
-		setHomeVisitTravelNoteUk(user.homeVisitTravelNoteUk ?? '');
-		setProfessionLabels(user.professionLabels);
-		setCommunicationLanguages(user.communicationLanguages ?? []);
-		setPhone(user.phone ?? undefined);
-		setTimezone(user.timezone?.trim() || DEFAULT_MASSEUR_TIME_ZONE);
-	}
 
 	function linesToSave(lines: string[]) {
 		return lines.map(line => line.trim()).filter(Boolean);
@@ -261,97 +446,88 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	}
 
 	async function saveProfile() {
+		if (unknownSave || saveInFlightRef.current) return;
 		const parsed = buildProfilePayload(selectedCity, addresses);
-
 		if (!parsed.success) {
 			toast.error(saveErrorText(zodErrorCode(parsed.error), !selectedCity));
 			return;
 		}
-
-		setPending(true);
-
+		const changes = availabilityRef.current?.snapshot() ?? [];
+		const savedDraftJson = draftJson;
+		const settings = { bookingLeadHours, cancelCutoffHours, reminderHours };
+		const snapshot = { profile: parsed.data, settings, changes };
+		saveInFlightRef.current = true;
+		const operation = { snapshot, draftJson: savedDraftJson };
+		operationRef.current = operation;
 		try {
-			const availabilitySaved = await availabilityRef.current?.save();
-			if (availabilitySaved === false) {
-				return;
-			}
-
-			const [profileResponse, bookingSettingsResponse] = await Promise.all([
-				fetch('/api/masseur/profile', {
-					method: 'PATCH',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(parsed.data),
-				}),
-				fetch('/api/masseur/booking-settings', {
-					method: 'PATCH',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						bookingLeadHours,
-						cancelCutoffHours,
-						reminderHours,
-					}),
-				}),
-			]);
-
-			const profileData = (await profileResponse.json().catch(() => null)) as {
-				error?: string;
-				user?: Profile;
-			} | null;
-
-			if (!profileResponse.ok || !profileData?.user) {
-				toast.error(saveErrorText(profileData?.error, false));
-				return;
-			}
-
-			const user = profileData.user;
-			setSavedProfile(user);
-			setVisibilityReload(key => key + 1);
-			if (!user.massageTypes.length) {
-				toast.warning(t.profileSaved, { description: t.profileHiddenNoMassageTypes });
-			}
-
-			const bookingData = (await bookingSettingsResponse.json().catch(() => null)) as {
-				error?: string;
-				cutoffRaised?: boolean;
-				settings?: {
-					bookingLeadHours: BookingLeadHours;
-					cancelCutoffHours: CancelCutoffHours;
-					reminderHours: ResolvedReminderHours;
-				};
-			} | null;
-
-			if (!bookingSettingsResponse.ok || !bookingData?.settings) {
-				toast.error(t.bookingRulesSaveError);
-				return;
-			}
-
-			setName(user.name ?? '');
-			setDescriptionEn(user.descriptionEn ?? '');
-			setDescriptionUk(user.descriptionUk ?? '');
-			setMassageTypes(user.massageTypes ?? []);
-			setYearsOfExperience(
-				user.yearsOfExperience == null ? '' : String(user.yearsOfExperience),
-			);
-			setAcceptsChildren(user.acceptsChildren);
-			setProfessionLabels(user.professionLabels);
-			setSocialLinks(user.socialLinks ?? []);
-			syncProfileCityFields(user);
-			setBookingLeadHours(bookingData.settings.bookingLeadHours);
-			setCancelCutoffHours(bookingData.settings.cancelCutoffHours);
-			setReminderHours(bookingData.settings.reminderHours);
-			if (user.massageTypes.length > 0) toast.success(t.profileSaved);
-			if (bookingData.cutoffRaised) {
-				toast.success(
-					t.bookingRulesCutoffRaised.replaceAll(
-						'{n}',
-						String(bookingData.settings.cancelCutoffHours),
-					),
-				);
-			}
-			await updateSession();
+			localStorage.setItem(draftKey, JSON.stringify({ draft, changes, operation }));
 		} catch {
-			toast.error(t.profileSaveError);
+			toast.warning(t.profileDraftStorageError);
+		}
+		setPending(true);
+		try {
+			const response = await fetch('/api/masseur/profile', {
+				method: 'PATCH',
+				signal: AbortSignal.timeout(30_000),
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(snapshot),
+			});
+			const result = await response.json().catch(() => null) as {
+				error?: string;
+				start?: string;
+				user?: Profile;
+				cutoffRaised?: boolean;
+			} | null;
+			if (response.status >= 500 || response.status === 408 || (response.ok && !result?.user)) {
+				setUnknownSave({ snapshot, draftJson: savedDraftJson });
+				toast.warning(t.profileSaveUnknown);
+				return;
+			}
+			if (!response.ok || !result?.user) {
+				operationRef.current = null;
+				if (result?.error === 'slot_booked' && result.start) {
+					setConflictStart(result.start);
+					toast.error(t.availabilitySlotBookedLocked, {
+						description: new Intl.DateTimeFormat(locale === 'uk' ? 'uk-UA' : 'en-GB', {
+							dateStyle: 'medium', timeStyle: 'short', timeZone: resolveTimeZone(savedProfile.timezone),
+						}).format(new Date(result.start)),
+					});
+				} else if (result?.error === 'slot_in_past') {
+					toast.error(t.availabilityBookSlotPast);
+				} else if (result?.error === 'out_of_hours') {
+					toast.error(t.availabilityOutOfHours);
+				} else if (result?.error === 'CUTOFF_TOO_LOW') {
+					toast.error(t.bookingRulesSaveError);
+				} else {
+					toast.error(saveErrorText(result?.error, false));
+				}
+				return;
+			}
+			setSavedProfile(result.user);
+			setConflictStart(null);
+			applySavedSnapshot(result.user, savedDraftJson);
+			operationRef.current = null;
+			setVisibilityReload(key => key + 1);
+			await availabilityRef.current?.acknowledge(changes);
+			if (!result.user.massageTypes.length) {
+				toast.warning(t.profileSaved, { description: t.profileHiddenNoMassageTypes });
+			} else {
+				toast.success(t.profileSaved);
+			}
+			if (latestDraftRef.current !== baselineRef.current || (availabilityRef.current?.snapshot().length ?? 0) > 0) {
+				toast.info(t.profileUnsavedChanges);
+			}
+			if (result.cutoffRaised) toast.info(t.bookingRulesCutoffRaised.replaceAll('{n}', String(result.user.cancelCutoffHours)));
+			try {
+				if (!(await updateSession())) toast.warning(t.profileSessionRefreshError);
+			} catch {
+				toast.warning(t.profileSessionRefreshError);
+			}
+		} catch {
+			setUnknownSave({ snapshot, draftJson: savedDraftJson });
+			toast.warning(t.profileSaveUnknown);
 		} finally {
+			saveInFlightRef.current = false;
 			setPending(false);
 		}
 	}
@@ -430,6 +606,50 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				{!emailVerified ? (
 					<EmailVerificationBanner portal='masseur' />
+				) : null}
+
+				{storedDraft ? (
+					<div role='status' className='mt-6 rounded-xl border border-surface-border p-4'>
+						<p>{t.profileRestoreDraft}</p>
+						<div className='mt-3 flex flex-wrap gap-3'>
+							<Button onClick={restoreDraft}>{t.profileRestoreAction}</Button>
+							<Button variant='secondary' onClick={() => {
+								try { localStorage.removeItem(draftKey); setStoredDraft(null); }
+								catch { toast.error(t.profileDraftStorageError); }
+							}}>{t.profileDiscardAction}</Button>
+						</div>
+					</div>
+				) : null}
+				{draftStorageError ? <p role='alert' className='mt-4 text-sm text-muted'>{t.profileDraftStorageError}</p> : null}
+				{conflictStart ? (
+					<div role='alert' className='mt-6 rounded-xl border border-surface-border p-4'>
+						<p>{t.availabilitySlotBookedLocked}{' '}
+							{new Intl.DateTimeFormat(locale === 'uk' ? 'uk-UA' : 'en-GB', {
+								dateStyle: 'medium', timeStyle: 'short', timeZone: resolveTimeZone(savedProfile.timezone),
+							}).format(new Date(conflictStart))}
+						</p>
+						<Button className='mt-3' variant='secondary' onClick={() => {
+							availabilityRef.current?.discardChange(conflictStart);
+							setConflictStart(null);
+						}}>{t.profileDiscardConflictingHour}</Button>
+					</div>
+				) : null}
+				{unknownSave ? (
+					<div role='status' className='mt-6 rounded-xl border border-surface-border p-4'>
+						<p>{t.profileSaveUnknown}</p>
+						{saveCheckInconclusive ? <p className='mt-2 text-sm text-muted'>{t.profileCheckInconclusive}</p> : null}
+						<Button className='mt-3' variant='secondary' loading={checkingSave}
+							loadingLabel={t.authPleaseWait} onClick={() => void verifyUnknownSave()}>
+							{t.profileCheckSave}
+						</Button>
+						{saveCheckInconclusive ? (
+							<Button className='ml-3 mt-3' variant='ghost' onClick={() => {
+								operationRef.current = null;
+								setUnknownSave(null);
+								setSaveCheckInconclusive(false);
+							}}>{t.profileContinueEditing}</Button>
+						) : null}
+					</div>
 				) : null}
 
 				<ProfileGeneralSection
@@ -539,6 +759,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<MasseurAvailabilityCalendar
 					ref={availabilityRef}
+					onDraftChange={onScheduleDraftChange}
+					savingDashboard={pending || Boolean(unknownSave) || Boolean(storedDraft)}
 					massageTypes={savedProfile.massageTypes}
 					servicePlaces={savedProfile.servicePlaces}
 					homeVisitMinHours={parseHomeVisitMinHours(savedProfile.homeVisitMinHours)}
@@ -564,6 +786,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
 					<Button
 						className='gap-2'
+						disabled={!draftReady || Boolean(storedDraft) || Boolean(unknownSave)}
 						loading={pending}
 						loadingLabel={t.authPleaseWait}
 						onClick={() => void saveProfile()}
