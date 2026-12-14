@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       );
       if (!result.ok) {
         return NextResponse.json(
-          { error: result.error },
+          { error: result.error, start: result.start },
           { status: statusForSlotError(result.error) },
         );
       }

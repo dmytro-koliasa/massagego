@@ -6,6 +6,10 @@ import type { SocialLink } from '@/lib/social-links';
 
 export type AvailabilityCalendarHandle = {
 	save: () => Promise<boolean>;
+	snapshot: () => { start: string; active: boolean }[];
+	acknowledge: (changes: { start: string; active: boolean }[]) => Promise<void>;
+	restore: (changes: { start: string; active: boolean }[]) => void;
+	discardChange: (start: string) => void;
 	reload: () => Promise<void>;
 	/** Deep-link helper: goto week, open details if present, pulse. */
 	focusSlot: (slotIso: string) => Promise<'found' | 'missing' | 'invalid'>;
@@ -56,6 +60,8 @@ export type SlotActionState = {
 };
 
 export type AvailabilityCalendarProps = {
+	onDraftChange?: (changes: { start: string; active: boolean }[]) => void;
+	savingDashboard?: boolean;
 	massageTypes?: MassageTypeValue[];
 	servicePlaces?: ServicePlaceId[];
 	homeVisitMinHours?: HomeVisitMinHours;

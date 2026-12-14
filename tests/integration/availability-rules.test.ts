@@ -77,6 +77,41 @@ describeDb("availability rules (database)", () => {
     await prisma.$disconnect();
   });
 
+  it("rolls back an entire batch when a later hour is booked (#369)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(utc("2031-07-15T06:00:00"));
+    const first = utc("2031-07-16T07:00:00");
+    const booked = utc("2031-07-16T08:00:00");
+    await prisma.availabilitySlot.createMany({
+      data: [first, booked].map(start => ({
+        masseurId, start, end: new Date(start.getTime() + 3_600_000),
+      })),
+    });
+    await prisma.booking.create({
+      data: { masseurId, slotStart: booked, clientName: "Fixture", clientPhone: "+380501234567", status: "confirmed" },
+    });
+    const response = ensure(await availabilityPost(request("POST", {
+      changes: [first, booked].map(start => ({ start: start.toISOString(), active: false })),
+    })));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "slot_booked", start: booked.toISOString() });
+    expect(await prisma.availabilitySlot.count({ where: { masseurId } })).toBe(2);
+  });
+
+  it("rejects removal of a booked hour even if its availability row is absent (#369)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(utc("2031-07-15T06:00:00"));
+    const start = utc("2031-07-16T08:00:00");
+    await prisma.booking.create({
+      data: { masseurId, slotStart: start, clientName: "Fixture", clientPhone: "+380501234567", status: "confirmed" },
+    });
+    const response = ensure(await availabilityPost(request("POST", {
+      changes: [{ start: start.toISOString(), active: false }],
+    })));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "slot_booked", start: start.toISOString() });
+  });
+
   it("rejects adding or removing a started availability slot", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(utc("2031-07-15T10:30:00"));
