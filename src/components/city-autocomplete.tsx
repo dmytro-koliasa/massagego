@@ -219,6 +219,21 @@ export function CityAutocomplete({
           </Button>
         </div>
 
+        <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm text-muted">
+          <p>{t.citySearchHint}</p>
+          <p>
+            {t.citySearchData}{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              © OpenStreetMap
+            </a>
+          </p>
+        </div>
+
         {open && (suggestions.length > 0 || loading || searched || error) ? (
           <ul
             id={listId}
@@ -257,7 +272,6 @@ export function CityAutocomplete({
           </ul>
         ) : null}
       </div>
-      <p className="mt-1.5 text-sm text-muted">{t.citySearchHint}</p>
     </div>
   );
 }

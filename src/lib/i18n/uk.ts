@@ -300,6 +300,7 @@ export const uk = {
 		citySearchEmpty: 'Міст не знайдено.',
 		citySearchAction: 'Шукати',
 		citySearchHint: 'Введіть назву міста та натисніть «Шукати» (або Enter).',
+		citySearchData: 'Дані пошуку:',
 		citySearchError: 'Не вдалося знайти міста. Спробуйте ще раз.',
 		citySearchRateLimited: 'Забагато пошуків міст. Спробуйте пізніше.',
 		authAccountCreatedSignIn:
