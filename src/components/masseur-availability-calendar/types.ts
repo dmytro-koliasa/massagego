@@ -62,6 +62,7 @@ export type SlotActionState = {
 export type AvailabilityCalendarProps = {
 	onDraftChange?: (changes: { start: string; active: boolean }[]) => void;
 	savingDashboard?: boolean;
+	hasUnsavedDashboardChanges?: () => boolean;
 	massageTypes?: MassageTypeValue[];
 	servicePlaces?: ServicePlaceId[];
 	homeVisitMinHours?: HomeVisitMinHours;

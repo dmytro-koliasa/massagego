@@ -32,6 +32,7 @@ export type BookingFixtureSuite =
   | "availabilityAdd"
   | "saveBar"
   | "dashboardSave"
+  | "multiweekSave"
   | "headers"
   | "errorPages"
   | "skipLink"
@@ -283,6 +284,13 @@ const SUITE_IDS: Record<
     masseurEmail: "e2e-masseur-dashboard-save@test.local",
     masseurPhone: "+380501000206",
     slug: "e2e-dashboard-save-masseur",
+  },
+  multiweekSave: {
+    clientEmail: "e2e-client-multiweek-save@test.local",
+    clientPhone: "+380501000207",
+    masseurEmail: "e2e-masseur-multiweek-save@test.local",
+    masseurPhone: "+380501000208",
+    slug: "e2e-multiweek-save-masseur",
   },
   saveBar: {
     clientEmail: "e2e-client-save-bar@test.local",

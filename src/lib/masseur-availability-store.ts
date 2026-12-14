@@ -278,7 +278,7 @@ export async function applyMasseurSlotChanges(
       await lockMasseurBookings(tx, userId);
       const results = await applyMasseurSlotChangesInTransaction(tx, userId, timeZone, changes);
       return { ok: true as const, results };
-    });
+    }, { timeout: 20_000 });
   } catch (error) {
     if (error instanceof AvailabilityChangeError) {
       return { ok: false, error: error.code, start: error.start };

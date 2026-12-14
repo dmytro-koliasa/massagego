@@ -21,6 +21,7 @@ import { parseHomeVisitMinHours } from '@/lib/home-visit-rules';
 import { masseurBookingCreateSchema, zodErrorCode } from '@/lib/validation';
 import {
 	DEFAULT_MASSEUR_TIME_ZONE,
+	MAX_AVAILABILITY_CHANGES_PER_REQUEST,
 	SLOT_MS,
 	WEEKLY_COPY_DEFAULT_WEEKS,
 } from '@/lib/booking-constants';
@@ -47,6 +48,7 @@ import {
 import { WeekTimeGrid } from '@/components/week-time-grid';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
+import { updateAvailabilityDraft } from './draft-changes';
 import {
 	type AvailabilityCalendarHandle,
 	type AvailabilityCalendarProps,
@@ -62,6 +64,7 @@ export function MasseurAvailabilityCalendar({
 	homeVisitTravelNoteUk = null,
 	onDraftChange,
 	savingDashboard = false,
+	hasUnsavedDashboardChanges,
 }: AvailabilityCalendarProps & {
 	ref?: Ref<AvailabilityCalendarHandle>;
 }) {
@@ -285,11 +288,18 @@ export function MasseurAvailabilityCalendar({
 			}
 
 			const isActive = slots.some(slot => slot.start === startIso);
-			setPendingChanges(current => {
-				const next = new Map(current);
-				next.set(startIso, !isActive);
-				return next;
-			});
+			applyDraftEdits([{ start: startIso, active: !isActive }]);
+		}
+
+		function applyDraftEdits(edits: { start: string; active: boolean }[]) {
+			const serverStarts = new Set(serverSlots.filter(slot => slot.status !== 'booked').map(slot => slot.start));
+			const next = updateAvailabilityDraft(pendingChangesRef.current, edits, serverStarts, savingDashboard);
+			if (!next) {
+				toast.error(t.availabilityDraftLimit);
+				return;
+			}
+			pendingChangesRef.current = next;
+			setPendingChanges(next);
 		}
 
 		function openAvailableSlotActions(startIso: string) {
@@ -616,14 +626,7 @@ export function MasseurAvailabilityCalendar({
 		}
 
 		function setAllWeekAvailable(active: boolean) {
-			setPendingChanges(current => {
-				const next = new Map(current);
-				for (const start of weekSlotStarts) {
-					if (bookedStarts.has(start)) continue;
-					next.set(start, active);
-				}
-				return next;
-			});
+			applyDraftEdits(weekSlotStarts.filter(start => !bookedStarts.has(start)).map(start => ({ start, active })));
 		}
 
 		async function persistPendingChanges() {
@@ -660,6 +663,10 @@ export function MasseurAvailabilityCalendar({
 
 		async function repeatCurrentWeek() {
 			if (!range || !showRepeatButton || repeating || loading) return;
+			if (hasUnsavedDashboardChanges?.() || pendingChangesRef.current.size) {
+				toast.error(t.availabilityRepeatSaveFirst);
+				return;
+			}
 
 			const confirmed = window.confirm(t.availabilityRepeatConfirm);
 			if (!confirmed) return;
@@ -672,10 +679,6 @@ export function MasseurAvailabilityCalendar({
 
 			setRepeating(true);
 			try {
-				// Persist draft toggles first so this week and copies stay in sync.
-				const saved = await persistPendingChanges();
-				if (!saved) return;
-
 				const response = await fetch('/api/masseur/availability', {
 					method: 'PUT',
 					headers: { 'Content-Type': 'application/json' },
@@ -763,6 +766,10 @@ export function MasseurAvailabilityCalendar({
 					<SectionTitle>{t.availabilityTitle}</SectionTitle>
 					<p className='mt-1 text-sm text-muted'>{t.availabilitySupport}</p>
 					<p className='mt-1 text-xs text-muted'>{t.sessionsHistoryHint}</p>
+					<p className='mt-1 text-sm text-muted' role='status'>
+						{t.availabilityDraftCount.replace('{count}', String(pendingChanges.size)).replace('{limit}', String(MAX_AVAILABILITY_CHANGES_PER_REQUEST))}
+					</p>
+					{pendingChanges.size > MAX_AVAILABILITY_CHANGES_PER_REQUEST && <p className='mt-1 text-sm text-red-600'>{t.availabilityDraftLimit}</p>}
 				</div>
 
 				<div className={`AvailabilityCalendar ${loading || repeating ? 'opacity-80' : ''}`}>
