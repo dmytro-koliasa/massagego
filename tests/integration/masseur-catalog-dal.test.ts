@@ -70,6 +70,31 @@ describeDb("masseur catalog DAL equivalence (#207)", () => {
     });
   });
 
+  it("filters profiles without massage types before counting for every venue (#368)", async () => {
+    const query = () => queryMasseurCatalog({ clientUserId: clientId, city: `id:${placeId}` });
+    const where = { id: masseurId };
+    try {
+      await prisma.user.update({ where, data: {
+        servicePlaces: '["home_visit"]', massageTypes: "[]",
+        homeVisitTravelNoteEn: "Call first", homeVisitTravelNoteUk: "Зателефонуйте",
+      } });
+      const hidden = await query();
+      expect(hidden.total).toBe(0);
+      expect(hidden.cities.some((city) => city.value === `id:${placeId}`)).toBe(false);
+      await prisma.user.update({ where, data: { servicePlaces: '["private_office","home_visit"]' } });
+      expect((await query()).total).toBe(0);
+      await prisma.user.update({ where, data: { servicePlaces: '["private_office"]' } });
+      expect((await query()).total).toBe(0);
+      await prisma.user.update({ where, data: { massageTypes: '["classic"]' } });
+      const restored = await query();
+      expect(restored.total).toBe(1);
+      expect(restored.masseurs[0].servicePlaces).toEqual(["private_office"]);
+      expect(restored.masseurs[0]).not.toHaveProperty("massageTypes");
+    } finally {
+      await prisma.user.update({ where, data: { servicePlaces: '["private_office"]', massageTypes: '["classic"]' } });
+    }
+  });
+
   it("returns equivalent results for the same authorized query twice", async () => {
     const a = await queryMasseurCatalog({
       clientUserId: clientId,

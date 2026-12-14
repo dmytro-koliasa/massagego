@@ -43,6 +43,7 @@ export type BookingFixtureSuite =
   | "languageDisplay"
   | "servicePlaces"
   | "professionLabels"
+  | "profileTypes"
   | "homeVisitTravel";
 
 export type BookingFixture = {
@@ -254,6 +255,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000104",
     slug: "e2e-professions-masseur",
   },
+  profileTypes: {
+    clientEmail: "e2e-client-types@test.local",
+    clientPhone: "+380501000203",
+    masseurEmail: "e2e-masseur-types@test.local",
+    masseurPhone: "+380501000204",
+    slug: "e2e-profile-types-masseur",
+  },
   homeVisitTravel: {
     clientEmail: "e2e-client-home-visit-travel@test.local",
     clientPhone: "+380501000105",
@@ -341,6 +349,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "languageDisplay") return "E2E Language Display Masseur";
   if (suite === "servicePlaces") return "E2E Places Masseur";
   if (suite === "professionLabels") return "E2E Professions Masseur";
+  if (suite === "profileTypes") return "E2E Profile Types Masseur";
   if (suite === "homeVisitTravel") return "E2E Home Visit Travel Masseur";
   if (suite === "availabilityAdd") return "E2E Availability Add Masseur";
   if (suite === "saveBar") return "E2E Save Bar Masseur";
@@ -359,6 +368,7 @@ function seedsConfirmedBooking(suite: BookingFixtureSuite) {
     suite === "complaint" ||
     suite === "sessionsCancel" ||
     suite === "languageDisplay" ||
+    suite === "profileTypes" ||
     suite === "masseurReport" ||
     suite === "bulkCancel"
   );
@@ -547,9 +557,7 @@ export async function ensureBookingFixture(
   const massageTypes =
     suite === "thai" || suite === "thaiCutoff"
       ? '["thai"]'
-      : suite === "homeVisitTravel"
-        ? '["classic"]'
-        : "[]";
+      : '["classic"]';
   const servicePlaces =
     suite === "homeVisitTravel"
       ? '["home_visit","private_office"]'

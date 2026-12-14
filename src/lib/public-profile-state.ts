@@ -26,6 +26,7 @@ export async function getOwnPublicProfileState(
       name: true,
       cityPlaceId: true,
       servicePlaces: true,
+      massageTypes: true,
       professionLabels: true,
       homeVisitTravelNoteEn: true,
       homeVisitTravelNoteUk: true,

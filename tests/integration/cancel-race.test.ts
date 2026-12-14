@@ -64,6 +64,7 @@ describeDb("booking cancel race (#82)", () => {
       post("/api/bookings", {
         masseurId,
         servicePlace: "private_office",
+        massageType: "classic",
         slotStarts: [start.toISOString()],
       }),
     );

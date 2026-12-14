@@ -4,6 +4,7 @@
  */
 
 import { hasHomeVisitTravelNotes } from "@/lib/home-visit-rules";
+import { parseMassageTypes } from "@/lib/massage-types";
 import { parseProfessionLabels } from "@/lib/profession-labels";
 import {
   parseServicePlaces,
@@ -16,6 +17,8 @@ export type ListedMasseurProfileFields = {
   cityPlaceId?: string | null;
   /** Raw JSON, or already-parsed place ids (#282). */
   servicePlaces?: string | readonly string[] | null;
+  /** Stored JSON. Required so a listing query cannot silently omit it. */
+  massageTypes: string;
   /** Raw JSON, or already-parsed profession ids (#285). */
   professionLabels?: string | readonly string[] | null;
   /** Address rows, plain strings, or a count. Any one of them is enough. */
@@ -40,6 +43,7 @@ export type ListingGap =
   | "profession"
   | "address"
   | "home_visit_travel_note"
+  | "massage_type"
   | "phone"
   | "email"
   | "availability";
@@ -75,6 +79,9 @@ export function masseurListingGaps(user: ListingInput): ListingGap[] {
   if (places.length === 0) gaps.push("service_place");
   else if (placesRequireAddress(places) && !hasListedAddress(user)) {
     gaps.push("address");
+  }
+  if (parseMassageTypes(user.massageTypes).length === 0) {
+    gaps.push("massage_type");
   }
   if (
     places.includes("home_visit") &&

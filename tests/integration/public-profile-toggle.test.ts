@@ -9,6 +9,9 @@ if (TEST_DATABASE_URL) {
 
 const session = vi.hoisted(() => ({ userId: "" }));
 
+// Keep real profile write limits, with a separate test client from other suites.
+vi.mock("@/lib/request-ip", () => ({ getClientIp: () => "192.0.2.235" }));
+
 vi.mock("@/auth/masseur", () => ({
   auth: async () => (session.userId ? { user: { id: session.userId } } : null),
 }));
@@ -109,6 +112,20 @@ describeDb("public profile switch (#235)", () => {
     const { state } = await (await route.GET()).json();
     expect(state.visible).toBe(true);
     expect(state.gaps).toEqual([]);
+  });
+
+  it("keeps the owner's switch on while the last type is missing (#368)", async () => {
+    session.userId = masseurId;
+    const where = { id: masseurId };
+    await prisma.user.update({ where, data: { massageTypes: "[]" } });
+    try {
+      const { state } = await (await route.GET()).json();
+      expect(state).toMatchObject({ enabled: true, visible: false, gaps: ["massage_type"] });
+    } finally {
+      await prisma.user.update({ where, data: { massageTypes: '["classic"]' } });
+    }
+    const { state } = await (await route.GET()).json();
+    expect(state).toMatchObject({ enabled: true, visible: true, gaps: [] });
   });
 
   it("switches off again", async () => {

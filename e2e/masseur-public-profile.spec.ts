@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signInAsClient } from "./helpers/client-auth";
+import { signInAsMasseur } from "./helpers/masseur-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { createE2EPrismaClient } from "./helpers/prisma";
 import { revalidatePublicMasseurCard } from "./helpers/revalidate-public-masseur";
@@ -253,6 +255,71 @@ test("public social icons stay locked without URLs; signed-in sees real links (#
   await expect(publicLinked).toBeVisible({ timeout: 20_000 });
   await expect(publicLinked).toHaveAttribute("target", "_blank");
   await expect(page.getByRole("button", { name: /Instagram/i })).toHaveCount(0);
+});
+
+test("removing the last type hides a mixed profile until it is saved again (#368)", async ({ page, request }) => {
+  test.setTimeout(180_000);
+  const fixture = await ensureBookingFixture("profileTypes");
+  const where = { email_portal: { email: fixture.masseurEmail, portal: "masseur" } };
+  await setMasseur(fixture.masseurEmail, {
+    publicProfileEnabled: true,
+    servicePlaces: '["home_visit","private_office"]',
+    homeVisitTravelNoteEn: "Call first",
+    homeVisitTravelNoteUk: "Зателефонуйте",
+  });
+  const path = `/masseur/${fixture.masseurSlug}`;
+  await revalidatePublicMasseurCard(request, fixture.masseurSlug);
+  expect((await request.get(path)).status()).toBe(200);
+  const booking = () => prisma.booking.findUniqueOrThrow({
+    where: { id: fixture.bookingId },
+    select: { status: true, slotStart: true, clientUserId: true, massageType: true },
+  });
+  const existing = await booking();
+  expect(existing.status).toBe("confirmed");
+  await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  const classic = page.locator("#massage-types").getByRole("button", {
+    name: /^(Classic|Класичний)$/,
+  });
+  const save = page.getByRole("button", { name: /Save profile|Зберегти профіль/ });
+  await expect(classic).toHaveAttribute("aria-pressed", "true");
+  await classic.click();
+  for (const locale of ["uk", "en"] as const) {
+    if ((await page.locator("html").getAttribute("lang")) !== locale) {
+      await page.getByRole("group", { name: /Language|Мова/i })
+        .getByRole("button", { name: locale === "uk" ? /^УКР$/i : /^ENG$/i }).click();
+    }
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    const link = page.getByRole("link", {
+      name: locale === "uk" ? "Вибрати види масажу" : "Choose massage types",
+    });
+    if (locale === "uk") await page.setViewportSize({ width: 390, height: 844 });
+    await link.press("Enter");
+    await expect(page.locator("#massage-types")).toBeFocused();
+    await expect(page.locator("#massage-types")).toBeInViewport();
+    if (locale === "uk") await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  await save.click();
+  await expect(page.getByText(/Your profile is hidden\./)).toBeVisible({ timeout: 20_000 });
+  const gap = page.getByRole("link", { name: /at least one massage type/i });
+  await expect(gap).toBeVisible();
+  const stored = () => prisma.user.findUniqueOrThrow({
+    where, select: { massageTypes: true, publicProfileEnabled: true },
+  });
+  expect(await stored()).toEqual({ massageTypes: "[]", publicProfileEnabled: true });
+  expect(await booking()).toEqual(existing);
+  expect((await request.get(path)).status()).toBe(404);
+  const client = await page.context().newPage();
+  await signInAsClient(client, fixture.clientPhone, fixture.clientPassword);
+  expect((await client.request.get(`/client${path}`)).status()).toBe(404);
+  await gap.click();
+  await classic.click();
+  await expect(gap).toBeVisible();
+  await save.click();
+  await expect(gap).toHaveCount(0);
+  expect(await stored()).toEqual({ massageTypes: '["classic"]', publicProfileEnabled: true });
+  expect(await booking()).toEqual(existing);
+  expect((await request.get(path)).status()).toBe(200);
+  expect((await client.request.get(`/client${path}`)).status()).toBe(200);
 });
 
 test("the card is a 404 when it must not be shown", async ({ page, request }) => {

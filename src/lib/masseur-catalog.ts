@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { SLOT_MS } from "@/lib/booking-constants";
 import { resolveBookingLeadHours } from "@/lib/booking-settings";
 import { dictionaries } from "@/lib/i18n";
+import { CUSTOM_MASSAGE_TYPE_PREFIX, MASSAGE_TYPE_IDS } from "@/lib/massage-types";
 import {
   clientBookingWindowExclusiveEnd,
   isClientBookableSlot,
@@ -55,6 +56,20 @@ export const listedMasseurWhere: Prisma.UserWhereInput = {
     { AND: [{ name: { not: null } }, { name: { not: "" } }] },
     { AND: [{ cityPlaceId: { not: null } }, { cityPlaceId: { not: "" } }] },
     { servicePlaces: { not: "[]" } },
+    // Only offer profiles with a selectable service, before counting/pagination.
+    {
+      OR: [
+        ...MASSAGE_TYPE_IDS.map((id) => ({
+          massageTypes: { contains: JSON.stringify(id) },
+        })),
+        {
+          massageTypes: {
+            contains: `"${CUSTOM_MASSAGE_TYPE_PREFIX}`,
+            not: { contains: JSON.stringify(CUSTOM_MASSAGE_TYPE_PREFIX) },
+          },
+        },
+      ],
+    },
     { professionLabels: { not: "[]" } },
     {
       OR: [

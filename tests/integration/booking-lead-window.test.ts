@@ -110,6 +110,7 @@ describeDb("booking lead time and 120-day window (database)", () => {
           body: JSON.stringify({
             masseurId,
             servicePlace: "private_office",
+            massageType: "classic",
             slotStarts: [slot.toISOString()],
           }),
         }),
@@ -126,6 +127,7 @@ describeDb("booking lead time and 120-day window (database)", () => {
           body: JSON.stringify({
             masseurId,
             servicePlace: "private_office",
+            massageType: "classic",
             slotStarts: [slot.toISOString()],
           }),
         }),
@@ -181,6 +183,7 @@ describeDb("booking lead time and 120-day window (database)", () => {
           body: JSON.stringify({
             masseurId,
             servicePlace: "private_office",
+            massageType: "classic",
             slotStarts: [beyond.toISOString()],
           }),
         }),

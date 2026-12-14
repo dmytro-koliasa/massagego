@@ -94,16 +94,11 @@ export async function createMasseurBookings(args: {
   }
 
   const offeredTypes = parseMassageTypes(masseur.massageTypes);
-  let massageType: string | null = null;
-  if (offeredTypes.length > 0) {
-    if (
-      !isMassageTypeValue(massageTypeRaw) ||
-      !offeredTypes.includes(massageTypeRaw)
-    ) {
-      return fail("invalid_massage_type");
-    }
-    massageType = massageTypeRaw;
+  if (!offeredTypes.length) return fail("massage_type_required");
+  if (!isMassageTypeValue(massageTypeRaw) || !offeredTypes.includes(massageTypeRaw)) {
+    return fail("invalid_massage_type");
   }
+  const massageType = massageTypeRaw;
 
   if (place.servicePlace === "home_visit") {
     const homeVisit = homeVisitCreateRequirementsOk({

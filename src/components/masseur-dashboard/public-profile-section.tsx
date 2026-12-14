@@ -32,6 +32,12 @@ function gapLabel(t: Dictionary, gap: ListingGap) {
 			return t.publicProfileGapAddress;
 		case 'home_visit_travel_note':
 			return t.publicProfileGapHomeVisitTravelNote;
+		case 'massage_type':
+			return (
+				<a href='#massage-types' className='text-accent underline underline-offset-2'>
+					{t.publicProfileGapMassageType}
+				</a>
+			);
 		case 'phone':
 			return t.publicProfileGapPhone;
 		case 'email':

@@ -386,10 +386,12 @@ Priority reflects impact on booking correctness, customer experience and availab
 1. **Who is listed:** a masseur appears in the client list only if (a) the **profile is complete** (name in at least one language, **canonical** `cityPlaceId`, address and phone; legacy `city` alone is not enough) **and** (b) they have **at least one availability record in their history** (past, future or booked; "ever published a slot"). A masseur who never published any slot is not listed. A masseur whose slots are all booked, in the past or inside the lead-time window **stays listed**. Known limitation accepted by the owner: availability records that were deleted are not remembered, so a masseur who removed every slot disappears again.
 2. **Card label** (option C): every card in the grid shows a status plaque. **Green:** the nearest free time that a client can book within the 120-day window ([BR-003](#br-003)), e.g. "Nearest: tomorrow, 10:00 (Kyiv, UTC+2)". **Red:** "No free time" / "Немає вільного часу". "Free" means a future slot that is not booked and is outside that masseur's client lead time ([BR-002](#br-002)). The time is shown in the masseur's timezone with a label ([BR-006](#br-006)). The label always contains text, not only colour (accessibility).
 3. **Order in the list:** masseurs with free time first, then the others; within each group, newest first. City filter, pagination totals and city options count **only listed** masseurs.
-4. **Direct link to a profile that is not listed or not complete:** the page still opens, but booking is not possible and a "profile is not ready yet" / "Цей профіль ще не готовий." message is shown. Existing links do not break.
+4. **Direct links.** An unlisted profile returns the standard 404 on the public and client booking pages. The saved slug continues to work once the profile meets the visibility rules again.
 5. **Masseur email is removed from the list response** (`GET /api/masseurs`): clients do not need it, and the contact for clients is the masseur's phone ([BR-004](#br-004)). **Closes C-9.**
 
-**Implementation:** `src/lib/masseur-catalog.ts`, `src/app/api/masseurs/route.ts`, `src/components/client-masseurs-view.tsx`, client masseur booking page; `tests/masseur-catalog.test.ts`.
+**Publication requirement approved 2026-12-14 ([#368](../../specs/025-home-visit-massage-types/spec.md)).** Every service location requires at least one valid preset or custom massage type for publication. Saving an empty list hides the profile from the catalog and public pages and prevents new bookings. Existing sessions, the public profile switch and the selected locations are preserved. Saving a valid type restores eligibility subject to all other conditions.
+
+**Implementation** — `src/lib/masseur-listing.ts`, `src/lib/masseur-catalog.ts`, `src/app/api/masseurs/route.ts`, `src/components/client-masseurs-view.tsx`, client masseur booking page and `tests/unit/masseur-catalog.test.ts`.
 
 ### BR-011
 

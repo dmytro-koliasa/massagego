@@ -51,6 +51,7 @@ describeDb("availability rules (database)", () => {
         email: "avail-rules@test.local",
         portal: "masseur",
         servicePlaces: '["private_office"]',
+        massageTypes: '["classic"]',
       },
     });
     masseurId = masseur.id;
@@ -121,6 +122,7 @@ describeDb("availability rules (database)", () => {
             clientName: "Walk-in",
             clientPhone: "+380501234567",
             servicePlace: "private_office",
+            massageType: "classic",
             slotStart: utc("2031-07-15T01:00:00").toISOString(),
           },
           "/api/masseur/bookings",
@@ -307,6 +309,7 @@ describeDb("availability rules (database)", () => {
             clientName: "Walk-in",
             clientPhone: "+380501234567",
             servicePlace: "private_office",
+            massageType: "classic",
             slotStart: utc("2031-07-15T07:00:00").toISOString(), // 10:00 Kyiv
           },
           "/api/masseur/bookings",

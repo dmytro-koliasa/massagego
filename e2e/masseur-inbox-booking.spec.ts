@@ -34,6 +34,7 @@ test("masseur sees inbox badge after client books and clears it on open", async 
     const available = clientPage.locator(".fc-event-available").first();
     await expect(available).toBeVisible({ timeout: 15_000 });
     await available.click();
+    await clientPage.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
     await clientPage
       .getByRole("button", { name: /Request booking|Надіслати заявку/ })
       .click();

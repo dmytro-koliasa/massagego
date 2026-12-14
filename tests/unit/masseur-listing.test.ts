@@ -8,6 +8,7 @@ const listed = {
   name: "Olena Kovalenko",
   cityPlaceId: "place-1",
   servicePlaces: ["private_office"],
+  massageTypes: '["classic"]',
   professionLabels: ["masseur"],
   addresses: ["1 Test Street"],
   phone: "+380501234567",
@@ -73,6 +74,31 @@ describe("masseurListingGaps (#235)", () => {
         homeVisitTravelNoteUk: "Зателефонуйте щодо дороги",
       }),
     ).toEqual([]);
+  });
+
+  it.each([
+    '["private_office"]',
+    '["clinic"]',
+    '["sports_center"]',
+    '["home_visit"]',
+    '["clinic","home_visit"]',
+  ])("requires a selectable massage type for %s (#368)", (servicePlaces) => {
+    const profile = {
+      ...listed,
+      servicePlaces,
+      homeVisitTravelNoteEn: "Call first",
+      homeVisitTravelNoteUk: "Зателефонуйте",
+      publicProfileEnabled: true,
+    };
+    for (const massageTypes of ["[]", '["unknown"]', '["custom:"]', "bad json"]) {
+      const incomplete = { ...profile, massageTypes };
+      expect(masseurListingGaps(incomplete)).toEqual(["massage_type"]);
+      expect(isPublicProfileVisible(incomplete)).toBe(false);
+    }
+    for (const massageTypes of ['["classic"]', '["custom:Sport"]']) {
+      const ready = { ...profile, massageTypes };
+      expect(isPublicProfileVisible(ready)).toBe(true);
+    }
   });
 
   it("requires both travel notes when home visit is offered (#298)", () => {

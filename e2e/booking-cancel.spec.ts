@@ -20,6 +20,7 @@ test("client can cancel their own booking", async ({ page }) => {
   const available = page.locator(".fc-event-available").first();
   await expect(available).toBeVisible({ timeout: 15_000 });
   await available.click();
+  await page.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
   await page.getByRole("button", { name: /Request booking|Надіслати заявку/ }).click();
   await expect(
     page.getByText(/Booking request sent\.|Заявку на запис надіслано\./),

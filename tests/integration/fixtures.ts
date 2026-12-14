@@ -40,6 +40,7 @@ export function completeMasseurData(
     cityNameEn: "Kyiv",
     cityNameUk: "Київ",
     servicePlaces: '["private_office"]',
+    massageTypes: '["classic"]',
     professionLabels: '["masseur"]',
     addresses: {
       create: [{ text: "1 Test Street", sortOrder: 0 }],

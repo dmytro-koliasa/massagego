@@ -65,8 +65,8 @@ export function ProfileServicesSection({
 					</div>
 				</fieldset>
 
-				<div className='text-left'>
-					<FieldLabel size='md'>{t.profileMassageTypes}</FieldLabel>
+				<div id='massage-types' tabIndex={-1} className='scroll-mt-24 text-left'>
+					<FieldLabel size='md' required>{t.profileMassageTypes}</FieldLabel>
 					<p className='mb-3 text-sm text-muted'>{t.profileMassageTypesSupport}</p>
 
 					<div className='flex flex-wrap gap-2'>
