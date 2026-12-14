@@ -103,6 +103,7 @@ describeDb("availability event ids (#87)", () => {
         masseurId,
         clientUserId: otherClientId,
         clientName: "Other",
+        note: "Private session preference",
         clientPhone: "+380521111111",
         slotStart,
         massageType: "classic",
@@ -143,6 +144,8 @@ describeDb("availability event ids (#87)", () => {
     expect(slot!.id).toBe(syntheticBookedSlotEventId(slotStart.toISOString()));
     expect(eventIdExposesBookingPrimaryKey(slot!.id, bookingId)).toBe(false);
     expect(slot!.bookingId).toBeNull();
+    expect(JSON.stringify(body)).not.toContain("Private session preference");
+    expect(slot).not.toHaveProperty("note");
     expect(slot).not.toHaveProperty("clientLanguages");
   });
 
@@ -204,5 +207,6 @@ describeDb("availability event ids (#87)", () => {
     expect(slot!.id).toBe(syntheticBookedSlotEventId(slotStart.toISOString()));
     expect(eventIdExposesBookingPrimaryKey(slot!.id, bookingId)).toBe(false);
     expect(slot!.bookingId).toBe(bookingId);
+    expect(slot).toHaveProperty("note", "Private session preference");
   });
 });

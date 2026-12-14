@@ -30,6 +30,7 @@ export type AvailabilitySlot = {
 	massageType?: string | null;
 	servicePlace?: string | null;
 	clientAddress?: string | null;
+	note?: string | null;
 	clientLanguages?: CommunicationLanguageValue[];
 	clientSocialLinks?: SocialLink[];
 	bookingId?: string | null;
@@ -46,6 +47,7 @@ export type SlotActionState = {
 	massageType?: string | null;
 	servicePlace?: string | null;
 	clientAddress?: string | null;
+	note?: string | null;
 	clientLanguages?: CommunicationLanguageValue[];
 	clientSocialLinks?: SocialLink[];
 	bookingId?: string | null;

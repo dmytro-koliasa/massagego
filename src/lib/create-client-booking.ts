@@ -312,7 +312,7 @@ export async function createClientBookings(args: {
 
     for (const booking of bookings) {
       try {
-        await notifyBookingCreated(booking.id);
+        await notifyBookingCreated(booking.id, Boolean(note?.trim()));
       } catch (notifyError) {
         logRouteError("bookings/notify", notifyError);
       }

@@ -161,9 +161,11 @@ describeDb("home-visit travel block (#298)", () => {
   });
 
   it("creates an N-hour home visit for the client", async () => {
+    const note = "Private preference\nSecond line";
     const response = await clientPost(
       post("/api/bookings", {
         masseurId,
+        note,
         servicePlace: "home_visit",
         clientAddress: "9 Road St",
         massageType: "classic",
@@ -173,6 +175,19 @@ describeDb("home-visit travel block (#298)", () => {
     expect(response.status).toBe(201);
     const body = await response.json();
     expect(body.bookings).toHaveLength(2);
+    const { listMasseurAvailability } = await import("@/lib/masseur-availability-store");
+    const load = (id: string) => listMasseurAvailability({
+      masseurId: id, timeZone: "Europe/Kyiv", from: base, to: new Date(hour2.getTime() + HOUR),
+    });
+    expect((await load(masseurId)).slots.map(slot => slot.note)).toEqual([note, note]);
+    expect((await load("unrelated-masseur")).slots).toEqual([]);
+    await prisma.booking.updateMany({ where: { masseurId }, data: { status: "cancelled" } });
+    expect((await load(masseurId)).slots.map(slot => slot.note)).toEqual([null, null]);
+    expect((await clientPost(post("/api/bookings", {
+      masseurId, servicePlace: "private_office", massageType: "classic",
+      slotStarts: [base.toISOString()],
+    }))).status).toBe(201);
+    expect((await load(masseurId)).slots[0]).toMatchObject({ status: "booked", note: null });
   });
 
   it("leaves non-home-visit one-hour booking unchanged", async () => {

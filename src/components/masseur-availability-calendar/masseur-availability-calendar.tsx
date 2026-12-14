@@ -50,9 +50,7 @@ import {
 	type AvailabilityCalendarHandle,
 	type AvailabilityCalendarProps,
 	type AvailabilitySlot,
-	type LastCancellation,
 	type SlotActionState,
-	type SlotStatus,
 } from './types';
 export function MasseurAvailabilityCalendar({
 	ref,
@@ -85,6 +83,7 @@ export function MasseurAvailabilityCalendar({
 		servicePlaces.length === 1 ? servicePlaces[0] : '',
 	);
 	const [bookClientAddress, setBookClientAddress] = useState('');
+	const [bookNote, setBookNote] = useState('');
 	const [bookPending, setBookPending] = useState(false);
 	const [resolvePending, setResolvePending] = useState(false);
 	const [reportBookingId, setReportBookingId] = useState<string | null>(null);
@@ -235,23 +234,7 @@ export function MasseurAvailabilityCalendar({
 					}
 					const data = (await response.json()) as {
 						timezone?: string;
-						slots?: Array<{
-							id: string;
-							start: string;
-							end: string;
-							status?: SlotStatus;
-							clientName?: string | null;
-							clientPhone?: string | null;
-							clientPhoneConfirmed?: boolean;
-							massageType?: string | null;
-							servicePlace?: string | null;
-							clientAddress?: string | null;
-							clientLanguages?: AvailabilitySlot['clientLanguages'];
-							clientSocialLinks?: AvailabilitySlot['clientSocialLinks'];
-							bookingId?: string | null;
-							clientUserId?: string | null;
-							lastCancellation?: LastCancellation | null;
-						}>;
+						slots?: AvailabilitySlot[];
 					};
 					if (typeof data.timezone === 'string') {
 						setTimeZone(resolveTimeZone(data.timezone));
@@ -269,6 +252,7 @@ export function MasseurAvailabilityCalendar({
 							servicePlace: slot.servicePlace ?? null,
 							clientAddress: slot.clientAddress ?? null,
 							clientLanguages: slot.clientLanguages ?? [],
+							note: slot.note ?? null,
 							clientSocialLinks: slot.clientSocialLinks ?? [],
 							bookingId: slot.bookingId ?? null,
 							clientUserId: slot.clientUserId ?? null,
@@ -317,6 +301,7 @@ export function MasseurAvailabilityCalendar({
 			setBookMassageType('');
 			setBookServicePlace(servicePlaces.length === 1 ? servicePlaces[0] : '');
 			setBookClientAddress('');
+			setBookNote('');
 			const slot = slotsRef.current.find(item => item.start === startIso);
 			setSlotAction({
 				startIso,
@@ -326,29 +311,11 @@ export function MasseurAvailabilityCalendar({
 		}
 
 		function openBookedSlotActions(startIso: string) {
-			if (isSlotExpired(startIso)) {
-				toast.error(t.availabilityBookSlotPast);
-				return;
-			}
 			const slot = slotsRef.current.find(item => item.start === startIso);
-			setSlotAction({
-				startIso,
-				mode: 'booked',
-				clientName: slot?.clientName ?? null,
-				clientPhone: slot?.clientPhone ?? null,
-				clientPhoneConfirmed: Boolean(slot?.clientPhoneConfirmed),
-				massageType: slot?.massageType ?? null,
-				servicePlace: slot?.servicePlace ?? null,
-				clientAddress: slot?.clientAddress ?? null,
-				clientLanguages: slot?.clientLanguages ?? [],
-				clientSocialLinks: slot?.clientSocialLinks ?? [],
-				bookingId: slot?.bookingId ?? null,
-				clientUserId: slot?.clientUserId ?? null,
-				lastCancellation: slot?.lastCancellation ?? null,
-			});
+			if (slot?.status === 'booked') openSlotDetails(startIso, slot);
 		}
 
-		function openSlotDetailsForDeepLink(startIso: string, slot: AvailabilitySlot) {
+		function openSlotDetails(startIso: string, slot: AvailabilitySlot) {
 			if (slot.status === 'booked') {
 				setSlotAction({
 					startIso,
@@ -359,6 +326,7 @@ export function MasseurAvailabilityCalendar({
 					massageType: slot.massageType ?? null,
 					servicePlace: slot.servicePlace ?? null,
 					clientAddress: slot.clientAddress ?? null,
+					note: slot.note ?? null,
 					clientLanguages: slot.clientLanguages ?? [],
 					clientSocialLinks: slot.clientSocialLinks ?? [],
 					bookingId: slot.bookingId ?? null,
@@ -373,6 +341,7 @@ export function MasseurAvailabilityCalendar({
 			setBookMassageType('');
 			setBookServicePlace(servicePlaces.length === 1 ? servicePlaces[0] : '');
 			setBookClientAddress('');
+			setBookNote('');
 			setSlotAction({
 				startIso,
 				mode: 'choose',
@@ -424,7 +393,7 @@ export function MasseurAvailabilityCalendar({
 				);
 			}, 2500);
 
-			openSlotDetailsForDeepLink(startIso, slot);
+			openSlotDetails(startIso, slot);
 			return 'found';
 		}
 
@@ -540,6 +509,7 @@ export function MasseurAvailabilityCalendar({
 						: undefined,
 				servicePlace: bookServicePlace,
 				clientAddress: homeVisit ? bookClientAddress : undefined,
+				note: bookNote,
 			});
 			if (!parsed.success) {
 				const code = zodErrorCode(parsed.error);
@@ -909,6 +879,8 @@ export function MasseurAvailabilityCalendar({
 						setBookServicePlace={setBookServicePlace}
 						bookClientAddress={bookClientAddress}
 						setBookClientAddress={setBookClientAddress}
+						bookNote={bookNote}
+						setBookNote={setBookNote}
 						massageTypes={massageTypes}
 						servicePlaces={servicePlaces}
 						homeVisitMinHours={homeVisitMinHours}

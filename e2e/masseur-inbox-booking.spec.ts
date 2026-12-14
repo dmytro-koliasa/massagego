@@ -3,12 +3,14 @@ import { signInAsClient } from "./helpers/client-auth";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
 import { goToNextWeek } from "./helpers/calendar";
+import { createE2EPrismaClient } from "./helpers/prisma";
 
 test("masseur sees inbox badge after client books and clears it on open", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("inbox");
+  const note = "Session preference\nLine two\n" + "x".repeat(165);
 
   const clientContext = await browser.newContext();
   const clientPage = await clientContext.newPage();
@@ -34,6 +36,7 @@ test("masseur sees inbox badge after client books and clears it on open", async 
     const available = clientPage.locator(".fc-event-available").first();
     await expect(available).toBeVisible({ timeout: 15_000 });
     await available.click();
+    await clientPage.locator('textarea[aria-describedby="booking-note-visibility"]').fill(note);
     await clientPage.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
     await clientPage
       .getByRole("button", { name: /Request booking|Надіслати заявку/ })
@@ -71,6 +74,24 @@ test("masseur sees inbox badge after client books and clears it on open", async 
       name: /New booking|Нове бронювання/,
     });
     await expect(inboxRow).toBeVisible({ timeout: 15_000 });
+    await expect(inboxRow).toContainText(/The client left a note|Є примітка від клієнта/);
+    await expect(inboxRow).not.toContainText("Session preference");
+    const prisma = createE2EPrismaClient();
+    try {
+      const deliveries = await prisma.notificationOutbox.findMany({
+        where: { booking: { masseur: { email: fixture.masseurEmail } } },
+        select: { eventType: true, payloadJson: true },
+      });
+      expect(deliveries.some(row => row.eventType === "booking_created")).toBe(true);
+      for (const row of deliveries) {
+        expect(row.payloadJson).not.toContain("Session preference");
+        const payload = JSON.parse(row.payloadJson);
+        expect(payload).not.toHaveProperty("note");
+        expect(Boolean(payload.hasClientNote)).toBe(row.eventType === "booking_created");
+      }
+    } finally {
+      await prisma.$disconnect();
+    }
     await inboxRow.click();
 
     await expect(page).toHaveURL(/\/masseur\/dashboard\/?$/, {
@@ -84,6 +105,22 @@ test("masseur sees inbox badge after client books and clears it on open", async 
     await expect(
       page.getByLabel(/unread notifications|непрочитаних сповіщень/),
     ).toHaveCount(0);
+    if (fixture.needsNextWeek) await goToNextWeek(page);
+    await page.locator(".fc-event-booked").first().click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dialog = page.getByRole("dialog");
+    const more = dialog.getByRole("button", { name: /Show more|Показати більше/ });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.press("Enter");
+    const content = dialog.getByText("Session preference");
+    await expect(content).toHaveText(note);
+    expect(await content.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await dialog.getByRole("button", { name: /Show less|Згорнути/ }).click();
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await page.goto(`/masseur/dashboard?slot=${encodeURIComponent(fixture.slotStartIso)}`);
+    await expect(content).toHaveText(note, { timeout: 15_000 });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(page.url()).not.toContain("Session");
   } finally {
     await masseurContext.close();
   }
