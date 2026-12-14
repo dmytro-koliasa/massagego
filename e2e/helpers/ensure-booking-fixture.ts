@@ -397,8 +397,9 @@ export function pickBookableSlotStart(now = DateTime.now().setZone(ZONE)): {
   needsNextWeek: boolean;
 } {
   const weekEnd = now.endOf("week");
+  // Keep the hour bookable while the browser signs in near an hour boundary.
   let candidate = normalizeWorkingHour(
-    now.plus({ hours: LEAD_HOURS + 1 }).startOf("hour"),
+    now.plus({ hours: LEAD_HOURS + 1, minutes: 5 }).startOf("hour"),
   );
 
   let needsNextWeek = false;

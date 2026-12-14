@@ -8,7 +8,7 @@ import {
 } from "@/lib/booking-conflict";
 import { MAX_ACTIVE_FUTURE_BOOKINGS_PER_CLIENT } from "@/lib/booking-constants";
 import { resolveBookingPlaceFields } from "@/lib/booking-place";
-import { resolveBookingLeadHours } from "@/lib/booking-settings";
+import { resolveBookingSettings } from "@/lib/booking-settings";
 import { homeVisitCreateRequirementsOk } from "@/lib/home-visit-rules";
 import { logRouteError } from "@/lib/http/route-error";
 import { isMasseurListed } from "@/lib/masseur-catalog";
@@ -29,7 +29,7 @@ export type CreatedBookingRef = {
 };
 
 export type CreateClientBookingResult =
-  | { ok: true; bookings: CreatedBookingRef[] }
+  | { ok: true; bookings: CreatedBookingRef[]; timeZone: string; cancelCutoffHours: number }
   | { ok: false; error: string };
 
 const THROWN_BOOKING_ERRORS = new Set([
@@ -140,6 +140,7 @@ export async function createClientBookings(args: {
       massageTypes: true,
       timezone: true,
       bookingLeadHours: true,
+      cancelCutoffHours: true,
       _count: { select: { availabilitySlots: true, addresses: true } },
     },
   });
@@ -162,7 +163,7 @@ export async function createClientBookings(args: {
   }
 
   const timeZone = resolveTimeZone(masseur.timezone);
-  const leadHours = resolveBookingLeadHours(masseur.bookingLeadHours);
+  const { bookingLeadHours: leadHours, cancelCutoffHours } = resolveBookingSettings(masseur);
 
   const parsedSlots = parseAlignedSlots(rawStarts, timeZone);
   if ("error" in parsedSlots && parsedSlots.error) {
@@ -318,7 +319,7 @@ export async function createClientBookings(args: {
       }
     }
 
-    return { ok: true, bookings };
+    return { ok: true, bookings, timeZone, cancelCutoffHours };
   } catch (error) {
     if (isClientBookingConflictError(error)) {
       return fail("CLIENT_SLOT_OVERLAP");

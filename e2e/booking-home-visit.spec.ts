@@ -39,11 +39,11 @@ test("client can book a home visit with an address", async ({ page }) => {
     .fill("42 Home Visit Lane");
 
   await page
-    .getByRole("button", { name: /Request booking|Надіслати заявку/ })
+    .getByRole("button", { name: /^Book now$|^Забронювати$/ })
     .click();
 
   await expect(
-    page.getByText(/Booking request sent\.|Заявку на запис надіслано\./),
+    page.getByText(/Booking confirmed|Запис підтверджено/),
   ).toBeVisible({ timeout: 15_000 });
 
   const booking = await prisma.booking.findFirst({

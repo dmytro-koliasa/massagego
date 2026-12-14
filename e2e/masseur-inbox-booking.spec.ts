@@ -39,11 +39,11 @@ test("masseur sees inbox badge after client books and clears it on open", async 
     await clientPage.locator('textarea[aria-describedby="booking-note-visibility"]').fill(note);
     await clientPage.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
     await clientPage
-      .getByRole("button", { name: /Request booking|Надіслати заявку/ })
+      .getByRole("button", { name: /^Book now$|^Забронювати$/ })
       .click();
     await expect(
       clientPage.getByText(
-        /Booking request sent\.|Заявку на запис надіслано\./,
+        /Booking confirmed|Запис підтверджено/,
       ),
     ).toBeVisible({ timeout: 15_000 });
   } finally {

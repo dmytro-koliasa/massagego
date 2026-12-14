@@ -200,7 +200,7 @@ describe("notification templates", () => {
       basePayload,
       "https://example.com",
     );
-    expect(tg.text).toContain("Booking confirmation");
+    expect(tg.text).toContain("Booking confirmed");
     expect(emailBodyLooksPhoneFree(tg.text)).toBe(true);
   });
 
