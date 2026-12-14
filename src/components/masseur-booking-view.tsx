@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, useMemo, useState, type ReactNode } from "react";
+import { FormEvent, useCallback, useMemo, useState, type ReactNode } from "react";
+import { BookingResult, type BookingResultState } from "@/components/booking-result";
+import { confirmedResult, type BookingAttempt, type Confirmation } from "@/lib/booking-confirmation";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
 import { Button } from "@/components/form/button";
@@ -124,6 +126,14 @@ export function MasseurBookingView({
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
+  const [result, setResult] = useState<BookingResultState | null>(null);
+  const showConfirmation = useCallback((booking: Confirmation) => {
+    setResult({ status: "confirmed", booking });
+    setMassageType("");
+    setSelectedSlotStarts([]);
+    setNote("");
+    setCalendarRefreshKey(key => key + 1);
+  }, []);
   const [cancelCutoffHours, setCancelCutoffHours] = useState<number>(
     DEFAULT_CANCEL_CUTOFF_HOURS,
   );
@@ -165,6 +175,8 @@ export function MasseurBookingView({
   }
 
   function handleSelectedSlotsChange(next: string[]) {
+    if (pending || result?.status === "unknown") return;
+    if (result && next.length) setResult(null);
     const previous = selectedSlotStarts;
     setSelectedSlotStarts(next);
     if (massageType !== THAI_MASSAGE_TYPE) return;
@@ -176,6 +188,7 @@ export function MasseurBookingView({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || result) return;
     if (!listed) {
       toast.error(t.masseurProfileNotReady);
       return;
@@ -241,22 +254,27 @@ export function MasseurBookingView({
       return;
     }
 
+    const attempt: BookingAttempt = {
+      masseurId: parsed.data.masseurId,
+      servicePlace: parsed.data.servicePlace,
+      clientAddress: parsed.data.clientAddress,
+      massageType: parsed.data.massageType,
+      slotStarts: parsed.data.slotStarts,
+    };
     try {
       const response = await fetch("/api/bookings", {
         method: "POST",
+        signal: AbortSignal.timeout(30_000),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          masseurId: parsed.data.masseurId,
-          massageType: hasMassageTypes ? parsed.data.massageType : undefined,
-          slotStarts: parsed.data.slotStarts,
-          servicePlace: parsed.data.servicePlace,
-          clientAddress: parsed.data.clientAddress || undefined,
-          note: parsed.data.note,
-        }),
+        body: JSON.stringify({ ...attempt, note: parsed.data.note }),
       });
 
+      if (response.status >= 500 || response.status === 408) {
+        setResult({ status: "unknown", booking: attempt });
+        return;
+      }
       if (!response.ok) {
-        const data = (await response.json()) as {
+        const data = (await response.json().catch(() => ({}))) as {
           error?: string;
           message?: string;
         };
@@ -305,13 +323,11 @@ export function MasseurBookingView({
         return;
       }
 
-      toast.success(t.bookingSuccess);
-      setMassageType("");
-      setSelectedSlotStarts([]);
-      setNote("");
-      setCalendarRefreshKey((key) => key + 1);
+      const confirmed = confirmedResult(attempt, await response.json());
+      if (confirmed) showConfirmation(confirmed);
+      else setResult({ status: "unknown", booking: attempt });
     } catch {
-      toast.error(t.bookingError);
+      setResult({ status: "unknown", booking: attempt });
     } finally {
       setPending(false);
     }
@@ -366,7 +382,7 @@ export function MasseurBookingView({
           </section>
         ) : (
           <>
-            <SectionCard className="mt-8">
+            <SectionCard id="booking-calendar" className="mt-8 scroll-mt-24">
               <div className="mb-4 text-left">
                 <SectionTitle>{t.bookingSelectSlot}</SectionTitle>
                 <p className="mt-1 text-sm text-muted">
@@ -378,12 +394,24 @@ export function MasseurBookingView({
                 selectedStarts={selectedSlotStarts}
                 onChangeSelected={handleSelectedSlotsChange}
                 refreshKey={calendarRefreshKey}
+                onCancelled={() => setResult(null)}
                 onRulesLoaded={(rules) =>
                   setCancelCutoffHours(rules.cancelCutoffHours)
                 }
               />
             </SectionCard>
 
+            {result ? (
+              <BookingResult
+                result={result}
+                addresses={masseur.addresses}
+                onConfirmed={showConfirmation}
+                onRestart={() => {
+                  setResult(null);
+                  document.getElementById("booking-calendar")?.scrollIntoView();
+                }}
+              />
+            ) : (
             <SectionCard
               as="form"
               onSubmit={handleSubmit}
@@ -559,6 +587,7 @@ export function MasseurBookingView({
                 </Button>
               </div>
             </SectionCard>
+            )}
           </>
         )}
         <ClientReviewSection

@@ -481,7 +481,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 					) : null}
 				</SectionCard>
 
-				<SectionCard className='mt-8'>
+				<SectionCard id='client-sessions' className='mt-8 scroll-mt-24'>
 					<div className='mb-4 text-left'>
 						<SectionTitle>{t.clientSessionsTitle}</SectionTitle>
 						<p className='mt-1 text-sm text-muted'>{t.clientSessionsSupport}</p>

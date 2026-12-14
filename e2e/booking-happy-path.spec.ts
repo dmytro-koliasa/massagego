@@ -4,6 +4,44 @@ import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { goToNextWeek } from "./helpers/calendar";
 
 test.use({ hasTouch: true });
+// Both scenarios reset the same isolated booking fixture.
+test.describe.configure({ mode: "default" });
+
+test("a conflict never confirms and a lost response is recovered without another POST", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const fixture = await ensureBookingFixture("book");
+  await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
+  await page.goto(`/client/masseur/${fixture.masseurSlug}`);
+  await page.getByRole("group", { name: /Language|Мова/i })
+    .getByRole("button", { name: /^УКР$/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uk");
+  if (fixture.needsNextWeek) await goToNextWeek(page);
+  await page.locator(".fc-event-available").first().tap();
+  await page.getByLabel(/Вид масажу/).selectOption("classic");
+  let posts = 0;
+  await page.route("**/api/bookings", async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    posts++;
+    if (posts === 1) return route.fulfill({ status: 409, json: { error: "slot_taken" } });
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    await context.setOffline(true);
+    await route.abort("connectionreset");
+  });
+  const submit = page.getByRole("button", { name: "Забронювати", exact: true });
+  await submit.click();
+  await expect(page.getByText(/Цей слот щойно зайняли/)).toBeVisible();
+  const confirmed = page.getByRole("heading", { name: "Запис підтверджено" });
+  await expect(confirmed).toHaveCount(0);
+  await submit.click();
+  await expect(page.getByText(/Залиште сторінку відкритою/)).toBeVisible({ timeout: 15_000 });
+  await expect(confirmed).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(confirmed).toBeVisible({ timeout: 15_000 });
+  expect(posts).toBe(2);
+  await page.getByRole("link", { name: "Мої сеанси", exact: true }).click();
+  await expect(page.locator("#client-sessions")).toBeInViewport();
+});
 
 test("client can book a free masseur slot", async ({ page }) => {
   const fixture = await ensureBookingFixture("book");
@@ -42,9 +80,17 @@ test("client can book a free masseur slot", async ({ page }) => {
   await expect(page.locator(".AvailabilityCalendar [role=tooltip]")).toHaveCount(0);
 
   await page.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
-  await page.getByRole("button", { name: /Request booking|Надіслати заявку/ }).click();
+  await page.getByRole("button", { name: /^Book now$|^Забронювати$/ }).click();
 
   await expect(
-    page.getByText(/Booking request sent\.|Заявку на запис надіслано\./),
+    page.getByText(/Booking confirmed|Запис підтверджено/),
   ).toBeVisible({ timeout: 15_000 });
+  const result = page.locator('section[aria-labelledby="booking-result-title"]');
+  await expect(result).toContainText("Europe/Kyiv");
+  await expect(result).toContainText(/Total hours: 1|Усього годин: 1/);
+  await expect(result).toContainText("1 E2E Street");
+  await expect(result).toContainText(/Cancel the entire|Скасувати весь/);
+  await result.getByRole("button", { name: /Book again|Записатися ще/ }).click();
+  await expect(result).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Book now$|^Забронювати$/ })).toBeVisible();
 });

@@ -117,8 +117,7 @@ export function renderNotificationEmail(
       );
       break;
     case "booking_confirmed":
-      subject =
-        locale === "uk" ? "Підтвердження бронювання" : "Booking confirmation";
+      subject = dictionaries[locale].bookingSuccess;
       lines.push(
         locale === "uk"
           ? `Ваш сеанс з ${payload.otherPartyName} підтверджено.`

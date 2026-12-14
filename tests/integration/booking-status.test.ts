@@ -96,6 +96,21 @@ describeDb("booking status and cancellation data (database)", () => {
     await prisma.$disconnect();
   });
 
+  it("keeps a confirmed session when notification delivery fails (#372)", async () => {
+    const outbox = await import("@/lib/notifications/outbox");
+    const notify = vi.spyOn(outbox, "notifyBookingCreated")
+      .mockRejectedValueOnce(new Error("Simulated delivery failure"));
+    try {
+      const id = await bookAsClient(base);
+      expect(notify).toHaveBeenCalledOnce();
+      expect(await prisma.booking.findUnique({ where: { id } })).toMatchObject({
+        status: "confirmed", slotStart: base, clientUserId: session.clientId,
+      });
+    } finally {
+      notify.mockRestore();
+    }
+  });
+
   it("creates client bookings as confirmed without cancellation data", async () => {
     const id = await bookAsClient(base);
     const booking = await prisma.booking.findUniqueOrThrow({ where: { id } });

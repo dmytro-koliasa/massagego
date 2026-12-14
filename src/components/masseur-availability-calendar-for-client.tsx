@@ -61,6 +61,7 @@ type MasseurAvailabilityCalendarForClientProps = {
 	selectedStarts: string[];
 	onChangeSelected: (slotStarts: string[]) => void;
 	refreshKey?: number;
+	onCancelled?: () => void;
 	onRulesLoaded?: (rules: {
 		cancelCutoffHours: number;
 		masseurPhone: string | null;
@@ -73,6 +74,7 @@ export function MasseurAvailabilityCalendarForClient({
 	selectedStarts,
 	onChangeSelected,
 	refreshKey = 0,
+	onCancelled,
 	onRulesLoaded,
 }: MasseurAvailabilityCalendarForClientProps) {
 	const { t, locale } = useLanguage();
@@ -453,6 +455,7 @@ export function MasseurAvailabilityCalendarForClient({
 			}
 
 			toast.success(t.bookingCancelSuccess);
+			onCancelled?.();
 			if (data?.neighborHint?.type === 'thai_cutoff') {
 				showPersistentThaiHint(
 					thaiNeighborCutoffMessage(

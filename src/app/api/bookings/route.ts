@@ -147,7 +147,11 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ bookings: result.bookings }, { status: 201 });
+    return NextResponse.json({
+      bookings: result.bookings,
+      timeZone: result.timeZone,
+      cancelCutoffHours: result.cancelCutoffHours,
+    }, { status: 201 });
   } catch (error) {
     logRouteError("bookings", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
