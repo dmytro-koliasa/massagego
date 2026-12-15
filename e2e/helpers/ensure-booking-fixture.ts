@@ -34,6 +34,7 @@ export type BookingFixtureSuite =
   | "dashboardSave"
   | "multiweekSave"
   | "clientPhotoDraft"
+  | "expiredComplaint"
   | "headers"
   | "errorPages"
   | "skipLink"
@@ -300,6 +301,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000210",
     slug: "e2e-photo-draft-masseur",
   },
+  expiredComplaint: {
+    clientEmail: "e2e-client-expired-complaint@test.local",
+    clientPhone: "+380501000213",
+    masseurEmail: "e2e-masseur-expired-complaint@test.local",
+    masseurPhone: "+380501000214",
+    slug: "e2e-expired-complaint-masseur",
+  },
   saveBar: {
     clientEmail: "e2e-client-save-bar@test.local",
     clientPhone: "+380501000201",
@@ -391,6 +399,7 @@ function seedsConfirmedBooking(suite: BookingFixtureSuite) {
     suite === "masseurResolve" ||
     suite === "masseurUnavailable" ||
     suite === "complaint" ||
+    suite === "expiredComplaint" ||
     suite === "sessionsCancel" ||
     suite === "languageDisplay" ||
     suite === "profileTypes" ||

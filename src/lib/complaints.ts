@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
 import {
 	COMPLAINT_BODY_MAX,
 	COMPLAINT_CATEGORIES,
@@ -19,23 +19,6 @@ export {
 	type ComplaintCreateError,
 	type ComplaintCreateInput,
 } from "@/lib/complaints-shared";
-
-/**
- * Keep `Booking.hasRetentionHold` true while any open complaint references
- * the booking (#132 / BR-011).
- */
-export async function syncBookingRetentionHold(
-	tx: Pick<Prisma.TransactionClient, "complaint" | "booking">,
-	bookingId: string,
-): Promise<void> {
-	const openCount = await tx.complaint.count({
-		where: { bookingId, status: "open" },
-	});
-	await tx.booking.update({
-		where: { id: bookingId },
-		data: { hasRetentionHold: openCount > 0 },
-	});
-}
 
 export async function createComplaint(
 	prisma: Pick<PrismaClient, "booking" | "complaint" | "user" | "$transaction">,
@@ -83,6 +66,22 @@ export async function createComplaint(
 	}
 
 	const created = await prisma.$transaction(async (tx) => {
+		// Serialize against cleanup before checking the relationship again.
+		const locked = await tx.$queryRaw<{ id: string }[]>`
+			SELECT id FROM "Booking" WHERE id = ${booking.id} FOR UPDATE
+		`;
+		if (locked.length === 0) return null;
+		const current = await tx.booking.findUnique({
+			where: { id: booking.id },
+			select: { id: true, masseurId: true, clientUserId: true },
+		});
+		if (!current) return null;
+		const currentLink = assertComplaintBookingLink({
+			reporterId: input.reporterId,
+			reporterPortal: input.reporterPortal,
+			booking: current,
+		});
+		if (!currentLink.ok || currentLink.targetId !== target.id) return null;
 		const row = await tx.complaint.create({
 			data: {
 				reporterId: input.reporterId,
@@ -94,11 +93,10 @@ export async function createComplaint(
 			},
 			select: { id: true },
 		});
-		await syncBookingRetentionHold(tx, booking.id);
 		return row;
 	});
 
-	return { ok: true, id: created.id };
+	return created ? { ok: true, id: created.id } : { ok: false, error: "booking_not_found" };
 }
 
 export type ReviewComplaintError =

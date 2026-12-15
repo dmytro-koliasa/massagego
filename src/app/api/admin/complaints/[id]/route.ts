@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/admin-session.server";
-import { syncBookingRetentionHold } from "@/lib/complaints";
 import { prisma } from "@/lib/prisma";
 import { parseWithSchema } from "@/lib/validation";
 import { complaintAdminPatchSchema } from "@/lib/validation/complaints";
@@ -68,6 +67,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     (parsed.data.adminNote ?? null) !== (existing.adminNote ?? null);
 
   const updated = await prisma.$transaction(async (tx) => {
+    if (existing.bookingId && statusChanged) {
+      // Match the lock order used by cleanup before changing a complaint.
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${existing.bookingId} FOR UPDATE`;
+    }
     const complaintSelect = {
       id: true,
       status: true,
@@ -85,9 +88,6 @@ export async function PATCH(request: Request, context: RouteContext) {
             data,
             select: complaintSelect,
           });
-    if (existing.bookingId && statusChanged) {
-      await syncBookingRetentionHold(tx, existing.bookingId);
-    }
     if (parsed.data.hideReview !== undefined && existing.reviewId) {
       await tx.masseurReview.update({
         where: { id: existing.reviewId },

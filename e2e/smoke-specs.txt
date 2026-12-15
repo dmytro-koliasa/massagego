@@ -5,11 +5,13 @@ e2e/legal.spec.ts
 e2e/client-login.spec.ts
 e2e/client-login-success.spec.ts
 e2e/client-photo-draft.spec.ts
+e2e/client-complaint-missing-session.spec.ts
 e2e/masseur-login.spec.ts
 e2e/masseur-login-success.spec.ts
 e2e/masseur-dashboard-save-consistency.spec.ts
 e2e/masseur-multiweek-save.spec.ts
 e2e/admin-login.spec.ts
+e2e/admin-complaint-missing-session.spec.ts
 e2e/booking-happy-path.spec.ts
 e2e/booking-home-visit.spec.ts
 e2e/masseur-public-profile.spec.ts
