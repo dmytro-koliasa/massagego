@@ -16,11 +16,14 @@ import { logRouteError } from "@/lib/http/route-error";
 import { findPortalUserByEmail } from "@/lib/portals.server";
 import { prisma } from "@/lib/prisma";
 import { RATE_LIMITS } from "@/lib/rate-limit";
+import { AccountUploadUnavailableError, withTrackedAccountUpload } from "@/lib/account-upload";
+import { enqueueAccountFileDeletions, processAccountFileDeletions } from "@/lib/account-file-cleanup";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import {
   ImageProcessError,
   MAX_UPLOAD_BYTES,
 } from "@/lib/image-process";
-import { deleteUpload, storeUpload } from "@/lib/uploads";
+import { accountUploadStorage } from "@/lib/uploads";
 import { clientProfileSchema, parseWithSchema } from "@/lib/validation";
 
 async function enforceClientProfileWriteLimit(request: Request, userId: string) {
@@ -163,29 +166,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "too_large" }, { status: 400 });
     }
 
-    const current = await prisma.user.findUnique({
-      where: { id: client.userId },
-      select: { image: true },
-    });
-
-    const uploaded = await storeUpload({
-      folder: "clients",
-      ownerId: client.userId,
-      file,
-    });
-
-    const user = await prisma.user.update({
-      where: { id: client.userId },
-      data: { image: uploaded.url },
-      select: CLIENT_PROFILE_SELECT,
-    });
-
-    await deleteUpload(current?.image);
+    const { user, previousUrl } = await withTrackedAccountUpload(
+      { folder: "clients", userId: client.userId, portal: "client", file },
+      async (tx, uploaded) => {
+        const current = await tx.user.findUniqueOrThrow({ where: { id: client.userId }, select: { image: true, imageStorage: true } });
+        const user = await tx.user.update({
+          where: { id: client.userId },
+          data: { image: uploaded.url, imageStorage: uploaded.storage },
+          select: CLIENT_PROFILE_SELECT,
+        });
+        if (current.image) await enqueueAccountFileDeletions(tx, [{
+          ownerId: client.userId, url: current.image, storage: accountUploadStorage(current.image, current.imageStorage),
+        }]);
+        return { user, previousUrl: current.image };
+      },
+    );
+    if (previousUrl) await processAccountFileDeletions({ ownerId: client.userId, urls: [previousUrl] }).catch(() => undefined);
 
     return NextResponse.json({
       user: toClientProfile(user, resolveRequestLocale(request)),
     });
   } catch (error) {
+    if (error instanceof AccountUploadUnavailableError) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     if (error instanceof ImageProcessError) {
       return NextResponse.json({ error: error.code }, { status: 400 });
     }
@@ -202,21 +204,25 @@ export async function DELETE(request: Request) {
   if (limited) return limited;
 
   try {
-    const current = await prisma.user.findUnique({
-      where: { id: client.userId },
-      select: { image: true },
+    const result = await prisma.$transaction(async tx => {
+      await lockNotificationPrivacy(tx);
+      const current = await tx.user.findUnique({
+        where: { id: client.userId }, select: { image: true, imageStorage: true, deletedAt: true, blockedAt: true },
+      });
+      if (!current || current.deletedAt || current.blockedAt) return null;
+      const user = await tx.user.update({
+        where: { id: client.userId }, data: { image: null, imageStorage: null }, select: CLIENT_PROFILE_SELECT,
+      });
+      if (current.image) await enqueueAccountFileDeletions(tx, [{
+        ownerId: client.userId, url: current.image, storage: accountUploadStorage(current.image, current.imageStorage),
+      }]);
+      return { user, previousUrl: current.image };
     });
-
-    const user = await prisma.user.update({
-      where: { id: client.userId },
-      data: { image: null },
-      select: CLIENT_PROFILE_SELECT,
-    });
-
-    await deleteUpload(current?.image);
+    if (!result) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    if (result.previousUrl) await processAccountFileDeletions({ ownerId: client.userId, urls: [result.previousUrl] }).catch(() => undefined);
 
     return NextResponse.json({
-      user: toClientProfile(user, resolveRequestLocale(request)),
+      user: toClientProfile(result.user, resolveRequestLocale(request)),
     });
   } catch (error) {
     logRouteError("client/profile", error);

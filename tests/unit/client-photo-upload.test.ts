@@ -61,6 +61,7 @@ describe("client photo upload", () => {
     expect(pathname).toMatch(/^clients\/client1-[a-f0-9]{16}\.jpg$/);
     expect(options).toMatchObject({ access: "private", addRandomSuffix: false });
     expect(stored.url).toBe(`/api/uploads/${pathname}`);
+    expect(stored.storage).toBe("blob");
     expect(stored.url).not.toMatch(/client1-\d{13}\.jpg/);
   });
 

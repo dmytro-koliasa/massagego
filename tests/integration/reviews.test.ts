@@ -167,7 +167,7 @@ describeDb("masseur reviews (#284)", () => {
     expect(JSON.stringify(listed)).not.toContain("@test.local");
 
     const removed = await deleteOwnAccount({ userId: clientId, portal: "client" });
-    expect(removed).toEqual({ ok: true });
+    expect(removed).toEqual({ ok: true, fileCleanupPending: false });
     const after = await prisma.masseurReview.findFirst({
       where: { id: first.items[0].id },
       select: { authorName: true, body: true },

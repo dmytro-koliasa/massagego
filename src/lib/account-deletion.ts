@@ -9,13 +9,17 @@ import {
 } from "@/lib/deleted-user";
 import { enqueueClientDeletedCancellationNotice } from "@/lib/notifications/outbox";
 import { prisma } from "@/lib/prisma";
-import { deleteUpload } from "@/lib/uploads";
+import { accountUploadStorage } from "@/lib/uploads";
+import { enqueueAccountFileDeletions, processAccountFileDeletions } from "@/lib/account-file-cleanup";
+import { waitForAccountIO } from "@/lib/account-deletion-io";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
+import { redactAccountNotifications } from "@/lib/notifications/redact-account";
 
 export type DeleteAccountResult =
-  | { ok: true }
+  | { ok: true; fileCleanupPending: boolean }
   | {
       ok: false;
-      error: "already_deleted" | "masseur_has_future_bookings" | "not_found";
+      error: "already_deleted" | "masseur_has_future_bookings" | "not_found" | "upload_unresolved" | "notification_unresolved";
       futureBookingCount?: number;
     };
 
@@ -40,46 +44,6 @@ export async function countMasseurFutureBookings(
   });
 }
 
-async function collectUploadUrls(
-  userId: string,
-  portal: string,
-): Promise<{ urls: string[]; galleryIds: string[] }> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      image: true,
-      galleryImages: { select: { id: true, url: true } },
-    },
-  });
-  if (!user) return { urls: [], galleryIds: [] };
-
-  const urls: string[] = [];
-  if (user.image) urls.push(user.image);
-  const galleryIds: string[] = [];
-  for (const image of user.galleryImages) {
-    urls.push(image.url);
-    galleryIds.push(image.id);
-  }
-  if (portal !== "masseur") {
-    return { urls, galleryIds: [] };
-  }
-  return { urls, galleryIds };
-}
-
-/**
- * Best-effort blob/file cleanup after the account row is anonymised (#83).
- * Failures are logged; privacy state is already consistent in the DB.
- */
-async function deleteUploadUrls(urls: string[]): Promise<void> {
-  for (const url of urls) {
-    try {
-      await deleteUpload(url);
-    } catch (error) {
-      console.error("[account-deletion] upload cleanup failed", error);
-    }
-  }
-}
-
 /**
  * Self-service account deletion (BR-011 / #83): anonymise User under the same
  * advisory locks as booking writes so concurrent book+delete cannot leave an
@@ -97,12 +61,14 @@ export async function deleteOwnAccount(options: {
   if (user.deletedAt) return { ok: false, error: "already_deleted" };
   const publicSlug = options.portal === "masseur" ? user.slug : null;
 
-  const uploads = await collectUploadUrls(user.id, options.portal);
   let cancelledIds: string[] = [];
   const now = new Date();
 
   try {
     await prisma.$transaction(async (tx) => {
+      await lockNotificationPrivacy(tx);
+      const unresolved = await waitForAccountIO(tx, user.id);
+      if (unresolved) throw new DeletionAbort({ ok: false, error: unresolved });
       // Advisory locks BEFORE User FOR UPDATE. Booking insert takes FOR KEY SHARE
       // on the masseur/client row; holding FOR UPDATE first then waiting on the
       // advisory deadlocks with a concurrent book that already holds the advisory
@@ -112,6 +78,13 @@ export async function deleteOwnAccount(options: {
       }
       if (options.portal === "client") {
         await lockClientBookings(tx, user.id);
+      }
+
+      // Complaint creation locks the booking before referencing users; use the same order.
+      if (options.portal === "client") {
+        await tx.$queryRaw`SELECT id FROM "Booking" WHERE "clientUserId" = ${user.id} ORDER BY id FOR UPDATE`;
+      } else {
+        await tx.$queryRaw`SELECT id FROM "Booking" WHERE "masseurId" = ${user.id} ORDER BY id FOR UPDATE`;
       }
 
       const locked = await tx.$queryRaw<
@@ -180,11 +153,25 @@ export async function deleteOwnAccount(options: {
         }
       }
 
-      if (uploads.galleryIds.length > 0) {
-        await tx.galleryImage.deleteMany({
-          where: { id: { in: uploads.galleryIds } },
-        });
-      }
+      const assets = await tx.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: { image: true, imageStorage: true, galleryImages: { select: { url: true } } },
+      });
+      const files = [
+        ...(assets.image ? [{ ownerId: user.id, url: assets.image, storage: accountUploadStorage(assets.image, assets.imageStorage) }] : []),
+        ...assets.galleryImages.map(image => ({ ownerId: user.id, url: image.url, storage: accountUploadStorage(image.url, null) })),
+      ];
+      await enqueueAccountFileDeletions(tx, files);
+      await tx.galleryImage.deleteMany({ where: { masseurId: user.id } });
+      await tx.clientFeedback.deleteMany({ where: { OR: [{ clientId: user.id }, { masseurId: user.id }] } });
+      await tx.complaint.updateMany({ where: { OR: [{ reporterId: user.id }, { targetId: user.id }], status: { not: "open" } }, data: { body: "", adminNote: null } });
+      const unheldBookings = {
+        ...(options.portal === "client" ? { clientUserId: user.id } : { masseurId: user.id }),
+        hasRetentionHold: false,
+        complaints: { none: { status: "open" as const } },
+      };
+      await tx.booking.updateMany({ where: unheldBookings, data: { note: null } });
+      await tx.booking.updateMany({ where: { ...unheldBookings, cancelledBy: options.portal }, data: { cancelReasonText: null } });
 
       await tx.session.deleteMany({ where: { userId: user.id } });
       await tx.account.deleteMany({ where: { userId: user.id } });
@@ -220,6 +207,7 @@ export async function deleteOwnAccount(options: {
       }
 
       if (options.portal === "masseur") {
+        await tx.masseurReview.updateMany({ where: { masseurId: user.id }, data: { hiddenAt: now } });
         await tx.masseurReviewReply.updateMany({
           where: { review: { masseurId: user.id } },
           data: { authorName: DELETED_USER_NAME_KEY },
@@ -238,6 +226,7 @@ export async function deleteOwnAccount(options: {
           emailVerified: null,
           phone: null,
           image: null,
+          imageStorage: null,
           descriptionEn: null,
           descriptionUk: null,
           massageTypes: "[]",
@@ -265,7 +254,8 @@ export async function deleteOwnAccount(options: {
           emailVerifySendCount: 0,
         },
       });
-    });
+      await redactAccountNotifications(tx, user.id);
+    }, { timeout: 15_000 });
   } catch (error) {
     if (error instanceof DeletionAbort) {
       return error.result;
@@ -273,7 +263,12 @@ export async function deleteOwnAccount(options: {
     throw error;
   }
 
-  await deleteUploadUrls(uploads.urls);
+  let fileCleanupPending = true;
+  try {
+    fileCleanupPending = (await processAccountFileDeletions({ ownerId: user.id })).pending > 0;
+  } catch {
+    console.error("[account-deletion] file cleanup deferred");
+  }
 
   for (const bookingId of cancelledIds) {
     try {
@@ -290,5 +285,5 @@ export async function deleteOwnAccount(options: {
     revalidatePublicMasseurPaths(publicSlug);
   }
 
-  return { ok: true };
+  return { ok: true, fileCleanupPending };
 }

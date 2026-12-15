@@ -19,6 +19,8 @@ model User {
   /// E.164 phone. Clients sign in with it. A masseur must set one; only a signed-in client sees it, and the public card omits it (BR-004).
   phone          String?
   image          String?
+  /// Storage provenance for newly uploaded client photos; null means unknown.
+  imageStorage   UploadStorage?
   descriptionEn  String?
   descriptionUk  String?
   massageTypes   String    @default("[]")
@@ -321,6 +323,49 @@ enum NotificationOutboxStatus {
   sent
   failed
   dead
+  uncertain
+}
+
+enum UploadStorage {
+  local
+  blob
+}
+
+enum AccountUploadStatus {
+  processing
+  uncertain
+}
+
+/// Durable marker created before writing a file for an active account (#393).
+model AccountUploadAttempt {
+  id        String              @id @default(cuid())
+  userId    String
+  folder    String              @db.VarChar(16)
+  filename  String              @db.VarChar(200)
+  storage   UploadStorage
+  status    AccountUploadStatus @default(processing)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([userId, status])
+}
+
+/// Durable retry queue for files left after account anonymisation (#393).
+model AccountFileDeletionTask {
+  id            String   @id @default(cuid())
+  /// Pseudonymous owner id retained only until cleanup succeeds.
+  ownerId       String
+  url           String   @db.VarChar(2048)
+  /// Null means provenance must be verified before deletion can be confirmed.
+  storage       UploadStorage?
+  attemptCount  Int      @default(0)
+  nextAttemptAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([ownerId, url])
+  @@index([ownerId])
+  @@index([nextAttemptAt])
 }
 
 /// Per-user, per-event channel preferences (BR-009).

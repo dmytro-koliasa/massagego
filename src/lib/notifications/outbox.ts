@@ -11,7 +11,9 @@ import {
 } from "@/lib/notifications/prefs";
 import { createInAppNotification } from "@/lib/notifications/inbox";
 import { notificationPartyName } from "@/lib/notifications/party-name";
-import { isPastRetryWindow, nextRetryAt } from "@/lib/notifications/retry";
+import { isPastRetryWindow } from "@/lib/notifications/retry";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
+import { safeNotificationPayload } from "@/lib/notifications/privacy-payload";
 import {
   renderNotificationEmail,
   renderNotificationTelegram,
@@ -49,12 +51,12 @@ function truncateError(message: string): string {
   return message.slice(0, 500);
 }
 
-/** How long a worker may hold an outbox row before another may reclaim (#80). */
+/** After this time an unfinished attempt requires verification. */
 export const OUTBOX_LEASE_MS = 2 * 60 * 1000;
 
 /**
- * Terminal / retry writes only apply while this worker still owns `processing`.
- * Prevents a stale worker from flipping `sent` → `failed` after reclaim (#80).
+ * Completion writes apply only to the original lease, including a late
+ * confirmed result after the attempt was marked uncertain.
  */
 async function markDead(
   id: string,
@@ -63,7 +65,7 @@ async function markDead(
   leaseExpiresAt: Date,
 ): Promise<boolean> {
   const result = await prisma.notificationOutbox.updateMany({
-    where: { id, status: "processing", leaseExpiresAt },
+    where: { id, status: { in: ["processing", "uncertain"] }, leaseExpiresAt },
     data: {
       status: "dead",
       lastError: truncateError(lastError),
@@ -75,25 +77,18 @@ async function markDead(
   return result.count === 1;
 }
 
-async function markFailed(
+async function markUncertain(
   id: string,
   attemptCount: number,
-  createdAt: Date,
-  lastError: string,
-  now: Date,
   leaseExpiresAt: Date,
 ): Promise<boolean> {
-  const retryAt = nextRetryAt(attemptCount, now);
-  if (isPastRetryWindow(createdAt, retryAt)) {
-    return markDead(id, attemptCount, lastError, leaseExpiresAt);
-  }
   const result = await prisma.notificationOutbox.updateMany({
-    where: { id, status: "processing", leaseExpiresAt },
+    where: { id, status: { in: ["processing", "uncertain"] }, leaseExpiresAt },
     data: {
-      status: "failed",
+      status: "uncertain",
       attemptCount,
-      lastError: truncateError(lastError),
-      nextAttemptAt: retryAt,
+      lastError: "delivery_unconfirmed",
+      nextAttemptAt: null,
       leaseExpiresAt: null,
     },
   });
@@ -107,7 +102,7 @@ async function markSent(
   leaseExpiresAt: Date,
 ): Promise<boolean> {
   const result = await prisma.notificationOutbox.updateMany({
-    where: { id, status: "processing", leaseExpiresAt },
+    where: { id, status: { in: ["processing", "uncertain"] }, leaseExpiresAt },
     data: {
       status: "sent",
       sentAt,
@@ -130,32 +125,24 @@ export async function claimOutboxDelivery(
   now = new Date(),
 ): Promise<Date | null> {
   const leaseExpiresAt = new Date(now.getTime() + OUTBOX_LEASE_MS);
-  const result = await prisma.notificationOutbox.updateMany({
-    where: {
-      id,
-      OR: [
-        {
-          status: { in: ["pending", "failed"] },
-          OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }],
-        },
-        {
-          status: "processing",
-          OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: now } }],
-        },
-      ],
-    },
-    data: {
-      status: "processing",
-      leaseExpiresAt,
-    },
+  const result = await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    return tx.notificationOutbox.updateMany({
+      where: {
+        id,
+        status: "pending",
+        OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }],
+      },
+      data: { status: "processing", leaseExpiresAt },
+    });
   });
   return result.count === 1 ? leaseExpiresAt : null;
 }
 
 /**
  * Deliver one outbox row after an exclusive claim.
- * External providers remain at-least-once if a lease expires mid-send.
- * Completion writes are fenced to this worker's lease (#136).
+ * Expired claims and ambiguous failures require verification, never an
+ * automatic retry. Completion writes are fenced to this worker's lease.
  */
 export async function deliverOutboxRow(id: string): Promise<void> {
   const now = new Date();
@@ -214,12 +201,13 @@ export async function deliverOutboxRow(id: string): Promise<void> {
       await markSent(id, row.attemptCount + 1, now, leaseExpiresAt);
       return;
     }
-    await markFailed(
+    if (result.error === "telegram_not_configured") {
+      await markDead(id, row.attemptCount, "telegram_not_configured", leaseExpiresAt);
+      return;
+    }
+    await markUncertain(
       id,
       row.attemptCount + 1,
-      row.createdAt,
-      result.error,
-      now,
       leaseExpiresAt,
     );
     return;
@@ -253,12 +241,14 @@ export async function deliverOutboxRow(id: string): Promise<void> {
     return;
   }
 
-  await markFailed(
+  if (result.error === "email_not_configured") {
+    await markDead(id, row.attemptCount, "email_not_configured", leaseExpiresAt);
+    return;
+  }
+
+  await markUncertain(
     id,
     row.attemptCount + 1,
-    row.createdAt,
-    result.error,
-    now,
     leaseExpiresAt,
   );
 }
@@ -277,30 +267,25 @@ export async function enqueueAndSendEmailNotification(options: {
     return { skipped: "pref_disabled" };
   }
 
-  const recipient = await prisma.user.findUnique({
-    where: { id: options.recipientUserId },
-    select: { email: true, emailVerified: true },
+  const row = await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    const payload = await safeNotificationPayload(tx, options);
+    if (!payload) return null;
+    const recipient = await tx.user.findUnique({
+      where: { id: options.recipientUserId },
+      select: { email: true, emailVerified: true },
+    });
+    if (!recipient?.emailVerified || !recipient.email?.trim() || isSyntheticClientEmail(recipient.email)) return null;
+    return tx.notificationOutbox.create({
+      data: {
+        userId: options.recipientUserId, bookingId: options.bookingId,
+        eventType: options.eventType, channel: "email", status: "pending",
+        nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload),
+      },
+      select: { id: true },
+    });
   });
-  if (
-    !recipient?.emailVerified ||
-    !recipient.email?.trim() ||
-    isSyntheticClientEmail(recipient.email)
-  ) {
-    return { skipped: "unverified_email" };
-  }
-
-  const row = await prisma.notificationOutbox.create({
-    data: {
-      userId: options.recipientUserId,
-      bookingId: options.bookingId,
-      eventType: options.eventType,
-      channel: "email",
-      status: "pending",
-      nextAttemptAt: new Date(),
-      payloadJson: JSON.stringify(options.payload),
-    },
-    select: { id: true },
-  });
+  if (!row) return { skipped: "recipient_or_booking_unavailable" };
 
   await deliverOutboxRow(row.id);
   return { outboxId: row.id };
@@ -320,26 +305,22 @@ export async function enqueueAndSendTelegramNotification(options: {
     return { skipped: "pref_disabled" };
   }
 
-  const recipient = await prisma.user.findUnique({
-    where: { id: options.recipientUserId },
-    select: { telegramChatId: true },
+  const row = await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    const payload = await safeNotificationPayload(tx, options);
+    if (!payload) return null;
+    const recipient = await tx.user.findUnique({ where: { id: options.recipientUserId }, select: { telegramChatId: true } });
+    if (!recipient?.telegramChatId) return null;
+    return tx.notificationOutbox.create({
+      data: {
+        userId: options.recipientUserId, bookingId: options.bookingId,
+        eventType: options.eventType, channel: "telegram", status: "pending",
+        nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload),
+      },
+      select: { id: true },
+    });
   });
-  if (!recipient?.telegramChatId) {
-    return { skipped: "telegram_not_linked" };
-  }
-
-  const row = await prisma.notificationOutbox.create({
-    data: {
-      userId: options.recipientUserId,
-      bookingId: options.bookingId,
-      eventType: options.eventType,
-      channel: "telegram",
-      status: "pending",
-      nextAttemptAt: new Date(),
-      payloadJson: JSON.stringify(options.payload),
-    },
-    select: { id: true },
-  });
+  if (!row) return { skipped: "recipient_or_booking_unavailable" };
 
   await deliverOutboxRow(row.id);
   return { outboxId: row.id };
@@ -352,9 +333,13 @@ async function enqueueChannels(options: {
   payload: NotificationPayload;
 }): Promise<void> {
   try {
-    await createInAppNotification(options);
+    await prisma.$transaction(async tx => {
+      await lockNotificationPrivacy(tx);
+      const payload = await safeNotificationPayload(tx, options);
+      if (payload) await createInAppNotification({ ...options, payload }, tx);
+    });
   } catch (error) {
-    console.error("[notifications] createInAppNotification", error);
+    console.error("[notifications] createInAppNotification", { name: error instanceof Error ? error.name : "unknown" });
   }
   await enqueueAndSendEmailNotification(options);
   await enqueueAndSendTelegramNotification(options);
@@ -365,18 +350,45 @@ export async function processNotificationOutbox(
 ): Promise<{ processed: number; remindersEnqueued: number }> {
   const reminders = await processDueBookingReminders();
   const now = new Date();
-  const due = await prisma.notificationOutbox.findMany({
+  // Legacy errors and abandoned leases may already have reached a provider.
+  // Keep them for an administrator instead of retrying or deleting them.
+  const ambiguous = await prisma.notificationOutbox.findMany({
     where: {
       OR: [
-        {
-          status: { in: ["pending", "failed"] },
-          OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }],
-        },
-        {
-          status: "processing",
-          OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: now } }],
-        },
+        { status: "failed" },
+        { status: "dead", attemptCount: { gt: 0 } },
+        { status: "processing", OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: now } }] },
       ],
+    },
+    select: { id: true },
+    take: Math.min(Math.max(limit, 1), 500),
+    orderBy: { updatedAt: "asc" },
+  });
+  if (ambiguous.length) {
+    await prisma.notificationOutbox.updateMany({
+      where: {
+        id: { in: ambiguous.map(row => row.id) },
+        OR: [
+          { status: "failed" },
+          { status: "dead", attemptCount: { gt: 0 } },
+        ],
+      },
+      data: { status: "uncertain", nextAttemptAt: null, leaseExpiresAt: null, lastError: "delivery_unconfirmed" },
+    });
+    await prisma.notificationOutbox.updateMany({
+      where: {
+        id: { in: ambiguous.map(row => row.id) },
+        status: "processing",
+        OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: now } }],
+      },
+      // Keep the lease token so this exact worker can report a late result.
+      data: { status: "uncertain", nextAttemptAt: null, lastError: "delivery_unconfirmed" },
+    });
+  }
+  const due = await prisma.notificationOutbox.findMany({
+    where: {
+      status: "pending",
+      OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }],
     },
     orderBy: { createdAt: "asc" },
     take: limit,

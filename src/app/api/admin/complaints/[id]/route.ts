@@ -88,6 +88,26 @@ export async function PATCH(request: Request, context: RouteContext) {
             data,
             select: complaintSelect,
           });
+    if (statusChanged && parsed.data.status !== "open") {
+      const details = await tx.complaint.findUniqueOrThrow({
+        where: { id }, select: { reporter: { select: { deletedAt: true } }, target: { select: { deletedAt: true } } },
+      });
+      if (details.reporter.deletedAt || details.target.deletedAt) {
+        await tx.complaint.update({ where: { id }, data: { body: "", adminNote: null } });
+        row.adminNote = null;
+      }
+      if (existing.bookingId) {
+        const booking = await tx.booking.findUnique({ where: { id: existing.bookingId }, select: {
+          hasRetentionHold: true, cancelledBy: true,
+          client: { select: { deletedAt: true } }, masseur: { select: { deletedAt: true } },
+          complaints: { where: { status: "open" }, select: { id: true }, take: 1 },
+        } });
+        if (booking && !booking.hasRetentionHold && booking.complaints.length === 0 && (booking.client?.deletedAt || booking.masseur.deletedAt)) {
+          const eraseReason = (booking.cancelledBy === "client" && booking.client?.deletedAt) || (booking.cancelledBy === "masseur" && booking.masseur.deletedAt);
+          await tx.booking.update({ where: { id: existing.bookingId }, data: { note: null, ...(eraseReason ? { cancelReasonText: null } : {}) } });
+        }
+      }
+    }
     if (parsed.data.hideReview !== undefined && existing.reviewId) {
       await tx.masseurReview.update({
         where: { id: existing.reviewId },

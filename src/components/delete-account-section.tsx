@@ -11,7 +11,6 @@ import { useLanguage } from '@/components/language-provider';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import {
-	portalHomePath,
 	portalRequestHeaders,
 	type Portal,
 	type PublicPortal,
@@ -39,6 +38,7 @@ export function DeleteAccountSection({ portal }: Props) {
 			const data = (await response.json().catch(() => null)) as {
 				error?: string;
 				futureBookingCount?: number;
+				fileCleanupPending?: boolean;
 			} | null;
 
 			if (!response.ok) {
@@ -47,17 +47,20 @@ export function DeleteAccountSection({ portal }: Props) {
 					setOpen(false);
 					return;
 				}
+				if (data?.error === 'upload_unresolved' || data?.error === 'notification_unresolved') {
+					toast.error(t.deleteAccountIoPending);
+					return;
+				}
 				toast.error(t.deleteAccountError);
 				return;
 			}
 
-			toast.success(t.deleteAccountSuccess);
 			setOpen(false);
 			await signOut({
 				redirect: false,
-				callbackUrl: portalHomePath(portal),
+				callbackUrl: '/account-deleted',
 			});
-			router.replace(portalHomePath(portal));
+			router.replace(data?.fileCleanupPending ? '/account-deleted/pending' : '/account-deleted');
 			router.refresh();
 		} catch {
 			toast.error(t.deleteAccountError);

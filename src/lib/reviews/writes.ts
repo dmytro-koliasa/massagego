@@ -1,6 +1,8 @@
 import "server-only";
 
 import { dictionaries } from "@/lib/i18n";
+import type { Prisma } from "@/generated/prisma/client";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/rate-limit";
 import { storedPersonName } from "@/lib/reviews/name";
@@ -12,7 +14,8 @@ export type ReviewWriteCode =
   | "review_cap"
   | "not_found"
   | "forbidden"
-  | "reply_exists";
+  | "reply_exists"
+  | "review_under_complaint";
 
 export class ReviewWriteError extends Error {
   readonly code: ReviewWriteCode;
@@ -27,6 +30,15 @@ export class ReviewWriteError extends Error {
 function truncate(value: string, max: number): string {
   if (value.length <= max) return value;
   return `${value.slice(0, max - 1)}…`;
+}
+
+async function requireActiveReviewUser(tx: Prisma.TransactionClient, id: string, portal: "client" | "masseur") {
+  const user = await tx.user.findFirst({
+    where: { id, portal, deletedAt: null, blockedAt: null },
+    select: { id: true, name: true, preferredLocale: true, deletedAt: true },
+  });
+  if (!user) throw new ReviewWriteError("forbidden");
+  return user;
 }
 
 async function activeClient(userId: string) {
@@ -87,13 +99,17 @@ export async function createMasseurReview(options: {
   ]);
   if (!author || !masseur) throw new ReviewWriteError("forbidden");
 
-  const authorName = storedPersonName(author);
-  const locale = masseur.preferredLocale === "uk" ? "uk" : "en";
-  const copy = dictionaries[locale];
-  const noticeBody = copy.reviewInboxBody.replaceAll("{name}", authorName);
-
   await prisma.$transaction(async (tx) => {
+    await lockNotificationPrivacy(tx);
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${options.authorId}), hashtext(${options.masseurId}))`;
+    const [currentAuthor, currentMasseur] = await Promise.all([
+      tx.user.findFirst({ where: { id: options.authorId, portal: "client", deletedAt: null, blockedAt: null }, select: { id: true, name: true, preferredLocale: true, deletedAt: true } }),
+      tx.user.findFirst({ where: { id: options.masseurId, portal: "masseur", deletedAt: null, blockedAt: null }, select: { preferredLocale: true } }),
+    ]);
+    if (!currentAuthor || !currentMasseur) throw new ReviewWriteError("forbidden");
+    const authorName = storedPersonName(currentAuthor);
+    const locale = currentMasseur.preferredLocale === "uk" ? "uk" : "en";
+    const copy = dictionaries[locale];
     // A hidden review still occupies a slot, so hiding one does not free it.
     const count = await tx.masseurReview.count({
       where: { authorId: options.authorId, masseurId: options.masseurId },
@@ -115,7 +131,7 @@ export async function createMasseurReview(options: {
         userId: masseur.id,
         eventType: "review_received",
         title: truncate(copy.reviewInboxTitle, 200),
-        body: truncate(noticeBody, 1000),
+        body: truncate(copy.reviewInboxBody, 1000),
         href: "/masseur/dashboard#reviews",
       },
     });
@@ -130,22 +146,22 @@ export async function updateMasseurReview(options: {
   stars: number;
   body: string;
 }): Promise<ReviewListDto> {
-  const author = await activeClient(options.authorId);
-  if (!author) throw new ReviewWriteError("forbidden");
-  const review = await prisma.masseurReview.findFirst({
-    where: { id: options.reviewId, authorId: options.authorId },
-    select: { id: true, masseurId: true },
-  });
-  if (!review) throw new ReviewWriteError("not_found");
-  const now = new Date();
-  await prisma.masseurReview.update({
-    where: { id: review.id },
-    data: {
-      stars: options.stars,
-      body: options.body,
-      editedAt: now,
-      listedAt: now,
-    },
+  const review = await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    await requireActiveReviewUser(tx, options.authorId, "client");
+    await tx.$queryRaw`SELECT id FROM "MasseurReview" WHERE id = ${options.reviewId} FOR UPDATE`;
+    const review = await tx.masseurReview.findFirst({
+      where: { id: options.reviewId, authorId: options.authorId, masseur: { deletedAt: null } },
+      select: { id: true, masseurId: true },
+    });
+    if (!review) throw new ReviewWriteError("not_found");
+    const openComplaint = await tx.complaint.findFirst({ where: { reviewId: options.reviewId, status: "open" }, select: { id: true } });
+    if (openComplaint) throw new ReviewWriteError("review_under_complaint");
+    const now = new Date();
+    await tx.masseurReview.update({ where: { id: review.id }, data: {
+      stars: options.stars, body: options.body, editedAt: now, listedAt: now,
+    } });
+    return review;
   });
   return listFor(review.masseurId, options.authorId);
 }
@@ -154,14 +170,19 @@ export async function deleteMasseurReview(options: {
   authorId: string;
   reviewId: string;
 }): Promise<ReviewListDto> {
-  const author = await activeClient(options.authorId);
-  if (!author) throw new ReviewWriteError("forbidden");
-  const review = await prisma.masseurReview.findFirst({
-    where: { id: options.reviewId, authorId: options.authorId },
-    select: { id: true, masseurId: true },
+  const review = await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    await requireActiveReviewUser(tx, options.authorId, "client");
+    await tx.$queryRaw`SELECT id FROM "MasseurReview" WHERE id = ${options.reviewId} FOR UPDATE`;
+    const review = await tx.masseurReview.findFirst({
+      where: { id: options.reviewId, authorId: options.authorId }, select: { id: true, masseurId: true },
+    });
+    if (!review) throw new ReviewWriteError("not_found");
+    const openComplaint = await tx.complaint.findFirst({ where: { reviewId: options.reviewId, status: "open" }, select: { id: true } });
+    if (openComplaint) throw new ReviewWriteError("review_under_complaint");
+    await tx.masseurReview.delete({ where: { id: review.id } });
+    return review;
   });
-  if (!review) throw new ReviewWriteError("not_found");
-  await prisma.masseurReview.delete({ where: { id: review.id } });
   return listFor(review.masseurId, options.authorId);
 }
 
@@ -172,19 +193,19 @@ export async function createMasseurReply(options: {
 }): Promise<ReviewListDto> {
   const masseur = await activeMasseur(options.masseurId);
   if (!masseur) throw new ReviewWriteError("forbidden");
-  const review = await prisma.masseurReview.findFirst({
-    where: { id: options.reviewId, masseurId: options.masseurId },
-    select: { id: true, reply: { select: { id: true } } },
-  });
-  if (!review) throw new ReviewWriteError("not_found");
-  if (review.reply) throw new ReviewWriteError("reply_exists");
   try {
-    await prisma.masseurReviewReply.create({
-      data: {
-        reviewId: review.id,
-        authorName: storedPersonName(masseur),
-        body: options.body,
-      },
+    await prisma.$transaction(async tx => {
+      await lockNotificationPrivacy(tx);
+      await requireActiveReviewUser(tx, options.masseurId, "masseur");
+      const review = await tx.masseurReview.findFirst({
+        where: { id: options.reviewId, masseurId: options.masseurId },
+        select: { id: true, reply: { select: { id: true } } },
+      });
+      if (!review) throw new ReviewWriteError("not_found");
+      if (review.reply) throw new ReviewWriteError("reply_exists");
+      await tx.masseurReviewReply.create({ data: {
+        reviewId: review.id, authorName: storedPersonName(masseur), body: options.body,
+      } });
     });
   } catch (error) {
     if (isUniqueConstraintError(error)) throw new ReviewWriteError("reply_exists");
@@ -200,14 +221,15 @@ export async function updateMasseurReply(options: {
 }): Promise<ReviewListDto> {
   const masseur = await activeMasseur(options.masseurId);
   if (!masseur) throw new ReviewWriteError("forbidden");
-  const reply = await prisma.masseurReviewReply.findFirst({
-    where: { reviewId: options.reviewId, review: { masseurId: options.masseurId } },
-    select: { id: true },
-  });
-  if (!reply) throw new ReviewWriteError("not_found");
-  await prisma.masseurReviewReply.update({
-    where: { id: reply.id },
-    data: { body: options.body, editedAt: new Date() },
+  await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    await requireActiveReviewUser(tx, options.masseurId, "masseur");
+    const reply = await tx.masseurReviewReply.findFirst({
+      where: { reviewId: options.reviewId, review: { masseurId: options.masseurId } },
+      select: { id: true },
+    });
+    if (!reply) throw new ReviewWriteError("not_found");
+    await tx.masseurReviewReply.update({ where: { id: reply.id }, data: { body: options.body, editedAt: new Date() } });
   });
   return listFor(masseur.id, null);
 }
@@ -218,11 +240,15 @@ export async function deleteMasseurReply(options: {
 }): Promise<ReviewListDto> {
   const masseur = await activeMasseur(options.masseurId);
   if (!masseur) throw new ReviewWriteError("forbidden");
-  const reply = await prisma.masseurReviewReply.findFirst({
-    where: { reviewId: options.reviewId, review: { masseurId: options.masseurId } },
-    select: { id: true },
+  await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    await requireActiveReviewUser(tx, options.masseurId, "masseur");
+    const reply = await tx.masseurReviewReply.findFirst({
+      where: { reviewId: options.reviewId, review: { masseurId: options.masseurId } },
+      select: { id: true },
+    });
+    if (!reply) throw new ReviewWriteError("not_found");
+    await tx.masseurReviewReply.delete({ where: { id: reply.id } });
   });
-  if (!reply) throw new ReviewWriteError("not_found");
-  await prisma.masseurReviewReply.delete({ where: { id: reply.id } });
   return listFor(masseur.id, null);
 }
