@@ -165,14 +165,25 @@ describe("notification templates", () => {
   it.each([
     ["uk", "Є примітка від клієнта"],
     ["en", "The client left a note"],
-  ] as const)("only flags a client note on new bookings in %s", (locale, flag) => {
+  ] as const)("does not expose a client note flag in %s", (locale, flag) => {
     const origin = "https://example.com";
     const payload = { ...basePayload, locale, hasClientNote: true };
-    expect(renderNotificationEmail("booking_created", payload, origin).html).toContain(flag);
-    expect(renderNotificationTelegram("booking_created", payload, origin).text).toContain(flag);
-    expect(renderInAppNotification("booking_created", payload).body).toContain(flag);
+    expect(renderNotificationEmail("booking_created", payload, origin).html).not.toContain(flag);
+    expect(renderNotificationTelegram("booking_created", payload, origin).text).not.toContain(flag);
+    expect(renderInAppNotification("booking_created", payload).body).not.toContain(flag);
     expect(renderInAppNotification("booking_confirmed", payload).body).not.toContain(flag);
     expect(renderInAppNotification("booking_created", { ...basePayload, locale }).body).not.toContain(flag);
+  });
+
+  it.each(["en", "uk"] as const)("excludes addresses and free-text reasons from every channel in %s", (locale) => {
+    const payload = { ...basePayload, locale, servicePlace: "home_visit", clientAddress: "Private address 123", cancelReasonKey: "other", cancelReasonText: "Private cancellation details" };
+    for (const event of ["booking_created", "booking_confirmed", "booking_reminder", "booking_cancelled_by_client", "booking_cancelled_by_masseur"] as const) {
+      const output = [renderNotificationEmail(event, payload, "https://example.com").text, renderNotificationTelegram(event, payload, "https://example.com").text, renderInAppNotification(event, payload).body];
+      for (const message of output) {
+        expect(message).not.toContain("Private address 123");
+        expect(message).not.toContain("Private cancellation details");
+      }
+    }
   });
 
   it("renders short transactional copy without phones", () => {

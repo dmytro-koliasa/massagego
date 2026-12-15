@@ -27,15 +27,13 @@ function cancelReasonLine(
   const label =
     typeof dict[key] === "string"
       ? (dict[key] as string)
-      : payload.cancelReasonKey;
-  if (payload.cancelReasonKey === "other" && payload.cancelReasonText?.trim()) {
-    return `${label}: ${payload.cancelReasonText.trim()}`;
-  }
+      : null;
   if (payload.cancelReasonKey === "client_account_deleted") {
     return locale === "uk"
       ? "Причина: клієнт видалив обліковий запис"
       : "Reason: client deleted their account";
   }
+  if (!label) return null;
   return locale === "uk" ? `Причина: ${label}` : `Reason: ${label}`;
 }
 
@@ -49,35 +47,6 @@ function massageLine(locale: Locale, massageType: string | null): string | null 
   return locale === "uk"
     ? `Тип масажу: ${massageType}`
     : `Massage type: ${massageType}`;
-}
-
-function placeLines(
-  locale: Locale,
-  payload: NotificationPayload,
-): string[] {
-  const place = payload.servicePlace?.trim();
-  if (!place) return [];
-  const dict = dictionaries[locale];
-  const label =
-    place === "home_visit"
-      ? dict.servicePlaceHomeVisit
-      : place === "private_office"
-        ? dict.servicePlacePrivateOffice
-        : place === "clinic"
-          ? dict.servicePlaceClinic
-          : place === "sports_center"
-            ? dict.servicePlaceSportsCenter
-            : place;
-  const lines = [
-    locale === "uk" ? `Місце: ${label}` : `Place: ${label}`,
-  ];
-  const address = payload.clientAddress?.trim();
-  if (place === "home_visit" && address) {
-    lines.push(
-      locale === "uk" ? `Адреса: ${address}` : `Address: ${address}`,
-    );
-  }
-  return lines;
 }
 
 type RenderedEmail = { subject: string; text: string; html: string };
@@ -178,10 +147,6 @@ export function renderNotificationEmail(
   }
 
   if (massage) lines.push(massage);
-  lines.push(...placeLines(locale, payload));
-  if (eventType === "booking_created" && payload.hasClientNote) {
-    lines.push(dictionaries[locale].bookingClientNoteFlag);
-  }
   if (reason) lines.push(reason);
   lines.push(link);
 

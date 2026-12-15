@@ -85,6 +85,21 @@ describeDb("notification outbox claim/lease", () => {
     await prisma.$disconnect();
   });
 
+  it("safely sends old payloads and rejects malformed payloads", async () => {
+    sendEmailMock.mockClear();
+    const payload = { locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard?address=secret", clientAddress: "SYNTHETIC ADDRESS", cancelReasonKey: "other", cancelReasonText: "SYNTHETIC REASON" };
+    const good = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_confirmed", status: "pending", nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload) } });
+    const bad = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_confirmed", status: "pending", nextAttemptAt: new Date(), payloadJson: "{}" } });
+    try {
+      await deliverOutboxRow(good.id);
+      expect(sendEmailMock).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(sendEmailMock.mock.calls)).not.toMatch(/SYNTHETIC ADDRESS|SYNTHETIC REASON|address=secret/);
+      await deliverOutboxRow(bad.id);
+      expect(sendEmailMock).toHaveBeenCalledTimes(1);
+      expect((await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: bad.id } })).status).toBe("dead");
+    } finally { await prisma.notificationOutbox.deleteMany({ where: { id: { in: [good.id, bad.id] } } }); }
+  });
+
   it("lets only one concurrent deliverer claim and send", async () => {
     sendEmailMock.mockClear();
 

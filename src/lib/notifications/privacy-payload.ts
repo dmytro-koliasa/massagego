@@ -22,7 +22,8 @@ export async function safeNotificationPayload(
   if (!booking || !recipient || recipient.deletedAt ||
       (options.recipientUserId !== booking.clientUserId && options.recipientUserId !== booking.masseurId)) return null;
 
-  const payload = { ...options.payload };
+  const { locale, slotStartIso, timeZone, timeZoneLabel, massageType, otherPartyName, cancelReasonKey, appPath } = options.payload;
+  const payload: NotificationPayload = { locale, slotStartIso, timeZone, timeZoneLabel, massageType, otherPartyName, cancelReasonKey, appPath };
   if (booking.client?.deletedAt) {
     payload.clientAddress = null;
     payload.hasClientNote = false;
