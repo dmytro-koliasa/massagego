@@ -283,6 +283,7 @@ export const en = {
 		authResetPasswordSubmit: 'Save New Password',
 		authResetPasswordSuccess: 'Password updated. Sign in with your new password.',
 		authResetTokenInvalid: 'This reset link is invalid or has expired. Request a new one.',
+		authEmailDeliveryUnavailable: 'Email delivery is unavailable. Please try again later.',
 		authPasswordResetSent:
 			'If an account can reset its password, we sent a link.',
 		authRateLimited: 'Too many attempts. Try again in {n} min.',

@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { parseCommunicationLanguages, serializeCommunicationLanguages } from "@/lib/communication-languages";
 import { NextResponse } from "next/server";
 import { resolveBookingSettings } from "@/lib/booking-settings";
@@ -165,6 +166,7 @@ function toProfileResponse(
 }
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/masseur/profile", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -192,9 +194,11 @@ export async function GET(request: Request) {
 
   const locale = user.preferredLocale === "uk" ? "uk" : "en";
   return NextResponse.json({ user: toProfileResponse(user, locale), ...(starts.length ? { savedStarts } : {}) });
+  });
 }
 
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/masseur/profile", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -422,9 +426,11 @@ export async function PATCH(request: Request) {
     logRouteError("masseur/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/masseur/profile", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -473,9 +479,11 @@ export async function POST(request: Request) {
     logRouteError("masseur/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function DELETE(request: Request) {
+  return withSafeRoute("DELETE /api/masseur/profile", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -509,4 +517,5 @@ export async function DELETE(request: Request) {
     logRouteError("masseur/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

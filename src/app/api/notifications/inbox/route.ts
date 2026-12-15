@@ -1,9 +1,11 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { IN_APP_NOTIFICATION_PAGE_SIZE } from "@/lib/booking-constants";
 import { listInAppNotifications } from "@/lib/notifications/inbox";
 import { requirePortalUser } from "@/lib/portal-session.server";
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/notifications/inbox", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -21,4 +23,5 @@ export async function GET(request: Request) {
   });
 
   return NextResponse.json(result);
+  });
 }

@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 ﻿import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-session.server";
@@ -6,6 +7,7 @@ import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { prisma } from "@/lib/prisma";
 const schema = z.object({ id: z.string().cuid(), verifiedNoHold: z.literal(true) }).strict();
 export async function GET() {
+  return withSafeRoute("GET /api/admin/privacy/reviews", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const rows = await prisma.masseurReview.findMany({
@@ -14,8 +16,10 @@ export async function GET() {
     orderBy: { createdAt: "asc" }, take: 200,
   });
   return NextResponse.json({ rows });
+  });
 }
 export async function DELETE(request: Request) {
+  return withSafeRoute("DELETE /api/admin/privacy/reviews", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -29,4 +33,5 @@ export async function DELETE(request: Request) {
     return true;
   });
   return removed ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_eligible" }, { status: 409 });
+  });
 }

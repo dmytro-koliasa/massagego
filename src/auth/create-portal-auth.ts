@@ -1,3 +1,4 @@
+import { logRouteError } from "@/lib/http/route-error";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
@@ -155,6 +156,11 @@ export function createPortalAuth(portal: Portal) {
 
   return NextAuth({
     ...config,
+    logger: {
+      error: error => logRouteError(`auth/${portal}`, error),
+      warn: () => logRouteError(`auth/${portal}`, new Error()),
+      debug: () => {},
+    },
     adapter: createPortalPrismaAdapter(portal),
     providers: [
       ...(googleConfigured && portal === "masseur"

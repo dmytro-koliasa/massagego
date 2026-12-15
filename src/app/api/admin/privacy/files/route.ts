@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 ﻿import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-session.server";
@@ -6,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 const schema = z.object({ id: z.string().cuid(), storage: z.enum(["local", "blob"]) }).strict();
 export async function GET() {
+  return withSafeRoute("GET /api/admin/privacy/files", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const rows = await prisma.accountFileDeletionTask.findMany({
@@ -13,8 +15,10 @@ export async function GET() {
     orderBy: { createdAt: "asc" }, take: 200,
   });
   return NextResponse.json({ rows });
+  });
 }
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/admin/privacy/files", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -26,4 +30,5 @@ export async function PATCH(request: Request) {
     return true;
   });
   return updated ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_found_or_resolved" }, { status: 409 });
+  });
 }

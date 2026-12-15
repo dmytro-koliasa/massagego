@@ -1,3 +1,4 @@
+import { logRouteError } from "@/lib/http/route-error";
 import "server-only";
 import { countMasseurFutureBookings } from "@/lib/account-deletion";
 import { lockMasseurBookings } from "@/lib/booking-conflict";
@@ -127,11 +128,7 @@ export async function bulkCancelMasseurFutureBookings(options: {
       await notifyMasseurCancelledBooking(bookingId);
       notifiedCount += 1;
     } catch (error) {
-      console.error(
-        "[masseur/bulk-cancel] notifyMasseurCancelledBooking",
-        bookingId,
-        error,
-      );
+      logRouteError("masseur/bulk-cancel/notify", error);
     }
   }
 

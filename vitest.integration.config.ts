@@ -24,7 +24,7 @@ function applyEnvFile(fileName: string) {
 
 applyEnvFile(".env");
 // Integration tests must never deliver messages through real providers.
-process.env.EMAIL_PROVIDER = "log";
+process.env.EMAIL_PROVIDER = "mock";
 process.env.TELEGRAM_BOT_TOKEN = "";
 process.env.BLOB_READ_WRITE_TOKEN = "";
 if (!process.env.TEST_DATABASE_URL) {

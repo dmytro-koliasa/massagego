@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { toCityWriteData } from "@/lib/city";
@@ -35,6 +36,7 @@ function prismaErrorCode(error: unknown) {
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/auth/register", async () => {
   try {
     const body = await request.json();
     const portal = resolvePortalInput(body);
@@ -159,4 +161,5 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

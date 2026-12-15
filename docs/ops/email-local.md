@@ -2,7 +2,21 @@
 
 Send real transactional email from your machine **without** Vercel deploy or a custom domain. Production domain, Vercel Cron, Telegram webhook, and paid hosting stay deferred.
 
-App code already supports Resend (`EMAIL_PROVIDER=resend`). Default remains `log` (console only).
+The default local adapter sends **only synthetic addresses** to an in-memory
+inbox on this computer. It never prints email contents or tokens to technical
+logs and cannot send mail to the internet.
+
+Start the inbox separately with `npm run email:inbox` and open
+`http://127.0.0.1:8025`. It keeps at most 100 messages, allows manual clearing,
+and discards messages when stopped. Use addresses such as `user@example.com`
+or `user@test.local`. If the inbox is stopped, sending fails. Password-reset
+responses remain generic to avoid disclosing whether an account exists; an
+interrupted delivery may therefore require checking the inbox and retrying. The listener accepts only loopback connections and
+rejects untrusted Host and Origin headers.
+
+For an explicitly configured real Resend delivery, use the steps below. Do not
+use real addresses with the local test inbox. Production and preview do not
+permit the local inbox adapter.
 
 ## 1. Resend account (free tier)
 
@@ -25,9 +39,9 @@ CRON_SECRET=dev-cron-secret
 
 Restart `npm run dev` after changing env.
 
-With `EMAIL_PROVIDER` unset or `log`, messages only print in the server console — useful when you do not want to hit Resend. On production-like hosts (`NODE_ENV=production` or `VERCEL_ENV=production|preview`), log/console/empty is refused and returns `email_not_configured` without writing the body (#125).
+With `EMAIL_PROVIDER` unset, `log`, `console`, or `local`, messages go to the local test inbox; only a delivery status is logged. On production-like hosts the local adapter is refused.
 
-Outbox delivery uses an exclusive `processing` lease (`leaseExpiresAt`, #80 / #136). Concurrent immediate send + cron claim the same row with `updateMany`; only the winner calls the provider. Completion writes (`sent` / `failed` / `dead`) are fenced to the lease this worker wrote, so a stale worker cannot overwrite a newer claim. Delivery is still **at-least-once** if a worker dies after the provider accepts and before a successful fenced `markSent`.
+Outbox delivery uses an exclusive `processing` lease (`leaseExpiresAt`, #80 / #136). Concurrent immediate send + cron claim the same row with `updateMany`; only the winner calls the provider. Completion writes (`sent` / `failed` / `dead`) are fenced to the lease this worker wrote, so a stale worker cannot overwrite a newer claim. An uncertain delivery is not retried until an administrator verifies its outcome (#393).
 
 ## 3. Drain the outbox (local cron)
 

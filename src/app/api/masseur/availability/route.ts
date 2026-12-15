@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   CALENDAR_AVAILABILITY_MAX_SPAN_MS,
@@ -25,6 +26,7 @@ function statusForSlotError(error: string | undefined) {
 }
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/masseur/availability", async () => {
   const gate = await requireMasseurSession({ withTimeZone: true });
   if (!gate.ok) return gate.response;
 
@@ -45,9 +47,11 @@ export async function GET(request: Request) {
     to: range.to,
   });
   return NextResponse.json(payload);
+  });
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/masseur/availability", async () => {
   const gate = await requireMasseurSession({ withTimeZone: true });
   if (!gate.ok) return gate.response;
 
@@ -105,9 +109,11 @@ export async function POST(request: Request) {
     logRouteError("masseur/availability", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function PUT(request: Request) {
+  return withSafeRoute("PUT /api/masseur/availability", async () => {
   const gate = await requireMasseurSession({ withTimeZone: true });
   if (!gate.ok) return gate.response;
 
@@ -149,4 +155,5 @@ export async function PUT(request: Request) {
     logRouteError("masseur/availability", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

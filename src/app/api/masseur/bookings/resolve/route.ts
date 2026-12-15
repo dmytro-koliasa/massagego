@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { SLOT_MS } from "@/lib/booking-constants";
 import { logRouteError } from "@/lib/http/route-error";
@@ -11,6 +12,7 @@ import {
 } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/masseur/bookings/resolve", async () => {
   try {
     const gate = await requireMasseurSession({ withTimeZone: true });
     if (!gate.ok) return gate.response;
@@ -124,4 +126,5 @@ export async function POST(request: Request) {
     logRouteError("masseur/bookings/resolve", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

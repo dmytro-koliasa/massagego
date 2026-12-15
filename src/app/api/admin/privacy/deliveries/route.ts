@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 ﻿import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-session.server";
@@ -13,6 +14,7 @@ const decisionSchema = z.object({
 }).strict();
 
 export async function GET() {
+  return withSafeRoute("GET /api/admin/privacy/deliveries", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const rows = await prisma.notificationOutbox.findMany({
@@ -25,9 +27,11 @@ export async function GET() {
     orderBy: { updatedAt: "asc" }, take: 200,
   });
   return NextResponse.json({ rows });
+  });
 }
 
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/admin/privacy/deliveries", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const parsed = decisionSchema.safeParse(await request.json().catch(() => null));
@@ -52,4 +56,5 @@ export async function PATCH(request: Request) {
     return true;
   });
   return updated ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_found_or_resolved" }, { status: 409 });
+  });
 }

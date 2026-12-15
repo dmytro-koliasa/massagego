@@ -1,3 +1,4 @@
+import { logRouteError } from "@/lib/http/route-error";
 import { createHash, randomBytes } from "crypto";
 import { hash } from "bcryptjs";
 import {
@@ -76,7 +77,7 @@ export async function createAndSendResetLink(options: {
   const trusted = resolveTrustedAppOrigin();
   if (!trusted.ok) {
     // Enumeration-safe: same response as an unknown account. No token written.
-    console.error("[password-reset] AUTH_URL unavailable", trusted.error);
+    logRouteError("email/password-reset", new Error());
     return { ok: true };
   }
 
@@ -133,7 +134,7 @@ export async function createAndSendResetLink(options: {
   });
   if (!sent.ok) {
     // Still return ok to the API (enumeration-safe); log for ops.
-    console.error("[password-reset] send failed", sent.error);
+    logRouteError("email/password-reset", new Error());
   }
 
   return { ok: true };

@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { parseCommunicationLanguages } from "@/lib/communication-languages";
 import { SLOT_MS } from "@/lib/booking-constants";
@@ -36,6 +37,7 @@ function clientBookingErrorStatus(error: string): number {
 }
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/bookings", async () => {
   try {
     const client = await requireClientSession();
     if (!client.ok) return client.response;
@@ -104,9 +106,11 @@ export async function GET(request: Request) {
     logRouteError("bookings", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/bookings", async () => {
   try {
     const client = await requireClientSession();
     if (!client.ok) return client.response;
@@ -156,4 +160,5 @@ export async function POST(request: Request) {
     logRouteError("bookings", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

@@ -119,15 +119,15 @@ async function main() {
 			data: { slug },
 		});
 		updated += 1;
-		console.log(`${user.email} -> /client/masseur/${slug}`);
+		console.log("[backfill] slug assigned");
 	}
 
 	console.log(`Done. Assigned ${updated} slug(s).`);
 }
 
 main()
-	.catch((error) => {
-		console.error(error);
+	.catch(() => {
+		console.error("[backfill] failed");
 		process.exitCode = 1;
 	})
 	.finally(async () => {

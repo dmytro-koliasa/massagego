@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/admin-session.server";
@@ -8,6 +9,7 @@ import { complaintAdminPatchSchema } from "@/lib/validation/complaints";
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
+  return withSafeRoute("PATCH /api/admin/complaints/[id]", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
 
@@ -155,5 +157,6 @@ export async function PATCH(request: Request, context: RouteContext) {
       ...updated,
       resolvedAt: updated.resolvedAt?.toISOString() ?? null,
     },
+  });
   });
 }

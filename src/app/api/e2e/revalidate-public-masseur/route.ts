@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { revalidatePublicMasseurPaths } from "@/lib/seo/revalidate-public-masseur";
 
@@ -6,6 +7,7 @@ import { revalidatePublicMasseurPaths } from "@/lib/seo/revalidate-public-masseu
  * Disabled unless E2E_REVALIDATE_SECRET is set (CI / local e2e).
  */
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/e2e/revalidate-public-masseur", async () => {
   const expected = process.env.E2E_REVALIDATE_SECRET?.trim();
   if (!expected) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -26,4 +28,5 @@ export async function POST(request: Request) {
 
   revalidatePublicMasseurPaths(slug);
   return NextResponse.json({ ok: true });
+  });
 }

@@ -1,4 +1,6 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
+import { localInboxAvailable } from "@/lib/email/sender";
 import { createAndSendResetLink } from "@/lib/email/password-reset";
 import {
   rateLimitJsonResponse,
@@ -23,6 +25,7 @@ const SUCCESS_MESSAGES = {
 } as const;
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/auth/password-reset/request", async () => {
   try {
     const body = await request.json();
     const parsed = parseWithSchema(passwordResetRequestSchema, body);
@@ -58,6 +61,11 @@ export async function POST(request: Request) {
       return rateLimitJsonResponse(idLimit.retryAfterSec, locale);
     }
 
+    // Check transport before any account lookup, so absence of an account is not revealed.
+    if (!(await localInboxAvailable())) {
+      return NextResponse.json({ error: "email_not_configured" }, { status: 503 });
+    }
+
     await createAndSendResetLink({
       portal,
       phone: portal === "client" ? parsed.data.phone : undefined,
@@ -65,6 +73,10 @@ export async function POST(request: Request) {
       locale,
     });
 
+    // Repeat the account-independent availability check if the inbox stopped mid-request.
+    if (!(await localInboxAvailable())) {
+      return NextResponse.json({ error: "email_not_configured" }, { status: 503 });
+    }
     return NextResponse.json({
       ok: true,
       message: SUCCESS_MESSAGES[locale],
@@ -73,4 +85,5 @@ export async function POST(request: Request) {
     logRouteError("auth/password-reset/request", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

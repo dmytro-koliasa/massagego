@@ -1,8 +1,10 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { deleteOwnAccount } from "@/lib/account-deletion";
 import { requirePortalUser } from "@/lib/portal-session.server";
 
 export async function POST() {
+  return withSafeRoute("POST /api/account/delete", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -26,4 +28,5 @@ export async function POST() {
   }
 
   return NextResponse.json({ ok: true, fileCleanupPending: result.fileCleanupPending });
+  });
 }

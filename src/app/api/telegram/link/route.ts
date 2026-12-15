@@ -1,9 +1,11 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requirePortalUser } from "@/lib/portal-session.server";
 import { createTelegramLinkToken } from "@/lib/telegram/link";
 import { telegramConfigured } from "@/lib/telegram/config";
 
 export async function POST() {
+  return withSafeRoute("POST /api/telegram/link", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -22,5 +24,6 @@ export async function POST() {
   return NextResponse.json({
     url: created.url,
     expiresAt: created.expiresAt.toISOString(),
+  });
   });
 }

@@ -1,8 +1,10 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-session.server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  return withSafeRoute("GET /api/admin/audit", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
 
@@ -36,5 +38,6 @@ export async function GET() {
       metaJson: entry.metaJson,
       createdAt: entry.createdAt.toISOString(),
     })),
+  });
   });
 }

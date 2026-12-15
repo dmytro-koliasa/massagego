@@ -135,11 +135,10 @@ try {
   } else {
     ok("client overlapping active pairs: 0");
   }
-} catch (error) {
+} catch {
   console.error(
     "[db:verify-constraints] Could not query the database. Is Postgres up (`npm run db:up`)?",
   );
-  console.error(error instanceof Error ? error.message : error);
   failed = true;
 } finally {
   await client.end().catch(() => {});

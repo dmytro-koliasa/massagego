@@ -1,4 +1,5 @@
 import "server-only";
+import { logRouteError } from "@/lib/http/route-error";
 import { Prisma } from "@/generated/prisma/client";
 import { processAccountFileDeletions } from "@/lib/account-file-cleanup";
 import {
@@ -23,7 +24,7 @@ async function runCleanupStep<T>(
   try {
     return await run();
   } catch (error) {
-    console.error(`[cleanup] ${name}`, { name: error instanceof Error ? error.name : "unknown" });
+    logRouteError(`cleanup/${name}`, error);
     return fallback;
   }
 }

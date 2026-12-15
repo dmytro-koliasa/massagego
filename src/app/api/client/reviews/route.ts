@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requireClientSession } from "@/lib/client-session.server";
 import {
@@ -31,6 +32,7 @@ async function limit(request: Request, userId: string) {
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/client/reviews", async () => {
   const gate = await requireClientSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -59,4 +61,5 @@ export async function POST(request: Request) {
     logRouteError("POST /api/client/reviews", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

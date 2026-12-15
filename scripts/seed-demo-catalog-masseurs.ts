@@ -389,7 +389,7 @@ async function updateOlenaPortrait() {
 
 async function main() {
 	const passwordHash = await hash(PASSWORD, 12);
-	const olena = await updateOlenaPortrait();
+	await updateOlenaPortrait();
 	const created: { slug: string; email: string; city: string }[] = [];
 	for (const item of DEMO) {
 		const row = await upsertDemo(item, passwordHash);
@@ -399,22 +399,12 @@ async function main() {
 			city: row.cityNameEn ?? item.city.cityNameEn,
 		});
 	}
-	console.log(
-		JSON.stringify(
-			{
-				olenaPortrait: olena,
-				demoMasseurs: created,
-				password: PASSWORD,
-			},
-			null,
-			2,
-		),
-	);
+	console.log("[seed] demo profiles processed", { count: created.length });
 }
 
 main()
-	.catch((error) => {
-		console.error(error);
+	.catch(() => {
+		console.error("[seed] failed");
 		process.exit(1);
 	})
 	.finally(async () => {

@@ -62,25 +62,13 @@ const headers = {
 let response;
 try {
   response = await fetch(url, { method: "GET", headers });
-} catch (error) {
-  console.error(
-    `[cron:cleanup] Could not reach ${url}. Is \`npm run dev\` running?`,
-  );
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-}
-
-const bodyText = await response.text();
-let body;
-try {
-  body = JSON.parse(bodyText);
 } catch {
-  body = bodyText;
+  console.error("[cron] request failed");
+  process.exit(1);
 }
 
 if (!response.ok) {
-  console.error(`[cron:cleanup] ${response.status}`, body);
+  console.error("[cron] request failed", { status: response.status });
   process.exit(1);
 }
-
-console.log(`[cron:cleanup] ${response.status}`, body);
+console.log("[cron] request completed", { status: response.status });

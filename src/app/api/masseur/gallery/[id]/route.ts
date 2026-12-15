@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { logRouteError } from "@/lib/http/route-error";
 import { requireMasseurSession } from "@/lib/masseur-session.server";
@@ -11,6 +12,7 @@ type RouteContext = {
 };
 
 export async function DELETE(_request: Request, context: RouteContext) {
+  return withSafeRoute("DELETE /api/masseur/gallery/[id]", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -50,4 +52,5 @@ export async function DELETE(_request: Request, context: RouteContext) {
     logRouteError("masseur/gallery/[id]", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

@@ -1,53 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  logRouteError,
-  redactForLog,
-  sanitizeErrorForLog,
-} from "@/lib/http/route-error";
-
-describe("redactForLog", () => {
-  it("redacts emails and phone-like strings", () => {
-    expect(
-      redactForLog("fail for user@example.com at +380501112233"),
-    ).toBe("fail for [email] at [phone]");
+import { logRouteError, sanitizeErrorForLog, withLogOperation } from "@/lib/http/route-error";
+describe("safe technical logging", () => {
+  it("keeps only an allowed error type and code, never message or nested data", () => {
+    const error = Object.assign(new Error("private address token-secret"), { code: "P2002", cause: { phone: "+380501112233" } });
+    expect(sanitizeErrorForLog(error)).toEqual({ type: "Error", code: "P2002" });
+    expect(sanitizeErrorForLog(Object.assign(new Error("secret"), { code: "private-code" }))).toEqual({ type: "Error" });
   });
-
-  it("caps length", () => {
-    expect(redactForLog("x".repeat(600), 20)).toHaveLength(20);
-  });
-});
-
-describe("sanitizeErrorForLog", () => {
-  it("keeps Error name and redacted message", () => {
-    const sanitized = sanitizeErrorForLog(
-      new Error("db failed for kolya@test.local"),
-    );
-    expect(sanitized.name).toBe("Error");
-    expect(sanitized.message).toBe("db failed for [email]");
-    expect(sanitized.code).toBeUndefined();
-  });
-
-  it("includes string code when present", () => {
-    const err = Object.assign(new Error("unique"), { code: "P2002" });
-    expect(sanitizeErrorForLog(err).code).toBe("P2002");
-  });
-
-  it("handles non-Error values without dumping objects", () => {
-    expect(sanitizeErrorForLog({ secret: "x" })).toEqual({
-      name: "UnknownError",
-      message: "non_error_thrown",
-    });
-  });
-});
-
-describe("logRouteError", () => {
-  it("logs route tag and sanitized payload", () => {
+  it("logs a reviewed operation and fresh correlation id without exposing data", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    logRouteError("bookings/cancel", new Error("boom a@b.co"));
-    expect(spy).toHaveBeenCalledWith("[bookings/cancel]", {
-      name: "Error",
-      message: "boom [email]",
-    });
+    logRouteError("bookings/cancel", new Error("token-secret a@b.co"));
+    expect(spy).toHaveBeenCalledWith("[operation]", { operation: "bookings/cancel", correlationId: expect.any(String), type: "Error" });
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("token-secret");
+    spy.mockRestore();
+  });
+  it("shares a random correlation id within one operation", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await withLogOperation(async () => { logRouteError("cron/cleanup", new Error("one")); await Promise.resolve(); logRouteError("cron/cleanup", new Error("two")); });
+    const first = spy.mock.calls[0][1] as { correlationId: string };
+    const second = spy.mock.calls[1][1] as { correlationId: string };
+    expect(first.correlationId).toBe(second.correlationId);
+    expect(first.correlationId).toMatch(/^[a-f0-9-]{36}$/);
+    spy.mockRestore();
+  });
+  it("does not interrupt the caller when logging fails", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => { throw new Error("log failed"); });
+    expect(() => logRouteError("bookings", new Error("secret"))).not.toThrow();
     spy.mockRestore();
   });
 });

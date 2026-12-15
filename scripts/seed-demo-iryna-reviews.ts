@@ -157,23 +157,13 @@ async function main() {
 			created += 1;
 		}
 
-		console.log(
-			JSON.stringify(
-				{
-					masseur: SLUG,
-					masseurId: masseur.id,
-					reviewsWithReplies: created,
-				},
-				null,
-				2,
-			),
-		);
+		console.log("[seed] demo reviews processed", { count: created });
 	} finally {
 		await prisma.$disconnect();
 	}
 }
 
-main().catch((error) => {
-	console.error(error);
+main().catch(() => {
+	console.error("[seed] failed");
 	process.exit(1);
 });

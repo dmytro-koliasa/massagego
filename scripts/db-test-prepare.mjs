@@ -37,4 +37,4 @@ run("npx prisma migrate deploy", {
   DATABASE_URL: TEST_DATABASE_URL,
 });
 
-console.log(`[db:test:prepare] Ready: ${TEST_DATABASE_URL}`);
+console.log("[db:test:prepare] Ready");

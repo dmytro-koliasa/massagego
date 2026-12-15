@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { createComplaint, createReviewComplaint } from "@/lib/complaints";
 import {
@@ -13,6 +14,7 @@ import { parseWithSchema } from "@/lib/validation";
 import { complaintCreateSchema } from "@/lib/validation/complaints";
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/complaints", async () => {
   try {
     // Same dual-session gate as notifications / account APIs (#88 / #69).
     const reporter = await requirePortalUser();
@@ -78,4 +80,5 @@ export async function POST(request: Request) {
     logRouteError("complaints", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   applyBookingSettingsUpdate,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/validation";
 
 export async function GET() {
+  return withSafeRoute("GET /api/masseur/booking-settings", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -30,9 +32,11 @@ export async function GET() {
   }
 
   return NextResponse.json({ settings: resolveBookingSettings(user) });
+  });
 }
 
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/masseur/booking-settings", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -88,4 +92,5 @@ export async function PATCH(request: Request) {
     logRouteError("masseur/booking-settings", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

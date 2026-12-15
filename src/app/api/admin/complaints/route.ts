@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-session.server";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 const FILTERS = ["all", "open", "resolved", "dismissed"] as const;
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/admin/complaints", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
 
@@ -75,5 +77,6 @@ export async function GET(request: Request) {
         blockedAt: row.target.blockedAt?.toISOString() ?? null,
       },
     })),
+  });
   });
 }

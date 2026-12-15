@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   enforceIpAccountRateLimit,
@@ -12,6 +13,7 @@ import { masseurPublicProfileSchema, parseWithSchema } from "@/lib/validation";
 
 /** Public page switch (#235): only the masseur themself, never an admin or client. */
 export async function GET() {
+  return withSafeRoute("GET /api/masseur/public-profile", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -20,9 +22,11 @@ export async function GET() {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
   return NextResponse.json({ state });
+  });
 }
 
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/masseur/public-profile", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -61,4 +65,5 @@ export async function PATCH(request: Request) {
     logRouteError("masseur/public-profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

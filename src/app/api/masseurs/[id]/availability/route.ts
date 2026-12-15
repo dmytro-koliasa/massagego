@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { syntheticBookedSlotEventId } from "@/lib/availability-event-id";
 import { SLOT_MS } from "@/lib/booking-constants";
@@ -24,6 +25,7 @@ type RouteContext = {
 };
 
 export async function GET(request: Request, context: RouteContext) {
+  return withSafeRoute("GET /api/masseurs/[id]/availability", async () => {
   try {
     const client = await requireClientSession();
     if (!client.ok) return client.response;
@@ -211,4 +213,5 @@ export async function GET(request: Request, context: RouteContext) {
     logRouteError("masseurs/[id]/availability", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

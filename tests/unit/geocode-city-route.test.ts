@@ -46,6 +46,7 @@ vi.mock("@/lib/geocode/city-cache", () => ({
 
 vi.mock("@/lib/http/route-error", () => ({
   logRouteError: vi.fn(),
+  withLogOperation: (run: () => unknown) => run(),
 }));
 
 import { GET } from "@/app/api/geocode/city/route";

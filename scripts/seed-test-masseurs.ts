@@ -126,8 +126,8 @@ async function main() {
 }
 
 main()
-	.catch((error) => {
-		console.error(error);
+	.catch(() => {
+		console.error("[seed] failed");
 		process.exit(1);
 	})
 	.finally(() => prisma.$disconnect());

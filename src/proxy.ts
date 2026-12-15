@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
@@ -29,6 +30,7 @@ async function readPortalToken(req: NextRequest, portal: Portal) {
  * Portals: require the matching session cookie.
  */
 export async function proxy(request: NextRequest) {
+  return withSafeRoute("proxy", async () => {
   const path = request.nextUrl.pathname;
 
   if (
@@ -114,6 +116,7 @@ export async function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = internalLocalePath(path, DEFAULT_LOCALE);
   return NextResponse.rewrite(url);
+  });
 }
 
 export const config = {

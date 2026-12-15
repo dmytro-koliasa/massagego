@@ -40,6 +40,8 @@ export function signInErrorMessage(
 
 export function mapRegisterError(code: string | undefined, t: Dictionary) {
   switch (code) {
+    case "email_not_configured":
+      return t.authEmailDeliveryUnavailable;
     case "email_taken":
       return t.authEmailTaken;
     case "phone_taken":

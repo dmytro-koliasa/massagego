@@ -19,8 +19,8 @@ for (const route of routes) {
     JSON.stringify({
       route,
       status: res.status,
-      robots: robotsMatch?.[1] ?? null,
-      title: titleMatch?.[1] ?? null,
+      hasRobots: Boolean(robotsMatch),
+      hasTitle: Boolean(titleMatch),
       hasHydrationErrorMarker: /hydration|Hydration/i.test(html) && false,
     }),
   );

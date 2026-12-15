@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-session.server";
 import { parseServicePlaces } from "@/lib/service-places";
@@ -6,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {
+  return withSafeRoute("GET /api/admin/users/[id]", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
 
@@ -58,5 +60,6 @@ export async function GET(_request: Request, context: RouteContext) {
       address: addresses.map((row) => row.text).join("; ") || null,
       servicePlaces: parseServicePlaces(servicePlaces),
     },
+  });
   });
 }

@@ -7,6 +7,8 @@ import {
 const nextConfig: NextConfig = {
   // Playwright hits 127.0.0.1; without this, Next 16 blocks dev assets/HMR.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // URLs, server-function arguments and browser logs can contain tokens or PII.
+  logging: { incomingRequests: false, serverFunctions: false, browserToTerminal: false },
   serverExternalPackages: ["geo-tz", "resend"],
   // Development only. The defaults dispose idle routes quickly, and rebuilding
   // them during the E2E run reloads pages and interrupts navigations in CI.

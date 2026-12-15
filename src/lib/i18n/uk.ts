@@ -296,6 +296,7 @@ export const uk = {
 		authResetPasswordSuccess: 'Пароль оновлено. Увійдіть з новим паролем.',
 		authResetTokenInvalid:
 			'Це посилання для скидання недійсне або прострочене. Запросіть нове.',
+		authEmailDeliveryUnavailable: '?????????? ????? ??????????. ????????? ???????.',
 		authPasswordResetSent:
 			'Якщо для цього акаунта можливе скидання пароля, ми надіслали посилання.',
 		authRateLimited: 'Забагато спроб. Спробуйте знову через {n} хв.',

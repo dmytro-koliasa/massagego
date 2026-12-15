@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requirePortalUser } from "@/lib/portal-session.server";
 import { requestPhoneConfirm } from "@/lib/telegram/account";
@@ -8,6 +9,7 @@ import {
 import { botText } from "@/lib/telegram/texts";
 
 export async function POST() {
+  return withSafeRoute("POST /api/telegram/confirm-phone", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -23,4 +25,5 @@ export async function POST() {
   });
 
   return NextResponse.json({ ok: true });
+  });
 }

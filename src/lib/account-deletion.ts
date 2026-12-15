@@ -1,4 +1,5 @@
 import "server-only";
+import { logRouteError } from "@/lib/http/route-error";
 import {
   lockClientBookings,
   lockMasseurBookings,
@@ -266,15 +267,15 @@ export async function deleteOwnAccount(options: {
   let fileCleanupPending = true;
   try {
     fileCleanupPending = (await processAccountFileDeletions({ ownerId: user.id })).pending > 0;
-  } catch {
-    console.error("[account-deletion] file cleanup deferred");
+  } catch (error) {
+    logRouteError("account-deletion/files", error);
   }
 
   for (const bookingId of cancelledIds) {
     try {
       await enqueueClientDeletedCancellationNotice(bookingId);
-    } catch {
-      console.error("[account-deletion] notify failed", bookingId);
+    } catch (error) {
+      logRouteError("account-deletion/notify", error);
     }
   }
 

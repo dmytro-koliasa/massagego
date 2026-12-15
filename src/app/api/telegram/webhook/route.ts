@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { logRouteError } from "@/lib/http/route-error";
 import {
@@ -9,6 +10,7 @@ import { handleTelegramUpdate } from "@/lib/telegram/webhook";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/telegram/webhook", async () => {
   const auth = authorizeTelegramWebhook(
     request.headers.get("x-telegram-bot-api-secret-token"),
     readTelegramWebhookAuthEnv(),
@@ -34,4 +36,5 @@ export async function POST(request: Request) {
 
   // Always 200 so Telegram does not retry endlessly on app bugs.
   return NextResponse.json({ ok: true });
+  });
 }
