@@ -14,6 +14,8 @@ import type FullCalendar from '@fullcalendar/react';
 import type { Country } from 'react-phone-number-input/max';
 import { toast } from 'sonner';
 import { Button } from '@/components/form/button';
+import { ModalDialog } from '@/components/modal-dialog';
+import { SessionDetailsCard } from '@/components/session-details-card';
 import { useLanguage } from '@/components/language-provider';
 import { ReportUserDialog } from '@/components/report-user-dialog';
 import { getMassageTypeLabel } from '@/lib/massage-types';
@@ -466,6 +468,7 @@ export function MasseurAvailabilityCalendar({
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({
 						slotStart: slotAction.startIso,
+						bookingId: slotAction.bookingId,
 						availability,
 					}),
 				});
@@ -899,7 +902,11 @@ export function MasseurAvailabilityCalendar({
 				</div>
 
 
-				{slotAction ? (
+				{slotAction?.mode === 'booked' && slotAction.bookingId ? (
+					<ModalDialog open onClose={closeSlotAction} label={t.sessionDetailTitle} overlayClassName="fixed inset-0 z-[90] flex items-center justify-center bg-black/35 p-4" panelClassName="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-surface-border bg-background p-5">
+						<SessionDetailsCard id={slotAction.bookingId} portal="masseur" onClose={closeSlotAction} onMasseurResolve={resolveBookedSlot} onReport={() => { const id = slotAction.bookingId; setSlotAction(null); if (id) setReportBookingId(id); }} />
+					</ModalDialog>
+				) : slotAction ? (
 					<SlotActionDialog
 						slotAction={slotAction}
 						bookPending={bookPending}

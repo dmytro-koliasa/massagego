@@ -8,6 +8,7 @@ export type BookingAttempt = Pick<BookingCreateInput,
 export type Confirmation = BookingAttempt & {
   timeZone: string;
   cancelCutoffHours: number;
+  sessions?: { id: string; start: string }[];
 };
 
 export function groupHours(starts: string[], zone: string, cutoff: number) {
@@ -30,6 +31,7 @@ export function confirmationAddresses(input: BookingAttempt, addresses: string[]
 }
 
 type Session = {
+  id: string;
   start: string;
   status: string;
   masseur: { id: string; timezone?: string; cancelCutoffHours?: number };
@@ -47,7 +49,8 @@ export function matchSessions(input: BookingAttempt, rows: Session[]): Confirmat
   if (!matches.length || matches.some(row => !row)) return null;
   const { timezone, cancelCutoffHours } = matches[0]!.masseur;
   if (!timezone || typeof cancelCutoffHours !== "number" || !isCancelCutoffHours(cancelCutoffHours)) return null;
-  return { ...input, timeZone: timezone, cancelCutoffHours };
+  if (matches.some(row => !row?.id)) return null;
+  return { ...input, timeZone: timezone, cancelCutoffHours, sessions: matches.map(row => ({ id: row!.id, start: row!.start })) };
 }
 
 export async function checkBooking(input: BookingAttempt, signal: AbortSignal) {
@@ -72,5 +75,5 @@ export function confirmedResult(input: BookingAttempt, data: {
       !timeZone || typeof cancelCutoffHours !== "number" || !isCancelCutoffHours(cancelCutoffHours)) return null;
   const starts = bookings.map(row => row?.id && row.slotStart ? Date.parse(row.slotStart) : NaN);
   if (!input.slotStarts.every(start => starts.includes(Date.parse(start)))) return null;
-  return { ...input, timeZone, cancelCutoffHours, slotStarts: starts.map(ms => new Date(ms).toISOString()) };
+  return { ...input, timeZone, cancelCutoffHours, slotStarts: starts.map(ms => new Date(ms).toISOString()), sessions: bookings.map(row => ({ id: row.id, start: new Date(row.slotStart!).toISOString() })) };
 }

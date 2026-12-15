@@ -214,7 +214,12 @@ export function renderInAppNotification(
 /** Deep link target for an inbox row (portal pages that already exist). */
 export function inAppNotificationHref(
   eventType: NotificationEventType,
+  bookingId?: string | null,
 ): string {
+  if (bookingId) {
+    const portal = eventType === "booking_created" || eventType === "booking_cancelled_by_client" || eventType === "booking_cancelled_client_deleted" ? "masseur" : "client";
+    return `${portal === "masseur" ? "/masseur/dashboard" : "/client"}/sessions/${encodeURIComponent(bookingId)}`;
+  }
   switch (eventType) {
     case "booking_created":
     case "booking_cancelled_by_client":

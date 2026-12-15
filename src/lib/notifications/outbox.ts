@@ -18,6 +18,7 @@ import { safeNotificationPayload } from "@/lib/notifications/privacy-payload";
 import {
   renderNotificationEmail,
   renderNotificationTelegram,
+  inAppNotificationHref,
 } from "@/lib/notifications/templates";
 import type {
   NotificationEventType,
@@ -272,6 +273,7 @@ export async function enqueueAndSendEmailNotification(options: {
     await lockNotificationPrivacy(tx);
     const payload = await safeNotificationPayload(tx, options);
     if (!payload) return null;
+    payload.appPath = inAppNotificationHref(options.eventType, options.bookingId);
     const recipient = await tx.user.findUnique({
       where: { id: options.recipientUserId },
       select: { email: true, emailVerified: true },
@@ -310,6 +312,7 @@ export async function enqueueAndSendTelegramNotification(options: {
     await lockNotificationPrivacy(tx);
     const payload = await safeNotificationPayload(tx, options);
     if (!payload) return null;
+    payload.appPath = inAppNotificationHref(options.eventType, options.bookingId);
     const recipient = await tx.user.findUnique({ where: { id: options.recipientUserId }, select: { telegramChatId: true } });
     if (!recipient?.telegramChatId) return null;
     return tx.notificationOutbox.create({

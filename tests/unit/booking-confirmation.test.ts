@@ -8,7 +8,7 @@ const input = {
   clientAddress: "", slotStarts: [first, second],
 };
 const rows = input.slotStarts.map(start => ({
-  start, status: "confirmed", masseur: { id: "m", timezone: "Europe/Kyiv", cancelCutoffHours: 24 },
+  id: start, start, status: "confirmed", masseur: { id: "m", timezone: "Europe/Kyiv", cancelCutoffHours: 24 },
   servicePlace: "private_office", massageType: "classic", clientAddress: null,
 }));
 
@@ -34,7 +34,7 @@ describe("booking confirmation", () => {
   });
 
   it("requires every slot, matching provider, service, address and status", () => {
-    expect(matchSessions(input, rows)).toBeTruthy();
+    expect(matchSessions(input, rows)?.sessions).toEqual(rows.map(row => ({ id: row.id, start: row.start })));
     expect(matchSessions(input, [rows[0], rows[0]])).toBeNull();
     for (const diff of [{ status: "cancelled" }, { masseur: { id: "other" } },
       { servicePlace: "clinic" }, { massageType: "thai" }, { clientAddress: "other" }]) {

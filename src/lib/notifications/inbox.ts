@@ -6,6 +6,7 @@ import {
   inAppNotificationHref,
   renderInAppNotification,
 } from "@/lib/notifications/templates";
+import { NOTIFICATION_EVENT_TYPES } from "@/lib/notifications/types";
 import type {
   NotificationEventType,
   NotificationPayload,
@@ -48,7 +49,7 @@ export async function createInAppNotification(options: {
       eventType: options.eventType,
       title: truncate(rendered.title, 200),
       body: truncate(rendered.body, 1000),
-      href: inAppNotificationHref(options.eventType),
+      href: inAppNotificationHref(options.eventType, options.bookingId),
     },
     select: { id: true },
   });
@@ -98,7 +99,8 @@ export async function listInAppNotifications(options: {
       eventType: row.eventType as NotificationEventType,
       title: row.title,
       body: row.body,
-      href: row.href,
+      href: row.bookingId && (NOTIFICATION_EVENT_TYPES as readonly string[]).includes(row.eventType)
+        ? inAppNotificationHref(row.eventType as NotificationEventType, row.bookingId) : row.href,
       readAt: row.readAt?.toISOString() ?? null,
       createdAt: row.createdAt.toISOString(),
       bookingId: row.bookingId,

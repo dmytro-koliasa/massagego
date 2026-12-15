@@ -17,7 +17,7 @@ export type BookingResultState =
 
 function SessionDetails({ booking, addresses }: { booking: Confirmation; addresses: string[] }) {
   const { t, locale } = useLanguage();
-  const places = confirmationAddresses(booking, addresses);
+  const places = booking.servicePlace === "home_visit" ? confirmationAddresses(booking, addresses) : [];
   const groups = groupHours(booking.slotStarts, booking.timeZone, booking.cancelCutoffHours);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -29,6 +29,7 @@ function SessionDetails({ booking, addresses }: { booking: Confirmation; address
       <p className="font-medium">
         {getMassageTypeLabel(booking.massageType, locale)} · {servicePlaceLabel(t, booking.servicePlace)}
       </p>
+      {booking.servicePlace !== "home_visit" && <p>{t.sessionDetailAddressUnknown}</p>}
       {places.length > 1 && <p>{t.bookingConfirmAddress}</p>}
       <ul>{places.map((place, i) => <li key={i}>{place}</li>)}</ul>
       <p>{t.bookingHoursTotal}: {booking.slotStarts.length} · {booking.timeZone}</p>
@@ -46,6 +47,7 @@ function SessionDetails({ booking, addresses }: { booking: Confirmation; address
           </li>
         ))}
       </ul>
+      {booking.sessions && <ul className="space-y-2">{booking.sessions.map(session => <li key={session.id}><Link className="text-accent underline" href={`/client/sessions/${encodeURIComponent(session.id)}`}>{t.sessionDetailTitle}: {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: booking.timeZone }).format(new Date(session.start))}</Link></li>)}</ul>}
     </div>
   );
 }
