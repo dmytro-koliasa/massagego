@@ -1,5 +1,6 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
+import { processAccountFileDeletions } from "@/lib/account-file-cleanup";
 import {
   cancelledBookingEligibleBefore,
   completedBookingEligibleBefore,
@@ -22,7 +23,7 @@ async function runCleanupStep<T>(
   try {
     return await run();
   } catch (error) {
-    console.error(`[cleanup] ${name}`, error);
+    console.error(`[cleanup] ${name}`, { name: error instanceof Error ? error.name : "unknown" });
     return fallback;
   }
 }
@@ -43,11 +44,36 @@ export async function processBookingCleanup(options?: {
   deletedOutboxTerminal: number;
   deletedOutboxAbandoned: number;
   deletedRateLimitBuckets: number;
+  deletedAccountFiles: number;
+  pendingAccountFiles: number | null;
 }> {
   const now = options?.now ?? new Date();
   const limit = options?.limit ?? 500;
   const cancelledBefore = cancelledBookingEligibleBefore(now);
   const completedBefore = completedBookingEligibleBefore(now);
+
+  // Released holds must not keep sensitive text until the booking itself expires.
+  const released = await prisma.booking.findMany({
+    where: {
+      OR: [{ client: { is: { deletedAt: { not: null } } } }, { masseur: { deletedAt: { not: null } } }],
+      hasRetentionHold: false, complaints: { none: { status: "open" } },
+      AND: [{ OR: [
+        { note: { not: null } },
+        { cancelReasonText: { not: null }, cancelledBy: "client", client: { is: { deletedAt: { not: null } } } },
+        { cancelReasonText: { not: null }, cancelledBy: "masseur", masseur: { deletedAt: { not: null } } },
+      ] }],
+    }, select: { id: true }, take: limit, orderBy: { id: "asc" },
+  });
+  if (released.length) {
+    await prisma.$transaction(async tx => {
+      const ids = released.map(row => row.id);
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
+      const eligible = { id: { in: ids }, hasRetentionHold: false, complaints: { none: { status: "open" as const } } };
+      await tx.booking.updateMany({ where: { ...eligible, OR: [{ client: { is: { deletedAt: { not: null } } } }, { masseur: { deletedAt: { not: null } } }] }, data: { note: null } });
+      await tx.booking.updateMany({ where: { ...eligible, cancelledBy: "client", client: { is: { deletedAt: { not: null } } } }, data: { cancelReasonText: null } });
+      await tx.booking.updateMany({ where: { ...eligible, cancelledBy: "masseur", masseur: { deletedAt: { not: null } } }, data: { cancelReasonText: null } });
+    }, { timeout: 20_000 });
+  }
 
   const cancelled = await prisma.booking.findMany({
     where: {
@@ -113,6 +139,11 @@ export async function processBookingCleanup(options?: {
     () => deleteExpiredRateLimitBuckets({ now, limit }),
     { deleted: 0 },
   );
+  const accountFiles = await runCleanupStep<{ deleted: number; pending: number | null }>(
+    "account-files",
+    () => processAccountFileDeletions({ now, limit }),
+    { deleted: 0, pending: null },
+  );
 
   return {
     deletedCancelled,
@@ -121,5 +152,7 @@ export async function processBookingCleanup(options?: {
     deletedOutboxTerminal: outbox.deletedTerminal,
     deletedOutboxAbandoned: outbox.deletedAbandoned,
     deletedRateLimitBuckets: rateLimits.deleted,
+    deletedAccountFiles: accountFiles.deleted,
+    pendingAccountFiles: accountFiles.pending,
   };
 }

@@ -11,7 +11,8 @@ import {
 import { requireMasseurSession } from "@/lib/masseur-session.server";
 import { prisma } from "@/lib/prisma";
 import { RATE_LIMITS } from "@/lib/rate-limit";
-import { storeUpload } from "@/lib/uploads";
+import { AccountUploadUnavailableError, withTrackedAccountUpload } from "@/lib/account-upload";
+import { enqueueAccountFileDeletions, processAccountFileDeletions } from "@/lib/account-file-cleanup";
 
 const MAX_GALLERY_IMAGES = 3;
 
@@ -67,34 +68,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "too_large" }, { status: 400 });
     }
 
-    const uploaded = await storeUpload({
-      folder: "gallery",
-      ownerId: gate.userId,
-      file,
-    });
-
-    const last = await prisma.galleryImage.findFirst({
-      where: { masseurId: gate.userId },
-      orderBy: { sortOrder: "desc" },
-      select: { sortOrder: true },
-    });
-
-    const image = await prisma.galleryImage.create({
-      data: {
-        masseurId: gate.userId,
-        url: uploaded.url,
-        width: uploaded.width,
-        height: uploaded.height,
-        sortOrder: (last?.sortOrder ?? -1) + 1,
+    const result = await withTrackedAccountUpload(
+      { folder: "gallery", userId: gate.userId, portal: "masseur", file },
+      async (tx, uploaded) => {
+        const count = await tx.galleryImage.count({ where: { masseurId: gate.userId } });
+        if (count >= MAX_GALLERY_IMAGES) {
+          await enqueueAccountFileDeletions(tx, [{ ownerId: gate.userId, url: uploaded.url, storage: uploaded.storage }]);
+          return { image: null, unusedUrl: uploaded.url };
+        }
+        const last = await tx.galleryImage.findFirst({
+          where: { masseurId: gate.userId }, orderBy: { sortOrder: "desc" }, select: { sortOrder: true },
+        });
+        const image = await tx.galleryImage.create({
+          data: { masseurId: gate.userId, url: uploaded.url, width: uploaded.width, height: uploaded.height, sortOrder: (last?.sortOrder ?? -1) + 1 },
+          select: { id: true, url: true, width: true, height: true, sortOrder: true },
+        });
+        return { image, unusedUrl: null };
       },
-      select: {
-        id: true,
-        url: true,
-        width: true,
-        height: true,
-        sortOrder: true,
-      },
-    });
+    );
+    if (!result.image) {
+      if (result.unusedUrl) await processAccountFileDeletions({ ownerId: gate.userId, urls: [result.unusedUrl] }).catch(() => undefined);
+      return NextResponse.json({ error: "too_many" }, { status: 400 });
+    }
 
     const masseur = await prisma.user.findUnique({
       where: { id: gate.userId },
@@ -105,8 +100,9 @@ export async function POST(request: Request) {
     );
     revalidatePublicMasseurPaths(masseur?.slug);
 
-    return NextResponse.json({ image });
+    return NextResponse.json({ image: result.image });
   } catch (error) {
+    if (error instanceof AccountUploadUnavailableError) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     if (error instanceof ImageProcessError) {
       return NextResponse.json({ error: error.code }, { status: 400 });
     }

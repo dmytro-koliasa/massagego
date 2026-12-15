@@ -34,6 +34,9 @@ import {
 import { requireMasseurSession } from "@/lib/masseur-session.server";
 import { prisma } from "@/lib/prisma";
 import { RATE_LIMITS } from "@/lib/rate-limit";
+import { AccountUploadUnavailableError, withTrackedAccountUpload } from "@/lib/account-upload";
+import { enqueueAccountFileDeletions, processAccountFileDeletions } from "@/lib/account-file-cleanup";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { allocateUniqueSlug, buildSlugBase } from "@/lib/slug";
 import {
   ImageProcessError,
@@ -44,7 +47,7 @@ import {
   serializeSocialLinks,
 } from "@/lib/social-links";
 import { normalizePhoneForCompare } from "@/lib/telegram/phone";
-import { deleteUpload, storeUpload } from "@/lib/uploads";
+import { accountUploadStorage } from "@/lib/uploads";
 import { masseurProfileSchema, masseurBookingSettingsSchema, parseWithSchema } from "@/lib/validation";
 
 class DashboardSaveError extends Error {}
@@ -440,33 +443,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "too_large" }, { status: 400 });
     }
 
-    const current = await prisma.user.findUnique({
-      where: { id: gate.userId },
-      select: { image: true, preferredLocale: true },
-    });
-
-    const uploaded = await storeUpload({
-      folder: "masseurs",
-      ownerId: gate.userId,
-      file,
-    });
-
-    const user = await prisma.user.update({
-      where: { id: gate.userId },
-      data: { image: uploaded.url },
-      select: profileSelect,
-    });
-
-    await deleteUpload(current?.image);
+    const { user, previousUrl, preferredLocale } = await withTrackedAccountUpload(
+      { folder: "masseurs", userId: gate.userId, portal: "masseur", file },
+      async (tx, uploaded) => {
+        const current = await tx.user.findUniqueOrThrow({ where: { id: gate.userId }, select: { image: true, imageStorage: true, preferredLocale: true } });
+        const user = await tx.user.update({
+          where: { id: gate.userId }, data: { image: uploaded.url, imageStorage: uploaded.storage }, select: profileSelect,
+        });
+        if (current.image) await enqueueAccountFileDeletions(tx, [{
+          ownerId: gate.userId, url: current.image, storage: accountUploadStorage(current.image, current.imageStorage),
+        }]);
+        return { user, previousUrl: current.image, preferredLocale: current.preferredLocale };
+      },
+    );
+    if (previousUrl) await processAccountFileDeletions({ ownerId: gate.userId, urls: [previousUrl] }).catch(() => undefined);
 
     const { revalidatePublicMasseurPaths } = await import(
       "@/lib/seo/revalidate-public-masseur"
     );
     revalidatePublicMasseurPaths(user.slug);
 
-    const locale = current?.preferredLocale === "uk" ? "uk" : "en";
+    const locale = preferredLocale === "uk" ? "uk" : "en";
     return NextResponse.json({ user: toProfileResponse(user, locale) });
   } catch (error) {
+    if (error instanceof AccountUploadUnavailableError) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     if (error instanceof ImageProcessError) {
       return NextResponse.json({ error: error.code }, { status: 400 });
     }
@@ -483,26 +483,28 @@ export async function DELETE(request: Request) {
   if (limited) return limited;
 
   try {
-    const current = await prisma.user.findUnique({
-      where: { id: gate.userId },
-      select: { image: true, preferredLocale: true },
+    const result = await prisma.$transaction(async tx => {
+      await lockNotificationPrivacy(tx);
+      const current = await tx.user.findUnique({
+        where: { id: gate.userId }, select: { image: true, imageStorage: true, preferredLocale: true, deletedAt: true, blockedAt: true },
+      });
+      if (!current || current.deletedAt || current.blockedAt) return null;
+      const user = await tx.user.update({ where: { id: gate.userId }, data: { image: null, imageStorage: null }, select: profileSelect });
+      if (current.image) await enqueueAccountFileDeletions(tx, [{
+        ownerId: gate.userId, url: current.image, storage: accountUploadStorage(current.image, current.imageStorage),
+      }]);
+      return { user, previousUrl: current.image, preferredLocale: current.preferredLocale };
     });
-
-    const user = await prisma.user.update({
-      where: { id: gate.userId },
-      data: { image: null },
-      select: profileSelect,
-    });
-
-    await deleteUpload(current?.image);
+    if (!result) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    if (result.previousUrl) await processAccountFileDeletions({ ownerId: gate.userId, urls: [result.previousUrl] }).catch(() => undefined);
 
     const { revalidatePublicMasseurPaths } = await import(
       "@/lib/seo/revalidate-public-masseur"
     );
-    revalidatePublicMasseurPaths(user.slug);
+    revalidatePublicMasseurPaths(result.user.slug);
 
-    const locale = current?.preferredLocale === "uk" ? "uk" : "en";
-    return NextResponse.json({ user: toProfileResponse(user, locale) });
+    const locale = result.preferredLocale === "uk" ? "uk" : "en";
+    return NextResponse.json({ user: toProfileResponse(result.user, locale) });
   } catch (error) {
     logRouteError("masseur/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });

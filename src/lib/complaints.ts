@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { PrismaClient } from "@/generated/prisma/client";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import {
 	COMPLAINT_BODY_MAX,
 	COMPLAINT_CATEGORIES,
@@ -66,6 +67,9 @@ export async function createComplaint(
 	}
 
 	const created = await prisma.$transaction(async (tx) => {
+		await lockNotificationPrivacy(tx);
+		const active = await tx.user.count({ where: { id: { in: [input.reporterId, target.id] }, deletedAt: null, blockedAt: null } });
+		if (active !== 2) return null;
 		// Serialize against cleanup before checking the relationship again.
 		const locked = await tx.$queryRaw<{ id: string }[]>`
 			SELECT id FROM "Booking" WHERE id = ${booking.id} FOR UPDATE
@@ -135,6 +139,12 @@ export async function createReviewComplaint(
 	}
 
 	const created = await prisma.$transaction(async (tx) => {
+		await lockNotificationPrivacy(tx);
+		const active = await tx.user.count({ where: { id: { in: [input.reporterId, review.authorId] }, deletedAt: null, blockedAt: null } });
+		if (active !== 2) return "not_found" as const;
+		await tx.$queryRaw`SELECT id FROM "MasseurReview" WHERE id = ${review.id} FOR UPDATE`;
+		const current = await tx.masseurReview.findFirst({ where: { id: review.id, hiddenAt: null }, select: { id: true } });
+		if (!current) return "not_found" as const;
 		const open = await tx.complaint.findFirst({
 			where: {
 				reporterId: input.reporterId,
@@ -156,6 +166,7 @@ export async function createReviewComplaint(
 			select: { id: true },
 		});
 	});
+	if (created === "not_found") return { ok: false, error: "review_not_found" };
 	if (!created) return { ok: false, error: "already_reported" };
 	return { ok: true, id: created.id };
 }

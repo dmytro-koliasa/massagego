@@ -272,6 +272,7 @@ function ReviewList({
 
   function fail(result: { error: string; message?: string }) {
     if (result.error === "review_cap") toast.error(t.reviewCap);
+    else if (result.error === "review_under_complaint") toast.error(t.reviewUnderComplaint);
     else if (result.message) toast.error(result.message);
     else toast.error(t.reviewSaveError);
   }

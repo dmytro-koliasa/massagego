@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 import { mkdir, readFile, unlink, writeFile } from "fs/promises";
 import path from "path";
-import { del, get, put } from "@vercel/blob";
+import { BlobNotFoundError, del, get, put } from "@vercel/blob";
 import {
   assertUploadSize,
   processUploadImage,
@@ -20,6 +20,7 @@ export type StoredUpload = {
   url: string;
   width: number;
   height: number;
+  storage: "local" | "blob";
 };
 
 export {
@@ -64,14 +65,14 @@ export function isBlobUploadUrl(url: string | null | undefined) {
 
 async function writeProcessedUpload(options: {
   folder: UploadFolder;
-  ownerId: string;
+  filename: string;
+  storage: "local" | "blob";
   processed: ProcessedUploadImage;
 }): Promise<string> {
-  const { folder, ownerId, processed } = options;
-  const filename = uploadFilename(ownerId, processed.extension);
+  const { folder, filename, storage, processed } = options;
 
   if (folder === "clients") {
-    if (usesBlobStorage()) {
+    if (storage === "blob") {
       await put(`clients/${filename}`, processed.buffer, {
         access: "private",
         contentType: processed.contentType,
@@ -85,7 +86,7 @@ async function writeProcessedUpload(options: {
     return clientPhotoPath(filename);
   }
 
-  if (usesBlobStorage()) {
+  if (storage === "blob") {
     const blob = await put(`${folder}/${filename}`, processed.buffer, {
       access: "public",
       contentType: processed.contentType,
@@ -128,17 +129,32 @@ export async function storeUpload(options: {
   ownerId: string;
   file: File;
 }): Promise<StoredUpload> {
+  return writePreparedUpload(await prepareAccountUpload(options));
+}
+
+export async function prepareAccountUpload(options: {
+  folder: UploadFolder;
+  ownerId: string;
+  file: File;
+}) {
   const { folder, ownerId, file } = options;
   assertUploadSize(file.size);
 
   const raw = Buffer.from(await file.arrayBuffer());
   const processed = await processUploadImage(raw);
-  const url = await writeProcessedUpload({ folder, ownerId, processed });
+  const storage: "local" | "blob" = usesBlobStorage() ? "blob" : "local";
+  return { folder, filename: uploadFilename(ownerId, processed.extension), storage, processed };
+}
+
+export async function writePreparedUpload(prepared: Awaited<ReturnType<typeof prepareAccountUpload>>): Promise<StoredUpload> {
+  const { processed, storage } = prepared;
+  const url = await writeProcessedUpload(prepared);
 
   return {
     url,
     width: processed.width,
     height: processed.height,
+    storage,
   };
 }
 
@@ -183,5 +199,70 @@ export async function deleteUpload(url: string | null | undefined) {
     await unlink(path.join(process.cwd(), "public", relative));
   } catch {
     // File may already be gone.
+  }
+}
+
+/** Resolve only provenance that is encoded in the URL or explicitly stored. */
+export function accountUploadStorage(
+  url: string,
+  recorded: "local" | "blob" | null,
+): "local" | "blob" | null {
+  if (isClientPhotoUrl(url)) return recorded;
+  if (url.startsWith("/uploads/")) return "local";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:" && !parsed.username && !parsed.password &&
+        (parsed.hostname.endsWith(".public.blob.vercel-storage.com") ||
+         parsed.hostname.endsWith(".blob.vercel-storage.com"))) return "blob";
+  } catch {
+    // An unrecognised path requires manual review, not a guessed provider.
+  }
+  return null;
+}
+
+/** Delete an account file without hiding storage errors or accepting arbitrary paths. */
+export async function deleteAccountUpload(url: string, storage: "local" | "blob" | null, ownerId: string): Promise<void> {
+  if (!storage) throw new Error("unknown_upload_storage");
+  if (!/^[a-zA-Z0-9]+$/.test(ownerId)) throw new Error("invalid_upload_owner");
+  const privatePhoto = isClientPhotoUrl(url);
+  const filename = privatePhoto ? url.slice(clientPhotoPath("").length) : null;
+  if (privatePhoto && (!filename || !isClientPhotoFilename(filename) || !filename.startsWith(`${ownerId}-`))) throw new Error("invalid_upload_path");
+
+  if (storage === "blob") {
+    if (!usesBlobStorage()) throw new Error("blob_not_configured");
+    let blobPath: string;
+    if (filename) {
+      blobPath = `clients/${filename}`;
+    } else if (url.startsWith("blobkey:")) {
+      const key = url.slice("blobkey:".length);
+      if (!/^(gallery|masseurs)\/[a-zA-Z0-9]+-[a-f0-9]{16}\.(jpg|png)$/.test(key) ||
+          !key.split("/").at(-1)?.startsWith(`${ownerId}-`)) throw new Error("invalid_upload_path");
+      blobPath = key;
+    } else {
+      const parsed = new URL(url);
+      if (accountUploadStorage(url, null) !== "blob" ||
+          !/^\/(gallery|masseurs)\/[a-zA-Z0-9]+-[a-f0-9]{16}\.(jpg|png)$/.test(parsed.pathname) ||
+          !parsed.pathname.split("/").at(-1)?.startsWith(`${ownerId}-`) ||
+          parsed.search || parsed.hash) throw new Error("invalid_upload_path");
+      blobPath = url;
+    }
+    try {
+      await del(blobPath);
+    } catch (error) {
+      if (!(error instanceof BlobNotFoundError)) throw error;
+    }
+    return;
+  }
+
+  const filePath = filename
+    ? clientPhotoDiskPath(filename)
+    : /^\/uploads\/(gallery|masseurs)\/[a-zA-Z0-9]+-[a-f0-9]{16}\.(jpg|png)$/.test(url) && url.split("/").at(-1)?.startsWith(`${ownerId}-`)
+      ? path.join(process.cwd(), "public", url.slice(1))
+      : null;
+  if (!filePath) throw new Error("invalid_upload_path");
+  try {
+    await unlink(filePath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 }

@@ -23,10 +23,16 @@ function applyEnvFile(fileName: string) {
 }
 
 applyEnvFile(".env");
+// Integration tests must never deliver messages through real providers.
+process.env.EMAIL_PROVIDER = "log";
+process.env.TELEGRAM_BOT_TOKEN = "";
+process.env.BLOB_READ_WRITE_TOKEN = "";
 if (!process.env.TEST_DATABASE_URL) {
   process.env.TEST_DATABASE_URL =
     "postgresql://massage:massage@localhost:5432/massage_test?schema=public";
 }
+// Set this before test modules are imported; static imports can initialise Prisma.
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 
 export default defineConfig({
   resolve: {

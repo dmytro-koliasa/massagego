@@ -62,7 +62,7 @@ describeDb("account deletion clears social links (#337)", () => {
       userId: masseurId,
       portal: "masseur",
     });
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, fileCleanupPending: false });
 
     const row = await prisma.user.findUniqueOrThrow({
       where: { id: masseurId },
@@ -81,7 +81,7 @@ describeDb("account deletion clears social links (#337)", () => {
       userId: clientId,
       portal: "client",
     });
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, fileCleanupPending: false });
 
     const row = await prisma.user.findUniqueOrThrow({
       where: { id: clientId },

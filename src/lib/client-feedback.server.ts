@@ -5,6 +5,7 @@ import {
   type ClientTagId,
 } from "@/lib/client-feedback";
 import { prisma } from "@/lib/prisma";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 
 export class ClientTagError extends Error {
   constructor(readonly code: "not_found") {
@@ -15,7 +16,7 @@ export class ClientTagError extends Error {
 
 async function bookedTogether(masseurId: string, clientId: string) {
   const booking = await prisma.booking.findFirst({
-    where: { masseurId, clientUserId: clientId },
+    where: { masseurId, clientUserId: clientId, client: { deletedAt: null }, masseur: { deletedAt: null } },
     select: { id: true },
   });
   return booking != null;
@@ -39,24 +40,21 @@ export async function writeClientTags(input: {
   clientId: string;
   tags: readonly ClientTagId[];
 }): Promise<ClientTagId[]> {
-  if (!(await bookedTogether(input.masseurId, input.clientId))) {
-    throw new ClientTagError("not_found");
-  }
   const tags = serializeClientTags(input.tags);
-  const row = await prisma.clientFeedback.upsert({
-    where: {
-      masseurId_clientId: {
-        masseurId: input.masseurId,
-        clientId: input.clientId,
-      },
-    },
-    create: {
-      masseurId: input.masseurId,
-      clientId: input.clientId,
-      tags,
-    },
-    update: { tags },
-    select: { tags: true },
+  const row = await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    const booking = await tx.booking.findFirst({
+      where: {
+        masseurId: input.masseurId, clientUserId: input.clientId,
+        client: { deletedAt: null, blockedAt: null }, masseur: { deletedAt: null, blockedAt: null },
+      }, select: { id: true },
+    });
+    if (!booking) throw new ClientTagError("not_found");
+    return tx.clientFeedback.upsert({
+      where: { masseurId_clientId: { masseurId: input.masseurId, clientId: input.clientId } },
+      create: { masseurId: input.masseurId, clientId: input.clientId, tags },
+      update: { tags }, select: { tags: true },
+    });
   });
   return parseClientTags(row.tags);
 }

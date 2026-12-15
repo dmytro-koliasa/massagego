@@ -16,6 +16,7 @@ export function AdminNav() {
     pathname === "/admin" || pathname.startsWith("/admin/users");
   const complaintsActive = pathname.startsWith("/admin/complaints");
   const auditActive = pathname.startsWith("/admin/audit");
+  const privacyActive = pathname.startsWith("/admin/privacy");
   const passwordActive = pathname.startsWith("/admin/password");
 
   return (
@@ -58,6 +59,9 @@ export function AdminNav() {
           }`}
         >
           {t.adminNavAudit}
+        </Link>
+        <Link href="/admin/privacy" className={`border-b-2 px-3 py-2 text-sm font-medium transition ${privacyActive ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}>
+          {t.adminNavPrivacy}
         </Link>
         <Link
           href="/admin/password"

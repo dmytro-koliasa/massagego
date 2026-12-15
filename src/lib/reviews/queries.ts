@@ -107,7 +107,7 @@ export async function listMasseurReviews(
   options: { timeZone: string; viewerId: string | null },
 ): Promise<ReviewListDto> {
   const rows = await prisma.masseurReview.findMany({
-    where: { masseurId, hiddenAt: null },
+    where: { masseurId, hiddenAt: null, masseur: { deletedAt: null } },
     orderBy: [{ listedAt: "desc" }, { id: "desc" }],
     select: reviewSelect(options.viewerId),
   });

@@ -180,7 +180,7 @@ describeDb("masseur account deletion race (#83)", () => {
       userId: masseurId,
       portal: "masseur",
     });
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, fileCleanupPending: false });
 
     const masseur = await prisma.user.findUniqueOrThrow({
       where: { id: masseurId },

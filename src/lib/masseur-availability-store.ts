@@ -71,7 +71,7 @@ export async function listMasseurAvailability(input: {
         clientAddress: true,
         note: true,
         client: {
-          select: { phoneConfirmedAt: true, socialLinks: true, communicationLanguages: true },
+          select: { phoneConfirmedAt: true, socialLinks: true, communicationLanguages: true, deletedAt: true },
         },
       },
     }),
@@ -89,12 +89,16 @@ export async function listMasseurAvailability(input: {
         cancelReason: true,
         cancelReasonText: true,
         cancelledAt: true,
+        client: { select: { deletedAt: true } },
       },
     }),
   ]);
 
   const lastByStart = pickLastCancellationsBySlotStart(
-    cancelledClientBookings,
+    cancelledClientBookings.map(row => ({
+      ...row,
+      cancelReasonText: row.client?.deletedAt ? null : row.cancelReasonText,
+    })),
   );
 
   const bookedByStart = new Map(
@@ -110,7 +114,7 @@ export async function listMasseurAvailability(input: {
           massageType: booking.massageType,
           servicePlace: booking.servicePlace,
           clientAddress: booking.clientAddress,
-          note: booking.note?.trim() || null,
+          note: booking.client?.deletedAt ? null : booking.note?.trim() || null,
           clientPhoneConfirmed: Boolean(booking.client?.phoneConfirmedAt),
           clientLanguages: parseCommunicationLanguages(booking.client?.communicationLanguages),
           clientSocialLinks: parseSocialLinks(booking.client?.socialLinks),

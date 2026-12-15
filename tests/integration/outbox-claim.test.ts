@@ -190,4 +190,73 @@ describeDb("notification outbox claim/lease", () => {
     await prisma.notificationOutbox.deleteMany({ where: { id: created.id } });
     await prisma.user.deleteMany({ where: { id: user.id } });
   });
+
+  it("does not retry an ambiguous provider failure automatically", async () => {
+    const row = await prisma.notificationOutbox.create({ data: {
+      userId, eventType: "booking_confirmed", channel: "email", status: "pending",
+      payloadJson: JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" }),
+    } });
+    sendEmailMock.mockClear();
+    sendEmailMock.mockResolvedValueOnce({ ok: false, error: "network failure with private content" });
+    await deliverOutboxRow(row.id);
+    expect(await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: row.id } })).toMatchObject({
+      status: "uncertain", lastError: "delivery_unconfirmed", nextAttemptAt: null,
+    });
+    await deliverOutboxRow(row.id);
+    expect(sendEmailMock).toHaveBeenCalledTimes(1);
+    await prisma.notificationOutbox.delete({ where: { id: row.id } });
+  });
+
+  it("does not reclaim an expired lease or erase uncertain legacy failures", async () => {
+    const expired = await prisma.notificationOutbox.create({ data: {
+      userId, eventType: "booking_confirmed", channel: "email", status: "processing",
+      leaseExpiresAt: new Date("2020-01-01T00:00:00.000Z"), createdAt: new Date("2020-01-01T00:00:00.000Z"), payloadJson: "{}",
+    } });
+    const failed = await prisma.notificationOutbox.create({ data: {
+      userId, eventType: "booking_confirmed", channel: "email", status: "failed", attemptCount: 1,
+      createdAt: new Date("2020-01-01T00:00:00.000Z"), payloadJson: "{}",
+    } });
+    expect(await claimOutboxDelivery(expired.id)).toBeNull();
+    const { deleteExpiredOutboxRows } = await import("@/lib/notifications/outbox-cleanup");
+    await deleteExpiredOutboxRows({ now: new Date(), limit: 500 });
+    expect(await prisma.notificationOutbox.count({ where: { id: { in: [expired.id, failed.id] } } })).toBe(2);
+    const { processNotificationOutbox } = await import("@/lib/notifications/outbox");
+    await processNotificationOutbox(500);
+    const rows = await prisma.notificationOutbox.findMany({ where: { id: { in: [expired.id, failed.id] } } });
+    expect(rows).toHaveLength(2);
+    expect(rows.every(row => row.status === "uncertain")).toBe(true);
+    await prisma.notificationOutbox.deleteMany({ where: { id: { in: [expired.id, failed.id] } } });
+  });
+
+  it("accepts a late confirmed result from the original worker without retrying", async () => {
+    const row = await prisma.notificationOutbox.create({ data: {
+      userId, eventType: "booking_confirmed", channel: "email", status: "pending",
+      payloadJson: JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" }),
+    } });
+    let release!: () => void;
+    let started!: () => void;
+    const blocked = new Promise<void>(resolve => { release = resolve; });
+    const sending = new Promise<void>(resolve => { started = resolve; });
+    sendEmailMock.mockClear();
+    sendEmailMock.mockImplementationOnce(async () => { started(); await blocked; return { ok: true }; });
+    const now = new Date();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(now);
+      const delivery = deliverOutboxRow(row.id);
+      await sending;
+      vi.setSystemTime(new Date(now.getTime() + 3 * 60_000));
+      const { processNotificationOutbox } = await import("@/lib/notifications/outbox");
+      await processNotificationOutbox(500);
+      expect((await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: row.id } })).status).toBe("uncertain");
+      release();
+      await delivery;
+      expect((await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: row.id } })).status).toBe("sent");
+      expect(sendEmailMock).toHaveBeenCalledTimes(1);
+    } finally {
+      release();
+      vi.useRealTimers();
+      await prisma.notificationOutbox.deleteMany({ where: { id: row.id } });
+    }
+  });
 });

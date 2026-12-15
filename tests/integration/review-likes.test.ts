@@ -167,7 +167,7 @@ describeDb("review likes (#293)", () => {
       userId: likerId,
       portal: "client",
     });
-    expect(deleted).toEqual({ ok: true });
+    expect(deleted).toEqual({ ok: true, fileCleanupPending: false });
     expect(await prisma.masseurReviewLike.count({ where: { reviewId } })).toBe(0);
     expect(await prisma.masseurReviewReplyLike.count({ where: { replyId } })).toBe(
       0,

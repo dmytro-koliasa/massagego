@@ -30,6 +30,7 @@ export async function deleteExpiredOutboxRows(options?: {
         },
         {
           status: "dead",
+          attemptCount: 0,
           updatedAt: { lte: terminalBefore },
         },
       ],
@@ -41,7 +42,7 @@ export async function deleteExpiredOutboxRows(options?: {
 
   const abandoned = await prisma.notificationOutbox.findMany({
     where: {
-      status: { in: ["pending", "failed", "processing"] },
+      status: "pending",
       createdAt: { lte: abandonedBefore },
     },
     select: { id: true },
@@ -52,19 +53,25 @@ export async function deleteExpiredOutboxRows(options?: {
   const terminalIds = terminal.map((row) => row.id);
   const abandonedIds = abandoned.map((row) => row.id);
 
-  if (terminalIds.length > 0) {
-    await prisma.notificationOutbox.deleteMany({
-      where: { id: { in: terminalIds } },
-    });
-  }
-  if (abandonedIds.length > 0) {
-    await prisma.notificationOutbox.deleteMany({
-      where: { id: { in: abandonedIds } },
-    });
-  }
+  const terminalResult = terminalIds.length > 0
+    ? await prisma.notificationOutbox.deleteMany({
+        where: {
+          id: { in: terminalIds },
+          OR: [
+            { status: "sent", OR: [{ sentAt: { lte: terminalBefore } }, { sentAt: null, updatedAt: { lte: terminalBefore } }] },
+            { status: "dead", attemptCount: 0, updatedAt: { lte: terminalBefore } },
+          ],
+        },
+      })
+    : { count: 0 };
+  const abandonedResult = abandonedIds.length > 0
+    ? await prisma.notificationOutbox.deleteMany({
+        where: { id: { in: abandonedIds }, status: "pending", createdAt: { lte: abandonedBefore } },
+      })
+    : { count: 0 };
 
   return {
-    deletedTerminal: terminalIds.length,
-    deletedAbandoned: abandonedIds.length,
+    deletedTerminal: terminalResult.count,
+    deletedAbandoned: abandonedResult.count,
   };
 }

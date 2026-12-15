@@ -30,10 +30,14 @@ export async function GET() {
       clientName: true,
       cancelReason: true,
       cancelReasonText: true,
+      client: { select: { deletedAt: true } },
     },
   });
 
   return NextResponse.json({
-    cancellations: mapRecentCancellations(rows),
+    cancellations: mapRecentCancellations(rows.map(row => ({
+      ...row,
+      cancelReasonText: row.client?.deletedAt ? null : row.cancelReasonText,
+    }))),
   });
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { IN_APP_NOTIFICATION_PAGE_SIZE } from "@/lib/booking-constants";
 import { inAppRetentionCutoff } from "@/lib/notifications/inbox-rules";
 import {
@@ -35,12 +36,12 @@ export async function createInAppNotification(options: {
   bookingId: string;
   eventType: NotificationEventType;
   payload: NotificationPayload;
-}): Promise<{ id: string }> {
+}, db: Pick<Prisma.TransactionClient, "inAppNotification"> = prisma): Promise<{ id: string }> {
   const rendered = renderInAppNotification(
     options.eventType,
     options.payload,
   );
-  const row = await prisma.inAppNotification.create({
+  const row = await db.inAppNotification.create({
     data: {
       userId: options.recipientUserId,
       bookingId: options.bookingId,

@@ -95,3 +95,29 @@ See also [email-local.md](email-local.md) for Resend + outbox drain checklist.
 - Buying or activating Vercel Pro / paid Schedules features
 - Enabling production cron or changing live Vercel project settings
 - Claiming a specific production plan without owner confirmation
+
+## Account deletion privacy operations (#393)
+
+The cleanup cron retries durable account-file deletion tasks. A task with unknown
+storage is not treated as deleted: an administrator must verify the original
+storage in **Admin → Privacy**, after which cleanup retries it. Never infer the
+storage of a legacy private client photo from today's storage configuration.
+
+In the same admin screen, unresolved delivery and upload attempts require
+independent verification before recording an outcome. An expired delivery lease
+or old upload timestamp alone does not prove an operation stopped or failed.
+Verify that an upload has actually stopped before confirming it; unattached files
+are queued for deletion. Check the delivery provider before marking a message
+sent or not sent. These decisions are audited without message content.
+
+Records with uncertain retention are reviewed separately after the applicable
+12-month period. Before deleting one, verify independent holds; the server also
+rejects known open complaints and booking holds. Delete related eligible audit
+entries before the complaint when the audit references that complaint, so the
+resolution date remains verifiable. Records whose eligibility cannot be proved
+remain retained.
+
+Backups and already transmitted messages are not erased by account deletion.
+Do not restore a backup into service until deletion replay is available and has
+been performed; independent deletion journaling and restoration procedures are
+tracked in #398.

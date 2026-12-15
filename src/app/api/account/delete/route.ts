@@ -25,5 +25,5 @@ export async function POST() {
     return NextResponse.json({ error: result.error }, { status });
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, fileCleanupPending: result.fileCleanupPending });
 }
