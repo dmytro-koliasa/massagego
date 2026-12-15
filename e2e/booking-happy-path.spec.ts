@@ -88,7 +88,8 @@ test("client can book a free masseur slot", async ({ page }) => {
   const result = page.locator('section[aria-labelledby="booking-result-title"]');
   await expect(result).toContainText("Europe/Kyiv");
   await expect(result).toContainText(/Total hours: 1|Усього годин: 1/);
-  await expect(result).toContainText("1 E2E Street");
+  await expect(result).not.toContainText("1 E2E Street");
+  await expect(result.getByRole("link", { name: /Session details|\u0414\u0435\u0442\u0430\u043b\u0456 \u0441\u0435\u0430\u043d\u0441\u0443/i })).toHaveAttribute("href", /^\/client\/sessions\//);
   await expect(result).toContainText(/Cancel the entire|Скасувати весь/);
   await result.getByRole("button", { name: /Book again|Записатися ще/ }).click();
   await expect(result).toHaveCount(0);
