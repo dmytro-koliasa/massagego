@@ -74,8 +74,9 @@ export function ReportUserDialog({
       if (!response.ok) {
         if (response.status === 429 || data?.error === "rate_limited") {
           toast.error(data?.message || t.authRateLimited.replace("{n}", "1"));
+        } else if (data?.error === "booking_not_found") {
+          toast.error(t.complaintBookingUnavailable);
         } else if (
-          data?.error === "booking_not_found" ||
           data?.error === "no_relationship" ||
           data?.error === "walk_in"
         ) {

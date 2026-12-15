@@ -1,4 +1,5 @@
 import "server-only";
+import { Prisma } from "@/generated/prisma/client";
 import {
   cancelledBookingEligibleBefore,
   completedBookingEligibleBefore,
@@ -27,7 +28,8 @@ async function runCleanupStep<T>(
 }
 
 /**
- * Hard-delete cancelled (7d) and completed (3mo) bookings without retention hold,
+ * Hard-delete cancelled (7d) and completed (3mo) bookings without retention hold
+ * or open complaints,
  * expired in-app inbox (~30d), aged outbox rows, and idle rate-limit buckets (#81).
  * Idempotent. Logs counts only (no PII). Booking 7d/3mo policy unchanged.
  */
@@ -51,6 +53,7 @@ export async function processBookingCleanup(options?: {
     where: {
       status: "cancelled",
       hasRetentionHold: false,
+      complaints: { none: { status: "open" } },
       cancelledAt: { lte: cancelledBefore },
     },
     select: { id: true },
@@ -62,6 +65,7 @@ export async function processBookingCleanup(options?: {
     where: {
       status: "confirmed",
       hasRetentionHold: false,
+      complaints: { none: { status: "open" } },
       slotStart: { lte: completedBefore },
     },
     select: { id: true },
@@ -72,12 +76,27 @@ export async function processBookingCleanup(options?: {
   const cancelledIds = cancelled.map((row) => row.id);
   const completedIds = completed.map((row) => row.id);
 
-  if (cancelledIds.length > 0) {
-    await prisma.booking.deleteMany({ where: { id: { in: cancelledIds } } });
+  async function deleteEligible(ids: string[], kind: "cancelled" | "completed") {
+    if (ids.length === 0) return 0;
+    return prisma.$transaction(async tx => {
+      // Take locks in a stable order; complaint mutations lock the same row.
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
+      const deleted = await tx.booking.deleteMany({
+        where: {
+          id: { in: ids },
+          hasRetentionHold: false,
+          complaints: { none: { status: "open" } },
+          ...(kind === "cancelled"
+            ? { status: "cancelled" as const, cancelledAt: { lte: cancelledBefore } }
+            : { status: "confirmed" as const, slotStart: { lte: completedBefore } }),
+        },
+      });
+      return deleted.count;
+    }, { timeout: 20_000 });
   }
-  if (completedIds.length > 0) {
-    await prisma.booking.deleteMany({ where: { id: { in: completedIds } } });
-  }
+
+  const deletedCancelled = await deleteEligible(cancelledIds, "cancelled");
+  const deletedCompleted = await deleteEligible(completedIds, "completed");
 
   const inbox = await runCleanupStep(
     "in-app",
@@ -96,8 +115,8 @@ export async function processBookingCleanup(options?: {
   );
 
   return {
-    deletedCancelled: cancelledIds.length,
-    deletedCompleted: completedIds.length,
+    deletedCancelled,
+    deletedCompleted,
     deletedInAppNotifications: inbox.deleted,
     deletedOutboxTerminal: outbox.deletedTerminal,
     deletedOutboxAbandoned: outbox.deletedAbandoned,

@@ -237,6 +237,9 @@ export function AdminComplaintsPanel() {
                   {row.review.hiddenAt ? ` · ${t.adminReviewHidden}` : ""}
                 </p>
               ) : null}
+              {!row.bookingId && !row.review ? (
+                <p className="mt-2 text-sm text-muted">{t.adminComplaintRelatedUnavailable}</p>
+              ) : null}
               <p className="mt-2 text-xs text-muted">
                 {t.adminComplaintsReporter}: {displayName(row.reporter)} (
                 {row.reporter.portal}) → {displayName(row.target)} (

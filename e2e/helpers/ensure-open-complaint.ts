@@ -4,7 +4,7 @@ import { createE2EPrismaClient } from "./prisma";
 
 const ZONE = "Europe/Kyiv";
 
-type ComplaintSuite = "resolve" | "dismiss";
+type ComplaintSuite = "resolve" | "dismiss" | "retention";
 
 const SUITE: Record<
   ComplaintSuite,
@@ -38,6 +38,16 @@ const SUITE: Record<
     clientName: "E2E Admin Dismiss Client",
     masseurName: "E2E Admin Dismiss Masseur",
     body: "E2E open complaint for admin dismiss.",
+  },
+  retention: {
+    clientEmail: "e2e-client-retention-complaint@test.local",
+    clientPhone: "+380501000211",
+    masseurEmail: "e2e-masseur-retention-complaint@test.local",
+    masseurPhone: "+380501000212",
+    slug: "e2e-retention-complaint-masseur",
+    clientName: "E2E Retention Client",
+    masseurName: "E2E Retention Masseur",
+    body: "E2E complaint with deleted related session.",
   },
 };
 
