@@ -81,6 +81,27 @@ describeDb("in-app notifications inbox", () => {
     await prisma.$disconnect();
   });
 
+  it("does not copy private fields into new queued payloads", async () => {
+    const { safeNotificationPayload } = await import("@/lib/notifications/privacy-payload");
+    const payload = { locale: "en" as const, slotStartIso: new Date().toISOString(), timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard", clientAddress: "PRIVATE ADDRESS", cancelReasonText: "PRIVATE REASON", servicePlace: "home_visit" };
+    const clean = await prisma.$transaction((tx) => safeNotificationPayload(tx, { bookingId, recipientUserId: clientId, payload }));
+    expect(clean).toBeTruthy();
+    expect(JSON.stringify(clean)).not.toMatch(/PRIVATE ADDRESS|PRIVATE REASON|home_visit/);
+  });
+
+  it("hides legacy notification text before cleanup while retaining its link", async () => {
+    const old = await prisma.inAppNotification.create({ data: {
+      userId: masseurId, bookingId, eventType: "booking_created",
+      title: "Old booking", body: "Address: Private 123\nReason: private note", href: "/masseur/dashboard",
+    }});
+    const listed = await listInAppNotifications({ userId: masseurId });
+    const item = listed.items.find((entry) => entry.id === old.id);
+    expect(item?.body).not.toContain("Private 123");
+    expect(item?.body).not.toContain("private note");
+    expect(item?.href).toBe(`/masseur/dashboard/sessions/${bookingId}`);
+    await prisma.inAppNotification.delete({ where: { id: old.id } });
+  });
+
   it("creates inbox rows, tracks unread, marks read, and cleans expired", async () => {
     const payload = {
       locale: "en" as const,

@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { logRouteError } from "@/lib/http/route-error";
 import {
   isBookingDueForReminder,
@@ -173,7 +174,14 @@ export async function deliverOutboxRow(id: string): Promise<void> {
 
   let payload: NotificationPayload;
   try {
-    payload = JSON.parse(row.payloadJson) as NotificationPayload;
+    const parsed = z.object({
+      locale: z.enum(["en", "uk"]), slotStartIso: z.iso.datetime(),
+      timeZone: z.string().min(1), timeZoneLabel: z.string(),
+      massageType: z.string().nullable(), otherPartyName: z.string(),
+      cancelReasonKey: z.string().nullable().optional(), appPath: z.string(),
+    }).parse(JSON.parse(row.payloadJson));
+    new Intl.DateTimeFormat("en", { timeZone: parsed.timeZone });
+    payload = { ...parsed, appPath: inAppNotificationHref(row.eventType as NotificationEventType, row.bookingId) };
   } catch {
     await markDead(id, row.attemptCount, "invalid_payload", leaseExpiresAt);
     return;
@@ -409,11 +417,8 @@ type BookingNotifySource = {
   id: string;
   slotStart: Date | null;
   massageType: string | null;
-  servicePlace: string;
-  clientAddress: string | null;
   clientName: string;
   cancelReason?: string | null;
-  cancelReasonText?: string | null;
   masseur: {
     id: string;
     name: string | null;
@@ -435,11 +440,8 @@ function bookingSelect() {
     id: true,
     slotStart: true,
     massageType: true,
-    servicePlace: true,
-    clientAddress: true,
     clientName: true,
     cancelReason: true,
-    cancelReasonText: true,
     masseur: {
       select: {
         id: true,
@@ -482,11 +484,11 @@ function buildPayload(options: {
     timeZone,
     timeZoneLabel: formatTimeZoneOffsetLabel(timeZone, slot),
     massageType: options.booking.massageType,
-    servicePlace: options.booking.servicePlace,
-    clientAddress: options.booking.clientAddress,
+    servicePlace: null,
+    clientAddress: null,
     otherPartyName: options.otherPartyName,
     cancelReasonKey: options.booking.cancelReason ?? null,
-    cancelReasonText: options.booking.cancelReasonText ?? null,
+    cancelReasonText: null,
     appPath: options.appPath,
   };
 }
