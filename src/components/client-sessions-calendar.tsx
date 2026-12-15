@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CommunicationLanguageList } from "@/components/communication-language-list";
+import { SessionDetailsCard } from "@/components/session-details-card";
 import type { CommunicationLanguageValue } from "@/lib/communication-languages";
 import { toast } from "sonner";
 import {
@@ -9,7 +9,6 @@ import {
   cutoffPassedMessage,
   thaiNeighborCutoffMessage,
 } from "@/components/cancel-booking-dialog";
-import { Button } from "@/components/form/button";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
 import { ReportUserDialog } from "@/components/report-user-dialog";
@@ -329,10 +328,6 @@ export function ClientSessionsCalendar() {
     }
   }
 
-  const selectedMasseur = sessionAction
-    ? sessions.find(session => session.id === sessionAction.bookingId)?.masseur
-    : null;
-
   return (
     <div className="text-left">
       <div
@@ -399,77 +394,17 @@ export function ClientSessionsCalendar() {
       <ModalDialog
         open={Boolean(sessionAction)}
         onClose={() => setSessionAction(null)}
-        labelledBy="session-actions-title"
+        label={t.sessionDetailTitle}
         overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
         panelClassName="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
       >
-        <h2
-          id="session-actions-title"
-          className="text-base font-medium text-foreground"
-        >
-          {t.sessionActionsTitle}
-        </h2>
-        {selectedMasseur && (
-          <div className="mt-3">
-            <p className="text-sm font-medium">{selectedMasseur.name?.trim() || t.masseurFallbackName}</p>
-            <CommunicationLanguageList compact languages={selectedMasseur.communicationLanguages} />
-          </div>
-        )}
-        {sessionAction?.servicePlace || sessionAction?.massageType ? (
-          <div className="mt-3 space-y-0.5 text-sm text-muted">
-            {sessionAction.massageType ? (
-              <p>
-                {t.bookingMassageType}:{" "}
-                {getMassageTypeLabel(sessionAction.massageType, locale)}
-              </p>
-            ) : null}
-            {sessionAction.servicePlace ? (
-              <p>
-                {t.bookingServicePlace}:{" "}
-                {servicePlaceLabel(t, sessionAction.servicePlace)}
-              </p>
-            ) : null}
-            {sessionAction.servicePlace === "home_visit" &&
-            sessionAction.clientAddress ? (
-              <p>
-                {t.bookingClientAddress}: {sessionAction.clientAddress}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        <div className="mt-5 flex flex-col gap-2">
-          <Button
-            variant="secondary"
-            fullWidth
-            onClick={() => {
-              const target = sessionAction;
-              if (!target) return;
-              setSessionAction(null);
-              setReportBookingId(target.bookingId);
-            }}
-          >
-            {t.complaintReportAction}
-          </Button>
-          <Button
-            fullWidth
-            onClick={() => {
-              const target = sessionAction;
-              if (!target) return;
-              setSessionAction(null);
-              requestCancel(target);
-            }}
-          >
-            {t.sessionActionsCancel}
-          </Button>
-          <Button
-            variant="ghost"
-            fullWidth
-            className="mt-1"
-            onClick={() => setSessionAction(null)}
-          >
-            {t.sessionActionsClose}
-          </Button>
-        </div>
+        {sessionAction && <SessionDetailsCard id={sessionAction.bookingId} portal="client" onClose={() => setSessionAction(null)}
+          onClientCancel={(current) => {
+            setSessionAction(null);
+            requestCancel({ bookingId: current.id, startIso: current.start, masseurTimeZone: current.timeZone, massageType: current.massageType,
+              masseurPhone: current.contact?.phone ?? null, cancelCutoffHours: current.cancelDeadline ? (Date.parse(current.start) - Date.parse(current.cancelDeadline)) / 3600000 : DEFAULT_CANCEL_CUTOFF_HOURS });
+          }}
+          onReport={() => { setReportBookingId(sessionAction.bookingId); setSessionAction(null); }} />}
       </ModalDialog>
 
       {reportBookingId ? (

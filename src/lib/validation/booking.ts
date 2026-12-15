@@ -210,6 +210,7 @@ export const masseurBookingCreateSchema = z
 
 /** Cancel a booking and leave the hour available or free. */
 export const masseurBookingResolveSchema = z.object({
+  bookingId: z.string().min(1).max(64).optional(),
   slotStart: isoLikeDate,
   availability: z.enum(["available", "unavailable"]),
 });

@@ -71,7 +71,7 @@ export async function listMasseurAvailability(input: {
         clientAddress: true,
         note: true,
         client: {
-          select: { phoneConfirmedAt: true, socialLinks: true, communicationLanguages: true, deletedAt: true },
+          select: { phone: true, phoneConfirmedAt: true, socialLinks: true, communicationLanguages: true, deletedAt: true, blockedAt: true },
         },
       },
     }),
@@ -109,15 +109,15 @@ export async function listMasseurAvailability(input: {
         {
           id: booking.id,
           clientName: booking.clientName,
-          clientPhone: booking.clientPhone,
+          clientPhone: booking.slotStart && Date.now() < booking.slotStart.getTime() + SLOT_MS && !booking.client?.deletedAt && !booking.client?.blockedAt ? (booking.client ? booking.client.phone : booking.clientPhone) : null,
           clientUserId: booking.clientUserId,
           massageType: booking.massageType,
           servicePlace: booking.servicePlace,
-          clientAddress: booking.clientAddress,
+          clientAddress: booking.slotStart && Date.now() < booking.slotStart.getTime() + SLOT_MS && !booking.client?.deletedAt && !booking.client?.blockedAt ? booking.clientAddress : null,
           note: booking.client?.deletedAt ? null : booking.note?.trim() || null,
-          clientPhoneConfirmed: Boolean(booking.client?.phoneConfirmedAt),
+          clientPhoneConfirmed: Boolean(booking.slotStart && Date.now() < booking.slotStart.getTime() + SLOT_MS && !booking.client?.deletedAt && !booking.client?.blockedAt && booking.client?.phoneConfirmedAt),
           clientLanguages: parseCommunicationLanguages(booking.client?.communicationLanguages),
-          clientSocialLinks: parseSocialLinks(booking.client?.socialLinks),
+          clientSocialLinks: booking.slotStart && Date.now() < booking.slotStart.getTime() + SLOT_MS && !booking.client?.deletedAt && !booking.client?.blockedAt ? parseSocialLinks(booking.client?.socialLinks) : [],
         },
       ]),
   );

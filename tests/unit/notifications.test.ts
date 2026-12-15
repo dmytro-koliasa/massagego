@@ -222,6 +222,8 @@ describe("notification templates", () => {
     expect(rendered.body).toContain("Kyiv, UTC+2");
     expect(rendered.body).not.toMatch(/Open in app:/i);
     expect(emailBodyLooksPhoneFree(rendered.body)).toBe(true);
+    expect(inAppNotificationHref("booking_reminder", "abc123")).toBe("/client/sessions/abc123");
+    expect(inAppNotificationHref("booking_created", "abc123")).toBe("/masseur/dashboard/sessions/abc123");
     expect(inAppNotificationHref("booking_reminder")).toBe("/client/dashboard");
     expect(inAppNotificationHref("booking_created")).toBe(
       "/masseur/dashboard",

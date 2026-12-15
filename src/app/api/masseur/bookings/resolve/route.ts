@@ -41,6 +41,7 @@ export async function POST(request: Request) {
         where: {
           masseurId: gate.userId,
           slotStart,
+          ...(parsed.data.bookingId ? { id: parsed.data.bookingId } : {}),
           status: { not: "cancelled" },
         },
         select: { id: true, clientUserId: true },
@@ -62,10 +63,12 @@ export async function POST(request: Request) {
             cancelledAt: new Date(),
           },
         });
+        if (parsed.data.bookingId && claimed.count !== 1) throw new Error("not_found");
         if (claimed.count === 1 && booking.clientUserId) {
           notifyId = booking.id;
         }
       } else {
+        if (parsed.data.bookingId) throw new Error("not_found");
         // Client may have cancelled first in a race — still apply availability.
         const alreadyCancelled = await tx.booking.findFirst({
           where: {

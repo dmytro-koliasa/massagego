@@ -11,6 +11,7 @@ export function withLogOperation<T>(work: () => T): T {
 
 // Only fixed, reviewed operation names and well-known codes may enter logs.
 const OPERATIONS = new Set([
+  "GET /api/bookings/[id]",
   "GET /api/cron/cleanup",
   "GET /api/cron/notifications",
   "proxy",

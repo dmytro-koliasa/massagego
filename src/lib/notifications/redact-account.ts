@@ -50,7 +50,7 @@ export async function redactAccountNotifications(tx: Prisma.TransactionClient, u
       massageType: null, servicePlace: ["home_visit", "private_office", "clinic", "sports_center"].includes(booking.servicePlace) ? booking.servicePlace : null, clientAddress: null,
       hasClientNote: false, otherPartyName: formatDeletedUserLabel(locale),
       cancelReasonKey: booking.cancelReason, cancelReasonText: null,
-      appPath: inAppNotificationHref(event),
+      appPath: inAppNotificationHref(event, booking.id),
     };
     await tx.notificationOutbox.update({ where: { id: row.id }, data: { payloadJson: JSON.stringify(payload), lastError: null } });
   }
@@ -80,7 +80,7 @@ export async function redactAccountNotifications(tx: Prisma.TransactionClient, u
       massageType: null, servicePlace: ["home_visit", "private_office", "clinic", "sports_center"].includes(booking.servicePlace) ? booking.servicePlace : null, clientAddress: null,
       hasClientNote: false, otherPartyName: formatDeletedUserLabel(locale),
       cancelReasonKey: booking.cancelReason, cancelReasonText: null,
-      appPath: inAppNotificationHref(event),
+      appPath: inAppNotificationHref(event, booking.id),
     };
     const rendered = renderInAppNotification(event, payload);
     await tx.inAppNotification.update({ where: { id: row.id }, data: {

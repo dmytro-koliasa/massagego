@@ -116,7 +116,7 @@ describeDb("in-app notifications inbox", () => {
 
     const listed = await listInAppNotifications({ userId: masseurId });
     expect(listed.items.length).toBeGreaterThanOrEqual(2);
-    expect(listed.items[0]?.href).toBe("/masseur/dashboard");
+    expect(listed.items[0]?.href).toBe(`/masseur/dashboard/sessions/${listed.items[0]?.bookingId}`);
 
     await markInAppNotificationRead({
       userId: masseurId,

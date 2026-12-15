@@ -13,6 +13,7 @@ export async function signInAsMasseur(
   page: Page,
   email: string,
   password: string,
+  options?: { skipChrome?: boolean },
 ) {
   await waitForMasseurSession(page);
 
@@ -39,6 +40,7 @@ export async function signInAsMasseur(
   // SiteHeader hides Sign out on portal login routes (#161). Wait until auth
   // navigation leaves /masseur/login, then assert session chrome (#216).
   await expect(page).toHaveURL(/\/masseur(?!\/login)/, { timeout: 30_000 });
+  if (options?.skipChrome) return;
   await expect(
     page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toBeVisible({ timeout: 15_000 });
