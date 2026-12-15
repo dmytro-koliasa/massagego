@@ -1,4 +1,5 @@
 import "server-only";
+import { logRouteError } from "@/lib/http/route-error";
 import {
   isBookingDueForReminder,
   resolveReminderHours,
@@ -339,7 +340,7 @@ async function enqueueChannels(options: {
       if (payload) await createInAppNotification({ ...options, payload }, tx);
     });
   } catch (error) {
-    console.error("[notifications] createInAppNotification", { name: error instanceof Error ? error.name : "unknown" });
+    logRouteError("notifications/inbox", error);
   }
   await enqueueAndSendEmailNotification(options);
   await enqueueAndSendTelegramNotification(options);
@@ -689,7 +690,7 @@ export async function processDueBookingReminders(
         where: { id: row.id },
         data: { reminderSentAt: null },
       });
-      console.error("[reminders] enqueue failed", row.id, error);
+      logRouteError("notifications/reminder", error);
     }
   }
 

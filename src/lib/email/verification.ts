@@ -1,3 +1,4 @@
+import { logRouteError } from "@/lib/http/route-error";
 import { createHash, randomBytes } from "crypto";
 import {
   buildTrustedAppUrl,
@@ -63,7 +64,7 @@ export async function createAndSendVerificationLink(options: {
 
   const trusted = resolveTrustedAppOrigin();
   if (!trusted.ok) {
-    console.error("[email-verify] AUTH_URL unavailable", trusted.error);
+    logRouteError("email/verification", new Error());
     return { ok: false, error: "email_not_configured" };
   }
 
@@ -153,7 +154,7 @@ export async function verificationDelivery(options: Parameters<typeof createAndS
     if (result.ok) return { sent: true, retryAfterSec: EMAIL_VERIFY_RESEND_MIN_MS / 1000 };
     return { sent: false, retryAfterSec: result.retryAfterSec };
   } catch {
-    console.error("[email-verify] verification delivery interrupted");
+    logRouteError("email/verification", new Error());
     return { sent: false };
   }
 }

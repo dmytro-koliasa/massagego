@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requireClientSession } from "@/lib/client-session.server";
 import { getPublicMasseurSocialLinks } from "@/lib/public-masseur-social-links";
@@ -12,6 +13,7 @@ type RouteContext = {
  * Guests must never receive this payload (use network ids from the public DTO).
  */
 export async function GET(_request: Request, context: RouteContext) {
+  return withSafeRoute("GET /api/masseurs/by-slug/[slug]/social-links", async () => {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
@@ -26,4 +28,5 @@ export async function GET(_request: Request, context: RouteContext) {
     logRouteError("masseurs/by-slug/social-links GET", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

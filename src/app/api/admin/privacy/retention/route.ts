@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 ﻿import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-session.server";
@@ -13,6 +14,7 @@ function complaintReference(json: string | null): string | null {
   } catch { return null; }
 }
 export async function GET() {
+  return withSafeRoute("GET /api/admin/privacy/retention", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const [complaints, audits] = await Promise.all([
@@ -26,8 +28,10 @@ export async function GET() {
   const related = await prisma.complaint.findMany({ where: { id: { in: complaintIds }, OR: [{ reporter: { deletedAt: { not: null } } }, { target: { deletedAt: { not: null } } }] }, select: { id: true } });
   const relatedIds = new Set(related.map(row => row.id));
   return NextResponse.json({ complaints, audits: audits.filter(row => (row.targetUserId && deletedIds.has(row.targetUserId)) || relatedIds.has(complaintReference(row.metaJson) ?? "")).map(({ id, action, createdAt }) => ({ id, action, createdAt })) });
+  });
 }
 export async function DELETE(request: Request) {
+  return withSafeRoute("DELETE /api/admin/privacy/retention", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -67,4 +71,5 @@ export async function DELETE(request: Request) {
     return true;
   });
   return removed ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_eligible" }, { status: 409 });
+  });
 }

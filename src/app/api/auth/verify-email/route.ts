@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   buildTrustedAppUrl,
@@ -8,6 +9,7 @@ import { portalDefaultCallback } from "@/lib/portals";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/auth/verify-email", async () => {
   const trusted = resolveTrustedAppOrigin();
   if (!trusted.ok) {
     return NextResponse.json(
@@ -57,4 +59,5 @@ export async function GET(request: Request) {
       `${portalDefaultCallback("client")}?emailVerified=ok`,
     ),
   );
+  });
 }

@@ -28,22 +28,16 @@ async function waitForUrl(url, deadline) {
 		try {
 			const res = await fetch(url, { redirect: "follow" });
 			if (res.ok) {
-				log(`ready ${url} → ${res.status}`);
+				log(`server ready: ${res.status}`);
 				return;
 			}
-			log(`waiting ${url} → ${res.status}`);
-		} catch (err) {
-			const cause =
-				err instanceof Error && err.cause instanceof Error
-					? err.cause.message
-					: "";
-			log(
-				`waiting ${url} → ${err instanceof Error ? err.message : err}${cause ? ` (${cause})` : ""}`,
-			);
+			log(`server not ready: ${res.status}`);
+		} catch {
+			log("waiting for server");
 		}
 		await delay(1500);
 	}
-	throw new Error(`Timed out waiting for ${url}`);
+	throw new Error("readiness_timeout");
 }
 
 const server = spawn(process.execPath, [nextBin, "start", "-H", host, "-p", port], {
@@ -51,8 +45,9 @@ const server = spawn(process.execPath, [nextBin, "start", "-H", host, "-p", port
 	env: process.env,
 });
 
-server.stdout.on("data", (chunk) => process.stdout.write(`[next] ${chunk}`));
-server.stderr.on("data", (chunk) => process.stderr.write(`[next] ${chunk}`));
+// Drain subprocess output without forwarding untrusted framework text into CI logs.
+server.stdout.on("data", () => {});
+server.stderr.on("data", () => {});
 
 let shuttingDown = false;
 
@@ -91,7 +86,7 @@ try {
 		lhci.on("exit", (code) => resolve(code ?? 1));
 	});
 	await shutdown(lhciCode);
-} catch (err) {
-	console.error(`[perf-ci] ${err instanceof Error ? err.message : err}`);
+} catch {
+	console.error("[perf-ci] failed");
 	await shutdown(1);
 }

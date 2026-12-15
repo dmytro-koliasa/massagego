@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { clientTagsFromInput } from "@/lib/client-feedback";
 import {
@@ -34,6 +35,7 @@ async function limit(request: Request, userId: string) {
 }
 
 export async function GET(_request: Request, { params }: Params) {
+  return withSafeRoute("GET /api/masseur/clients/[clientId]/tags", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
   const { clientId } = await params;
@@ -47,9 +49,11 @@ export async function GET(_request: Request, { params }: Params) {
     logRouteError("GET /api/masseur/clients/[clientId]/tags", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function PUT(request: Request, { params }: Params) {
+  return withSafeRoute("PUT /api/masseur/clients/[clientId]/tags", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -79,4 +83,5 @@ export async function PUT(request: Request, { params }: Params) {
     logRouteError("PUT /api/masseur/clients/[clientId]/tags", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

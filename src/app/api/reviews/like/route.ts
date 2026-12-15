@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   enforceIpAccountRateLimit,
@@ -20,6 +21,7 @@ const bodySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/reviews/like", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -64,4 +66,5 @@ export async function POST(request: Request) {
     logRouteError("POST /api/reviews/like", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

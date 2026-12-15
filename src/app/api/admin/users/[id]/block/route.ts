@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/admin-session.server";
@@ -6,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(_request: Request, context: RouteContext) {
+  return withSafeRoute("POST /api/admin/users/[id]/block", async () => {
   const gate = await requireAdmin();
   if (!gate.ok) return gate.response;
 
@@ -63,4 +65,5 @@ export async function POST(_request: Request, context: RouteContext) {
   }
 
   return NextResponse.json({ ok: true, blockedAt: blockedAt.toISOString() });
+  });
 }

@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { toCityWriteData } from "@/lib/city";
 import {
@@ -39,6 +40,7 @@ async function enforceClientProfileWriteLimit(request: Request, userId: string) 
 }
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/client/profile", async () => {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
@@ -54,9 +56,11 @@ export async function GET(request: Request) {
   return NextResponse.json({
     user: toClientProfile(user, resolveRequestLocale(request)),
   });
+  });
 }
 
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/client/profile", async () => {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
@@ -145,9 +149,11 @@ export async function PATCH(request: Request) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/client/profile", async () => {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
@@ -194,9 +200,11 @@ export async function POST(request: Request) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function DELETE(request: Request) {
+  return withSafeRoute("DELETE /api/client/profile", async () => {
   const client = await requireClientSession();
   if (!client.ok) return client.response;
 
@@ -228,4 +236,5 @@ export async function DELETE(request: Request) {
     logRouteError("client/profile", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

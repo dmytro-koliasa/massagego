@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { resolveBookingSettings } from "@/lib/booking-settings";
 import {
@@ -19,6 +20,7 @@ import { getClientIp } from "@/lib/request-ip";
 import { bookingCancelSchema, parseWithSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/bookings/cancel", async () => {
   try {
     const client = await requireClientSession();
     if (!client.ok) return client.response;
@@ -233,4 +235,5 @@ export async function POST(request: Request) {
     logRouteError("bookings/cancel", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

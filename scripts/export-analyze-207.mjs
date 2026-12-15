@@ -31,7 +31,7 @@ async function exportSnap(cwd, snapshot, outFile) {
     process.execPath,
     [
       "-e",
-      `const {spawnSync}=require('child_process');const {writeFileSync}=require('fs');const r=spawnSync('npx',['next','analyze','export','--snapshot','${snapshot}'],{cwd:process.cwd(),shell:true,encoding:'buffer',maxBuffer:512*1024*1024});if(r.status) {console.error(r.stderr.toString());process.exit(r.status||1);} writeFileSync(process.argv[1], r.stdout);`,
+      `const {spawnSync}=require('child_process');const {writeFileSync}=require('fs');const r=spawnSync('npx',['next','analyze','export','--snapshot','${snapshot}'],{cwd:process.cwd(),shell:true,encoding:'buffer',maxBuffer:512*1024*1024});if(r.status) {console.error("[analyze] export failed");process.exit(r.status||1);} writeFileSync(process.argv[1], r.stdout);`,
       raw,
     ],
     { cwd, stdio: "inherit" },

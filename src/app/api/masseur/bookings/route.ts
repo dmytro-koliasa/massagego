@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { createMasseurBookings } from "@/lib/create-masseur-booking";
 import {
@@ -16,6 +17,7 @@ function masseurBookingErrorStatus(error: string): number {
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/masseur/bookings", async () => {
   try {
     const gate = await requireMasseurSession();
     if (!gate.ok) return gate.response;
@@ -59,4 +61,5 @@ export async function POST(request: Request) {
     logRouteError("masseur/bookings", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

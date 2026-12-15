@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { consumeResetToken } from "@/lib/email/password-reset";
 import { logRouteError } from "@/lib/http/route-error";
@@ -7,6 +8,7 @@ import {
 } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/auth/password-reset/confirm", async () => {
   try {
     const body = await request.json();
     const parsed = parseWithSchema(passwordResetConfirmSchema, body);
@@ -29,4 +31,5 @@ export async function POST(request: Request) {
     logRouteError("auth/password-reset/confirm", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

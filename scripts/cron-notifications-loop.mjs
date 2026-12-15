@@ -53,11 +53,8 @@ while (!stopping) {
   const started = Date.now();
   try {
     await runOnce();
-  } catch (error) {
-    console.error(
-      "[cron:notifications:loop]",
-      error instanceof Error ? error.message : error,
-    );
+  } catch {
+    console.error("[cron:notifications:loop] execution failed");
   }
   if (stopping) break;
   const wait = Math.max(0, pollMs - (Date.now() - started));

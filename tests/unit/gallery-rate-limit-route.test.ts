@@ -42,6 +42,7 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@/lib/http/route-error", () => ({
   logRouteError: vi.fn(),
+  withLogOperation: (run: () => unknown) => run(),
 }));
 
 import { POST } from "@/app/api/masseur/gallery/route";

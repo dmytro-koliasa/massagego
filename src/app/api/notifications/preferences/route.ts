@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requirePortalUser } from "@/lib/portal-session.server";
 import { saveNotificationPreferences } from "@/lib/notifications/prefs";
@@ -7,6 +8,7 @@ import { parseWithSchema } from "@/lib/validation";
 import { notificationPreferencesPatchSchema } from "@/lib/validation/notifications";
 
 export async function GET() {
+  return withSafeRoute("GET /api/notifications/preferences", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -15,9 +17,11 @@ export async function GET() {
     gate.portal,
   );
   return NextResponse.json(payload);
+  });
 }
 
 export async function PATCH(request: Request) {
+  return withSafeRoute("PATCH /api/notifications/preferences", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -48,4 +52,5 @@ export async function PATCH(request: Request) {
   }
 
   return NextResponse.json({ preferences: result.preferences });
+  });
 }

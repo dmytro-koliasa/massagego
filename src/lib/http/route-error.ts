@@ -1,49 +1,168 @@
-/**
- * Privacy-safe API route error logging (#84).
- * Logs error name/message/code only — never request bodies or raw stacks.
- */
-
-const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-/** International / national phone-like digit runs (avoid redacting short ids). */
-const PHONE_RE = /(?:\+?\d[\d\s().-]{6,}\d)/g;
-
-/** Redact common PII shapes and cap length for log lines. */
-export function redactForLog(text: string, maxLen = 500): string {
-  return text
-    .replace(EMAIL_RE, "[email]")
-    .replace(PHONE_RE, "[phone]")
-    .slice(0, maxLen);
+import { randomUUID } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
+const logContext = new AsyncLocalStorage<string>();
+export function withLogOperation<T>(work: () => T): T {
+  let id = logContext.getStore();
+  if (!id) {
+    try { id = randomUUID(); } catch { return work(); }
+  }
+  return logContext.run(id, work);
 }
 
-export type SanitizedRouteError = {
-  name: string;
-  message: string;
-  code?: string;
-};
-
-/** Extract a safe, redacted summary from an unknown thrown value. */
+// Only fixed, reviewed operation names and well-known codes may enter logs.
+const OPERATIONS = new Set([
+  "GET /api/cron/cleanup",
+  "GET /api/cron/notifications",
+  "proxy",
+  "GET /api/auth/admin/[...nextauth]",
+  "POST /api/auth/admin/[...nextauth]",
+  "GET /api/auth/client/[...nextauth]",
+  "POST /api/auth/client/[...nextauth]",
+  "GET /api/auth/masseur/[...nextauth]",
+  "POST /api/auth/masseur/[...nextauth]",
+  "GET /api/auth/[...nextauth]",
+  "POST /api/auth/[...nextauth]",
+  "auth/client",
+  "auth/masseur",
+  "auth/admin",
+  "DELETE /api/admin/privacy/retention",
+  "DELETE /api/admin/privacy/reviews",
+  "DELETE /api/client/profile",
+  "DELETE /api/client/reviews/[id]",
+  "DELETE /api/masseur/gallery/[id]",
+  "DELETE /api/masseur/profile",
+  "DELETE /api/masseur/reviews/[id]/reply",
+  "GET /api/admin/audit",
+  "GET /api/admin/complaints",
+  "GET /api/admin/privacy/deliveries",
+  "GET /api/admin/privacy/files",
+  "GET /api/admin/privacy/retention",
+  "GET /api/admin/privacy/reviews",
+  "GET /api/admin/privacy/uploads",
+  "GET /api/admin/users",
+  "GET /api/admin/users/[id]",
+  "GET /api/auth/google-status",
+  "GET /api/auth/verify-email",
+  "GET /api/bookings",
+  "GET /api/client/profile",
+  "GET /api/geocode/city",
+  "GET /api/masseur/availability",
+  "GET /api/masseur/booking-settings",
+  "GET /api/masseur/bookings/bulk-cancel",
+  "GET /api/masseur/cancellations",
+  "GET /api/masseur/clients/[clientId]/tags",
+  "GET /api/masseur/gallery",
+  "GET /api/masseur/profile",
+  "GET /api/masseur/public-profile",
+  "GET /api/masseur/reviews",
+  "GET /api/masseurs",
+  "GET /api/masseurs/[id]/availability",
+  "GET /api/masseurs/by-slug/[slug]/social-links",
+  "GET /api/notifications/inbox",
+  "GET /api/notifications/inbox/unread-count",
+  "GET /api/notifications/preferences",
+  "GET /api/telegram/status",
+  "GET /api/uploads/clients/[filename]",
+  "PATCH /api/admin/complaints/[id]",
+  "PATCH /api/admin/privacy/deliveries",
+  "PATCH /api/admin/privacy/files",
+  "PATCH /api/admin/privacy/uploads",
+  "PATCH /api/client/profile",
+  "PATCH /api/client/reviews/[id]",
+  "PATCH /api/masseur/booking-settings",
+  "PATCH /api/masseur/profile",
+  "PATCH /api/masseur/public-profile",
+  "PATCH /api/masseur/reviews/[id]/reply",
+  "PATCH /api/notifications/preferences",
+  "POST /api/account/delete",
+  "POST /api/admin/password",
+  "POST /api/admin/users/[id]/block",
+  "POST /api/admin/users/[id]/unblock",
+  "POST /api/auth/password-reset/confirm",
+  "POST /api/auth/password-reset/request",
+  "POST /api/auth/register",
+  "POST /api/auth/verify-email/resend",
+  "POST /api/bookings",
+  "POST /api/bookings/cancel",
+  "POST /api/client/profile",
+  "POST /api/client/reviews",
+  "POST /api/complaints",
+  "POST /api/e2e/revalidate-public-masseur",
+  "POST /api/masseur/availability",
+  "POST /api/masseur/bookings",
+  "POST /api/masseur/bookings/bulk-cancel",
+  "POST /api/masseur/bookings/resolve",
+  "POST /api/masseur/gallery",
+  "POST /api/masseur/profile",
+  "POST /api/masseur/reviews/[id]/reply",
+  "POST /api/notifications/inbox/[id]/read",
+  "POST /api/notifications/inbox/mark-all-read",
+  "POST /api/reviews/like",
+  "POST /api/telegram/confirm-phone",
+  "POST /api/telegram/disconnect",
+  "POST /api/telegram/link",
+  "POST /api/telegram/webhook",
+  "PUT /api/masseur/availability",
+  "PUT /api/masseur/clients/[clientId]/tags",
+  "email/verification",
+  "email/password-reset",
+  "account-deletion/files",
+  "account-deletion/notify",
+  "DELETE /api/client/reviews/[id]",
+  "DELETE /api/masseur/reviews/[id]/reply",
+  "GET /api/masseur/clients/[clientId]/tags",
+  "GET /api/masseur/reviews",
+  "PATCH /api/client/reviews/[id]",
+  "PATCH /api/masseur/reviews/[id]/reply",
+  "POST /api/client/reviews",
+  "POST /api/masseur/reviews/[id]/reply",
+  "POST /api/reviews/like",
+  "PUT /api/masseur/clients/[clientId]/tags",
+  "admin/password",
+  "auth/password-reset/confirm",
+  "auth/password-reset/request",
+  "auth/register",
+  "bookings",
+  "bookings/cancel",
+  "bookings/cancel/notify",
+  "bookings/notify",
+  "cleanup/account-files",
+  "cleanup/in-app",
+  "cleanup/outbox",
+  "cleanup/rate-limit",
+  "client/profile",
+  "complaints",
+  "cron/cleanup",
+  "cron/notifications",
+  "geocode/city",
+  "masseur/availability",
+  "masseur/booking-settings",
+  "masseur/bookings",
+  "masseur/bookings/bulk-cancel",
+  "masseur/bookings/resolve",
+  "masseur/bookings/resolve/notify",
+  "masseur/bulk-cancel/notify",
+  "masseur/gallery",
+  "masseur/gallery/[id]",
+  "masseur/profile",
+  "masseur/public-profile",
+  "masseurs/[id]/availability",
+  "masseurs/by-slug/social-links GET",
+  "notifications/inbox",
+  "notifications/reminder",
+  "telegram-webhook",
+  "uploads/clients"
+]);
+export function technicalCorrelationId(): string { return logContext.getStore() ?? randomUUID(); }
+const CODES = new Set(["P2002", "P2025", "P2034", "ECONNREFUSED", "ETIMEDOUT"]);
+export type SanitizedRouteError = { type: string; code?: string };
 export function sanitizeErrorForLog(error: unknown): SanitizedRouteError {
-  if (error instanceof Error) {
-    const code =
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      typeof (error as { code?: unknown }).code === "string"
-        ? (error as { code: string }).code
-        : undefined;
-    return {
-      name: error.name || "Error",
-      message: redactForLog(error.message || "unknown"),
-      ...(code ? { code: redactForLog(code, 64) } : {}),
-    };
-  }
-  if (typeof error === "string") {
-    return { name: "Error", message: redactForLog(error) };
-  }
-  return { name: "UnknownError", message: "non_error_thrown" };
+  const type = error instanceof TypeError ? "TypeError" : error instanceof RangeError ? "RangeError" : error instanceof Error ? "Error" : "UnknownError";
+  const code = error && typeof error === "object" && "code" in error && typeof error.code === "string" && CODES.has(error.code) ? error.code : undefined;
+  return { type, ...(code ? { code } : {}) };
 }
-
-/** Log an unexpected route failure without leaking PII to clients or logs. */
 export function logRouteError(route: string, error: unknown): void {
-  console.error(`[${route}]`, sanitizeErrorForLog(error));
+  try {
+    console.error("[operation]", { operation: OPERATIONS.has(route) ? route : "unknown", correlationId: technicalCorrelationId(), ...sanitizeErrorForLog(error) });
+  } catch { /* Logging must not interrupt the operation. */ }
 }

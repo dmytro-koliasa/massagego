@@ -20,6 +20,7 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@/lib/http/route-error", () => ({
   logRouteError: vi.fn(),
+  withLogOperation: (run: () => unknown) => run(),
 }));
 
 import { GET } from "@/app/api/bookings/route";

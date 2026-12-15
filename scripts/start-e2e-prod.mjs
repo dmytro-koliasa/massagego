@@ -34,7 +34,7 @@ if (env.TEST_DATABASE_URL) {
   env.DATABASE_URL = env.TEST_DATABASE_URL;
 }
 
-console.log(`Starting next start on ${baseURL} (DATABASE_URL=TEST_DATABASE_URL)`);
+console.log("Starting next start with the test database");
 const child = spawn("npx", ["next", "start", "-p", port], {
   cwd: root,
   env,

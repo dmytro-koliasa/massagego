@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { technicalCorrelationId } from "@/lib/http/route-error";
 
 export type SendEmailInput = {
   to: string;
@@ -32,81 +33,83 @@ export function isEmailProductionLike(
   return vercel === "production" || vercel === "preview";
 }
 
-function isLogProvider(provider: string | undefined): boolean {
-  return !provider || provider === "log" || provider === "console";
+function isTestAddress(value: string): boolean {
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|test|test\.local)$/i.test(value);
+}
+function safeLog(log: Pick<Console, "info" | "error">, level: "info" | "error", message: string) {
+  try { log[level](message, { correlationId: technicalCorrelationId() }); } catch { /* Logging must not affect delivery. */ }
 }
 
-/**
- * Email adapter (P-3). `EMAIL_PROVIDER=log|console` (default) logs locally
- * outside production-like env. On production-like hosts, log/console/empty
- * returns `email_not_configured` without writing the body (#125).
- * `EMAIL_PROVIDER=resend` uses Resend with `RESEND_API_KEY` and `EMAIL_FROM`.
- */
+/** Local health is checked independently of account existence to avoid enumeration. */
+async function probeLocalInbox(): Promise<boolean> {
+  try {
+    const response = await fetch("http://127.0.0.1:8025/api/status", { signal: AbortSignal.timeout(1500), redirect: "error" });
+    if (!response.ok) return false;
+    const data: unknown = await response.json();
+    return !!data && typeof data === "object" && "service" in data && data.service === "massagego-local-inbox" && "version" in data && data.version === 1;
+  } catch { return false; }
+}
+export async function localInboxAvailable(env: EmailSenderEnv = process.env): Promise<boolean> {
+  const provider = env.EMAIL_PROVIDER?.trim().toLowerCase();
+  if (env.NODE_ENV !== "development" || isEmailProductionLike(env) || (provider && !["log", "console", "local"].includes(provider))) return true;
+  return probeLocalInbox();
+}
+
+/** Local messages go only to the loopback test inbox; no email content is logged. */
 export async function sendEmailWithEnv(
   input: SendEmailInput,
   env: EmailSenderEnv,
   log: Pick<Console, "info" | "error"> = console,
 ): Promise<EmailSendResult> {
   const provider = env.EMAIL_PROVIDER?.trim().toLowerCase();
-
-  if (isLogProvider(provider)) {
-    if (isEmailProductionLike(env)) {
-      log.error(
-        "[email] log/console provider is refused in production-like environments",
-      );
-      return { ok: false, error: "email_not_configured" };
-    }
-    log.info("[email:log]", {
-      to: input.to,
-      subject: input.subject,
-      text: input.text,
-    });
+  if (provider === "mock" && env.NODE_ENV === "test" && !isEmailProductionLike(env)) {
     return { ok: true, mode: "log" };
   }
-
+  if (!provider || provider === "log" || provider === "console" || provider === "local") {
+    if (env.NODE_ENV !== "development" || isEmailProductionLike(env)) {
+      safeLog(log, "error", "[email] local inbox unavailable outside development");
+      return { ok: false, error: "email_not_configured" };
+    }
+    if (!isTestAddress(input.to)) {
+      safeLog(log, "error", "[email] local inbox rejected non-test recipient");
+      return { ok: false, error: "email_not_configured" };
+    }
+    try {
+      if (!(await probeLocalInbox())) return { ok: false, error: "send_failed" };
+      const response = await fetch("http://127.0.0.1:8025/api/messages", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ to: input.to, subject: input.subject, text: input.text }),
+        signal: AbortSignal.timeout(3000), redirect: "error",
+      });
+      if (!response.ok) return { ok: false, error: "send_failed" };
+      safeLog(log, "info", "[email] local test message delivered");
+      return { ok: true, mode: "log" };
+    } catch {
+      safeLog(log, "error", "[email] local test inbox unavailable");
+      return { ok: false, error: "send_failed" };
+    }
+  }
   if (provider === "resend") {
     const apiKey = env.RESEND_API_KEY?.trim();
     const from = env.EMAIL_FROM?.trim();
     if (!apiKey || !from) {
-      log.error(
-        "[email] Resend is selected but RESEND_API_KEY or EMAIL_FROM is missing",
-      );
+      safeLog(log, "error", "[email] provider not configured");
       return { ok: false, error: "email_not_configured" };
     }
     try {
-      const resend = new Resend(apiKey);
-      const result = await resend.emails.send({
-        from,
-        to: input.to,
-        subject: input.subject,
-        text: input.text,
-        html: input.html,
-      });
+      const result = await new Resend(apiKey).emails.send({ from, to: input.to, subject: input.subject, text: input.text, html: input.html });
       if (result.error) {
-        log.error("[email:resend]", result.error);
+        safeLog(log, "error", "[email] provider send failed");
         return { ok: false, error: "send_failed" };
       }
       return { ok: true, mode: "provider" };
-    } catch (error) {
-      log.error("[email:resend]", error);
+    } catch {
+      safeLog(log, "error", "[email] provider send failed");
       return { ok: false, error: "send_failed" };
     }
   }
-
-  if (isEmailProductionLike(env)) {
-    log.error("[email] EMAIL_PROVIDER is set but no transport is wired", {
-      provider,
-    });
-    return { ok: false, error: "email_not_configured" };
-  }
-
-  log.info("[email:unwired-provider]", {
-    provider,
-    to: input.to,
-    subject: input.subject,
-    text: input.text,
-  });
-  return { ok: true, mode: "log" };
+  safeLog(log, "error", "[email] provider not configured");
+  return { ok: false, error: "email_not_configured" };
 }
 
 export async function sendEmail(

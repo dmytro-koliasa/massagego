@@ -4,6 +4,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   isEmailProductionLike,
+  localInboxAvailable,
   sendEmailWithEnv,
 } from "@/lib/email/sender";
 
@@ -32,23 +33,40 @@ describe("isEmailProductionLike (#125)", () => {
 });
 
 describe("sendEmailWithEnv log guard (#125)", () => {
-  it("logs and succeeds for local EMAIL_PROVIDER=log", async () => {
+  it("sends only synthetic messages to the local inbox without logging content", async () => {
     const log = { info: vi.fn(), error: vi.fn() };
-    const result = await sendEmailWithEnv(
-      sample,
-      { NODE_ENV: "test", EMAIL_PROVIDER: "log" },
-      log,
-    );
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({ service: "massagego-local-inbox", version: 1 })).mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const result = await sendEmailWithEnv(sample, { NODE_ENV: "development", EMAIL_PROVIDER: "log" }, log);
     expect(result).toEqual({ ok: true, mode: "log" });
-    expect(log.info).toHaveBeenCalledWith(
-      "[email:log]",
-      expect.objectContaining({ to: sample.to, text: sample.text }),
-    );
-    expect(log.error).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith("http://127.0.0.1:8025/api/messages", expect.anything());
+    expect(JSON.stringify(log.info.mock.calls)).not.toContain(sample.text);
+    fetchMock.mockRestore();
+  });
+  it("refuses real addresses and reports an unavailable inbox", async () => {
+    const log = { info: vi.fn(), error: vi.fn() };
+    expect(await sendEmailWithEnv({ ...sample, to: "user@real-company.com" }, { NODE_ENV: "development" }, log)).toEqual({ ok: false, error: "email_not_configured" });
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("private token"));
+    expect(await sendEmailWithEnv(sample, { NODE_ENV: "development" }, log)).toEqual({ ok: false, error: "send_failed" });
+    expect(JSON.stringify(log.error.mock.calls)).not.toContain("private token");
+    fetchMock.mockRestore();
+  });
+
+  it("checks local inbox availability without consulting any account", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("private failure"));
+    expect(await localInboxAvailable({ NODE_ENV: "development", EMAIL_PROVIDER: "local" })).toBe(false);
+    expect(fetchMock).toHaveBeenCalledWith("http://127.0.0.1:8025/api/status", expect.anything());
+    fetchMock.mockClear();
+    expect(await localInboxAvailable({ NODE_ENV: "production", EMAIL_PROVIDER: "resend" })).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockRestore();
+  });
+  it("refuses a local inbox when the runtime environment is not known to be development", async () => {
+    const log = { info: vi.fn(), error: vi.fn() };
+    expect(await sendEmailWithEnv(sample, { EMAIL_PROVIDER: "local" }, log)).toEqual({ ok: false, error: "email_not_configured" });
   });
 
   it("refuses empty/log/console on NODE_ENV=production without printing body", async () => {
-    for (const provider of [undefined, "log", "console", "  LOG  "]) {
+    for (const provider of [undefined, "log", "console", "local", "mock", "  LOG  "]) {
       const log = { info: vi.fn(), error: vi.fn() };
       const result = await sendEmailWithEnv(
         sample,

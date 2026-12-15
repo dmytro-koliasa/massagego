@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   lastCancellationSince,
@@ -8,6 +9,7 @@ import { requireMasseurSession } from "@/lib/masseur-session.server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  return withSafeRoute("GET /api/masseur/cancellations", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -39,5 +41,6 @@ export async function GET() {
       ...row,
       cancelReasonText: row.client?.deletedAt ? null : row.cancelReasonText,
     }))),
+  });
   });
 }

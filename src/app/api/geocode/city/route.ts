@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   cityGeocodeCacheKey,
@@ -26,6 +27,7 @@ import { CITY_MAX, CITY_QUERY_MIN } from "@/lib/validation";
  * - Cache hits skip upstream and the global Nominatim bucket.
  */
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/geocode/city", async () => {
   const locale = resolveRequestLocale(request);
   const gate = await requirePortalUser();
   let userId: string | null = null;
@@ -91,4 +93,5 @@ export async function GET(request: Request) {
     logRouteError("geocode/city", error);
     return NextResponse.json({ results: [] }, { status: 502 });
   }
+  });
 }

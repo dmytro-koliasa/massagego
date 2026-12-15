@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   enforceIpAccountRateLimit,
@@ -17,6 +18,7 @@ import { enqueueAccountFileDeletions, processAccountFileDeletions } from "@/lib/
 const MAX_GALLERY_IMAGES = 3;
 
 export async function GET() {
+  return withSafeRoute("GET /api/masseur/gallery", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -33,9 +35,11 @@ export async function GET() {
   });
 
   return NextResponse.json({ images });
+  });
 }
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/masseur/gallery", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
 
@@ -109,4 +113,5 @@ export async function POST(request: Request) {
     logRouteError("masseur/gallery", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

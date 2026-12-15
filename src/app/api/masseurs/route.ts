@@ -1,9 +1,11 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth/client";
 import { queryMasseurCatalog } from "@/lib/masseur-catalog-query";
 import { userHasPortal } from "@/lib/portals.server";
 
 export async function GET(request: Request) {
+  return withSafeRoute("GET /api/masseurs", async () => {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -23,4 +25,5 @@ export async function GET(request: Request) {
   });
 
   return NextResponse.json(result);
+  });
 }

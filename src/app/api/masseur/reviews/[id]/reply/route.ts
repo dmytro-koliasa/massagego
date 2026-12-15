@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import {
   enforceIpAccountRateLimit,
@@ -35,6 +36,7 @@ async function limit(request: Request, userId: string) {
 }
 
 export async function POST(request: Request, { params }: Params) {
+  return withSafeRoute("POST /api/masseur/reviews/[id]/reply", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -61,9 +63,11 @@ export async function POST(request: Request, { params }: Params) {
     logRouteError("POST /api/masseur/reviews/[id]/reply", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function PATCH(request: Request, { params }: Params) {
+  return withSafeRoute("PATCH /api/masseur/reviews/[id]/reply", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -90,9 +94,11 @@ export async function PATCH(request: Request, { params }: Params) {
     logRouteError("PATCH /api/masseur/reviews/[id]/reply", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function DELETE(request: Request, { params }: Params) {
+  return withSafeRoute("DELETE /api/masseur/reviews/[id]/reply", async () => {
   const gate = await requireMasseurSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -110,4 +116,5 @@ export async function DELETE(request: Request, { params }: Params) {
     logRouteError("DELETE /api/masseur/reviews/[id]/reply", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }

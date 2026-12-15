@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requirePortalUser } from "@/lib/portal-session.server";
 import { getTelegramStatus } from "@/lib/telegram/account";
@@ -7,6 +8,7 @@ import {
 } from "@/lib/telegram/config";
 
 export async function GET() {
+  return withSafeRoute("GET /api/telegram/status", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -15,5 +17,6 @@ export async function GET() {
     ...status,
     configured: telegramConfigured(),
     botUsername: telegramBotUsername(),
+  });
   });
 }

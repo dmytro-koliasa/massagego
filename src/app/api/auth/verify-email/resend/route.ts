@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { createAndSendVerificationLink } from "@/lib/email/verification";
 import type { Locale } from "@/lib/i18n";
@@ -10,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  return withSafeRoute("POST /api/auth/verify-email/resend", async () => {
   const gate = await requirePortalUser();
   if (!gate.ok) return gate.response;
 
@@ -59,4 +61,5 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ ok: true, retryAfterSec: 60 });
+  });
 }

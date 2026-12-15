@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { authorizeClientPhoto } from "@/lib/client-photo-access";
 import { logRouteError } from "@/lib/http/route-error";
@@ -8,6 +9,7 @@ type RouteContext = {
 };
 
 export async function GET(_request: Request, context: RouteContext) {
+  return withSafeRoute("GET /api/uploads/clients/[filename]", async () => {
   const { filename } = await context.params;
 
   try {
@@ -36,4 +38,5 @@ export async function GET(_request: Request, context: RouteContext) {
     logRouteError("uploads/clients", error);
     return new NextResponse(null, { status: 500 });
   }
+  });
 }

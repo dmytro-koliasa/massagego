@@ -1,3 +1,4 @@
+import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { requireClientSession } from "@/lib/client-session.server";
 import {
@@ -32,6 +33,7 @@ async function limit(request: Request, userId: string) {
 }
 
 export async function PATCH(request: Request, { params }: Params) {
+  return withSafeRoute("PATCH /api/client/reviews/[id]", async () => {
   const gate = await requireClientSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -60,9 +62,11 @@ export async function PATCH(request: Request, { params }: Params) {
     logRouteError("PATCH /api/client/reviews/[id]", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
 
 export async function DELETE(request: Request, { params }: Params) {
+  return withSafeRoute("DELETE /api/client/reviews/[id]", async () => {
   const gate = await requireClientSession();
   if (!gate.ok) return gate.response;
   const limited = await limit(request, gate.userId);
@@ -80,4 +84,5 @@ export async function DELETE(request: Request, { params }: Params) {
     logRouteError("DELETE /api/client/reviews/[id]", error);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
+  });
 }
