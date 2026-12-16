@@ -31,6 +31,11 @@ export async function redirectAuthenticatedPortalVisitor(
   const session = await portalAuth(portal)();
   if (!session?.user?.id || session.user.portal !== portal) return;
 
+  if (portal === "admin" && session.user.adminMfaScope !== "full") {
+    if (session.user.adminMfaScope === "enroll" || session.user.adminMfaScope === "recovery") redirect("/admin/mfa");
+    return;
+  }
+
   if (portal !== "admin") {
     const allowed = await userHasPortal(session.user.id, portal);
     if (!allowed) return;

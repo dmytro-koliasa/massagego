@@ -14,7 +14,7 @@ const session = vi.hoisted(() => ({ adminId: "" }));
 
 vi.mock("@/auth/admin", () => ({
   auth: async () => ({
-    user: { id: session.adminId, portal: "admin" },
+    user: { id: session.adminId, portal: "admin", adminMfaScope: "full" },
   }),
 }));
 

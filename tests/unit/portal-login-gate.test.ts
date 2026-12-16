@@ -111,7 +111,7 @@ describe("redirectAuthenticatedPortalVisitor (#332)", () => {
 
   it("skips userHasPortal for admin and redirects to /admin", async () => {
     adminAuth.mockResolvedValue({
-      user: { id: "a1", portal: "admin" },
+      user: { id: "a1", portal: "admin", adminMfaScope: "full" },
     });
     await expect(
       redirectAuthenticatedPortalVisitor("admin", {}),

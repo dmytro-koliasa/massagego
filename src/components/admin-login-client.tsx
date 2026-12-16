@@ -30,9 +30,9 @@ function AdminLoginContent() {
 
   useEffect(() => {
     if (status === "authenticated" && session?.user?.portal === "admin") {
-      router.replace(callbackUrl);
+      router.replace(session.user.adminMfaScope === "full" ? callbackUrl : "/admin/mfa");
     }
-  }, [status, session?.user?.portal, router, callbackUrl]);
+  }, [status, session?.user?.portal, session?.user?.adminMfaScope, router, callbackUrl]);
 
   if (status === "authenticated" && session?.user?.portal === "admin") {
     return (

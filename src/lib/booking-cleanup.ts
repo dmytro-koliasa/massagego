@@ -152,6 +152,11 @@ export async function processBookingCleanup(options?: {
     () => deleteExpiredRateLimitBuckets({ now, limit }),
     { deleted: 0 },
   );
+  await runCleanupStep(
+    "admin-mfa",
+    () => prisma.adminMfa.updateMany({ where: { pendingExpiresAt: { lte: now } }, data: { pendingSecretCiphertext: null, pendingExpiresAt: null } }),
+    { count: 0 },
+  );
   const accountFiles = await runCleanupStep<{ deleted: number; pending: number | null }>(
     "account-files",
     () => processAccountFileDeletions({ now, limit }),

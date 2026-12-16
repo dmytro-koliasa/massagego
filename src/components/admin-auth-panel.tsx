@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/form/button";
@@ -32,6 +32,7 @@ export function AdminAuthPanel() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -51,6 +52,7 @@ export function AdminAuthPanel() {
       const result = await signIn("credentials", {
         email: parsed.data.email,
         password: parsed.data.password,
+        mfaCode,
         redirect: false,
       });
       if (result?.error) {
@@ -62,7 +64,8 @@ export function AdminAuthPanel() {
         }
         return;
       }
-      router.push(portalDefaultCallback("admin"));
+      const session = await getSession();
+      router.push(session?.user?.adminMfaScope === "full" ? portalDefaultCallback("admin") : "/admin/mfa");
       router.refresh();
     } catch {
       toast.error(t.authGenericError);
@@ -73,7 +76,7 @@ export function AdminAuthPanel() {
 
   return (
     <div className={`${formCardClassName} mx-auto`}>
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form method="post" onSubmit={onSubmit} className="space-y-4">
         <TextField
           id="admin-email"
           label={t.authEmail}
@@ -94,6 +97,15 @@ export function AdminAuthPanel() {
           onToggleVisible={() => setShowPassword((value) => !value)}
           showLabel={t.authShowPassword}
           hideLabel={t.authHidePassword}
+        />
+        <TextField
+          id="admin-mfa-code"
+          label={t.adminMfaLoginCode}
+          type="text"
+          autoComplete="one-time-code"
+          required
+          value={mfaCode}
+          onChange={setMfaCode}
         />
         <Button
           type="submit"

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ensureAdminForE2E } from "./helpers/ensure-admin";
+import { testMfaCode } from "./helpers/admin-mfa";
 
 test("admin login page is reachable", async ({ page }) => {
   // Wait for portal SessionProvider hydration — cold CI starts can miss the
@@ -18,13 +19,13 @@ test("admin login page is reachable", async ({ page }) => {
   ).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('input[type="email"]')).toBeVisible();
   await expect(page.locator('input[type="password"]')).toBeVisible();
+  await expect(page.locator("#admin-email").locator("xpath=ancestor::form")).toHaveAttribute("method", "post");
 });
 
-test("admin bootstrap credentials sign in to /admin", async ({ page }) => {
+test("administrator signs in to /admin with both factors", async ({ page }) => {
   const { email, password } = await ensureAdminForE2E();
 
-  // Wait for portal SessionProvider hydration before submit — otherwise the
-  // form does a native GET to `/admin/login?` without React onSubmit.
+  // Wait for portal SessionProvider hydration so React handles submission.
   const sessionReady = page.waitForResponse(
     (res) =>
       res.url().includes("/api/auth/admin/session") && res.status() < 500,
@@ -34,6 +35,7 @@ test("admin bootstrap credentials sign in to /admin", async ({ page }) => {
 
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
+  await page.locator("#admin-mfa-code").fill(testMfaCode());
   await page.getByRole("button", { name: /Sign in|Увійти/i }).click();
 
   await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15_000 });

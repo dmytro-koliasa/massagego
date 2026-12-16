@@ -41,6 +41,14 @@ if (!process.env.E2E_REVALIDATE_SECRET) {
   process.env.E2E_REVALIDATE_SECRET = "e2e-revalidate-local-only";
 }
 
+// Isolated E2E database and web server only; never use as a deployment key.
+if (!process.env.ADMIN_MFA_ENCRYPTION_KEY) {
+  process.env.ADMIN_MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
+}
+if (!process.env.ADMIN_MFA_SETUP_CODE) {
+  process.env.ADMIN_MFA_SETUP_CODE = "e2e-only-setup-code-0123456789abcdef";
+}
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,

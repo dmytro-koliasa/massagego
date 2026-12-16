@@ -13,6 +13,7 @@ export async function clearAuthRateLimits() {
         OR: [
           { key: { startsWith: "signin:ip:" } },
           { key: { startsWith: "signin:fail:" } },
+          { key: { startsWith: "admin-mfa:ip:" } },
           { key: { startsWith: "register:ip:" } },
           { key: { startsWith: "geocode:ip:" } },
         ],
