@@ -1,9 +1,9 @@
-import { logRouteError } from "@/lib/http/route-error";
 import "server-only";
 import { countMasseurFutureBookings } from "@/lib/account-deletion";
 import { lockMasseurBookings } from "@/lib/booking-conflict";
 import { SLOT_MS } from "@/lib/booking-constants";
-import { notifyMasseurCancelledBooking } from "@/lib/notifications/outbox";
+import { queueMasseurCancelledBooking } from "@/lib/notifications/outbox";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { prisma } from "@/lib/prisma";
 
 export { countMasseurFutureBookings };
@@ -21,7 +21,7 @@ export type BulkCancelResult =
 
 /**
  * Cancel all future non-started confirmed bookings for a masseur in one
- * transaction, then notify clients best-effort (X-4 / BR-011).
+ * transaction and durably queue client notifications (X-4 / BR-011).
  */
 export async function bulkCancelMasseurFutureBookings(options: {
   masseurId: string;
@@ -32,6 +32,7 @@ export async function bulkCancelMasseurFutureBookings(options: {
   const keepAvailable = options.availability === "available";
 
   const result = await prisma.$transaction(async (tx) => {
+    await lockNotificationPrivacy(tx);
     // Serialize with client/walk-in booking creates (#130; same lock as #83).
     await lockMasseurBookings(tx, options.masseurId);
 
@@ -109,6 +110,8 @@ export async function bulkCancelMasseurFutureBookings(options: {
       }
     }
 
+    for (const booking of won) if (booking.clientUserId) await queueMasseurCancelledBooking(tx, booking.id);
+
     return {
       emptyAtStart: false as const,
       cancelledIds: won.map((row) => row.id),
@@ -122,20 +125,10 @@ export async function bulkCancelMasseurFutureBookings(options: {
     return { ok: false, error: "none_found" };
   }
 
-  let notifiedCount = 0;
-  for (const bookingId of result.notifyIds) {
-    try {
-      await notifyMasseurCancelledBooking(bookingId);
-      notifiedCount += 1;
-    } catch (error) {
-      logRouteError("masseur/bulk-cancel/notify", error);
-    }
-  }
-
   return {
     ok: true,
     cancelledCount: result.cancelledIds.length,
-    notifiedCount,
+    notifiedCount: result.notifyIds.length,
     availability: options.availability,
   };
 }

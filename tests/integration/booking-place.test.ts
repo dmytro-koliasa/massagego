@@ -23,7 +23,7 @@ vi.mock("@/auth/masseur", () => ({
   auth: async () => ({ user: { id: session.masseurId } }),
 }));
 vi.mock("@/lib/notifications/outbox", () => ({
-  notifyBookingCreated: vi.fn(async () => undefined),
+  queueBookingCreated: vi.fn(async () => undefined),
 }));
 
 const describeDb = TEST_DATABASE_URL ? describe : describe.skip;

@@ -32,8 +32,8 @@ vi.mock("@/lib/notifications/outbox", async () => {
   );
   return {
     ...actual,
-    notifyClientCancelledBooking: notifyClientMock,
-    notifyMasseurCancelledBooking: notifyMasseurMock,
+    queueClientCancelledBooking: notifyClientMock,
+    queueMasseurCancelledBooking: notifyMasseurMock,
   };
 });
 

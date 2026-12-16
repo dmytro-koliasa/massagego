@@ -74,6 +74,7 @@ describeDb("masseur account deletion race (#83)", () => {
   });
 
   beforeEach(async () => {
+    await prisma.notificationOutbox.deleteMany({ where: { booking: { is: { OR: [{ masseurId }, { clientUserId: clientId }] } } } });
     await prisma.booking.deleteMany({
       where: { OR: [{ masseurId }, { clientUserId: clientId }] },
     });
@@ -91,6 +92,7 @@ describeDb("masseur account deletion race (#83)", () => {
 
   afterAll(async () => {
     if (!prisma) return;
+    await prisma.notificationOutbox.deleteMany({ where: { booking: { is: { OR: [{ masseurId }, { clientUserId: clientId }] } } } });
     await prisma.booking.deleteMany({
       where: { OR: [{ masseurId }, { clientUserId: clientId }] },
     });

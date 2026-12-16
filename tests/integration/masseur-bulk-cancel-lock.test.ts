@@ -26,7 +26,7 @@ vi.mock("@/lib/notifications/outbox", async (importOriginal) => {
     await importOriginal<typeof import("@/lib/notifications/outbox")>();
   return {
     ...actual,
-    notifyMasseurCancelledBooking: vi.fn(async () => undefined),
+    queueMasseurCancelledBooking: vi.fn(async () => undefined),
   };
 });
 
@@ -36,7 +36,7 @@ describeDb("masseur bulk-cancel lock (#130)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let bulkCancelMasseurFutureBookings: typeof import("@/lib/masseur-bulk-cancel").bulkCancelMasseurFutureBookings;
   let clientPost: typeof import("@/app/api/bookings/route").POST;
-  let notifyMasseurCancelledBooking: ReturnType<typeof vi.fn>;
+  let queueMasseurCancelledBooking: ReturnType<typeof vi.fn>;
   let masseurId = "";
   let clientId = "";
 
@@ -62,8 +62,8 @@ describeDb("masseur bulk-cancel lock (#130)", () => {
       "@/lib/masseur-bulk-cancel"
     ));
     ({ POST: clientPost } = await import("@/app/api/bookings/route"));
-    notifyMasseurCancelledBooking = vi.mocked(
-      (await import("@/lib/notifications/outbox")).notifyMasseurCancelledBooking,
+    queueMasseurCancelledBooking = vi.mocked(
+      (await import("@/lib/notifications/outbox")).queueMasseurCancelledBooking,
     );
 
     const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -86,7 +86,7 @@ describeDb("masseur bulk-cancel lock (#130)", () => {
   });
 
   beforeEach(async () => {
-    notifyMasseurCancelledBooking.mockClear();
+    queueMasseurCancelledBooking.mockClear();
     await prisma.booking.deleteMany({
       where: { OR: [{ masseurId }, { clientUserId: clientId }] },
     });
@@ -160,7 +160,7 @@ describeDb("masseur bulk-cancel lock (#130)", () => {
 
     if (cancelResult.ok) {
       // Account client on cancelled rows still get event 3 attempts.
-      expect(notifyMasseurCancelledBooking.mock.calls.length).toBeGreaterThan(0);
+      expect(queueMasseurCancelledBooking.mock.calls.length).toBeGreaterThan(0);
     }
   });
 
@@ -170,6 +170,6 @@ describeDb("masseur bulk-cancel lock (#130)", () => {
       availability: "unavailable",
     });
     expect(empty).toEqual({ ok: false, error: "none_found" });
-    expect(notifyMasseurCancelledBooking).not.toHaveBeenCalled();
+    expect(queueMasseurCancelledBooking).not.toHaveBeenCalled();
   });
 });

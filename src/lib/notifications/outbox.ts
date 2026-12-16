@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { createHash } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import { logRouteError } from "@/lib/http/route-error";
 import {
   isBookingDueForReminder,
@@ -13,7 +15,7 @@ import {
 } from "@/lib/notifications/prefs";
 import { createInAppNotification } from "@/lib/notifications/inbox";
 import { notificationPartyName } from "@/lib/notifications/party-name";
-import { isPastRetryWindow } from "@/lib/notifications/retry";
+import { isPastRetryWindow, nextRetryAt } from "@/lib/notifications/retry";
 import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { safeNotificationPayload } from "@/lib/notifications/privacy-payload";
 import {
@@ -142,6 +144,41 @@ export async function claimOutboxDelivery(
   return result.count === 1 ? leaseExpiresAt : null;
 }
 
+async function withDeliveryTimeout<T extends { ok: boolean }>(delivery: Promise<T>): Promise<T | { ok: false; error: "delivery_unconfirmed" }> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([delivery, new Promise<{ ok: false; error: "delivery_unconfirmed" }>((resolve) => {
+      timer = setTimeout(() => resolve({ ok: false, error: "delivery_unconfirmed" }), 15_000);
+    })]);
+  } catch {
+    return { ok: false, error: "delivery_unconfirmed" };
+  } finally { if (timer) clearTimeout(timer); }
+}
+
+async function scheduleConfirmedNonDelivery(id: string, attemptCount: number, leaseExpiresAt: Date): Promise<void> {
+  await prisma.notificationOutbox.updateMany({
+    where: { id, status: "processing", leaseExpiresAt },
+    data: { status: "pending", attemptCount, leaseExpiresAt: null, nextAttemptAt: nextRetryAt(attemptCount), lastError: "provider_unavailable" },
+  });
+}
+
+async function deferDisabledChannel(id: string, leaseExpiresAt: Date): Promise<void> {
+  await prisma.notificationOutbox.updateMany({
+    where: { id, status: "processing", leaseExpiresAt },
+    data: { status: "pending", leaseExpiresAt: null, nextAttemptAt: new Date(Date.now() + 60_000), lastError: null },
+  });
+}
+
+async function isStillDeliverable(row: { bookingId: string | null; userId: string; eventType: NotificationEventType; createdAt: Date }): Promise<boolean> {
+  if (isPastRetryWindow(row.createdAt, new Date())) return false;
+  const recipient = await prisma.user.findUnique({ where: { id: row.userId }, select: { blockedAt: true, deletedAt: true } });
+  if (!recipient || recipient.blockedAt || recipient.deletedAt) return false;
+  if (!["booking_created", "booking_confirmed", "booking_reminder"].includes(row.eventType)) return true;
+  if (!row.bookingId) return false;
+  const booking = await prisma.booking.findUnique({ where: { id: row.bookingId }, select: { status: true, slotStart: true, clientUserId: true, masseurId: true } });
+  return Boolean(booking && booking.status === "confirmed" && booking.slotStart && booking.slotStart > new Date() && (row.eventType === "booking_created" ? booking.masseurId === row.userId : booking.clientUserId === row.userId));
+}
+
 /**
  * Deliver one outbox row after an exclusive claim.
  * Expired claims and ambiguous failures require verification, never an
@@ -187,15 +224,49 @@ export async function deliverOutboxRow(id: string): Promise<void> {
     return;
   }
 
+  // Legacy rows predate delivery keys. Keep every row, but only the earliest
+  // potentially delivered/pending copy may reach a provider.
+  if (row.bookingId && !row.deliveryKey) {
+    const possiblyDelivered = await prisma.notificationOutbox.findFirst({
+      where: {
+        id: { not: row.id }, bookingId: row.bookingId, userId: row.userId, eventType: row.eventType, channel: row.channel, deliveryKey: null,
+        OR: [{ status: { in: ["sent", "uncertain", "failed"] } }, { status: { in: ["processing", "dead"] }, attemptCount: { gt: 0 } }],
+      }, select: { id: true },
+    });
+    if (possiblyDelivered) {
+      await markDead(id, row.attemptCount, "duplicate_legacy", leaseExpiresAt);
+      return;
+    }
+    const canonical = await prisma.notificationOutbox.findFirst({
+      where: {
+        bookingId: row.bookingId, userId: row.userId, eventType: row.eventType, channel: row.channel, deliveryKey: null,
+        OR: [{ status: { in: ["pending", "processing", "sent", "uncertain", "failed"] } }, { status: "dead", attemptCount: { gt: 0 } }],
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true },
+    });
+    if (canonical && canonical.id !== row.id) {
+      await markDead(id, row.attemptCount, "duplicate_legacy", leaseExpiresAt);
+      return;
+    }
+  }
+
+  const eventType = row.eventType as NotificationEventType;
+  if (!(await isStillDeliverable({ bookingId: row.bookingId, userId: row.userId, eventType, createdAt: row.createdAt }))) {
+    await markDead(id, row.attemptCount, "event_unavailable", leaseExpiresAt);
+    return;
+  }
+  const enabled = row.channel === "telegram"
+    ? await isTelegramNotificationEnabled(row.userId, eventType)
+    : await isEmailNotificationEnabled(row.userId, eventType);
+  if (!enabled) {
+    await deferDisabledChannel(id, leaseExpiresAt);
+    return;
+  }
+
   if (row.channel === "telegram") {
     const chatId = row.user.telegramChatId?.trim();
     if (!chatId) {
-      await markDead(
-        id,
-        row.attemptCount + 1,
-        "telegram_not_linked",
-        leaseExpiresAt,
-      );
+      await deferDisabledChannel(id, leaseExpiresAt);
       return;
     }
     const rendered = renderNotificationTelegram(
@@ -203,16 +274,20 @@ export async function deliverOutboxRow(id: string): Promise<void> {
       payload,
       appOrigin(),
     );
-    const result = await sendTelegramMessage({
+    if (!(await isStillDeliverable({ bookingId: row.bookingId, userId: row.userId, eventType, createdAt: row.createdAt }))) {
+      await markDead(id, row.attemptCount, "event_unavailable", leaseExpiresAt);
+      return;
+    }
+    const result = await withDeliveryTimeout(sendTelegramMessage({
       chatId,
       text: rendered.text,
-    });
+    }));
     if (result.ok) {
       await markSent(id, row.attemptCount + 1, now, leaseExpiresAt);
       return;
     }
-    if (result.error === "telegram_not_configured") {
-      await markDead(id, row.attemptCount, "telegram_not_configured", leaseExpiresAt);
+    if (result.error === "telegram_not_configured" || ("definitelyNotSent" in result && result.definitelyNotSent === true)) {
+      await scheduleConfirmedNonDelivery(id, row.attemptCount + 1, leaseExpiresAt);
       return;
     }
     await markUncertain(
@@ -225,12 +300,7 @@ export async function deliverOutboxRow(id: string): Promise<void> {
 
   const email = row.user.email?.trim() ?? "";
   if (!row.user.emailVerified || !email || isSyntheticClientEmail(email)) {
-    await markDead(
-      id,
-      row.attemptCount + 1,
-      "recipient_email_unverified",
-      leaseExpiresAt,
-    );
+    await deferDisabledChannel(id, leaseExpiresAt);
     return;
   }
 
@@ -239,20 +309,24 @@ export async function deliverOutboxRow(id: string): Promise<void> {
     payload,
     appOrigin(),
   );
-  const result = await sendEmail({
+  if (!(await isStillDeliverable({ bookingId: row.bookingId, userId: row.userId, eventType, createdAt: row.createdAt }))) {
+    await markDead(id, row.attemptCount, "event_unavailable", leaseExpiresAt);
+    return;
+  }
+  const result = await withDeliveryTimeout(sendEmail({
     to: email,
     subject: rendered.subject,
     text: rendered.text,
     html: rendered.html,
-  });
+  }));
 
   if (result.ok) {
     await markSent(id, row.attemptCount + 1, now, leaseExpiresAt);
     return;
   }
 
-  if (result.error === "email_not_configured") {
-    await markDead(id, row.attemptCount, "email_not_configured", leaseExpiresAt);
+  if (result.error === "email_not_configured" || ("definitelyNotSent" in result && result.definitelyNotSent === true)) {
+    await scheduleConfirmedNonDelivery(id, row.attemptCount + 1, leaseExpiresAt);
     return;
   }
 
@@ -263,98 +337,32 @@ export async function deliverOutboxRow(id: string): Promise<void> {
   );
 }
 
-export async function enqueueAndSendEmailNotification(options: {
-  recipientUserId: string;
-  bookingId: string;
-  eventType: NotificationEventType;
-  payload: NotificationPayload;
-}): Promise<{ outboxId: string } | { skipped: string }> {
-  const enabled = await isEmailNotificationEnabled(
-    options.recipientUserId,
-    options.eventType,
-  );
-  if (!enabled) {
-    return { skipped: "pref_disabled" };
-  }
+type QueueOptions = {
+  recipientUserId: string; bookingId: string; eventType: NotificationEventType; payload: NotificationPayload;
+};
 
-  const row = await prisma.$transaction(async tx => {
-    await lockNotificationPrivacy(tx);
-    const payload = await safeNotificationPayload(tx, options);
-    if (!payload) return null;
-    payload.appPath = inAppNotificationHref(options.eventType, options.bookingId);
-    const recipient = await tx.user.findUnique({
-      where: { id: options.recipientUserId },
-      select: { email: true, emailVerified: true },
-    });
-    if (!recipient?.emailVerified || !recipient.email?.trim() || isSyntheticClientEmail(recipient.email)) return null;
-    return tx.notificationOutbox.create({
-      data: {
-        userId: options.recipientUserId, bookingId: options.bookingId,
-        eventType: options.eventType, channel: "email", status: "pending",
-        nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload),
-      },
-      select: { id: true },
-    });
-  });
-  if (!row) return { skipped: "recipient_or_booking_unavailable" };
-
-  await deliverOutboxRow(row.id);
-  return { outboxId: row.id };
+function notificationKey(options: QueueOptions, channel: "email" | "telegram" | "inbox"): string {
+  return createHash("sha256").update(JSON.stringify([options.bookingId, options.eventType, options.recipientUserId, channel])).digest("hex");
 }
 
-export async function enqueueAndSendTelegramNotification(options: {
-  recipientUserId: string;
-  bookingId: string;
-  eventType: NotificationEventType;
-  payload: NotificationPayload;
-}): Promise<{ outboxId: string } | { skipped: string }> {
-  const enabled = await isTelegramNotificationEnabled(
-    options.recipientUserId,
-    options.eventType,
-  );
-  if (!enabled) {
-    return { skipped: "pref_disabled" };
+/** Caller owns the privacy lock and transaction; never performs network I/O. */
+async function queueChannels(tx: Prisma.TransactionClient, options: QueueOptions, required = false): Promise<void> {
+  const payload = await safeNotificationPayload(tx, options);
+  if (!payload) {
+    if (required) throw new Error("notification_recipient_unavailable");
+    return;
   }
-
-  const row = await prisma.$transaction(async tx => {
-    await lockNotificationPrivacy(tx);
-    const payload = await safeNotificationPayload(tx, options);
-    if (!payload) return null;
-    payload.appPath = inAppNotificationHref(options.eventType, options.bookingId);
-    const recipient = await tx.user.findUnique({ where: { id: options.recipientUserId }, select: { telegramChatId: true } });
-    if (!recipient?.telegramChatId) return null;
-    return tx.notificationOutbox.create({
-      data: {
-        userId: options.recipientUserId, bookingId: options.bookingId,
-        eventType: options.eventType, channel: "telegram", status: "pending",
-        nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload),
-      },
-      select: { id: true },
-    });
-  });
-  if (!row) return { skipped: "recipient_or_booking_unavailable" };
-
-  await deliverOutboxRow(row.id);
-  return { outboxId: row.id };
-}
-
-async function enqueueChannels(options: {
-  recipientUserId: string;
-  bookingId: string;
-  eventType: NotificationEventType;
-  payload: NotificationPayload;
-}): Promise<void> {
-  try {
-    await prisma.$transaction(async tx => {
-      await lockNotificationPrivacy(tx);
-      const payload = await safeNotificationPayload(tx, options);
-      if (payload) await createInAppNotification({ ...options, payload }, tx);
-    });
-  } catch (error) {
-    logRouteError("notifications/inbox", error);
+  payload.appPath = inAppNotificationHref(options.eventType, options.bookingId);
+  const oldInbox = await tx.inAppNotification.findFirst({ where: { userId: options.recipientUserId, bookingId: options.bookingId, eventType: options.eventType, deliveryKey: null }, select: { id: true } });
+  if (!oldInbox) await createInAppNotification({ ...options, payload, deliveryKey: notificationKey(options, "inbox") }, tx);
+  for (const channel of ["email", "telegram"] as const) {
+    const old = await tx.notificationOutbox.findFirst({ where: { userId: options.recipientUserId, bookingId: options.bookingId, eventType: options.eventType, channel, deliveryKey: null }, select: { id: true } });
+    if (old) continue;
+    await tx.notificationOutbox.createMany({ data: [{
+      userId: options.recipientUserId, bookingId: options.bookingId, eventType: options.eventType, channel,
+      deliveryKey: notificationKey(options, channel), status: "pending", nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload),
+    }], skipDuplicates: true });
   }
-  await enqueueAndSendEmailNotification(options);
-  await enqueueAndSendTelegramNotification(options);
 }
 
 export async function processNotificationOutbox(
@@ -368,7 +376,7 @@ export async function processNotificationOutbox(
     where: {
       OR: [
         { status: "failed" },
-        { status: "dead", attemptCount: { gt: 0 } },
+        { status: "dead", attemptCount: { gt: 0 }, OR: [{ deliveryKey: null }, { lastError: null }, { lastError: { notIn: ["event_unavailable", "invalid_payload", "max_retry_age"] } }] },
         { status: "processing", OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: now } }] },
       ],
     },
@@ -382,7 +390,7 @@ export async function processNotificationOutbox(
         id: { in: ambiguous.map(row => row.id) },
         OR: [
           { status: "failed" },
-          { status: "dead", attemptCount: { gt: 0 } },
+          { status: "dead", attemptCount: { gt: 0 }, OR: [{ deliveryKey: null }, { lastError: null }, { lastError: { notIn: ["event_unavailable", "invalid_payload", "max_retry_age"] } }] },
         ],
       },
       data: { status: "uncertain", nextAttemptAt: null, leaseExpiresAt: null, lastError: "delivery_unconfirmed" },
@@ -397,20 +405,24 @@ export async function processNotificationOutbox(
       data: { status: "uncertain", nextAttemptAt: null, lastError: "delivery_unconfirmed" },
     });
   }
-  const due = await prisma.notificationOutbox.findMany({
-    where: {
-      status: "pending",
-      OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }],
-    },
-    orderBy: { createdAt: "asc" },
-    take: limit,
-    select: { id: true },
-  });
-
-  for (const row of due) {
-    await deliverOutboxRow(row.id);
+  const deadline = Date.now() + 15_000;
+  const batchSize = Math.min(Math.max(limit, 1), 500);
+  let processed = 0;
+  while (Date.now() < deadline) {
+    const due = await prisma.notificationOutbox.findMany({
+      where: { status: "pending", OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: new Date() } }] },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: batchSize, select: { id: true },
+    });
+    if (!due.length) break;
+    for (let offset = 0; offset < due.length && Date.now() < deadline; offset += 5) {
+      const batch = due.slice(offset, offset + 5);
+      await Promise.all(batch.map(row => deliverOutboxRow(row.id)));
+      processed += batch.length;
+    }
+    if (due.length < batchSize) break;
   }
-  return { processed: due.length, remindersEnqueued: reminders.enqueued };
+  return { processed, remindersEnqueued: reminders.enqueued };
 }
 
 type BookingNotifySource = {
@@ -463,8 +475,8 @@ function bookingSelect() {
   } as const;
 }
 
-async function loadBooking(bookingId: string): Promise<BookingNotifySource | null> {
-  return prisma.booking.findUnique({
+async function loadBooking(bookingId: string, db: Pick<Prisma.TransactionClient, "booking"> = prisma): Promise<BookingNotifySource | null> {
+  return db.booking.findUnique({
     where: { id: bookingId },
     select: bookingSelect(),
   });
@@ -494,16 +506,16 @@ function buildPayload(options: {
 }
 
 /** Events 1 + 5 after a client booking create. Skips walk-ins (no client). */
-export async function notifyBookingCreated(bookingId: string, hasClientNote: boolean): Promise<void> {
-  const booking = await loadBooking(bookingId);
-  if (!booking?.client || !booking.slotStart) return;
+export async function queueBookingCreated(tx: Prisma.TransactionClient, bookingId: string, hasClientNote: boolean): Promise<void> {
+  const booking = await loadBooking(bookingId, tx);
+  if (!booking?.client || !booking.slotStart) throw new Error("notification_booking_unavailable");
 
   const masseurLocale =
     booking.masseur.preferredLocale === "uk" ? "uk" : "en";
   const clientLocale =
     booking.client.preferredLocale === "uk" ? "uk" : "en";
 
-  await enqueueChannels({
+  await queueChannels(tx, {
     recipientUserId: booking.masseur.id,
     bookingId: booking.id,
     eventType: "booking_created",
@@ -516,9 +528,9 @@ export async function notifyBookingCreated(bookingId: string, hasClientNote: boo
       }),
       hasClientNote,
     },
-  });
+  }, true);
 
-  await enqueueChannels({
+  await queueChannels(tx, {
     recipientUserId: booking.client.id,
     bookingId: booking.id,
     eventType: "booking_confirmed",
@@ -528,20 +540,27 @@ export async function notifyBookingCreated(bookingId: string, hasClientNote: boo
       otherPartyName: displayName(booking.masseur, clientLocale),
       appPath: "/client/dashboard",
     }),
+  }, true);
+}
+
+export async function notifyBookingCreated(bookingId: string, hasClientNote: boolean): Promise<void> {
+  await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    await queueBookingCreated(tx, bookingId, hasClientNote);
   });
 }
 
 /** Event 2 — client cancelled. */
-export async function notifyClientCancelledBooking(
-  bookingId: string,
+export async function queueClientCancelledBooking(
+  tx: Prisma.TransactionClient, bookingId: string,
 ): Promise<void> {
-  const booking = await loadBooking(bookingId);
+  const booking = await loadBooking(bookingId, tx);
   if (!booking?.client || !booking.slotStart) return;
 
   const masseurLocale =
     booking.masseur.preferredLocale === "uk" ? "uk" : "en";
 
-  await enqueueChannels({
+  await queueChannels(tx, {
     recipientUserId: booking.masseur.id,
     bookingId: booking.id,
     eventType: "booking_cancelled_by_client",
@@ -554,17 +573,21 @@ export async function notifyClientCancelledBooking(
   });
 }
 
+export async function notifyClientCancelledBooking(bookingId: string): Promise<void> {
+  await prisma.$transaction(async tx => { await lockNotificationPrivacy(tx); await queueClientCancelledBooking(tx, bookingId); });
+}
+
 /** Event 3 — masseur cancelled. */
-export async function notifyMasseurCancelledBooking(
-  bookingId: string,
+export async function queueMasseurCancelledBooking(
+  tx: Prisma.TransactionClient, bookingId: string,
 ): Promise<void> {
-  const booking = await loadBooking(bookingId);
+  const booking = await loadBooking(bookingId, tx);
   if (!booking?.client || !booking.slotStart) return;
 
   const clientLocale =
     booking.client.preferredLocale === "uk" ? "uk" : "en";
 
-  await enqueueChannels({
+  await queueChannels(tx, {
     recipientUserId: booking.client.id,
     bookingId: booking.id,
     eventType: "booking_cancelled_by_masseur",
@@ -577,14 +600,18 @@ export async function notifyMasseurCancelledBooking(
   });
 }
 
+export async function notifyMasseurCancelledBooking(bookingId: string): Promise<void> {
+  await prisma.$transaction(async tx => { await lockNotificationPrivacy(tx); await queueMasseurCancelledBooking(tx, bookingId); });
+}
+
 /**
  * Event 4 — auto-cancel when a client deletes their account.
  * Call site arrives in PR 14; exported now for the contract.
  */
-export async function enqueueClientDeletedCancellationNotice(
-  bookingId: string,
+export async function queueClientDeletedCancellationNotice(
+  tx: Prisma.TransactionClient, bookingId: string,
 ): Promise<void> {
-  const booking = await loadBooking(bookingId);
+  const booking = await loadBooking(bookingId, tx);
   if (!booking?.slotStart) return;
 
   const masseurLocale =
@@ -594,7 +621,7 @@ export async function enqueueClientDeletedCancellationNotice(
     ? displayName(booking.client, masseurLocale)
     : displayBookingClientName(booking.clientName, masseurLocale);
 
-  await enqueueChannels({
+  await queueChannels(tx, {
     recipientUserId: booking.masseur.id,
     bookingId: booking.id,
     eventType: "booking_cancelled_client_deleted",
@@ -610,15 +637,19 @@ export async function enqueueClientDeletedCancellationNotice(
   });
 }
 
+export async function enqueueClientDeletedCancellationNotice(bookingId: string): Promise<void> {
+  await prisma.$transaction(async tx => { await lockNotificationPrivacy(tx); await queueClientDeletedCancellationNotice(tx, bookingId); });
+}
+
 /** Client session reminder (BR-009); not critical. */
-export async function notifyBookingReminder(bookingId: string): Promise<void> {
-  const booking = await loadBooking(bookingId);
+async function queueBookingReminder(tx: Prisma.TransactionClient, bookingId: string): Promise<void> {
+  const booking = await loadBooking(bookingId, tx);
   if (!booking?.client || !booking.slotStart) return;
 
   const clientLocale =
     booking.client.preferredLocale === "uk" ? "uk" : "en";
 
-  await enqueueChannels({
+  await queueChannels(tx, {
     recipientUserId: booking.client.id,
     bookingId: booking.id,
     eventType: "booking_reminder",
@@ -631,6 +662,13 @@ export async function notifyBookingReminder(bookingId: string): Promise<void> {
   });
 }
 
+export async function notifyBookingReminder(bookingId: string): Promise<void> {
+  await prisma.$transaction(async tx => {
+    await lockNotificationPrivacy(tx);
+    await queueBookingReminder(tx, bookingId);
+  });
+}
+
 /**
  * Find due client reminders, claim with reminderSentAt, then enqueue.
  * Uses the masseur's current reminderHours (null = Off).
@@ -639,65 +677,40 @@ export async function processDueBookingReminders(
   now = new Date(),
   limit = 50,
 ): Promise<{ enqueued: number }> {
-  const horizon = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const candidates = await prisma.booking.findMany({
-    where: {
-      status: "confirmed",
-      clientUserId: { not: null },
-      reminderSentAt: null,
-      slotStart: { gt: now, lte: horizon },
-    },
-    take: limit,
-    select: {
-      id: true,
-      slotStart: true,
-      createdAt: true,
-      reminderSentAt: true,
-      status: true,
-      clientUserId: true,
-      masseur: { select: { reminderHours: true } },
-    },
-  });
-
+  const batchSize = Math.max(1, Math.min(limit, 500));
+  const deadline = Date.now() + 10_000;
   let enqueued = 0;
-  for (const row of candidates) {
-    if (!row.slotStart || !row.clientUserId) continue;
-    const reminderHours = resolveReminderHours(row.masseur.reminderHours);
-    if (
-      !isBookingDueForReminder({
-        now,
-        slotStart: row.slotStart,
-        createdAt: row.createdAt,
-        reminderHours,
-        reminderSentAt: row.reminderSentAt,
-        status: row.status,
-        clientUserId: row.clientUserId,
-      })
-    ) {
-      continue;
+  do {
+    const candidates = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT b.id FROM "Booking" b JOIN "User" m ON m.id = b."masseurId"
+      WHERE b.status = 'confirmed' AND b."clientUserId" IS NOT NULL
+        AND b."reminderSentAt" IS NULL AND b."slotStart" > (${now}::timestamptz AT TIME ZONE 'UTC')
+        AND m."reminderHours" IS NOT NULL
+        AND b."slotStart" <= (${now}::timestamptz AT TIME ZONE 'UTC') + (CASE WHEN m."reminderHours" IN (2,4,12,24) THEN m."reminderHours" ELSE 24 END * INTERVAL '1 hour')
+        AND b."createdAt" < b."slotStart" - (CASE WHEN m."reminderHours" IN (2,4,12,24) THEN m."reminderHours" ELSE 24 END * INTERVAL '1 hour')
+      ORDER BY b."slotStart" ASC, b.id ASC LIMIT ${batchSize}
+    `;
+    if (!candidates.length) break;
+    let progressed = false;
+    for (const candidate of candidates) {
+      if (Date.now() >= deadline) break;
+      try {
+        const claimed = await prisma.$transaction(async tx => {
+          await lockNotificationPrivacy(tx);
+          const row = await tx.booking.findUnique({ where: { id: candidate.id }, select: { id: true, slotStart: true, createdAt: true, reminderSentAt: true, status: true, clientUserId: true, masseur: { select: { reminderHours: true } } } });
+          if (!row?.slotStart || !isBookingDueForReminder({ ...row, slotStart: row.slotStart, reminderHours: resolveReminderHours(row.masseur.reminderHours), now })) return false;
+          const claim = await tx.booking.updateMany({ where: { id: row.id, status: "confirmed", reminderSentAt: null, slotStart: { gt: now } }, data: { reminderSentAt: now } });
+          if (!claim.count) return false;
+          await queueBookingReminder(tx, row.id);
+          return true;
+        });
+        if (claimed) { enqueued++; progressed = true; }
+      } catch (error) {
+        logRouteError("notifications/reminder", error);
+        return { enqueued };
+      }
     }
-
-    const claimed = await prisma.booking.updateMany({
-      where: {
-        id: row.id,
-        reminderSentAt: null,
-        status: "confirmed",
-      },
-      data: { reminderSentAt: now },
-    });
-    if (claimed.count === 0) continue;
-
-    try {
-      await notifyBookingReminder(row.id);
-      enqueued += 1;
-    } catch (error) {
-      await prisma.booking.update({
-        where: { id: row.id },
-        data: { reminderSentAt: null },
-      });
-      logRouteError("notifications/reminder", error);
-    }
-  }
-
+    if (!progressed || candidates.length < batchSize) break;
+  } while (Date.now() < deadline);
   return { enqueued };
 }

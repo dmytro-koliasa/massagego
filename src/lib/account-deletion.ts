@@ -8,7 +8,7 @@ import {
   anonymisedEmailFor,
   DELETED_USER_NAME_KEY,
 } from "@/lib/deleted-user";
-import { enqueueClientDeletedCancellationNotice } from "@/lib/notifications/outbox";
+import { queueClientDeletedCancellationNotice } from "@/lib/notifications/outbox";
 import { prisma } from "@/lib/prisma";
 import { accountUploadStorage } from "@/lib/uploads";
 import { enqueueAccountFileDeletions, processAccountFileDeletions } from "@/lib/account-file-cleanup";
@@ -256,6 +256,7 @@ export async function deleteOwnAccount(options: {
         },
       });
       await redactAccountNotifications(tx, user.id);
+      for (const bookingId of cancelledIds) await queueClientDeletedCancellationNotice(tx, bookingId);
     }, { timeout: 15_000 });
   } catch (error) {
     if (error instanceof DeletionAbort) {
@@ -271,18 +272,9 @@ export async function deleteOwnAccount(options: {
     logRouteError("account-deletion/files", error);
   }
 
-  for (const bookingId of cancelledIds) {
-    try {
-      await enqueueClientDeletedCancellationNotice(bookingId);
-    } catch (error) {
-      logRouteError("account-deletion/notify", error);
-    }
-  }
 
   if (publicSlug) {
-    const { revalidatePublicMasseurPaths } = await import(
-      "@/lib/seo/revalidate-public-masseur"
-    );
+    const { revalidatePublicMasseurPaths } = await import("@/lib/seo/revalidate-public-masseur");
     revalidatePublicMasseurPaths(publicSlug);
   }
 

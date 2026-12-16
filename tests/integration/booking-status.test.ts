@@ -96,19 +96,27 @@ describeDb("booking status and cancellation data (database)", () => {
     await prisma.$disconnect();
   });
 
-  it("keeps a confirmed session when notification delivery fails (#372)", async () => {
-    const outbox = await import("@/lib/notifications/outbox");
-    const notify = vi.spyOn(outbox, "notifyBookingCreated")
-      .mockRejectedValueOnce(new Error("Simulated delivery failure"));
+  it("stores notification jobs with the confirmed session without contacting a provider", async () => {
+    const sender = await import("@/lib/email/sender");
+    const send = vi.spyOn(sender, "sendEmail");
     try {
       const id = await bookAsClient(base);
-      expect(notify).toHaveBeenCalledOnce();
-      expect(await prisma.booking.findUnique({ where: { id } })).toMatchObject({
-        status: "confirmed", slotStart: base, clientUserId: session.clientId,
-      });
-    } finally {
-      notify.mockRestore();
-    }
+      expect(await prisma.booking.findUnique({ where: { id } })).toMatchObject({ status: "confirmed", slotStart: base, clientUserId: session.clientId });
+      expect(await prisma.notificationOutbox.count({ where: { bookingId: id } })).toBe(4);
+      expect(await prisma.inAppNotification.count({ where: { bookingId: id } })).toBe(2);
+      expect(send).not.toHaveBeenCalled();
+    } finally { send.mockRestore(); }
+  });
+
+  it("rolls back booking if notification jobs cannot be persisted", async () => {
+    const outbox = await import("@/lib/notifications/outbox");
+    const queue = vi.spyOn(outbox, "queueBookingCreated").mockRejectedValueOnce(new Error("synthetic queue failure"));
+    try {
+      await prisma.availabilitySlot.create({ data: { masseurId, start: base, end: new Date(base.getTime() + HOUR) } });
+      const response = await clientPost(post("/api/bookings", { masseurId, servicePlace: "private_office", massageType: "classic", slotStarts: [base.toISOString()] }));
+      expect(response.status).toBeGreaterThanOrEqual(500);
+      expect(await prisma.booking.count({ where: { masseurId, slotStart: base } })).toBe(0);
+    } finally { queue.mockRestore(); }
   });
 
   it("creates client bookings as confirmed without cancellation data", async () => {

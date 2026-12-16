@@ -4,7 +4,8 @@ import { SLOT_MS } from "@/lib/booking-constants";
 import { logRouteError } from "@/lib/http/route-error";
 import { alignToHour } from "@/lib/masseur-time";
 import { requireMasseurSession } from "@/lib/masseur-session.server";
-import { notifyMasseurCancelledBooking } from "@/lib/notifications/outbox";
+import { queueMasseurCancelledBooking } from "@/lib/notifications/outbox";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { prisma } from "@/lib/prisma";
 import {
   masseurBookingResolveSchema,
@@ -36,7 +37,8 @@ export async function POST(request: Request) {
     const slotEnd = new Date(slotStart.getTime() + SLOT_MS);
     const keepAvailable = parsed.data.availability === "available";
 
-    const cancelledBookingId = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
+      await lockNotificationPrivacy(tx);
       const booking = await tx.booking.findFirst({
         where: {
           masseurId: gate.userId,
@@ -107,16 +109,8 @@ export async function POST(request: Request) {
         });
       }
 
-      return notifyId;
+      if (notifyId) await queueMasseurCancelledBooking(tx, notifyId);
     });
-
-    if (cancelledBookingId) {
-      try {
-        await notifyMasseurCancelledBooking(cancelledBookingId);
-      } catch (notifyError) {
-        logRouteError("masseur/bookings/resolve/notify", notifyError);
-      }
-    }
 
     return NextResponse.json({
       ok: true,
