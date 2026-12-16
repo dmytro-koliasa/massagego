@@ -94,6 +94,7 @@ model User {
   notificationOutbox      NotificationOutbox[]
   inAppNotifications      InAppNotification[]
   adminAuditLogsAsActor AdminAuditLog[] @relation("AdminAuditActor")
+  adminMfa AdminMfa?
   complaintsFiled    Complaint[] @relation("ComplaintReporter")
   complaintsReceived Complaint[] @relation("ComplaintTarget")
   complaintsResolved Complaint[] @relation("ComplaintResolver")
@@ -127,6 +128,32 @@ model MasseurAddress {
 }
 
 /// Administrator action log (BR-021 / XR-1).
+/// Security state for an administrator. Secrets are encrypted before persistence.
+model AdminMfa {
+  userId                  String @id
+  secretCiphertext        String?
+  pendingSecretCiphertext String?
+  pendingExpiresAt        DateTime?
+  lastAcceptedStep        BigInt?
+  version                 Int @default(0)
+  user                    User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recoveryCodes           AdminMfaRecoveryCode[]
+}
+
+model AdminMfaRecoveryCode {
+  id       String @id @default(cuid())
+  userId   String
+  digest   String @unique
+  mfa      AdminMfa @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  @@index([userId])
+}
+
+/// One-time server setup codes remain consumed even after an unfinished enrollment.
+model AdminMfaSetupUse {
+  digest String @id
+  usedAt DateTime @default(now())
+}
+
 model AdminAuditLog {
   id           String   @id @default(cuid())
   actorUserId  String

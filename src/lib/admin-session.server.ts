@@ -9,7 +9,7 @@ export async function requireAdmin(): Promise<
 > {
   const session = await adminAuth();
   const userId = session?.user?.id;
-  if (!userId || session.user?.portal !== "admin") {
+  if (!userId || session.user?.portal !== "admin" || session.user.adminMfaScope !== "full") {
     return {
       ok: false,
       response: NextResponse.json({ error: "unauthorized" }, { status: 401 }),

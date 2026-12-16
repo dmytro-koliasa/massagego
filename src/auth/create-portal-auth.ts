@@ -28,6 +28,10 @@ import { clientLoginSchema, loginSchema, NAME_MAX } from "@/lib/validation";
 import { allocateUniqueSlug, buildSlugBase } from "@/lib/slug";
 import { decideGoogleSignIn } from "@/lib/auth/google-account-linking";
 import { applyPasswordVersionToJwt } from "@/lib/auth/password-credential-version";
+import { authenticateAdminFactor } from "@/lib/admin-mfa/authenticate";
+import { decryptMfaSecret, mfaEncryptionKey } from "@/lib/admin-mfa/crypto";
+import { writeAdminAuditLog } from "@/lib/admin-audit";
+import { validAdminMfaSession } from "@/lib/admin-mfa/session-policy";
 
 /** Surfaced to the client as `signIn` result `code` (e.g. rate_limited_5). */
 class RateLimitedSignIn extends CredentialsSignin {
@@ -187,6 +191,8 @@ export function createPortalAuth(portal: Portal) {
           email: { label: "Email", type: "email" },
           phone: { label: "Phone", type: "text" },
           password: { label: "Password", type: "password" },
+          mfaCode: { label: "Authenticator or recovery code", type: "text" },
+          mfaMode: { label: "MFA mode", type: "text" },
         },
         async authorize(credentials, request) {
           if (portal === "client") {
@@ -266,8 +272,17 @@ export function createPortalAuth(portal: Portal) {
             user.passwordHash,
           );
           if (!accepted) {
+            if (portal === "admin") await writeAdminAuditLog({ actorUserId: user.id, action: "admin_mfa_login_failed" });
             return null;
           }
+
+          const adminMfaGrant = portal === "admin" ? await authenticateAdminFactor({
+            userId: user.id,
+            ip: request ? getClientIp(request) : "unknown",
+            code: typeof credentials?.mfaCode === "string" ? credentials.mfaCode.trim() : "",
+            replace: credentials?.mfaMode === "replace",
+          }) : undefined;
+          if (portal === "admin" && !adminMfaGrant) return null;
 
           return {
             id: user.id,
@@ -275,6 +290,7 @@ export function createPortalAuth(portal: Portal) {
             name: user.name,
             image: user.image,
             portal,
+            ...(adminMfaGrant ? { adminMfaGrant } : {}),
           };
         },
       }),
@@ -377,6 +393,22 @@ export function createPortalAuth(portal: Portal) {
           return {};
         }
 
+        if (portal === "admin") {
+          if (user) {
+            if (!user.adminMfaGrant) return {};
+            token.adminMfaScope = user.adminMfaGrant.scope;
+            token.adminMfaVersion = user.adminMfaGrant.version;
+            token.adminMfaIssuedAt = user.adminMfaGrant.issuedAt;
+          }
+          const mfaKey = mfaEncryptionKey(process.env.ADMIN_MFA_ENCRYPTION_KEY);
+          if (!mfaKey) return {};
+          const mfa = await prisma.adminMfa.findUnique({ where: { userId: token.sub }, select: { version: true, secretCiphertext: true } });
+          if (!mfa || !validAdminMfaSession({ scope: token.adminMfaScope, version: token.adminMfaVersion, issuedAt: token.adminMfaIssuedAt, stateVersion: mfa.version, hasSecret: Boolean(mfa.secretCiphertext), now: Date.now() })) return {};
+          if (mfa.secretCiphertext) {
+            try { decryptMfaSecret(mfa.secretCiphertext, mfaKey); } catch { return {}; }
+          }
+        }
+
         // Server-side credential check: JWT claim alone is not enough (#79).
         const version = applyPasswordVersionToJwt({
           token,
@@ -401,6 +433,10 @@ export function createPortalAuth(portal: Portal) {
         if (session.user) {
           session.user.id = token.sub;
           session.user.portal = portal;
+          if (portal === "admin") {
+            session.user.adminMfaScope = token.adminMfaScope;
+            session.user.adminMfaVersion = token.adminMfaVersion;
+          }
           session.user.name =
             typeof token.name === "string" ? token.name : null;
           session.user.email =

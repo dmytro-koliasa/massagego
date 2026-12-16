@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { testMfaCode } from "./admin-mfa";
 
 export async function signInAsAdmin(
   page: Page,
@@ -14,6 +15,7 @@ export async function signInAsAdmin(
 
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
+  await page.locator("#admin-mfa-code").fill(testMfaCode());
   await page.getByRole("button", { name: /Sign in|Увійти/i }).click();
 
   await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15_000 });
