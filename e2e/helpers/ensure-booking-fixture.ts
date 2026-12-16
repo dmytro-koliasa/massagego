@@ -20,6 +20,7 @@ export type BookingFixtureSuite =
   | "masseurWalkIn"
   | "complaint"
   | "sessionsCancel"
+  | "upcomingSessions"
   | "masseurReport"
   | "slotUnavailable"
   | "inbox"
@@ -343,6 +344,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000052",
     slug: "e2e-skip-masseur",
   },
+  upcomingSessions: {
+    clientEmail: "e2e-client-upcoming@test.local",
+    clientPhone: "+380501000901",
+    masseurEmail: "e2e-masseur-upcoming@test.local",
+    masseurPhone: "+380501000902",
+    slug: "e2e-upcoming-masseur",
+  },
   narrowHeader: {
     clientEmail: "e2e-client-header@test.local",
     clientPhone: "+380501000053",
@@ -362,6 +370,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "masseurWalkIn") return "E2E Walk-in Masseur";
   if (suite === "complaint") return "E2E Complaint Masseur";
   if (suite === "sessionsCancel") return "E2E Sessions Cancel Masseur";
+  if (suite === "upcomingSessions") return "E2E Upcoming Masseur";
   if (suite === "masseurReport") return "E2E Report Masseur";
   if (suite === "slotUnavailable") return "E2E Slot Unavailable Masseur";
   if (suite === "inbox") return "E2E Inbox Masseur";
@@ -401,6 +410,7 @@ function seedsConfirmedBooking(suite: BookingFixtureSuite) {
     suite === "complaint" ||
     suite === "expiredComplaint" ||
     suite === "sessionsCancel" ||
+    suite === "upcomingSessions" ||
     suite === "languageDisplay" ||
     suite === "profileTypes" ||
     suite === "masseurReport" ||
@@ -716,6 +726,9 @@ export async function ensureBookingFixture(
         OR: [{ userId: client.id }, { userId: masseur.id }],
       },
     });
+    if (suite === "upcomingSessions") {
+      await prisma.notificationOutbox.deleteMany({ where: { OR: [{ userId: client.id }, { userId: masseur.id }] } });
+    }
     await prisma.booking.deleteMany({
       where: {
         OR: [{ masseurId: masseur.id }, { clientUserId: client.id }],
