@@ -387,6 +387,8 @@ model NotificationPreference {
 /// Delivery log + retry queue for BR-009 (XR-1: no phones in payload).
 model NotificationOutbox {
   id            String                    @id @default(cuid())
+  /// New events use a stable key; legacy rows remain untouched.
+  deliveryKey   String?                   @unique
   userId        String
   bookingId     String?
   eventType     NotificationEventType
@@ -417,6 +419,8 @@ model NotificationOutbox {
 /// In-app inbox for client/masseur (BR-009); not a delivery queue.
 model InAppNotification {
   id        String                @id @default(cuid())
+  /// Null for legacy or non-booking notifications.
+  deliveryKey String?              @unique
   userId    String
   bookingId String?
   eventType NotificationEventType

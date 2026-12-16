@@ -10,7 +10,7 @@ if (TEST_DATABASE_URL) {
 }
 
 vi.mock("@/lib/notifications/outbox", () => ({
-  notifyMasseurCancelledBooking: vi.fn(async () => undefined),
+  queueMasseurCancelledBooking: vi.fn(async () => undefined),
 }));
 
 const describeDb = TEST_DATABASE_URL ? describe : describe.skip;
@@ -19,7 +19,7 @@ describeDb("masseur bulk-cancel", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let bulkCancelMasseurFutureBookings: typeof import("@/lib/masseur-bulk-cancel").bulkCancelMasseurFutureBookings;
   let countMasseurFutureBookings: typeof import("@/lib/masseur-bulk-cancel").countMasseurFutureBookings;
-  let notifyMasseurCancelledBooking: ReturnType<typeof vi.fn>;
+  let queueMasseurCancelledBooking: ReturnType<typeof vi.fn>;
 
   let masseurId = "";
   let clientId = "";
@@ -31,8 +31,8 @@ describeDb("masseur bulk-cancel", () => {
       bulkCancelMasseurFutureBookings,
       countMasseurFutureBookings,
     } = await import("@/lib/masseur-bulk-cancel"));
-    notifyMasseurCancelledBooking = vi.mocked(
-      (await import("@/lib/notifications/outbox")).notifyMasseurCancelledBooking,
+    queueMasseurCancelledBooking = vi.mocked(
+      (await import("@/lib/notifications/outbox")).queueMasseurCancelledBooking,
     );
 
     const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -120,7 +120,7 @@ describeDb("masseur bulk-cancel", () => {
 
     expect(result.cancelledCount).toBe(3);
     expect(result.notifiedCount).toBe(2);
-    expect(notifyMasseurCancelledBooking).toHaveBeenCalledTimes(2);
+    expect(queueMasseurCancelledBooking).toHaveBeenCalledTimes(2);
 
     expect(await countMasseurFutureBookings(masseurId)).toBe(0);
 

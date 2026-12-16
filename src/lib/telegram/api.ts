@@ -1,7 +1,7 @@
 import "server-only";
 import { telegramBotToken } from "@/lib/telegram/config";
 
-type TelegramApiResult = { ok: true } | { ok: false; error: string };
+type TelegramApiResult = { ok: true } | { ok: false; error: string; definitelyNotSent?: boolean };
 
 async function callTelegramApi(
   method: string,
@@ -29,6 +29,7 @@ async function callTelegramApi(
       return {
         ok: false,
         error: data?.description || `telegram_http_${response.status}`,
+        ...(data?.ok === false && [400, 401, 403, 404, 422, 429].includes(response.status) ? { definitelyNotSent: true } : {}),
       };
     }
     return { ok: true };

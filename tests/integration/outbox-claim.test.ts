@@ -12,7 +12,7 @@ if (TEST_DATABASE_URL) {
 const sendEmailMock = vi.hoisted(() =>
   vi.fn(
     async (): Promise<
-      { ok: true } | { ok: false; error: string }
+      { ok: true } | { ok: false; error: string; definitelyNotSent?: boolean }
     > => {
       await new Promise((resolve) => setTimeout(resolve, 80));
       return { ok: true };
@@ -53,7 +53,7 @@ describeDb("notification outbox claim/lease", () => {
     const row = await prisma.notificationOutbox.create({
       data: {
         userId,
-        eventType: "booking_confirmed",
+        eventType: "booking_cancelled_by_masseur",
         channel: "email",
         status: "pending",
         nextAttemptAt: new Date(),
@@ -88,8 +88,8 @@ describeDb("notification outbox claim/lease", () => {
   it("safely sends old payloads and rejects malformed payloads", async () => {
     sendEmailMock.mockClear();
     const payload = { locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard?address=secret", clientAddress: "SYNTHETIC ADDRESS", cancelReasonKey: "other", cancelReasonText: "SYNTHETIC REASON" };
-    const good = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_confirmed", status: "pending", nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload) } });
-    const bad = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_confirmed", status: "pending", nextAttemptAt: new Date(), payloadJson: "{}" } });
+    const good = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_cancelled_by_masseur", status: "pending", nextAttemptAt: new Date(), payloadJson: JSON.stringify(payload) } });
+    const bad = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_cancelled_by_masseur", status: "pending", nextAttemptAt: new Date(), payloadJson: "{}" } });
     try {
       await deliverOutboxRow(good.id);
       expect(sendEmailMock).toHaveBeenCalledTimes(1);
@@ -98,6 +98,54 @@ describeDb("notification outbox claim/lease", () => {
       expect(sendEmailMock).toHaveBeenCalledTimes(1);
       expect((await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: bad.id } })).status).toBe("dead");
     } finally { await prisma.notificationOutbox.deleteMany({ where: { id: { in: [good.id, bad.id] } } }); }
+  });
+
+  it("does not send a confirmation without an accessible current booking", async () => {
+    sendEmailMock.mockClear();
+    const row = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_confirmed", channel: "email", status: "pending", payloadJson: JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" }) } });
+    try {
+      await deliverOutboxRow(row.id);
+      expect(sendEmailMock).not.toHaveBeenCalled();
+      expect((await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: row.id } })).status).toBe("dead");
+    } finally { await prisma.notificationOutbox.delete({ where: { id: row.id } }); }
+  });
+
+  it("retries only a confirmed provider rejection", async () => {
+    const row = await prisma.notificationOutbox.create({ data: { userId, eventType: "booking_cancelled_by_masseur", channel: "email", status: "pending", payloadJson: JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" }) } });
+    sendEmailMock.mockClear();
+    sendEmailMock.mockResolvedValueOnce({ ok: false, error: "send_failed", definitelyNotSent: true });
+    try {
+      await deliverOutboxRow(row.id);
+      const saved = await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: row.id } });
+      expect(saved.status).toBe("pending");
+      expect(saved.attemptCount).toBe(1);
+      expect(saved.nextAttemptAt?.getTime()).toBeGreaterThan(Date.now());
+    } finally { await prisma.notificationOutbox.delete({ where: { id: row.id } }); }
+  });
+
+  it("continues other deliveries while one provider call is slow", async () => {
+    await prisma.notificationOutbox.update({ where: { id: outboxId }, data: { nextAttemptAt: new Date(Date.now() + 600_000) } });
+    const payloadJson = JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" });
+    const rows = await Promise.all([1, 2].map(() => prisma.notificationOutbox.create({ data: { userId, eventType: "booking_cancelled_by_masseur", channel: "email", status: "pending", payloadJson } })));
+    let release!: () => void;
+    let secondStarted!: () => void;
+    const slow = new Promise<void>((resolve) => { release = resolve; });
+    const fastStarted = new Promise<void>((resolve) => { secondStarted = resolve; });
+    sendEmailMock.mockClear();
+    sendEmailMock.mockImplementationOnce(async () => { await slow; return { ok: true }; });
+    sendEmailMock.mockImplementationOnce(async () => { secondStarted(); return { ok: true }; });
+    try {
+      const { processNotificationOutbox } = await import("@/lib/notifications/outbox");
+      const processing = processNotificationOutbox(50);
+      await Promise.race([fastStarted, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("second delivery blocked")), 5_000))]);
+      expect(sendEmailMock).toHaveBeenCalledTimes(2);
+      release();
+      await processing;
+    } finally {
+      release();
+      await prisma.notificationOutbox.deleteMany({ where: { id: { in: rows.map(row => row.id) } } });
+      await prisma.notificationOutbox.update({ where: { id: outboxId }, data: { nextAttemptAt: new Date() } });
+    }
   });
 
   it("lets only one concurrent deliverer claim and send", async () => {
@@ -139,7 +187,7 @@ describeDb("notification outbox claim/lease", () => {
     const created = await prisma.notificationOutbox.create({
       data: {
         userId: user.id,
-        eventType: "booking_confirmed",
+        eventType: "booking_cancelled_by_masseur",
         channel: "email",
         status: "pending",
         nextAttemptAt: new Date(),
@@ -208,7 +256,7 @@ describeDb("notification outbox claim/lease", () => {
 
   it("does not retry an ambiguous provider failure automatically", async () => {
     const row = await prisma.notificationOutbox.create({ data: {
-      userId, eventType: "booking_confirmed", channel: "email", status: "pending",
+      userId, eventType: "booking_cancelled_by_masseur", channel: "email", status: "pending",
       payloadJson: JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" }),
     } });
     sendEmailMock.mockClear();
@@ -224,11 +272,11 @@ describeDb("notification outbox claim/lease", () => {
 
   it("does not reclaim an expired lease or erase uncertain legacy failures", async () => {
     const expired = await prisma.notificationOutbox.create({ data: {
-      userId, eventType: "booking_confirmed", channel: "email", status: "processing",
+      userId, eventType: "booking_cancelled_by_masseur", channel: "email", status: "processing",
       leaseExpiresAt: new Date("2020-01-01T00:00:00.000Z"), createdAt: new Date("2020-01-01T00:00:00.000Z"), payloadJson: "{}",
     } });
     const failed = await prisma.notificationOutbox.create({ data: {
-      userId, eventType: "booking_confirmed", channel: "email", status: "failed", attemptCount: 1,
+      userId, eventType: "booking_cancelled_by_masseur", channel: "email", status: "failed", attemptCount: 1,
       createdAt: new Date("2020-01-01T00:00:00.000Z"), payloadJson: "{}",
     } });
     expect(await claimOutboxDelivery(expired.id)).toBeNull();
@@ -245,7 +293,7 @@ describeDb("notification outbox claim/lease", () => {
 
   it("accepts a late confirmed result from the original worker without retrying", async () => {
     const row = await prisma.notificationOutbox.create({ data: {
-      userId, eventType: "booking_confirmed", channel: "email", status: "pending",
+      userId, eventType: "booking_cancelled_by_masseur", channel: "email", status: "pending",
       payloadJson: JSON.stringify({ locale: "en", slotStartIso: "2030-01-15T10:00:00.000Z", timeZone: "Europe/Kyiv", timeZoneLabel: "Kyiv", massageType: "classic", otherPartyName: "Test", appPath: "/client/dashboard" }),
     } });
     let release!: () => void;

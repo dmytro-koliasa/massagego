@@ -24,7 +24,9 @@ export async function waitForAccountIO(
       tx.accountUploadAttempt.count({ where: { userId, status: "uncertain" } }),
       tx.accountUploadAttempt.count({ where: { userId, status: "processing" } }),
       tx.notificationOutbox.count({ where: { AND: [related, { OR: [
-        { status: "uncertain" }, { status: "failed" }, { status: "dead", attemptCount: { gt: 0 } },
+        { status: "uncertain" }, { status: "failed" }, { status: "dead", attemptCount: { gt: 0 }, OR: [
+          { deliveryKey: null }, { lastError: null }, { lastError: { notIn: ["event_unavailable", "invalid_payload", "max_retry_age"] } },
+        ] },
       ] }] } }),
       tx.notificationOutbox.count({ where: { AND: [related, { status: "processing" }] } }),
       tx.notificationOutbox.count({ where: { bookingId: null, status: "pending" } }),

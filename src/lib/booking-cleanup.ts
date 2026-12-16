@@ -76,9 +76,19 @@ export async function processBookingCleanup(options?: {
     }, { timeout: 20_000 });
   }
 
+  // Do not orphan pending or unresolved deliveries: account deletion cannot
+  // safely attribute an unlinked notification to its other participant.
+  const noUnresolvedDelivery: Prisma.BookingWhereInput = {
+    notificationOutbox: { none: { OR: [
+      { status: { in: ["pending", "processing", "uncertain", "failed"] } },
+      { status: "dead", attemptCount: { gt: 0 }, OR: [{ deliveryKey: null }, { lastError: null }, { lastError: { notIn: ["event_unavailable", "invalid_payload", "max_retry_age"] } }] },
+    ] } },
+  };
+
   const cancelled = await prisma.booking.findMany({
     where: {
       status: "cancelled",
+      ...noUnresolvedDelivery,
       hasRetentionHold: false,
       complaints: { none: { status: "open" } },
       cancelledAt: { lte: cancelledBefore },
@@ -91,6 +101,7 @@ export async function processBookingCleanup(options?: {
   const completed = await prisma.booking.findMany({
     where: {
       status: "confirmed",
+      ...noUnresolvedDelivery,
       hasRetentionHold: false,
       complaints: { none: { status: "open" } },
       slotStart: { lte: completedBefore },
@@ -111,6 +122,7 @@ export async function processBookingCleanup(options?: {
       const deleted = await tx.booking.deleteMany({
         where: {
           id: { in: ids },
+          ...noUnresolvedDelivery,
           hasRetentionHold: false,
           complaints: { none: { status: "open" } },
           ...(kind === "cancelled"

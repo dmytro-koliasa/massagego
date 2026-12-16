@@ -22,7 +22,7 @@ vi.mock("@/lib/notifications/outbox", async () => {
   >("@/lib/notifications/outbox");
   return {
     ...actual,
-    notifyClientCancelledBooking: async () => undefined,
+    queueClientCancelledBooking: async () => undefined,
   };
 });
 

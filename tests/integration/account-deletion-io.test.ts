@@ -46,6 +46,16 @@ describe.skipIf(!databaseUrl)("account deletion I/O barrier", () => {
     expect(await prisma.$transaction(tx => wait(tx, clientId, 0))).toBe("notification_unresolved");
   });
 
+  it("permits safely suppressed new deliveries but keeps uncertain legacy rows blocked", async () => {
+    const row = await prisma.notificationOutbox.create({ data: {
+      userId: masseurId, bookingId, eventType: "booking_created", status: "dead", attemptCount: 1,
+      lastError: "event_unavailable", deliveryKey: `safe-${bookingId}`, payloadJson: "{}",
+    } });
+    expect(await prisma.$transaction(tx => wait(tx, clientId, 0))).toBeNull();
+    await prisma.notificationOutbox.update({ where: { id: row.id }, data: { deliveryKey: null } });
+    expect(await prisma.$transaction(tx => wait(tx, clientId, 0))).toBe("notification_unresolved");
+  });
+
   it("blocks unrelated orphan pending messages rather than guessing their origin", async () => {
     await prisma.notificationOutbox.create({ data: {
       userId: masseurId, bookingId: null, eventType: "booking_created", status: "pending", payloadJson: "{}",

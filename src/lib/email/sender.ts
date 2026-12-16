@@ -11,7 +11,7 @@ export type SendEmailInput = {
 
 export type EmailSendResult =
   | { ok: true; mode: "provider" | "log" }
-  | { ok: false; error: "email_not_configured" | "send_failed" };
+  | { ok: false; error: "email_not_configured" | "send_failed"; definitelyNotSent?: boolean };
 
 export type EmailSenderEnv = {
   EMAIL_PROVIDER?: string;
@@ -100,7 +100,8 @@ export async function sendEmailWithEnv(
       const result = await new Resend(apiKey).emails.send({ from, to: input.to, subject: input.subject, text: input.text, html: input.html });
       if (result.error) {
         safeLog(log, "error", "[email] provider send failed");
-        return { ok: false, error: "send_failed" };
+        const status = result.error.statusCode;
+        return { ok: false, error: "send_failed", ...([400, 401, 403, 404, 422, 429].includes(status ?? 0) ? { definitelyNotSent: true } : {}) };
       }
       return { ok: true, mode: "provider" };
     } catch {

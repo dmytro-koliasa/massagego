@@ -10,7 +10,6 @@ import { MAX_ACTIVE_FUTURE_BOOKINGS_PER_CLIENT } from "@/lib/booking-constants";
 import { resolveBookingPlaceFields } from "@/lib/booking-place";
 import { resolveBookingSettings } from "@/lib/booking-settings";
 import { homeVisitCreateRequirementsOk } from "@/lib/home-visit-rules";
-import { logRouteError } from "@/lib/http/route-error";
 import { isMasseurListed } from "@/lib/masseur-catalog";
 import {
   alignToHour,
@@ -19,7 +18,8 @@ import {
   resolveTimeZone,
 } from "@/lib/masseur-time";
 import { isMassageTypeValue, parseMassageTypes } from "@/lib/massage-types";
-import { notifyBookingCreated } from "@/lib/notifications/outbox";
+import { queueBookingCreated } from "@/lib/notifications/outbox";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { prisma } from "@/lib/prisma";
 import type { BookingCreateInput } from "@/lib/validation/booking";
 
@@ -199,6 +199,7 @@ export async function createClientBookings(args: {
 
   try {
     const bookings = await prisma.$transaction(async (tx) => {
+      await lockNotificationPrivacy(tx);
       await lockClientBookings(tx, clientUserId);
       await lockMasseurBookings(tx, masseurId);
 
@@ -302,6 +303,7 @@ export async function createClientBookings(args: {
           select: { id: true, slotStart: true },
         });
 
+        await queueBookingCreated(tx, booking.id, Boolean(note?.trim()));
         created.push({
           id: booking.id,
           slotStart: booking.slotStart?.toISOString() ?? null,
@@ -309,15 +311,7 @@ export async function createClientBookings(args: {
       }
 
       return created;
-    });
-
-    for (const booking of bookings) {
-      try {
-        await notifyBookingCreated(booking.id, Boolean(note?.trim()));
-      } catch (notifyError) {
-        logRouteError("bookings/notify", notifyError);
-      }
-    }
+    }, { timeout: 15_000 });
 
     return { ok: true, bookings, timeZone, cancelCutoffHours };
   } catch (error) {

@@ -39,22 +39,24 @@ export async function createInAppNotification(options: {
   bookingId: string;
   eventType: NotificationEventType;
   payload: NotificationPayload;
+  deliveryKey?: string;
 }, db: Pick<Prisma.TransactionClient, "inAppNotification"> = prisma): Promise<{ id: string }> {
   const rendered = renderInAppNotification(
     options.eventType,
     options.payload,
   );
-  const row = await db.inAppNotification.create({
-    data: {
-      userId: options.recipientUserId,
-      bookingId: options.bookingId,
-      eventType: options.eventType,
-      title: truncate(rendered.title, 200),
-      body: truncate(rendered.body, 1000),
-      href: inAppNotificationHref(options.eventType, options.bookingId) + SAFE_INBOX_MARKER,
-    },
-    select: { id: true },
-  });
+  const data = {
+    userId: options.recipientUserId,
+    bookingId: options.bookingId,
+    eventType: options.eventType,
+    title: truncate(rendered.title, 200),
+    body: truncate(rendered.body, 1000),
+    href: inAppNotificationHref(options.eventType, options.bookingId) + SAFE_INBOX_MARKER,
+    deliveryKey: options.deliveryKey ?? null,
+  };
+  const row = options.deliveryKey
+    ? await db.inAppNotification.upsert({ where: { deliveryKey: options.deliveryKey }, create: data, update: {}, select: { id: true } })
+    : await db.inAppNotification.create({ data, select: { id: true } });
   return row;
 }
 

@@ -13,7 +13,8 @@ import {
 } from "@/lib/http/rate-limit-response";
 import { alignToHour } from "@/lib/masseur-time";
 import { getMasseurTimeZone } from "@/lib/masseur-time.server";
-import { notifyClientCancelledBooking } from "@/lib/notifications/outbox";
+import { queueClientCancelledBooking } from "@/lib/notifications/outbox";
+import { lockNotificationPrivacy } from "@/lib/notifications/privacy-barrier";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, RATE_LIMITS, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
@@ -148,7 +149,9 @@ export async function POST(request: Request) {
 
     // Atomic claim (#82): only transition confirmed → cancelled so a concurrent
     // masseur cancel cannot be overwritten (and we notify only on success).
-    const claimed = await prisma.booking.updateMany({
+    const claimed = await prisma.$transaction(async tx => {
+      await lockNotificationPrivacy(tx);
+      const result = await tx.booking.updateMany({
       where: {
         id: booking.id,
         clientUserId: client.userId,
@@ -161,6 +164,9 @@ export async function POST(request: Request) {
         cancelReason,
         cancelReasonText: reasonText,
       },
+      });
+      if (result.count) await queueClientCancelledBooking(tx, booking.id);
+      return result;
     });
 
     if (claimed.count === 0) {
@@ -218,12 +224,6 @@ export async function POST(request: Request) {
           neighborHint = { type: "thai_neighbor" };
         }
       }
-    }
-
-    try {
-      await notifyClientCancelledBooking(booking.id);
-    } catch (notifyError) {
-      logRouteError("bookings/cancel/notify", notifyError);
     }
 
     return NextResponse.json({
