@@ -23,12 +23,12 @@ test("client can cancel their own booking", async ({ page }) => {
   await page.getByLabel(/Massage type|Вид масажу/).selectOption("classic");
   await page.getByRole("button", { name: /^Book now$|^Забронювати$/ }).click();
   await expect(
-    page.getByText(/Booking confirmed|Запис підтверджено/),
+    page.getByRole("heading", { name: /Booking result|Результат бронювання/ }),
   ).toBeVisible({ timeout: 15_000 });
 
-  const mine = page.locator(".fc-event-booked-mine").first();
-  await expect(mine).toBeVisible({ timeout: 15_000 });
-  await mine.click();
+  const resultUrl = page.url();
+  await page.getByRole("link", { name: /Session details|Деталі сеансу/ }).first().click();
+  await page.getByRole("button", { name: /Cancel booking|Скасувати бронювання/ }).click();
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -40,5 +40,6 @@ test("client can cancel their own booking", async ({ page }) => {
   await expect(
     page.getByText(/Booking cancelled\.|Бронювання скасовано\./),
   ).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator("#booking-result-title")).toHaveCount(0);
+  await page.goto(resultUrl);
+  await expect(page.getByText(/Cancelled|Скасовано/)).toBeVisible();
 });

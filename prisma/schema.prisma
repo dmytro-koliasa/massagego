@@ -219,6 +219,10 @@ model Booking {
   masseurId        String
   /// Client account that owns this booking; null for masseur walk-in bookings.
   clientUserId     String?
+  /// Groups the hours created by one client request; null for older bookings.
+  bookingGroupId   String?
+  /// Original number of hours, so partially retained groups can show missing entries.
+  bookingGroupSize Int?
   clientName       String
   clientPhone      String
   /// Where the session happens (#283); one of ServicePlaceId.
@@ -252,6 +256,7 @@ model Booking {
   @@index([clientUserId])
   @@index([clientUserId, status])
   @@index([clientUserId, slotStart])
+  @@index([clientUserId, bookingGroupId])
   @@index([status, cancelledAt])
   @@index([status, slotStart])
   @@index([hasRetentionHold])

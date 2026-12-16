@@ -6,6 +6,7 @@ export type BookingAttempt = Pick<BookingCreateInput,
   "masseurId" | "slotStarts" | "servicePlace" | "clientAddress" | "massageType">;
 
 export type Confirmation = BookingAttempt & {
+  groupId?: string;
   timeZone: string;
   cancelCutoffHours: number;
   sessions?: { id: string; start: string }[];
@@ -32,6 +33,7 @@ export function confirmationAddresses(input: BookingAttempt, addresses: string[]
 
 type Session = {
   id: string;
+  groupId?: string | null;
   start: string;
   status: string;
   masseur: { id: string; timezone?: string; cancelCutoffHours?: number };
@@ -50,7 +52,8 @@ export function matchSessions(input: BookingAttempt, rows: Session[]): Confirmat
   const { timezone, cancelCutoffHours } = matches[0]!.masseur;
   if (!timezone || typeof cancelCutoffHours !== "number" || !isCancelCutoffHours(cancelCutoffHours)) return null;
   if (matches.some(row => !row?.id)) return null;
-  return { ...input, timeZone: timezone, cancelCutoffHours, sessions: matches.map(row => ({ id: row!.id, start: row!.start })) };
+  const groupId = matches[0]?.groupId;
+  return { ...input, timeZone: timezone, cancelCutoffHours, groupId: groupId && matches.every(row => row?.groupId === groupId) ? groupId : undefined, sessions: matches.map(row => ({ id: row!.id, start: row!.start })) };
 }
 
 export async function checkBooking(input: BookingAttempt, signal: AbortSignal) {
@@ -69,11 +72,12 @@ export function confirmedResult(input: BookingAttempt, data: {
   bookings?: { id: string; slotStart: string | null }[];
   timeZone?: string;
   cancelCutoffHours?: number;
+  groupId?: string;
 }): Confirmation | null {
   const { bookings, timeZone, cancelCutoffHours } = data;
   if (!Array.isArray(bookings) || bookings.length !== input.slotStarts.length ||
       !timeZone || typeof cancelCutoffHours !== "number" || !isCancelCutoffHours(cancelCutoffHours)) return null;
   const starts = bookings.map(row => row?.id && row.slotStart ? Date.parse(row.slotStart) : NaN);
   if (!input.slotStarts.every(start => starts.includes(Date.parse(start)))) return null;
-  return { ...input, timeZone, cancelCutoffHours, slotStarts: starts.map(ms => new Date(ms).toISOString()), sessions: bookings.map(row => ({ id: row.id, start: new Date(row.slotStart!).toISOString() })) };
+  return { ...input, timeZone, cancelCutoffHours, groupId: data.groupId, slotStarts: starts.map(ms => new Date(ms).toISOString()), sessions: bookings.map(row => ({ id: row.id, start: new Date(row.slotStart!).toISOString() })) };
 }

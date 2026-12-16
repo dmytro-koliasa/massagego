@@ -147,12 +147,17 @@ describeDb("booking place of service (#283)", () => {
       }),
     );
     expect(response.status).toBe(201);
-    const { bookings } = await response.json();
+    const { bookings, groupId } = await response.json();
     const stored = await prisma.booking.findUniqueOrThrow({
       where: { id: bookings[0].id },
     });
     expect(stored.servicePlace).toBe("home_visit");
     expect(stored.clientAddress).toBe("12 Home Street, apt 3");
+    expect(stored.bookingGroupId).toBe(groupId);
+    expect(stored.bookingGroupSize).toBe(2);
+    const group = await prisma.booking.findMany({ where: { bookingGroupId: groupId } });
+    expect(group).toHaveLength(2);
+    expect(group.every(row => row.clientUserId === stored.clientUserId && row.bookingGroupSize === 2)).toBe(true);
 
     const availability = await clientGetAvailability(
       new Request(

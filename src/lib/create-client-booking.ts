@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 
 import {
   isBookingConflictError,
@@ -29,7 +30,7 @@ export type CreatedBookingRef = {
 };
 
 export type CreateClientBookingResult =
-  | { ok: true; bookings: CreatedBookingRef[]; timeZone: string; cancelCutoffHours: number }
+  | { ok: true; bookings: CreatedBookingRef[]; groupId: string; timeZone: string; cancelCutoffHours: number }
   | { ok: false; error: string };
 
 const THROWN_BOOKING_ERRORS = new Set([
@@ -198,6 +199,7 @@ export async function createClientBookings(args: {
   }
 
   try {
+    const groupId = randomUUID();
     const bookings = await prisma.$transaction(async (tx) => {
       await lockNotificationPrivacy(tx);
       await lockClientBookings(tx, clientUserId);
@@ -291,6 +293,8 @@ export async function createClientBookings(args: {
           data: {
             masseurId,
             clientUserId,
+            bookingGroupId: groupId,
+            bookingGroupSize: parsedSlots.starts.length,
             clientName,
             clientPhone,
             servicePlace: place.servicePlace,
@@ -313,7 +317,7 @@ export async function createClientBookings(args: {
       return created;
     }, { timeout: 15_000 });
 
-    return { ok: true, bookings, timeZone, cancelCutoffHours };
+    return { ok: true, bookings, groupId, timeZone, cancelCutoffHours };
   } catch (error) {
     if (isClientBookingConflictError(error)) {
       return fail("CLIENT_SLOT_OVERLAP");

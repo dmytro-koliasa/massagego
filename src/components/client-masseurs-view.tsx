@@ -21,6 +21,7 @@ import {
 import { BackNavLink } from '@/components/back-nav-link';
 import { ClientProfileCard } from '@/components/client-profile-card';
 import { ClientUpcomingSessions } from '@/components/client-upcoming-sessions';
+import { ClientBookingHistory } from '@/components/client-booking-history';
 import { DeleteAccountSection } from '@/components/delete-account-section';
 import { Button } from '@/components/form/button';
 import { Select } from '@/components/form/select';
@@ -493,6 +494,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 						</p>
 					</div>
 					<ClientSessionsCalendar />
+					<ClientBookingHistory />
 				</SectionCard>
 
 				<DeleteAccountSection portal='client' />

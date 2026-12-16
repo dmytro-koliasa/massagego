@@ -43,7 +43,7 @@ test("masseur sees inbox badge after client books and clears it on open", async 
       .click();
     await expect(
       clientPage.getByText(
-        /Booking confirmed|Запис підтверджено/,
+        /Booking result|Результат бронювання/,
       ),
     ).toBeVisible({ timeout: 15_000 });
   } finally {

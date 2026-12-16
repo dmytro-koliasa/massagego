@@ -43,7 +43,7 @@ test("client can book a home visit with an address", async ({ page }) => {
     .click();
 
   await expect(
-    page.getByText(/Booking confirmed|Запис підтверджено/),
+    page.getByRole("heading", { name: /Booking result|Результат бронювання/ }),
   ).toBeVisible({ timeout: 15_000 });
 
   const booking = await prisma.booking.findFirst({
