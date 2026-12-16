@@ -33,7 +33,7 @@ test("dual portal cookies: masseur inbox works; bare fetch is ambiguous", async 
     .getByRole("button", { name: /^Book now$|^Забронювати$/ })
     .click();
   await expect(
-    page.getByText(/Booking confirmed|Запис підтверджено/),
+    page.getByRole("heading", { name: /Booking result|Результат бронювання/ }),
   ).toBeVisible({ timeout: 15_000 });
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);

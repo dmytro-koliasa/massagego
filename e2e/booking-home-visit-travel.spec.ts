@@ -69,14 +69,14 @@ test("home visit shows travel notice and requires consecutive hours (#298)", asy
     .click();
 
   await expect(
-    page.getByText(/Booking confirmed|Запис підтверджено/),
+    page.getByRole("heading", { name: /Booking result|Результат бронювання/ }),
   ).toBeVisible({ timeout: 15_000 });
 
   const result = page.locator('section[aria-labelledby="booking-result-title"]');
   await expect(result).toContainText(/Total hours: 2|Усього годин: 2/);
   await expect(result).toContainText("42 Home Visit Lane");
   await expect(result).not.toContainText("1 E2E Street");
-  await expect(result.getByText(/\d\d:\d\d–\d\d:\d\d/)).toHaveCount(1);
+  await expect(result.getByRole("link", { name: /Session details|Деталі сеансу/ })).toHaveCount(2);
   const count = await prisma.booking.count({
     where: {
       masseur: { email: fixture.masseurEmail },

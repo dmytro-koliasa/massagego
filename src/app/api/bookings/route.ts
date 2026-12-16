@@ -65,6 +65,7 @@ export async function GET(request: Request) {
       orderBy: { slotStart: "asc" },
       select: {
         id: true,
+        bookingGroupId: true,
         slotStart: true,
         massageType: true,
         status: true,
@@ -88,6 +89,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       bookings: bookings.map((booking) => ({
         id: booking.id,
+        groupId: booking.bookingGroupId,
         start: booking.slotStart!.toISOString(),
         end: new Date(booking.slotStart!.getTime() + SLOT_MS).toISOString(),
         massageType: booking.massageType,
@@ -155,6 +157,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       bookings: result.bookings,
+      groupId: result.groupId,
       timeZone: result.timeZone,
       cancelCutoffHours: result.cancelCutoffHours,
     }, { status: 201 });

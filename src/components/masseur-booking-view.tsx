@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { BookingResult, type BookingResultState } from "@/components/booking-result";
 import { confirmedResult, type BookingAttempt, type Confirmation } from "@/lib/booking-confirmation";
 import { toast } from "sonner";
@@ -113,6 +114,7 @@ export function MasseurBookingView({
   gallery?: ReactNode;
 }) {
   const { t, locale } = useLanguage();
+  const router = useRouter();
   const accountName = clientProfile?.name?.trim() || "";
   const accountPhone = clientProfile?.phone?.trim() || "";
   const profileComplete = Boolean(accountName && accountPhone);
@@ -133,7 +135,8 @@ export function MasseurBookingView({
     setSelectedSlotStarts([]);
     setNote("");
     setCalendarRefreshKey(key => key + 1);
-  }, []);
+    if (booking.groupId) router.push(`/client/booking-results/${encodeURIComponent(booking.groupId)}`);
+  }, [router]);
   const [cancelCutoffHours, setCancelCutoffHours] = useState<number>(
     DEFAULT_CANCEL_CUTOFF_HOURS,
   );

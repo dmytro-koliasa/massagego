@@ -31,7 +31,7 @@ test("a conflict never confirms and a lost response is recovered without another
   const submit = page.getByRole("button", { name: "Забронювати", exact: true });
   await submit.click();
   await expect(page.getByText(/Цей слот щойно зайняли/)).toBeVisible();
-  const confirmed = page.getByRole("heading", { name: "Запис підтверджено" });
+  const confirmed = page.getByRole("heading", { name: "Результат бронювання" });
   await expect(confirmed).toHaveCount(0);
   await submit.click();
   await expect(page.getByText(/Залиште сторінку відкритою/)).toBeVisible({ timeout: 15_000 });
@@ -39,11 +39,11 @@ test("a conflict never confirms and a lost response is recovered without another
   await context.setOffline(false);
   await expect(confirmed).toBeVisible({ timeout: 15_000 });
   expect(posts).toBe(2);
-  await page.getByRole("link", { name: "Мої сеанси", exact: true }).click();
+  await page.getByRole("link", { name: /До кабінету|Повернутися до кабінету/ }).click();
   await expect(page.locator("#client-sessions")).toBeInViewport();
 });
 
-test("client can book a free masseur slot", async ({ page }) => {
+test("client can book a free masseur slot", async ({ page }, testInfo) => {
   const fixture = await ensureBookingFixture("book");
 
   await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
@@ -83,15 +83,24 @@ test("client can book a free masseur slot", async ({ page }) => {
   await page.getByRole("button", { name: /^Book now$|^Забронювати$/ }).click();
 
   await expect(
-    page.getByText(/Booking confirmed|Запис підтверджено/),
+    page.getByRole("heading", { name: /Booking result|Результат бронювання/ }),
   ).toBeVisible({ timeout: 15_000 });
   const result = page.locator('section[aria-labelledby="booking-result-title"]');
   await expect(result).toContainText("Europe/Kyiv");
   await expect(result).toContainText(/Total hours: 1|Усього годин: 1/);
   await expect(result).not.toContainText("1 E2E Street");
   await expect(result.getByRole("link", { name: /Session details|\u0414\u0435\u0442\u0430\u043b\u0456 \u0441\u0435\u0430\u043d\u0441\u0443/i })).toHaveAttribute("href", /^\/client\/sessions\//);
-  await expect(result).toContainText(/Cancel the entire|Скасувати весь/);
-  await result.getByRole("button", { name: /Book again|Записатися ще/ }).click();
-  await expect(result).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Book now$|^Забронювати$/ })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.screenshot({ path: testInfo.outputPath("result-desktop.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: testInfo.outputPath("result-mobile.png"), fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("group", { name: /Language|Мова/i }).getByRole("button", { name: /^ENG$/i }).click();
+  await expect(page.getByRole("heading", { name: "Booking result" })).toBeVisible();
+  const resultUrl = page.url();
+  await page.reload();
+  await expect(result).toContainText(/Total hours: 1|Усього годин: 1/);
+  await page.goto("/client/dashboard");
+  await page.locator('a[href^="/client/booking-results/"]').first().click();
+  await expect(page).toHaveURL(resultUrl);
 });
