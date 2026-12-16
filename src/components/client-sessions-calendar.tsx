@@ -11,6 +11,7 @@ import {
 } from "@/components/cancel-booking-dialog";
 import { useLanguage } from "@/components/language-provider";
 import { ModalDialog } from "@/components/modal-dialog";
+import { BOOKINGS_CHANGED_EVENT, notifyBookingsChanged } from "@/lib/booking-events";
 import { ReportUserDialog } from "@/components/report-user-dialog";
 import { showPersistentThaiHint } from "@/lib/thai-hints";
 import {
@@ -212,6 +213,13 @@ export function ClientSessionsCalendar() {
     };
   }, [range, loadSessions]);
 
+  useEffect(() => {
+    if (!range) return;
+    const refresh = () => { void loadSessions(range.from, range.to); };
+    window.addEventListener(BOOKINGS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(BOOKINGS_CHANGED_EVENT, refresh);
+  }, [range, loadSessions]);
+
   function requestCancel(session: {
     bookingId: string;
     startIso: string;
@@ -318,9 +326,7 @@ export function ClientSessionsCalendar() {
         showPersistentThaiHint(t.bookingHomeVisitCancelNeighborHint);
       }
       setCancelTarget(null);
-      if (range) {
-        await loadSessions(range.from, range.to);
-      }
+      notifyBookingsChanged();
     } catch {
       toast.error(t.bookingCancelError);
     } finally {

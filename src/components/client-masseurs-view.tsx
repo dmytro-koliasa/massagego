@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { BackNavLink } from '@/components/back-nav-link';
 import { ClientProfileCard } from '@/components/client-profile-card';
+import { ClientUpcomingSessions } from '@/components/client-upcoming-sessions';
 import { DeleteAccountSection } from '@/components/delete-account-section';
 import { Button } from '@/components/form/button';
 import { Select } from '@/components/form/select';
@@ -192,6 +193,8 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 					</h1>
 					<NotificationNavLink href='/client/notifications' portal='client' />
 				</div>
+
+				<ClientUpcomingSessions />
 
 				<ClientProfileCard initialProfile={initialProfile} />
 

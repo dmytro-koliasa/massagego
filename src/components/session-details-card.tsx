@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/form/button";
 import { CancelBookingDialog, cutoffPassedMessage, thaiNeighborCutoffMessage } from "@/components/cancel-booking-dialog";
 import { showPersistentThaiHint } from "@/lib/thai-hints";
+import { notifyBookingsChanged } from "@/lib/booking-events";
 import { ReportUserDialog } from "@/components/report-user-dialog";
 import { SocialLinksRow } from "@/components/social-links-row";
 import { ClientTags } from "@/components/masseur-availability-calendar/client-tags";
@@ -78,7 +79,7 @@ export function SessionDetailsCard({ id, portal, onClose, onChanged, onClientCan
         const phone = hint.masseurPhone ?? data?.contact?.phone;
         showPersistentThaiHint(phone ? t.bookingHomeVisitNeighborCutoffWithPhone.replace("{phone}", phone) : t.bookingHomeVisitNeighborCutoff);
       }
-      setCancelOpen(false); await refresh(); onChanged?.();
+      notifyBookingsChanged(); setCancelOpen(false); await refresh(); onChanged?.();
     } catch { toast.error(t.bookingError); } finally { setPending(false); }
   }
   async function resolveMasseur(choice: "available" | "unavailable") {
