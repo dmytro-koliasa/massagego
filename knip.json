@@ -2,7 +2,8 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "scripts/**/*.{js,mjs,ts}",
-    "e2e/**/*.{ts,tsx}"
+    "e2e/**/*.{ts,tsx}",
+    "tests/drill/restore-replay.test.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
