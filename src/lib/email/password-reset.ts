@@ -72,13 +72,28 @@ export async function createAndSendResetLink(options: {
     return { ok: true };
   }
 
+  await mailPasswordLink(user, options.portal, options.locale);
+  // Enumeration-safe: the outcome is never reported to the public request.
+  return { ok: true };
+}
+
+/**
+ * Issue a reset (or, for an unverified address, reclaim) token and mail it.
+ * Returns false when nothing was delivered; only signed-in callers may show that.
+ */
+export async function mailPasswordLink(
+  user: { id: string; email: string; emailVerified: Date | null },
+  portal: Portal,
+  locale: "en" | "uk",
+): Promise<boolean> {
+  const options = { portal, locale };
   const reclaim = !user.emailVerified;
 
   const trusted = resolveTrustedAppOrigin();
   if (!trusted.ok) {
     // Enumeration-safe: same response as an unknown account. No token written.
     logRouteError("email/password-reset", new Error());
-    return { ok: true };
+    return false;
   }
 
   const now = Date.now();
@@ -133,11 +148,10 @@ export async function createAndSendResetLink(options: {
     html,
   });
   if (!sent.ok) {
-    // Still return ok to the API (enumeration-safe); log for ops.
     logRouteError("email/password-reset", new Error());
   }
 
-  return { ok: true };
+  return sent.ok;
 }
 
 export type ConsumeResetTokenResult =

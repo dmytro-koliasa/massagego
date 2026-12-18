@@ -9,6 +9,7 @@ import type { Country } from "react-phone-number-input/max";
 import { Button } from "@/components/form/button";
 import { PasswordField } from "@/components/form-fields";
 import { useLanguage } from "@/components/language-provider";
+import { SupportLink } from "@/components/support-link";
 import { formCardClassName } from "@/lib/ui-classes";
 import type { CanonicalCity } from "@/lib/city";
 import { portalDefaultCallback, portalHomePath, type Portal } from "@/lib/portals";
@@ -68,6 +69,7 @@ export function MasseurAuthPanel({
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [pending, setPending] = useState(false);
+  const [linkExpired, setLinkExpired] = useState(false);
   const [registrationNeedsVerification, setRegistrationNeedsVerification] = useState(false);
   const [googleConfigured, setGoogleConfigured] = useState(true);
   // SSR markup is submittable before React handlers attach. E2E waits for this.
@@ -372,11 +374,15 @@ export function MasseurAuthPanel({
         error?: string;
       };
       if (!response.ok) {
-        toast.error(
-          data.error === "invalid_token"
-            ? t.authResetTokenInvalid
-            : mapRegisterError(data.error, t),
-        );
+        if (data.error === "invalid_token") {
+          setLinkExpired(true);
+          setPassword("");
+          setPasswordConfirm("");
+          // Native history keeps the page mounted; a router navigation would redirect a signed-in user.
+          window.history.replaceState(null, "", window.location.pathname);
+          return;
+        }
+        toast.error(mapRegisterError(data.error, t));
         return;
       }
 
@@ -411,6 +417,21 @@ export function MasseurAuthPanel({
       toast.error(t.authGoogleUnavailable);
       setPending(false);
     }
+  }
+
+  if (linkExpired) {
+    const leave = (next: AuthMode) => {
+      setLinkExpired(false);
+      setMode(next);
+    };
+    return (
+      <div className={`${formCardClassName} space-y-4`}>
+        <p role="alert" className="text-foreground">{t.authResetTokenInvalid}</p>
+        <Button fullWidth onClick={() => leave("forgot")}>{t.authRequestNewLink}</Button>
+        <Button fullWidth variant="secondary" onClick={() => leave("login")}>{t.authForgotBackToLogin}</Button>
+        <SupportLink />
+      </div>
+    );
   }
 
   if (resetToken) {
@@ -592,6 +613,8 @@ export function MasseurAuthPanel({
             </div>
           </>
         ) : null}
+
+        <SupportLink />
       </div>
     </div>
   );

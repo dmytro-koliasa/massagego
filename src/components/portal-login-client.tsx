@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -20,6 +20,8 @@ function PortalLoginIsland({ portal }: Props) {
   const { data: session, status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Stays true after the token leaves the address bar, so the reset result remains visible.
+  const [resetVisit] = useState(() => searchParams.has("resetToken"));
   const callbackUrl = resolveSafePortalCallback(
     portal,
     searchParams.get("next"),
@@ -52,7 +54,7 @@ function PortalLoginIsland({ portal }: Props) {
   ]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !session?.user?.id) {
+    if (resetVisit || status !== "authenticated" || !session?.user?.id) {
       return;
     }
 
@@ -98,9 +100,11 @@ function PortalLoginIsland({ portal }: Props) {
     router,
     callbackUrl,
     portal,
+    resetVisit,
   ]);
 
   const waitingForRedirect =
+    !resetVisit &&
     status === "authenticated" &&
     Boolean(session?.user?.id) &&
     session?.user?.portal === portal;

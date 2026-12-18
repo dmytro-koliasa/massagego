@@ -66,6 +66,8 @@ const OPERATIONS = new Set([
   "GET /api/notifications/inbox/unread-count",
   "GET /api/admin/users/[id]/block",
   "GET /api/admin/block-followups",
+  "GET /api/account/password-link",
+  "POST /api/account/password-link",
   "GET /api/notifications/preferences",
   "GET /api/telegram/status",
   "GET /api/uploads/clients/[filename]",

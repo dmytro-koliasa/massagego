@@ -20,6 +20,7 @@ import {
 	MasseurAvailabilityCalendar,
 	type AvailabilityCalendarHandle,
 } from '@/components/masseur-availability-calendar';
+import { AccountAccessSection } from '@/components/account-access-section';
 import { DeleteAccountSection } from '@/components/delete-account-section';
 import { MasseurGallery } from '@/components/masseur-gallery';
 import { MasseurBulkCancel } from '@/components/masseur-bulk-cancel';
@@ -784,6 +785,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				/>
 
 				<MasseurRecentCancellations timeZone={timezone} />
+
+				<AccountAccessSection portal='masseur' />
 
 				<DeleteAccountSection portal='masseur' />
 			</div>
