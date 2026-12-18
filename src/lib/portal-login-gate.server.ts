@@ -28,6 +28,9 @@ export async function redirectAuthenticatedPortalVisitor(
   portal: Portal,
   searchParams: Record<string, string | string[] | undefined>,
 ) {
+  // A signed-in user must be able to open the password link sent from the account section.
+  if (portal !== "admin" && firstSearchParam(searchParams.resetToken)) return;
+
   const session = await portalAuth(portal)();
   if (!session?.user?.id || session.user.portal !== portal) return;
 
