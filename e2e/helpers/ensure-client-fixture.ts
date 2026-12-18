@@ -71,3 +71,18 @@ export async function ensureDeleteClientFixture(): Promise<ClientFixture> {
     await prisma.$disconnect();
   }
 }
+
+/**
+ * Other specs delete their bookings and leave pending notifications without one,
+ * which block every account deletion. CI runs no cron to drain them.
+ */
+export async function clearOrphanNotifications(): Promise<void> {
+  const prisma = testPrisma();
+  try {
+    await prisma.notificationOutbox.deleteMany({
+      where: { bookingId: null, status: "pending" },
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
