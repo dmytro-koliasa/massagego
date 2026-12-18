@@ -12,22 +12,24 @@ function withoutFirstKey(dictionary: Record<string, unknown>) {
   return { removed: first[0], copy: Object.fromEntries(rest) };
 }
 
+/** Paths of strings damaged by a wrong file encoding. */
+function brokenStrings(value: unknown, path = ""): string[] {
+  if (typeof value === "string") {
+    return /\?\?|\uFFFD/.test(value) ? [path] : [];
+  }
+  if (!value || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, child]) =>
+    brokenStrings(child, path ? `${path}.${key}` : key),
+  );
+}
+
 describe("i18n dictionaries", () => {
   it("English and Ukrainian match", () => {
     expect(dictionaryProblems({ en, uk })).toEqual([]);
   });
 
-  it("keeps the account deletion texts readable in Ukrainian", () => {
-    for (const text of [
-      uk.deleteResultTitle,
-      uk.deleteResultText,
-      uk.deleteResultFilesPending,
-      uk.deleteResultRetention,
-      uk.deleteAccountIoPending,
-    ]) {
-      expect(text).toMatch(/[а-яіїєґ]/i);
-      expect(text).not.toContain("??");
-    }
+  it("has no Ukrainian string saved as question marks", () => {
+    expect(brokenStrings(uk)).toEqual([]);
   });
 
   it("reports a key removed from the Ukrainian dictionary", () => {
