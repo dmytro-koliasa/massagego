@@ -97,6 +97,7 @@ const OPERATIONS = new Set([
   "POST /api/bookings/cancel",
   "POST /api/client/profile",
   "POST /api/client/reviews",
+  "GET /api/complaints",
   "POST /api/complaints",
   "POST /api/e2e/revalidate-public-masseur",
   "POST /api/masseur/availability",

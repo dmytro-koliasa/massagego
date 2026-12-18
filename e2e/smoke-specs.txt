@@ -6,6 +6,7 @@ e2e/client-login.spec.ts
 e2e/client-login-success.spec.ts
 e2e/client-delete-account.spec.ts
 e2e/client-photo-draft.spec.ts
+e2e/client-complaint.spec.ts
 e2e/client-complaint-missing-session.spec.ts
 e2e/masseur-login.spec.ts
 e2e/masseur-login-success.spec.ts

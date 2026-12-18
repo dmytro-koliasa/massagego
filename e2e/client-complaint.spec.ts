@@ -45,4 +45,19 @@ test("client can file a complaint about a masseur from My sessions", async ({
   await expect(
     page.getByText(/Report submitted\.|Скаргу надіслано\./),
   ).toBeVisible({ timeout: 15_000 });
+
+  const number = await report
+    .getByText(/Case number:|Номер звернення:/)
+    .textContent();
+  const reference = number?.split(": ")[1] ?? "";
+  expect(reference).toMatch(/^[A-Z0-9]{8}$/);
+  await report
+    .getByRole("link", { name: /View my complaints|Переглянути мої звернення/ })
+    .click();
+
+  await expect(page).toHaveURL(/\/client\/dashboard#complaints$/);
+  const history = page.locator("#complaints");
+  await expect(history).toBeInViewport();
+  await expect(history.getByText(reference)).toBeVisible();
+  await expect(history.getByText("E2E complaint about the session.")).toHaveCount(0);
 });

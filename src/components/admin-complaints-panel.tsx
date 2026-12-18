@@ -8,6 +8,7 @@ import { Textarea } from "@/components/form/textarea";
 import { CheckIcon } from "@/components/icons/check-icon";
 import { useLanguage } from "@/components/language-provider";
 import { Preloader } from "@/components/preloader";
+import { complaintReference } from "@/lib/complaint-reference";
 
 type Filter = "all" | "open" | "resolved" | "dismissed";
 
@@ -213,6 +214,7 @@ export function AdminComplaintsPanel() {
                     {categoryLabel(row.category)} · {statusLabel(row.status)}
                   </p>
                   <p className="mt-1 text-xs text-muted">
+                    {t.complaintNumber.replace("{n}", complaintReference(row.id))} ·{" "}
                     {new Date(row.createdAt).toLocaleString(
                       locale === "uk" ? "uk-UA" : "en-GB",
                     )}
