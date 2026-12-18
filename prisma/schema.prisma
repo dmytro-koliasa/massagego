@@ -277,6 +277,7 @@ model Booking {
   notificationOutbox NotificationOutbox[]
   inAppNotifications InAppNotification[]
   complaints         Complaint[]
+  blockCancellationFollowUp BlockCancellationFollowUp?
 
   @@index([masseurId])
   @@index([masseurId, slotStart])
@@ -287,6 +288,28 @@ model Booking {
   @@index([status, cancelledAt])
   @@index([status, slotStart])
   @@index([hasRetentionHold])
+}
+
+/// Administrator follow-up for a session cancelled when an account is blocked.
+enum BlockContactStatus {
+  needs_contact
+  contacted
+  contact_failed
+}
+
+model BlockCancellationFollowUp {
+  bookingId          String             @id
+  /// Which participant must be contacted; manual bookings use client.
+  contactPortal      String
+  status             BlockContactStatus @default(needs_contact)
+  lastActorUserId    String?
+  deadline           DateTime
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([status, deadline])
 }
 
 /// User-to-user complaint for admin review (BR-021).
@@ -338,6 +361,8 @@ enum NotificationEventType {
   booking_cancelled_by_client
   booking_cancelled_by_masseur
   booking_cancelled_client_deleted
+  booking_cancelled_for_client
+  booking_cancelled_for_masseur
   booking_confirmed
   booking_reminder
   /// Inbox only. Never written to NotificationOutbox (#284).

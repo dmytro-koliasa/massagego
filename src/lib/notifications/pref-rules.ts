@@ -24,6 +24,13 @@ export type PrefChannelState = {
   telegramEnabled: boolean;
 };
 
+/** Neutral admin cancellations follow the recipient's existing cancellation settings. */
+export function preferenceEventType(eventType: NotificationEventType): NotificationEventType {
+  if (eventType === "booking_cancelled_for_client") return "booking_cancelled_by_masseur";
+  if (eventType === "booking_cancelled_for_masseur") return "booking_cancelled_by_client";
+  return eventType;
+}
+
 export function defaultEmailEnabled(
   eventType: NotificationEventType,
 ): boolean {
@@ -78,7 +85,7 @@ export function eventsForPortal(
   portal: "masseur" | "client",
 ): NotificationEventType[] {
   return NOTIFICATION_EVENT_TYPES.filter(
-    (event) => NOTIFICATION_EVENT_RECIPIENT_PORTAL[event] === portal,
+    (event) => NOTIFICATION_EVENT_RECIPIENT_PORTAL[event] === portal && preferenceEventType(event) === event,
   );
 }
 

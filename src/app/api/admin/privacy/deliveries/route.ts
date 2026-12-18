@@ -21,6 +21,8 @@ export async function GET() {
     where: { OR: [
       { status: { in: ["uncertain", "failed"] } },
       { status: "dead", attemptCount: { gt: 0 } },
+      { status: "dead", eventType: { in: ["booking_cancelled_for_client", "booking_cancelled_for_masseur"] } },
+      { status: "pending", eventType: { in: ["booking_cancelled_for_client", "booking_cancelled_for_masseur"] }, createdAt: { lte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
       { status: "processing", leaseExpiresAt: { lt: new Date() } },
     ] },
     select: { id: true, channel: true, status: true, eventType: true, createdAt: true, updatedAt: true },
@@ -43,6 +45,8 @@ export async function PATCH(request: Request) {
       where: { id, OR: [
         { status: { in: ["uncertain", "failed"] } },
         { status: "dead", attemptCount: { gt: 0 } },
+        { status: "dead", eventType: { in: ["booking_cancelled_for_client", "booking_cancelled_for_masseur"] } },
+        { status: "pending", eventType: { in: ["booking_cancelled_for_client", "booking_cancelled_for_masseur"] }, createdAt: { lte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
         { status: "processing", leaseExpiresAt: { lt: new Date() } },
       ] },
       data: decision === "sent"

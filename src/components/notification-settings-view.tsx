@@ -38,6 +38,7 @@ const EVENT_LABEL_KEYS: Record<
 	| 'notifEventBookingCreated'
 	| 'notifEventCancelledByClient'
 	| 'notifEventCancelledByMasseur'
+	| 'notifEventCancelledNeutral'
 	| 'notifEventCancelledClientDeleted'
 	| 'notifEventBookingConfirmed'
 	| 'notifEventBookingReminder'
@@ -45,6 +46,8 @@ const EVENT_LABEL_KEYS: Record<
 	booking_created: 'notifEventBookingCreated',
 	booking_cancelled_by_client: 'notifEventCancelledByClient',
 	booking_cancelled_by_masseur: 'notifEventCancelledByMasseur',
+	booking_cancelled_for_client: 'notifEventCancelledNeutral',
+	booking_cancelled_for_masseur: 'notifEventCancelledNeutral',
 	booking_cancelled_client_deleted: 'notifEventCancelledClientDeleted',
 	booking_confirmed: 'notifEventBookingConfirmed',
 	booking_reminder: 'notifEventBookingReminder',

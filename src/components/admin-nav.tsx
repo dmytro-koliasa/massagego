@@ -28,7 +28,7 @@ export function AdminNav() {
       </div>
       <nav
         aria-label={t.adminPageTitle}
-        className="mt-6 flex gap-2 border-b border-surface-border pb-px"
+        className="mt-6 flex flex-wrap gap-2 border-b border-surface-border pb-px"
       >
         <Link
           href="/admin"
@@ -62,6 +62,9 @@ export function AdminNav() {
         </Link>
         <Link href="/admin/privacy" className={`border-b-2 px-3 py-2 text-sm font-medium transition ${privacyActive ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}>
           {t.adminNavPrivacy}
+        </Link>
+        <Link href="/admin/block-followups" className={`border-b-2 px-3 py-2 text-sm font-medium transition ${pathname.startsWith("/admin/block-followups") ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}>
+          {t.adminBlockFollowups}
         </Link>
         <Link
           href="/admin/password"
