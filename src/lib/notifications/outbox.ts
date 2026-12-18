@@ -346,7 +346,7 @@ function notificationKey(options: QueueOptions, channel: "email" | "telegram" | 
 }
 
 /** Caller owns the privacy lock and transaction; never performs network I/O. */
-async function queueChannels(tx: Prisma.TransactionClient, options: QueueOptions, required = false): Promise<void> {
+async function queueChannels(tx: Prisma.TransactionClient, options: QueueOptions, required = false, channels: readonly ("email" | "telegram")[] = ["email", "telegram"]): Promise<void> {
   const payload = await safeNotificationPayload(tx, options);
   if (!payload) {
     if (required) throw new Error("notification_recipient_unavailable");
@@ -355,7 +355,7 @@ async function queueChannels(tx: Prisma.TransactionClient, options: QueueOptions
   payload.appPath = inAppNotificationHref(options.eventType, options.bookingId);
   const oldInbox = await tx.inAppNotification.findFirst({ where: { userId: options.recipientUserId, bookingId: options.bookingId, eventType: options.eventType, deliveryKey: null }, select: { id: true } });
   if (!oldInbox) await createInAppNotification({ ...options, payload, deliveryKey: notificationKey(options, "inbox") }, tx);
-  for (const channel of ["email", "telegram"] as const) {
+  for (const channel of channels) {
     const old = await tx.notificationOutbox.findFirst({ where: { userId: options.recipientUserId, bookingId: options.bookingId, eventType: options.eventType, channel, deliveryKey: null }, select: { id: true } });
     if (old) continue;
     await tx.notificationOutbox.createMany({ data: [{
@@ -602,6 +602,29 @@ export async function queueMasseurCancelledBooking(
 
 export async function notifyMasseurCancelledBooking(bookingId: string): Promise<void> {
   await prisma.$transaction(async tx => { await lockNotificationPrivacy(tx); await queueMasseurCancelledBooking(tx, bookingId); });
+}
+
+/** Neutral cancellation sent to the other participant after an admin block. */
+export async function queueBlockCancellation(
+  tx: Prisma.TransactionClient, bookingId: string, blockedPortal: "client" | "masseur", channels: readonly ("email" | "telegram")[],
+): Promise<void> {
+  const booking = await loadBooking(bookingId, tx);
+  if (!booking?.slotStart) throw new Error("notification_booking_unavailable");
+  if (blockedPortal === "masseur" && !booking.client) return;
+  const recipient = blockedPortal === "client" ? booking.masseur : booking.client!;
+  const locale = recipient.preferredLocale === "uk" ? "uk" : "en";
+  const other = blockedPortal === "client" ? booking.client : booking.masseur;
+  await queueChannels(tx, {
+    recipientUserId: recipient.id,
+    bookingId,
+    eventType: blockedPortal === "client" ? "booking_cancelled_for_masseur" : "booking_cancelled_for_client",
+    payload: buildPayload({
+      booking,
+      recipientLocale: locale,
+      otherPartyName: displayName(other ?? {}, locale),
+      appPath: blockedPortal === "client" ? "/masseur/dashboard" : "/client/dashboard",
+    }),
+  }, true, channels);
 }
 
 /**

@@ -66,6 +66,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [confirm, setConfirm] = useState<"block" | "unblock" | null>(null);
+  const [blockPreview, setBlockPreview] = useState<{ count: number; manualCount: number; closest: { time: string; timeZone: string } | null } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -143,6 +144,21 @@ export function AdminUserDetail({ userId }: { userId: string }) {
     }
   }
 
+  async function openBlockConfirmation() {
+    setPending(true);
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/block`, { cache: "no-store" });
+      if (!response.ok) throw new Error("preview_unavailable");
+      const data = await response.json() as { count: number; manualCount: number; closest: { time: string; timeZone: string } | null };
+      setBlockPreview(data);
+      setConfirm("block");
+    } catch {
+      toast.error(t.adminActionError);
+    } finally {
+      setPending(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-16">
@@ -177,7 +193,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
           <Button
             variant={isBlocked ? "primary" : "dangerSolid"}
             disabled={pending}
-            onClick={() => setConfirm(isBlocked ? "unblock" : "block")}
+            onClick={() => isBlocked ? setConfirm("unblock") : void openBlockConfirmation()}
           >
             {isBlocked ? t.adminUnblock : t.adminBlock}
           </Button>
@@ -281,7 +297,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
         message={
           confirm === "unblock"
             ? t.adminUnblockConfirmMessage
-            : t.adminBlockConfirmMessage
+            : `${t.adminBlockConfirmMessage} ${blockPreview?.count ? `${t.adminBlockFutureCount}: ${blockPreview.count}. ${blockPreview.closest ? `${t.adminBlockClosest}: ${new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: blockPreview.closest.timeZone }).format(new Date(blockPreview.closest.time))} (${blockPreview.closest.timeZone}).` : ""}` : t.adminBlockNone} ${blockPreview?.manualCount ? `${t.adminBlockManual}: ${blockPreview.manualCount}. ${t.adminBlockManualWarning}` : ""}`
         }
         confirmLabel={confirm === "unblock" ? t.adminUnblock : t.adminBlock}
         cancelLabel={t.deleteAccountCancel}

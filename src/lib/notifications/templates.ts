@@ -128,6 +128,14 @@ export function renderNotificationEmail(
         slot,
       );
       break;
+    case "booking_cancelled_for_client":
+    case "booking_cancelled_for_masseur":
+      subject = locale === "uk" ? "Сеанс скасовано" : "Session cancelled";
+      lines.push(locale === "uk" ? "Ваш сеанс скасовано." : "Your session has been cancelled.", slot);
+      if (eventType === "booking_cancelled_for_client") {
+        lines.push(locale === "uk" ? "Ви можете записатися на новий сеанс в застосунку." : "You can book a new session in the app.");
+      }
+      break;
     case "booking_cancelled_client_deleted":
       subject =
         locale === "uk"
@@ -182,16 +190,18 @@ export function inAppNotificationHref(
   bookingId?: string | null,
 ): string {
   if (bookingId) {
-    const portal = eventType === "booking_created" || eventType === "booking_cancelled_by_client" || eventType === "booking_cancelled_client_deleted" ? "masseur" : "client";
+    const portal = eventType === "booking_created" || eventType === "booking_cancelled_by_client" || eventType === "booking_cancelled_client_deleted" || eventType === "booking_cancelled_for_masseur" ? "masseur" : "client";
     return `${portal === "masseur" ? "/masseur/dashboard" : "/client"}/sessions/${encodeURIComponent(bookingId)}`;
   }
   switch (eventType) {
     case "booking_created":
     case "booking_cancelled_by_client":
     case "booking_cancelled_client_deleted":
+    case "booking_cancelled_for_masseur":
       return "/masseur/dashboard";
     case "booking_confirmed":
     case "booking_cancelled_by_masseur":
+    case "booking_cancelled_for_client":
     case "booking_reminder":
       return "/client/dashboard";
     default: {
