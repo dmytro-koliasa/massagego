@@ -107,6 +107,10 @@ export function isNonMarketingPath(pathname: string): boolean {
     return true;
   }
 
+  if (pathname === "/account-deleted" || pathname.startsWith("/account-deleted/")) {
+    return true;
+  }
+
   // Masseur portal: `/masseur` and reserved segments only. Public cards stay marketing.
   if (isMasseurPortalPath(pathname)) return true;
 

@@ -17,6 +17,19 @@ describe("i18n dictionaries", () => {
     expect(dictionaryProblems({ en, uk })).toEqual([]);
   });
 
+  it("keeps the account deletion texts readable in Ukrainian", () => {
+    for (const text of [
+      uk.deleteResultTitle,
+      uk.deleteResultText,
+      uk.deleteResultFilesPending,
+      uk.deleteResultRetention,
+      uk.deleteAccountIoPending,
+    ]) {
+      expect(text).toMatch(/[а-яіїєґ]/i);
+      expect(text).not.toContain("??");
+    }
+  });
+
   it("reports a key removed from the Ukrainian dictionary", () => {
     const { removed, copy } = withoutFirstKey(uk);
     expect(dictionaryProblems({ en, uk: copy })).toEqual([

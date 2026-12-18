@@ -49,10 +49,12 @@ test("masseur cannot delete while a future booking exists, then can delete", asy
   const confirm = page.getByRole("dialog");
   await confirm.getByRole("button", { name: /^Delete$|^Видалити$/i }).click();
 
+  await expect(page).toHaveURL(/\/account-deleted(\/pending)?$/, {
+    timeout: 20_000,
+  });
   await expect(
-    page.getByText(/Account deleted\.|Акаунт видалено\./),
-  ).toBeVisible({ timeout: 20_000 });
-  await expect(page).toHaveURL(/\/masseur\/login\/?/, { timeout: 15_000 });
+    page.getByRole("heading", { name: /Account deleted|Акаунт видалено/ }),
+  ).toBeVisible();
 
   await page.goto("/masseur/login", { waitUntil: "domcontentloaded" });
   const loginTab = page.getByRole("tab", {

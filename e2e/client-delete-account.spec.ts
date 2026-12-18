@@ -43,11 +43,13 @@ test("client can delete their account and cannot sign in again", async ({
     .getByRole("button", { name: /^Delete$|^Видалити$/i })
     .click();
 
+  await expect(page).toHaveURL(/\/account-deleted(\/pending)?$/, {
+    timeout: 20_000,
+  });
   await expect(
-    page.getByText(/Account deleted\.|Акаунт видалено\./),
-  ).toBeVisible({ timeout: 20_000 });
+    page.getByRole("heading", { name: /Account deleted|Акаунт видалено/ }),
+  ).toBeVisible();
 
-  await expect(page).toHaveURL(/\/client\/login\/?/, { timeout: 15_000 });
   await expect(
     page.getByRole("button", { name: /Account menu|Меню акаунта/ }),
   ).toHaveCount(0);
