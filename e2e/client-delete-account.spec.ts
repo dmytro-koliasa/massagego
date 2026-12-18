@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { signInAsClient } from "./helpers/client-auth";
-import { ensureDeleteClientFixture } from "./helpers/ensure-client-fixture";
+import {
+  clearOrphanNotifications,
+  ensureDeleteClientFixture,
+} from "./helpers/ensure-client-fixture";
 
 async function switchToClientLoginTab(page: import("@playwright/test").Page) {
   const loginTab = page.getByRole("tab", {
@@ -39,6 +42,7 @@ test("client can delete their account and cannot sign in again", async ({
   await expect(
     dialog.getByText(/Delete your account\?|Видалити акаунт\?/i),
   ).toBeVisible();
+  await clearOrphanNotifications();
   await dialog
     .getByRole("button", { name: /^Delete$|^Видалити$/i })
     .click();
