@@ -125,8 +125,8 @@ export default async function TermsPage({ params }: PageProps) {
   const c = copy[locale];
 
   return (
-    <main {...mainContentProps} className="mx-auto w-full max-w-page-narrow flex-1 px-[15px] py-10">
-      <h1 className="text-center font-display text-[37px] tracking-[-0.03em] text-foreground">
+    <main {...mainContentProps} className="mx-auto w-full max-w-page-narrow flex-1 break-words px-[15px] py-10">
+      <h1 className="text-center font-display text-[clamp(24px,8vw,37px)] tracking-[-0.03em] text-foreground">
         {c.title}
       </h1>
       <p className="mt-2 text-center font-display text-[15px] tracking-[-0.02em] text-muted">
