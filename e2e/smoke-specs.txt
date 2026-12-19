@@ -2,6 +2,7 @@
 # Full suite: npm run test:e2e (local) or workflow_dispatch e2e_suite=full.
 e2e/home.spec.ts
 e2e/legal.spec.ts
+e2e/footer-locale.spec.ts
 e2e/client-login.spec.ts
 e2e/client-login-success.spec.ts
 e2e/client-delete-account.spec.ts

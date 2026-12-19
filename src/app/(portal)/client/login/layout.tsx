@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { portalRobots } from "@/lib/seo/public-metadata";
+import { portalMetadata } from "@/lib/seo/portal-metadata.server";
 
-export const metadata: Metadata = {
-	title: "Client sign in — MassageGo",
-	description: "Sign in to the MassageGo client portal.",
-	robots: portalRobots,
-};
+export async function generateMetadata(): Promise<Metadata> {
+	return {
+		...(await portalMetadata("titleClientLogin")),
+		description: "Sign in to the MassageGo client portal.",
+	};
+}
 
 export default function ClientLoginLayout({
 	children,
