@@ -129,6 +129,10 @@ const copy = {
 	},
 } as const;
 
+/** Inline links are underlined always, not only on hover or by colour (#402). */
+const inlineLinkClass =
+	"rounded-sm text-accent underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]";
+
 export default async function AboutPage({ params }: PageProps) {
 	const { locale: raw } = await params;
 	if (!isLocale(raw)) notFound();
@@ -218,7 +222,7 @@ export default async function AboutPage({ params }: PageProps) {
 					<span className="text-muted">{c.contactsEmailLabel}: </span>
 					<a
 						href={`mailto:${SUPPORT_EMAIL}`}
-						className="font-semibold text-accent underline-offset-2 hover:underline"
+						className={`font-semibold ${inlineLinkClass}`}
 					>
 						{SUPPORT_EMAIL}
 					</a>
@@ -227,14 +231,14 @@ export default async function AboutPage({ params }: PageProps) {
 					{c.contactsLegal}{" "}
 					<Link
 						href={localizeMarketingPath("/privacy", locale)}
-						className="text-accent underline-offset-2 hover:underline"
+						className={inlineLinkClass}
 					>
 						{c.privacyLink}
 					</Link>{" "}
 					{c.and}{" "}
 					<Link
 						href={localizeMarketingPath("/terms", locale)}
-						className="text-accent underline-offset-2 hover:underline"
+						className={inlineLinkClass}
 					>
 						{c.termsLink}
 					</Link>
