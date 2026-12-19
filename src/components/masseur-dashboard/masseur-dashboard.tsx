@@ -28,6 +28,7 @@ import { MasseurBulkCancel } from '@/components/masseur-bulk-cancel';
 import { MasseurRecentCancellations } from '@/components/masseur-recent-cancellations';
 import { MasseurSlotDeepLink } from '@/components/masseur-slot-deep-link';
 import { NotificationNavLink } from '@/components/notification-nav-link';
+import { MasseurTodaySection, SCHEDULE_CHANGED_EVENT } from '@/components/masseur-today-section';
 import {
 	DEFAULT_MASSEUR_TIME_ZONE,
 	MAX_AVAILABILITY_CHANGES_PER_REQUEST,
@@ -260,6 +261,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			setSavedProfile(user);
 			applySavedSnapshot(user, unknownSave.draftJson);
 			await availabilityRef.current?.acknowledge(unknownSave.snapshot.changes);
+			window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
 			setVisibilityReload(key => key + 1);
 			operationRef.current = null;
 			setUnknownSave(null);
@@ -516,6 +518,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			operationRef.current = null;
 			setVisibilityReload(key => key + 1);
 			await availabilityRef.current?.acknowledge(changes);
+			window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
 			if (!result.user.massageTypes.length) {
 				toast.warning(t.profileSaved, { description: t.profileHiddenNoMassageTypes });
 			} else {
@@ -659,6 +662,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					</div>
 				) : null}
 
+				<MasseurTodaySection />
+
 				<ProfileGeneralSection
 					t={t}
 					locale={locale}
@@ -782,6 +787,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<MasseurBulkCancel
 					onCancelled={() => {
 						void availabilityRef.current?.reload();
+						window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
 					}}
 				/>
 
