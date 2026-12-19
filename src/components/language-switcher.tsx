@@ -33,6 +33,8 @@ export function LanguageSwitcher({
 			return;
 		}
 		setLocale(next);
+		// Tab titles are rendered on the server from the locale cookie.
+		router.refresh();
 	}
 
 	return (
