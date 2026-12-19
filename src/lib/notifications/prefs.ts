@@ -5,6 +5,7 @@ import {
   eventsForPortal,
   isEmailLocked,
   isTelegramLocked,
+  preferenceEventType,
   validatePreferencePatches,
   type NotificationPrefRow,
   type PrefChannelState,
@@ -88,6 +89,7 @@ export async function isEmailNotificationEnabled(
   userId: string,
   eventType: NotificationEventType,
 ): Promise<boolean> {
+  eventType = preferenceEventType(eventType);
   const telegramConnected = await isTelegramConnected(userId);
   const row = await prisma.notificationPreference.findUnique({
     where: {
@@ -114,6 +116,7 @@ export async function isTelegramNotificationEnabled(
   userId: string,
   eventType: NotificationEventType,
 ): Promise<boolean> {
+  eventType = preferenceEventType(eventType);
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { telegramChatId: true },

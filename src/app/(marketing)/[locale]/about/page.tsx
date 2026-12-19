@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SUPPORT_EMAIL } from "@/lib/support";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,6 @@ export async function generateMetadata({
 	return publicPageMetadata("/about", raw);
 }
 
-const SUPPORT_EMAIL = "massagego@gmail.com";
 
 const copy = {
 	en: {

@@ -1,5 +1,6 @@
 import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
+import { listOwnComplaints } from "@/lib/complaint-history";
 import { createComplaint, createReviewComplaint } from "@/lib/complaints";
 import {
   rateLimitJsonResponse,
@@ -7,11 +8,27 @@ import {
 } from "@/lib/http/rate-limit-response";
 import { logRouteError } from "@/lib/http/route-error";
 import { requirePortalUser } from "@/lib/portal-session.server";
+import { isPublicPortal, PORTAL_REQUEST_HEADER } from "@/lib/portals";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, RATE_LIMITS, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
 import { parseWithSchema } from "@/lib/validation";
 import { complaintCreateSchema } from "@/lib/validation/complaints";
+
+/** The signed-in user's own complaints; the portal must be named explicitly. */
+export async function GET(request: Request) {
+  return withSafeRoute("GET /api/complaints", async () => {
+    if (!isPublicPortal(request.headers.get(PORTAL_REQUEST_HEADER))) {
+      return NextResponse.json({ error: "ambiguous_portal" }, { status: 409 });
+    }
+    const reporter = await requirePortalUser();
+    if (!reporter.ok) return reporter.response;
+    const cursor = new URL(request.url).searchParams.get("cursor");
+    return NextResponse.json(await listOwnComplaints(reporter.userId, cursor), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  });
+}
 
 export async function POST(request: Request) {
   return withSafeRoute("POST /api/complaints", async () => {

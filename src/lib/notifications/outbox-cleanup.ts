@@ -44,6 +44,7 @@ export async function deleteExpiredOutboxRows(options?: {
     where: {
       status: "pending",
       createdAt: { lte: abandonedBefore },
+      eventType: { notIn: ["booking_cancelled_for_client", "booking_cancelled_for_masseur"] },
     },
     select: { id: true },
     take: limit,
@@ -66,7 +67,7 @@ export async function deleteExpiredOutboxRows(options?: {
     : { count: 0 };
   const abandonedResult = abandonedIds.length > 0
     ? await prisma.notificationOutbox.deleteMany({
-        where: { id: { in: abandonedIds }, status: "pending", createdAt: { lte: abandonedBefore } },
+        where: { id: { in: abandonedIds }, status: "pending", createdAt: { lte: abandonedBefore }, eventType: { notIn: ["booking_cancelled_for_client", "booking_cancelled_for_masseur"] } },
       })
     : { count: 0 };
 

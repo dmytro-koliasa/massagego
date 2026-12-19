@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { COMPLAINT_CREATED_EVENT, ComplaintSent } from "@/components/complaint-sent";
 import { Button } from "@/components/form/button";
 import { FieldLabel } from "@/components/form/field-label";
 import { Select } from "@/components/form/select";
@@ -35,8 +36,14 @@ export function ReportUserDialog({
     useState<(typeof COMPLAINT_CATEGORIES)[number]>("rude");
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
+  const [sentId, setSentId] = useState<string | null>(null);
 
   if (!open) return null;
+
+  function close() {
+    setSentId(null);
+    onClose();
+  }
 
   function categoryLabel(value: (typeof COMPLAINT_CATEGORIES)[number]) {
     if (value === "no_show") return t.complaintCategoryNoShow;
@@ -70,6 +77,7 @@ export function ReportUserDialog({
       const data = (await response.json().catch(() => null)) as {
         error?: string;
         message?: string;
+        id?: string;
       } | null;
       if (!response.ok) {
         if (response.status === 429 || data?.error === "rate_limited") {
@@ -86,11 +94,11 @@ export function ReportUserDialog({
         }
         return;
       }
-      toast.success(t.complaintSubmitSuccess);
       setBody("");
       setCategory("rude");
       onSubmitted?.();
-      onClose();
+      window.dispatchEvent(new Event(COMPLAINT_CREATED_EVENT));
+      setSentId(data?.id ?? "");
     } catch {
       toast.error(t.complaintSubmitError);
     } finally {
@@ -101,12 +109,16 @@ export function ReportUserDialog({
   return (
     <ModalDialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       closeDisabled={pending}
       labelledBy="report-user-title"
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
       panelClassName="w-full max-w-sm rounded-xl border border-surface-border bg-background p-5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
     >
+      {sentId !== null ? (
+        <ComplaintSent complaintId={sentId} portal={portal} titleId="report-user-title" onClose={close} />
+      ) : (
+      <>
       <h2
         id="report-user-title"
         className="text-base font-medium text-foreground"
@@ -161,12 +173,14 @@ export function ReportUserDialog({
             variant="ghost"
             fullWidth
             disabled={pending}
-            onClick={onClose}
+            onClick={close}
           >
             {t.complaintCancel}
           </Button>
         </div>
       </form>
+      </>
+      )}
     </ModalDialog>
   );
 }

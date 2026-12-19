@@ -598,6 +598,8 @@ Priority reflects impact on booking correctness, customer experience and availab
 
 **PR 15 implementation notes (groomed 2026-11-17):** separate portal `admin` with header link (not on the home hero); one super-admin from `ADMIN_BOOTSTRAP_EMAIL` + `ADMIN_BOOTSTRAP_PASSWORD` (no email verify / 2FA in this PR); complaints **out of this PR**; block signs the user out and refuses new login/bookings while existing future bookings stay; admin sees a full read-only profile; `AdminAuditLog` with UI at `/admin/audit`; excluded countries stay in code; blocked users see an explicit blocked message asking them to contact support; block only `client` / `masseur` (never admin); list filters Active / Blocked / Deleted.
 
+**Future sessions on block (groomed 2026-12-17, #396):** replaces "existing future bookings stay". Blocking a client or masseur cancels their sessions that have not started yet, including manual bookings of a blocked masseur; the other participant gets a neutral notice, and the admin follows up manually when no external channel exists. Unblocking restores nothing. Full rules: `specs/043-blocked-user-future-sessions/spec.md`.
+
 **Complaints (groomed 2026-11-17):** client↔masseur only when linked by a booking (`bookingId` required; walk-ins excluded); category `no_show|rude|spam|other` + body ≤500; rate limit 5/hour/account (+ IP); target never sees the complaint; admin inbox `/admin/complaints` with Open/Resolved/Dismissed + internal note; audit on status change; no email notify in v1.
 
 ### BR-022
