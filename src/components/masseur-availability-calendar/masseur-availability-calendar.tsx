@@ -17,6 +17,7 @@ import { Button } from '@/components/form/button';
 import { ModalDialog } from '@/components/modal-dialog';
 import { SessionDetailsCard } from '@/components/session-details-card';
 import { useLanguage } from '@/components/language-provider';
+import { SCHEDULE_CHANGED_EVENT } from '@/components/masseur-today-section';
 import { ReportUserDialog } from '@/components/report-user-dialog';
 import { getMassageTypeLabel } from '@/lib/massage-types';
 import { parseHomeVisitMinHours } from '@/lib/home-visit-rules';
@@ -495,6 +496,7 @@ export function MasseurAvailabilityCalendar({
 						? t.availabilityBookedResolveSuccessAvailable
 						: t.availabilityBookedResolveSuccessUnavailable,
 				);
+				window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
 				const currentRange = rangeRef.current;
 				if (currentRange) {
 					await loadSlots(currentRange.from, currentRange.to);
@@ -617,6 +619,7 @@ export function MasseurAvailabilityCalendar({
 				});
 				setSlotAction(null);
 				toast.success(t.availabilityBookSuccess);
+				window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
 				const currentRange = rangeRef.current;
 				if (currentRange) {
 					await loadSlots(currentRange.from, currentRange.to);

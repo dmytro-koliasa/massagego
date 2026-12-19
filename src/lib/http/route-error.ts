@@ -59,6 +59,7 @@ const OPERATIONS = new Set([
   "GET /api/masseur/profile",
   "GET /api/masseur/public-profile",
   "GET /api/masseur/reviews",
+  "GET /api/masseur/today",
   "GET /api/masseurs",
   "GET /api/masseurs/[id]/availability",
   "GET /api/masseurs/by-slug/[slug]/social-links",
