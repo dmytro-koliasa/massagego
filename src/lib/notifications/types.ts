@@ -3,6 +3,8 @@ export const NOTIFICATION_EVENT_TYPES = [
   "booking_cancelled_by_client",
   "booking_cancelled_by_masseur",
   "booking_cancelled_client_deleted",
+  "booking_cancelled_for_client",
+  "booking_cancelled_for_masseur",
   "booking_confirmed",
   "booking_reminder",
 ] as const;
@@ -15,6 +17,8 @@ export const CRITICAL_NOTIFICATION_EVENTS: ReadonlySet<NotificationEventType> =
     "booking_cancelled_by_client",
     "booking_cancelled_by_masseur",
     "booking_cancelled_client_deleted",
+    "booking_cancelled_for_client",
+    "booking_cancelled_for_masseur",
     "booking_confirmed",
   ]);
 
@@ -27,6 +31,8 @@ export const NOTIFICATION_EVENT_RECIPIENT_PORTAL: Record<
   booking_cancelled_by_client: "masseur",
   booking_cancelled_by_masseur: "client",
   booking_cancelled_client_deleted: "masseur",
+  booking_cancelled_for_client: "client",
+  booking_cancelled_for_masseur: "masseur",
   booking_confirmed: "client",
   booking_reminder: "client",
 };

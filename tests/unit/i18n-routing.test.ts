@@ -54,6 +54,8 @@ describe("i18n routing (#272)", () => {
     expect(isNonMarketingPath("/masseur/login")).toBe(true);
     expect(isNonMarketingPath("/masseur/dashboard")).toBe(true);
     expect(isNonMarketingPath("/api/bookings")).toBe(true);
+    expect(isNonMarketingPath("/account-deleted")).toBe(true);
+    expect(isNonMarketingPath("/account-deleted/pending")).toBe(true);
     expect(isNonMarketingPath("/masseur/olena")).toBe(false);
     expect(isNonMarketingPath("/privacy")).toBe(false);
   });

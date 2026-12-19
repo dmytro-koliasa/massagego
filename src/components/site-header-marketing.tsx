@@ -137,7 +137,7 @@ export function SiteHeaderMarketing() {
 					<div className="relative flex min-h-11 w-full items-center justify-center nav:contents">
 						<Link
 							href={pathname?.startsWith("/en") ? "/en" : "/"}
-							className={`inline-flex shrink-0 items-center transition hover:opacity-80 ${
+							className={`inline-flex max-w-[calc(100%-6rem)] shrink-0 nav:max-w-none items-center transition hover:opacity-80 ${
 								menuOpen ? "pointer-events-none opacity-0" : ""
 							} ${
 								homeOnDark
@@ -147,7 +147,7 @@ export function SiteHeaderMarketing() {
 										: "text-foreground"
 							}`}
 						>
-							<MassageGoLogo className="h-[1.35rem] w-auto nav:h-[1.65rem]" />
+							<MassageGoLogo className="h-[1.35rem] w-auto max-w-full nav:h-[1.65rem]" />
 						</Link>
 
 						<button

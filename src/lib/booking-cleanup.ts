@@ -53,6 +53,10 @@ export async function processBookingCleanup(options?: {
   const cancelledBefore = cancelledBookingEligibleBefore(now);
   const completedBefore = completedBookingEligibleBefore(now);
 
+  // A contact task must not outlive its agreed deadline even if a complaint
+  // or another independent hold keeps the booking itself longer.
+  await runCleanupStep("block-contact-expiry", () => prisma.blockCancellationFollowUp.deleteMany({ where: { deadline: { lte: now } } }), { count: 0 });
+
   // Released holds must not keep sensitive text until the booking itself expires.
   const released = await prisma.booking.findMany({
     where: {
@@ -84,11 +88,19 @@ export async function processBookingCleanup(options?: {
       { status: "dead", attemptCount: { gt: 0 }, OR: [{ deliveryKey: null }, { lastError: null }, { lastError: { notIn: ["event_unavailable", "invalid_payload", "max_retry_age"] } }] },
     ] } },
   };
+  const noPendingBlockContact: Prisma.BookingWhereInput = {
+    OR: [
+      { blockCancellationFollowUp: { is: null } },
+      { blockCancellationFollowUp: { is: { status: "contacted" } } },
+      { blockCancellationFollowUp: { is: { deadline: { lte: now } } } },
+    ],
+  };
 
   const cancelled = await prisma.booking.findMany({
     where: {
       status: "cancelled",
       ...noUnresolvedDelivery,
+      ...noPendingBlockContact,
       hasRetentionHold: false,
       complaints: { none: { status: "open" } },
       cancelledAt: { lte: cancelledBefore },
@@ -126,7 +138,7 @@ export async function processBookingCleanup(options?: {
           hasRetentionHold: false,
           complaints: { none: { status: "open" } },
           ...(kind === "cancelled"
-            ? { status: "cancelled" as const, cancelledAt: { lte: cancelledBefore } }
+            ? { status: "cancelled" as const, cancelledAt: { lte: cancelledBefore }, ...noPendingBlockContact }
             : { status: "confirmed" as const, slotStart: { lte: completedBefore } }),
         },
       });
