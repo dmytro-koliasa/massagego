@@ -12,6 +12,9 @@ import {
 import { parseServicePlaces, type ServicePlaceId } from "@/lib/service-places";
 import { listedCardSelect } from "@/lib/listed-masseur-card-select";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import { DEFAULT_MASSEUR_TIME_ZONE } from "@/lib/booking-constants";
+import { listMasseurReviews } from "@/lib/reviews/queries";
 import {
   parseSocialLinks,
   socialNetworksPublic,
@@ -70,21 +73,45 @@ export async function getPublicMasseurProfile(
   });
   if (!user?.slug) return null;
 
-  const massageTypes = parseMassageTypes(user.massageTypes);
-  if (!massageTypes.length) return null;
+  const profile = toPublicMasseurProfile(user);
+  return profile.massageTypes.length ? profile : null;
+}
+
+/** The card fields, also used by the owner's preview (#384). */
+function toPublicMasseurProfile(
+  user: Prisma.UserGetPayload<{ select: typeof listedCardSelect }>,
+): PublicMasseurProfile {
   const { socialLinks: rawSocialLinks, ...rest } = user;
 
   return {
     ...rest,
-    slug: user.slug,
+    slug: user.slug ?? "",
     communicationLanguages: parseCommunicationLanguages(user.communicationLanguages),
-    massageTypes,
+    massageTypes: parseMassageTypes(user.massageTypes),
     servicePlaces: parseServicePlaces(user.servicePlaces),
     professionLabels: parseProfessionLabels(user.professionLabels),
     socialNetworks: socialNetworksPublic(parseSocialLinks(rawSocialLinks)).map(
       (row) => row.network,
     ),
   };
+}
+
+/**
+ * The signed-in masseur's own card from saved data, whether or not the page is
+ * public or complete (#384). Same fields as the public page.
+ */
+export async function getOwnPreview(userId: string) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, portal: "masseur", deletedAt: null, blockedAt: null },
+    select: { ...listedCardSelect, timezone: true, bookingLeadHours: true },
+  });
+  if (!user) return null;
+  const { timezone, bookingLeadHours, ...card } = user;
+  const [availability, reviews] = await Promise.all([
+    nearestAvailabilityForMasseur({ id: userId, timezone, bookingLeadHours }),
+    listMasseurReviews(userId, { timeZone: timezone ?? DEFAULT_MASSEUR_TIME_ZONE, viewerId: null }),
+  ]);
+  return { profile: toPublicMasseurProfile(card), availability, reviews };
 }
 
 /** Slugs and last change of every visible page, for the sitemap. */

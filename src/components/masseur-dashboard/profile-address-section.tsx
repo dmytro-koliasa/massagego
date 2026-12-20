@@ -80,7 +80,7 @@ export function ProfileAddressSection({
 }: ProfileAddressSectionProps) {
 	const homeVisitSelected = servicePlaces.includes('home_visit');
 	return (
-		<SectionCard className='mt-10'>
+		<SectionCard id='profile-address' className='mt-10 scroll-mt-24'>
 			<div className='mb-6 text-left'>
 				<SectionTitle>{t.profileAddressTitle}</SectionTitle>
 			</div>

@@ -988,20 +988,22 @@ function TrashIcon() {
 export function PublicReviewList({
   slug,
   initial,
+  preview = false,
 }: {
   slug: string;
   initial: ReviewListDto;
+  preview?: boolean;
 }) {
   return (
     <ReviewList
       masseurId=""
       initial={initial}
       capabilities={{
-        redirectLikesToSlug: slug,
+        redirectLikesToSlug: preview ? null : slug,
         likePortal: null,
         resumePendingLike: false,
         compose: false,
-        publicAddSlug: slug,
+        publicAddSlug: preview ? null : slug,
         reportPortal: null,
         editOwnReview: false,
         reply: false,

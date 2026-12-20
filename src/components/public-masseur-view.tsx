@@ -166,12 +166,15 @@ export function PublicMasseurView({
   availability,
   reviews = EMPTY_REVIEW_LIST,
   gallery = null,
+  preview = false,
 }: {
   profile: PublicMasseurProfile;
   availability: { hasFreeTime: boolean; labels: { en: string; uk: string } };
   reviews?: ReviewListDto;
   /** Server-rendered public gallery (passed from the page as a Server Component). */
   gallery?: ReactNode;
+  /** The owner's preview (#384): nothing here books, likes or reveals links. */
+  preview?: boolean;
 }) {
   const { t, locale } = useLanguage();
 
@@ -184,6 +187,7 @@ export function PublicMasseurView({
         <PublicSocialLinksSection
           slug={profile.slug}
           networks={profile.socialNetworks}
+          preview={preview}
         />
 
         <MasseurMassageTypes types={profile.massageTypes} />
@@ -202,12 +206,21 @@ export function PublicMasseurView({
           </div>
           <p className="mt-4 text-sm text-muted">{t.publicProfileCalendarLocked}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link
-              href={`/client/masseur/${profile.slug}`}
-              className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
-            >
-              {t.publicProfileBook}
-            </Link>
+            {preview ? (
+              <span
+                aria-disabled="true"
+                className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground opacity-60"
+              >
+                {t.publicProfileBook}
+              </span>
+            ) : (
+              <Link
+                href={`/client/masseur/${profile.slug}`}
+                className="inline-flex h-11 items-center rounded-lg bg-accent px-6 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+              >
+                {t.publicProfileBook}
+              </Link>
+            )}
             <NearestFreeTime
               hasFreeTime={availability.hasFreeTime}
               label={availability.labels[locale]}
@@ -216,7 +229,7 @@ export function PublicMasseurView({
           <p className="mt-2 text-sm text-muted">{t.publicProfileBookHint}</p>
         </SectionCard>
 
-        <PublicReviewList slug={profile.slug} initial={reviews} />
+        <PublicReviewList slug={profile.slug} initial={reviews} preview={preview} />
       </div>
     </main>
   );

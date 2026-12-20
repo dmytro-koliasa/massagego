@@ -8,6 +8,7 @@ import { useLanguage } from "@/components/language-provider";
 import type { SocialLink, SocialNetworkId } from "@/lib/social-links";
 
 type Props = {
+  preview?: boolean;
   slug: string;
   /** Networks only — safe for guest/ISR HTML (#310). */
   networks: SocialNetworkId[];
@@ -17,12 +18,12 @@ type Props = {
  * Public card social section: locked toast for guests; real new-tab links
  * when a client session can load URLs (keeps URLs out of ISR HTML).
  */
-export function PublicSocialLinksSection({ slug, networks }: Props) {
+export function PublicSocialLinksSection({ slug, networks, preview = false }: Props) {
   const { t } = useLanguage();
   const [links, setLinks] = useState<SocialLink[] | null>(null);
 
   useEffect(() => {
-    if (networks.length === 0) return;
+    if (preview || networks.length === 0) return;
 
     let cancelled = false;
 
@@ -56,7 +57,7 @@ export function PublicSocialLinksSection({ slug, networks }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [slug, networks.length]);
+  }, [slug, networks.length, preview]);
 
   if (networks.length === 0) return null;
 

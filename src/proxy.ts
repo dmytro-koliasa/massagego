@@ -43,6 +43,7 @@ export async function proxy(request: NextRequest) {
 
   if (
     path.startsWith("/masseur/dashboard") ||
+    path === "/masseur/preview" ||
     path.startsWith("/masseur/notifications")
   ) {
     const token = await readPortalToken(request, "masseur");

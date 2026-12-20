@@ -15,6 +15,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   "login",
   "dashboard",
   "notifications",
+  "preview",
 ];
 
 export function isReservedSlug(slug: string) {

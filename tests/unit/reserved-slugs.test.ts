@@ -36,7 +36,7 @@ describe("reserved slugs (#235)", () => {
   });
 
   it("does not reserve more than it needs to", () => {
-    expect(RESERVED_SLUGS).toEqual(["login", "dashboard", "notifications"]);
+    expect(RESERVED_SLUGS).toEqual(["login", "dashboard", "notifications", "preview"]);
     expect(isReservedSlug("olena-kovalenko")).toBe(false);
     expect(isReservedSlug("login-2")).toBe(false);
   });
