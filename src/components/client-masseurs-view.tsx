@@ -80,6 +80,7 @@ type LocalizedMasseur = {
 type CityOption = {
 	value: string;
 	label: string;
+	labels: { en: string; uk: string };
 };
 
 export type ClientCatalogSeed = {
@@ -178,6 +179,14 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 		[masseurs, locale, t.masseurFallbackName, t.profileAcceptsChildren],
 	);
 
+	const cityOptions = useMemo(
+		() =>
+			cities
+				.map(city => ({ value: city.value, label: city.labels[locale] || city.label }))
+				.sort((a, b) => a.label.localeCompare(b.label, locale, { sensitivity: 'base' })),
+		[cities, locale],
+	);
+
 	const pageNumbers = useMemo(
 		() => Array.from({ length: totalPages }, (_, index) => index + 1),
 		[totalPages],
@@ -224,7 +233,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 									className='min-w-[12rem]'
 								>
 									<option value='all'>{t.masseursCityFilterAll}</option>
-									{cities.map(city => (
+									{cityOptions.map(city => (
 										<option key={city.value} value={city.value}>
 											{city.label}
 										</option>

@@ -66,6 +66,9 @@ export function AdminNav() {
         <Link href="/admin/block-followups" className={`border-b-2 px-3 py-2 text-sm font-medium transition ${pathname.startsWith("/admin/block-followups") ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}>
           {t.adminBlockFollowups}
         </Link>
+        <Link href="/admin/cities" className={`border-b-2 px-3 py-2 text-sm font-medium transition ${pathname.startsWith("/admin/cities") ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}>
+          {t.adminNavCities}
+        </Link>
         <Link
           href="/admin/password"
           className={`border-b-2 px-3 py-2 text-sm font-medium transition ${
