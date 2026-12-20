@@ -622,6 +622,17 @@ select:not(.PhoneInputCountrySelect):disabled {
   opacity: 0.92;
 }
 
+.AvailabilityCalendar .fc .fc-bg-event.fc-event-time-off {
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 22%, transparent) 0 8px, transparent 8px 16px);
+  opacity: 1;
+}
+
+.AvailabilityCalendar .fc .fc-bg-event.fc-event-time-off .fc-event-title {
+  color: var(--foreground);
+  font-style: normal;
+  font-weight: 600;
+}
+
 .AvailabilityCalendar .fc .fc-event.fc-event-beyond-window {
   opacity: 0.45;
 }

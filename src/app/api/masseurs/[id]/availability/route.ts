@@ -1,3 +1,5 @@
+import { listTimeOff } from "@/lib/time-off";
+import { isInTimeOff } from "@/lib/time-off-period";
 import { withSafeRoute } from "@/lib/http/safe-route";
 import { NextResponse } from "next/server";
 import { syntheticBookedSlotEventId } from "@/lib/availability-event-id";
@@ -106,7 +108,7 @@ export async function GET(request: Request, context: RouteContext) {
       });
     }
 
-    const [slots, bookings] = await Promise.all([
+    const [publishedSlots, bookings, timeOffs] = await Promise.all([
       prisma.availabilitySlot.findMany({
         where: {
           masseurId: id,
@@ -130,7 +132,10 @@ export async function GET(request: Request, context: RouteContext) {
           clientAddress: true,
         },
       }),
+      listTimeOff(id, rangeStart, rangeEnd),
     ]);
+
+    const slots = publishedSlots.filter((slot) => !isInTimeOff(slot.start, timeOffs));
 
     const bookedByStart = new Map(
       bookings

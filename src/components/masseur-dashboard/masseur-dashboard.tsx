@@ -25,6 +25,7 @@ import { MyComplaintsSection } from '@/components/my-complaints-section';
 import { DeleteAccountSection } from '@/components/delete-account-section';
 import { MasseurGallery } from '@/components/masseur-gallery';
 import { MasseurBulkCancel } from '@/components/masseur-bulk-cancel';
+import { MasseurTimeOffSection } from '@/components/masseur-time-off-section';
 import { MasseurRecentCancellations } from '@/components/masseur-recent-cancellations';
 import { MasseurSlotDeepLink } from '@/components/masseur-slot-deep-link';
 import { NotificationNavLink } from '@/components/notification-nav-link';
@@ -504,6 +505,9 @@ export function DashboardView({ profile }: DashboardViewProps) {
 							dateStyle: 'medium', timeStyle: 'short', timeZone: resolveTimeZone(savedProfile.timezone),
 						}).format(new Date(result.start)),
 					});
+				} else if (result?.error === 'time_off') {
+					toast.error(t.timeOffSlotLocked);
+					await availabilityRef.current?.reload();
 				} else if (result?.error === 'slot_in_past') {
 					toast.error(t.availabilityBookSlotPast);
 				} else if (result?.error === 'out_of_hours') {
@@ -790,6 +794,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 				<Suspense fallback={null}>
 					<MasseurSlotDeepLink calendarRef={availabilityRef} />
 				</Suspense>
+
+				<MasseurTimeOffSection onChanged={() => void availabilityRef.current?.reload()} />
 
 				<MasseurBulkCancel
 					onCancelled={() => {

@@ -17,6 +17,7 @@ import { Button } from '@/components/form/button';
 import { ModalDialog } from '@/components/modal-dialog';
 import { SessionDetailsCard } from '@/components/session-details-card';
 import { useLanguage } from '@/components/language-provider';
+import { isInTimeOff } from '@/lib/time-off-period';
 import { SCHEDULE_CHANGED_EVENT } from '@/components/masseur-today-section';
 import { ReportUserDialog } from '@/components/report-user-dialog';
 import { getMassageTypeLabel } from '@/lib/massage-types';
@@ -75,6 +76,7 @@ export function MasseurAvailabilityCalendar({
 		const { t, locale } = useLanguage();
 		const calendarRef = useRef<FullCalendar | null>(null);
 		const [serverSlots, setServerSlots] = useState<AvailabilitySlot[]>([]);
+		const [timeOff, setTimeOff] = useState<{ start: string; end: string }[]>([]);
 		const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(() => new Map());
 		useEffect(() => {
 			onDraftChange?.([...pendingChanges].map(([start, active]) => ({ start, active })));
@@ -121,9 +123,11 @@ export function MasseurAvailabilityCalendar({
 		const weekSlotStarts = useMemo(
 			() =>
 				range
-					? getWeekSlotStarts(range.from, range.to, timeZone, { fromNow: true })
+					? getWeekSlotStarts(range.from, range.to, timeZone, { fromNow: true }).filter(
+							start => !isInTimeOff(start, timeOff),
+						)
 					: [],
-			[range, timeZone],
+			[range, timeZone, timeOff],
 		);
 
 		const slots = useMemo(() => {
@@ -247,7 +251,15 @@ export function MasseurAvailabilityCalendar({
 					const data = (await response.json()) as {
 						timezone?: string;
 						slots?: AvailabilitySlot[];
+						timeOff?: { start: string; end: string }[];
 					};
+					const periods = data.timeOff ?? [];
+					setTimeOff(periods);
+					// Unsaved hours under time off could never be saved (#383).
+					setPendingChanges(current => {
+						const next = new Map([...current].filter(([start]) => !isInTimeOff(start, periods)));
+						return next.size === current.size ? current : next;
+					});
 					if (typeof data.timezone === 'string') {
 						setTimeZone(resolveTimeZone(data.timezone));
 					}
@@ -295,8 +307,13 @@ export function MasseurAvailabilityCalendar({
 		}
 
 		function applyDraftEdits(edits: { start: string; active: boolean }[]) {
+			const open = edits.filter(edit => !isInTimeOff(edit.start, timeOff));
+			if (open.length === 0 && edits.length > 0) {
+				toast.error(t.timeOffSlotLocked);
+				return;
+			}
 			const serverStarts = new Set(serverSlots.filter(slot => slot.status !== 'booked').map(slot => slot.start));
-			const next = updateAvailabilityDraft(pendingChangesRef.current, edits, serverStarts, savingDashboard);
+			const next = updateAvailabilityDraft(pendingChangesRef.current, open, serverStarts, savingDashboard);
 			if (!next) {
 				toast.error(t.availabilityDraftLimit);
 				return;
@@ -308,6 +325,10 @@ export function MasseurAvailabilityCalendar({
 		function openAvailableSlotActions(startIso: string) {
 			if (bookedStarts.has(startIso)) {
 				openBookedSlotActions(startIso);
+				return;
+			}
+			if (isInTimeOff(startIso, timeOff)) {
+				toast.error(t.timeOffSlotLocked);
 				return;
 			}
 			if (isSlotExpired(startIso)) {
@@ -827,7 +848,17 @@ export function MasseurAvailabilityCalendar({
 						selectMirror={false}
 						selectOverlap
 						unselectAuto={false}
-						events={events}
+						events={[
+							...events,
+							...timeOff.map(period => ({
+								id: `time-off-${period.start}`,
+								start: period.start,
+								end: period.end,
+								title: t.timeOffLabel,
+								display: 'background' as const,
+								classNames: ['fc-event-time-off'],
+							})),
+						]}
 						emptySlotHint={date => {
 							const start = new Date(
 								alignToHourIso(date, timeZone),
@@ -954,7 +985,7 @@ export function MasseurAvailabilityCalendar({
 					/>
 				) : null}
 
-				{!loading && slots.length === 0 ? (
+				{!loading && slots.length === 0 && timeOff.length === 0 ? (
 					<p className='mt-3 text-sm text-muted'>{t.availabilityEmptyWeek}</p>
 				) : null}
 

@@ -1,3 +1,4 @@
+import { isInTimeOff } from "@/lib/time-off-period";
 import type { Prisma } from "@/generated/prisma/client";
 import { DateTime } from "luxon";
 import { SLOT_MS } from "@/lib/booking-constants";
@@ -259,7 +260,7 @@ export async function findNearestFreeSlots(
     if (end.getTime() > rangeEnd.getTime()) rangeEnd = end;
   }
 
-  const [slots, bookings] = await Promise.all([
+  const [slots, bookings, timeOffs] = await Promise.all([
     prisma.availabilitySlot.findMany({
       where: {
         masseurId: { in: ids },
@@ -276,10 +277,15 @@ export async function findNearestFreeSlots(
       },
       select: { masseurId: true, slotStart: true },
     }),
+    prisma.timeOff.findMany({
+      where: { masseurId: { in: ids }, end: { gt: now }, start: { lt: rangeEnd } },
+      select: { masseurId: true, start: true, end: true },
+    }),
   ]);
 
   const startsByMasseur = new Map<string, Date[]>();
   for (const slot of slots) {
+    if (isInTimeOff(slot.start, timeOffs.filter((row) => row.masseurId === slot.masseurId))) continue;
     const list = startsByMasseur.get(slot.masseurId);
     if (list) list.push(slot.start);
     else startsByMasseur.set(slot.masseurId, [slot.start]);

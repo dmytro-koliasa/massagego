@@ -8,6 +8,8 @@ import {
   todayBounds,
   TODAY_CHANGES_WINDOW_MS,
 } from "@/lib/masseur-today";
+import { listTimeOff } from "@/lib/time-off";
+import { isInTimeOff } from "@/lib/time-off-period";
 import { prisma } from "@/lib/prisma";
 
 const bookingSelect = {
@@ -40,7 +42,7 @@ export async function GET() {
       const since = new Date(now.getTime() - TODAY_CHANGES_WINDOW_MS);
       const masseurId = gate.userId;
 
-      const [slots, today, upcoming, changed] = await Promise.all([
+      const [slots, today, upcoming, changed, timeOffs] = await Promise.all([
         prisma.availabilitySlot.findMany({
           where: { masseurId, start: { gte: from, lt: to } },
           select: { start: true },
@@ -68,6 +70,7 @@ export async function GET() {
           take: CHANGED_ROWS,
           select: bookingSelect,
         }),
+        listTimeOff(masseurId, from, to),
       ]);
 
       // Every query above filters on a non-null slotStart.
@@ -79,7 +82,7 @@ export async function GET() {
         buildMasseurToday({
           now,
           timeZone,
-          slotStarts: slots.map((slot) => slot.start),
+          slotStarts: slots.map((slot) => slot.start).filter((start) => !isInTimeOff(start, timeOffs)),
           today: rows(today),
           upcoming: rows(upcoming),
           changed: rows(changed),

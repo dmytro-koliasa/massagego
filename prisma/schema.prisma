@@ -89,6 +89,7 @@ model User {
   masseurBookings Booking[] @relation("MasseurBookings")
   clientBookings  Booking[] @relation("ClientBookings")
   availabilitySlots AvailabilitySlot[]
+  timeOffs          TimeOff[]
   galleryImages  GalleryImage[]
   notificationPreferences NotificationPreference[]
   notificationOutbox      NotificationOutbox[]
@@ -594,6 +595,20 @@ model AvailabilitySlot {
 
   @@unique([masseurId, start])
   @@index([masseurId, start])
+}
+
+/// A period the masseur is away (#383). Published hours inside it are hidden, not deleted.
+model TimeOff {
+  id        String   @id @default(cuid())
+  masseurId String
+  start     DateTime
+  end       DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  masseur User @relation(fields: [masseurId], references: [id], onDelete: Cascade)
+
+  @@index([masseurId, end])
 }
 
 model GalleryImage {

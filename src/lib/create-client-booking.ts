@@ -1,3 +1,4 @@
+import { isInTimeOff } from "@/lib/time-off-period";
 import "server-only";
 import { randomUUID } from "node:crypto";
 
@@ -260,8 +261,16 @@ export async function createClientBookings(args: {
       }
 
       const created = [];
+      const timeOffs = await tx.timeOff.findMany({
+        where: { masseurId, end: { gt: new Date() } },
+        select: { start: true, end: true },
+      });
 
       for (const slotStart of parsedSlots.starts) {
+        if (isInTimeOff(slotStart, timeOffs)) {
+          throw new Error("slot_unavailable");
+        }
+
         const available = await tx.availabilitySlot.findUnique({
           where: {
             masseurId_start: {

@@ -21,7 +21,7 @@ import { parseWithSchema } from "@/lib/validation/common";
 import { availabilityChangesBatchSchema } from "@/lib/validation/availability";
 
 function statusForSlotError(error: string | undefined) {
-  if (error === "slot_in_past" || error === "slot_booked") return 409;
+  if (error === "slot_in_past" || error === "slot_booked" || error === "time_off") return 409;
   return 400;
 }
 
