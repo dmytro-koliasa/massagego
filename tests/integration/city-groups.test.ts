@@ -36,8 +36,10 @@ describeDb("city identity (#403)", () => {
   // A random spot, so rows left by other tests are never within 10 km.
   const lat = -60 - Math.random() * 10;
   const lon = 100 + Math.random() * 40;
-  const nameUk = `Місто ${suffix}`;
-  const nameEn = `Town ${suffix}`;
+  // Digits only, so each name is in one script.
+  const tag = `${Date.now()}`;
+  const nameUk = `Місто ${tag}`;
+  const nameEn = `Town ${tag}`;
   const userIds: string[] = [];
   const masseurIds: string[] = [];
   let clientId = "";
@@ -115,7 +117,7 @@ describeDb("city identity (#403)", () => {
 
   it("shows one option per city, named in each language, and keeps places apart", async () => {
     const result = await queryMasseurCatalog({ clientUserId: clientId, city: "all" });
-    const mine = result.cities.filter((c) => c.labels.en.includes(suffix));
+    const mine = result.cities.filter((c) => c.labels.en.includes(tag));
     expect(mine.map((c) => c.value).sort()).toEqual([`id:${farId}`, `id:${newId}`].sort());
     const merged = mine.find((c) => c.value === `id:${newId}`);
     expect(merged?.labels).toEqual({ en: nameEn, uk: nameUk });
@@ -132,6 +134,24 @@ describeDb("city identity (#403)", () => {
     expect([...first.masseurs, ...second.masseurs].map((m) => m.id).sort()).toEqual(
       masseurIds.slice(0, 3).sort(),
     );
+  });
+
+  it("takes no names or links from a profile that is not listed", async () => {
+    const stranger = await prisma.user.create({
+      data: completeClientData({
+        email: `city-x-${suffix}@test.local`,
+        phone: `+38063${String(Date.now()).slice(-7)}`,
+        ...city(newId, `Спам ${suffix}`, 2.5),
+      }),
+    });
+    userIds.push(stranger.id);
+
+    const result = await queryMasseurCatalog({ clientUserId: clientId, city: "all" });
+    expect(result.cities.find((c) => c.value === `id:${newId}`)?.labels).toEqual({
+      en: nameEn,
+      uk: nameUk,
+    });
+    expect((await queryMasseurCatalog({ clientUserId: clientId, city: `id:${farId}` })).total).toBe(1);
   });
 
   it("reports merged and suspicious places to an admin only", async () => {
@@ -154,7 +174,7 @@ describeDb("city identity (#403)", () => {
     };
     expect(body.merged.find((g) => g.ids.includes(oldId))).toMatchObject({
       ids: [oldId, newId],
-      clients: 1,
+      clients: 2,
       masseurs: 3,
     });
     expect(body.suspicious.map((pair) => pair.map((g) => g.ids.join()))).toContainEqual([

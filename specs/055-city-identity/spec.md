@@ -54,6 +54,9 @@ real data (the local database holds demo data only).
 ## Assumptions
 
 - A-1: Grouping is transitive: if A matches B and B matches C, all three are one group.
+- A-1a: City data comes from the browser, so only listed masseurs' cities link IDs to each other and
+  give a group its names. Any other ID (a client's, an old link) may join the nearest such group
+  but never connects two, and never names one.
 - A-2: A record without a country code or coordinates is grouped only by its own ID. Legacy rows
   with free text and no ID are not merged.
 - A-3: The filter value stays `id:<placeId>`. A group is represented by the ID with the most listed

@@ -16,6 +16,8 @@ export type CityRecord = {
   names: string[];
   clients: number;
   masseurs: number;
+  /** From a masseur shown in the catalog. */
+  listed: boolean;
 };
 
 export type CityName = { name: string; count: number };
@@ -53,10 +55,14 @@ type Node = {
   points: CityPoint[];
   clients: number;
   masseurs: number;
+  listed: boolean;
 };
+function nearestKm(a: CityPoint[], b: CityPoint[]): number {
+  return Math.min(Infinity, ...a.flatMap((p) => b.map((q) => distanceKm(p, q))));
+}
 
-/** Same country and centres at most 1 km apart, chained. Names are not compared. */
-export function groupCities(records: CityRecord[]): CityGroup[] {
+function toNodes(records: CityRecord[]): Node[] {
+  const listedIds = new Set(records.filter((r) => r.listed).map((r) => r.placeId));
   const nodes = new Map<string, Node>();
   for (const row of records) {
     const node: Node = nodes.get(row.placeId) ?? {
@@ -66,55 +72,95 @@ export function groupCities(records: CityRecord[]): CityGroup[] {
       points: [],
       clients: 0,
       masseurs: 0,
+      listed: listedIds.has(row.placeId),
     };
     nodes.set(row.placeId, node);
-    const countryCode = row.countryCode?.trim().toUpperCase() ?? "";
-    node.countryCode ||= countryCode;
-    const users = row.clients + row.masseurs;
-    for (const name of new Set(row.names.map((n) => n.trim()).filter(Boolean))) {
-      node.names.set(name, (node.names.get(name) ?? 0) + users);
-    }
-    if (countryCode && row.lat != null && row.lon != null) {
-      node.points.push({ lat: row.lat, lon: row.lon });
-    }
     node.clients += row.clients;
     node.masseurs += row.masseurs;
+    // A listed ID takes its location and names from listed masseurs only.
+    if (node.listed && !row.listed) continue;
+    const countryCode = row.countryCode?.trim().toUpperCase() ?? "";
+    node.countryCode ||= countryCode;
+    for (const name of new Set(row.names.map((n) => n.trim()).filter(Boolean))) {
+      node.names.set(name, (node.names.get(name) ?? 0) + row.clients + row.masseurs);
+    }
+    if (
+      countryCode &&
+      row.lat != null &&
+      row.lon != null &&
+      !node.points.some((p) => p.lat === row.lat && p.lon === row.lon)
+    ) {
+      node.points.push({ lat: row.lat, lon: row.lon });
+    }
   }
+  return [...nodes.values()].sort((a, b) => compareIds(a.id, b.id));
+}
 
-  const sorted = [...nodes.values()].sort((a, b) => compareIds(a.id, b.id));
-  const parent = sorted.map((_, i) => i);
+/** Same country and centres at most 1 km apart, chained. */
+function cluster(nodes: Node[]): Node[][] {
+  const parent = nodes.map((_, i) => i);
   const root = (i: number): number =>
     parent[i] === i ? i : (parent[i] = root(parent[i]!));
-  for (let i = 0; i < sorted.length; i += 1) {
-    for (let j = i + 1; j < sorted.length; j += 1) {
-      const a = sorted[i]!;
-      const b = sorted[j]!;
+  for (let i = 0; i < nodes.length; i += 1) {
+    for (let j = i + 1; j < nodes.length; j += 1) {
+      const a = nodes[i]!;
+      const b = nodes[j]!;
       if (a.countryCode !== b.countryCode) continue;
       if (near(a.points, b.points, CITY_MATCH_KM)) parent[root(j)] = root(i);
     }
   }
-
   const members = new Map<number, Node[]>();
-  sorted.forEach((node, i) => {
+  nodes.forEach((node, i) => {
     const key = root(i);
     members.set(key, [...(members.get(key) ?? []), node]);
   });
+  return [...members.values()];
+}
 
-  return [...members.values()]
-    .map((group) => {
+/**
+ * Names are not compared. City data comes from the browser, so only listed
+ * masseurs' cities link to each other and name a group. Any other ID may join
+ * the nearest such group, but never connects two of them.
+ */
+export function groupCities(records: CityRecord[]): CityGroup[] {
+  const nodes = toNodes(records);
+  const groups = cluster(nodes.filter((node) => node.listed)).map((members) => ({
+    members,
+    named: members,
+    points: members.flatMap((node) => node.points),
+  }));
+
+  const rest: Node[] = [];
+  for (const node of nodes.filter((n) => !n.listed)) {
+    let best: (typeof groups)[number] | undefined;
+    let bestKm = Infinity;
+    for (const group of groups) {
+      if (group.named[0]!.countryCode !== node.countryCode) continue;
+      const km = nearestKm(node.points, group.points);
+      if (km < bestKm) [best, bestKm] = [group, km];
+    }
+    if (best && bestKm <= CITY_MATCH_KM) best.members = [...best.members, node];
+    else rest.push(node);
+  }
+  for (const members of cluster(rest)) {
+    groups.push({ members, named: members, points: members.flatMap((n) => n.points) });
+  }
+
+  return groups
+    .map(({ members, named, points }) => {
       const names = new Map<string, number>();
-      for (const node of group) {
+      for (const node of named) {
         for (const [name, count] of node.names) {
           names.set(name, (names.get(name) ?? 0) + count);
         }
       }
       return {
-        ids: group.map((node) => node.id),
-        countryCode: group[0]!.countryCode,
+        ids: members.map((node) => node.id).sort(compareIds),
+        countryCode: named[0]!.countryCode,
         names: [...names].map(([name, count]) => ({ name, count })),
-        points: group.flatMap((node) => node.points),
-        clients: group.reduce((sum, node) => sum + node.clients, 0),
-        masseurs: group.reduce((sum, node) => sum + node.masseurs, 0),
+        points,
+        clients: members.reduce((sum, node) => sum + node.clients, 0),
+        masseurs: members.reduce((sum, node) => sum + node.masseurs, 0),
       };
     })
     .sort((a, b) => compareIds(a.ids[0]!, b.ids[0]!));

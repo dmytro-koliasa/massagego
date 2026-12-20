@@ -14,6 +14,7 @@ function record(over: Partial<CityRecord> & { placeId: string }): CityRecord {
     names: ["Kyiv"],
     clients: 0,
     masseurs: 1,
+    listed: true,
     ...over,
   };
 }
@@ -26,11 +27,11 @@ const ids = (records: CityRecord[]) => groupCities(records).map((group) => group
 describe("groupCities (#403)", () => {
   it("merges two IDs of one city whatever the language of the name", () => {
     const groups = groupCities([
-      record({ placeId: "2", names: ["Київ"], clients: 1, masseurs: 0 }),
+      record({ placeId: "2", names: ["Київ"] }),
       record({ placeId: "1", names: ["Kyiv"], lat: north(0.5) }),
     ]);
     expect(groups).toHaveLength(1);
-    expect(groups[0]).toMatchObject({ ids: ["1", "2"], countryCode: "UA", clients: 1, masseurs: 1 });
+    expect(groups[0]).toMatchObject({ ids: ["1", "2"], countryCode: "UA", clients: 0, masseurs: 2 });
   });
 
   it("keeps places further than 1 km apart, even with the same name", () => {
@@ -68,6 +69,30 @@ describe("groupCities (#403)", () => {
     ]);
     expect(group).toMatchObject({ ids: ["1"], clients: 2, masseurs: 1 });
     expect(group.names.map((n) => n.name).sort()).toEqual(["Kyiv", "Київ"]);
+  });
+});
+
+describe("groupCities trusts only listed masseurs for names and links", () => {
+  const unlisted = { listed: false, clients: 1, masseurs: 0 };
+
+  it("lets another ID join one group without naming it", () => {
+    const [group] = groupCities([
+      record({ placeId: "1" }),
+      record({ placeId: "2", names: ["Spoof"], lat: north(0.5), ...unlisted }),
+      record({ placeId: "1", names: ["Спам"], ...unlisted }),
+    ]);
+    expect(group).toMatchObject({ ids: ["1", "2"], clients: 2, masseurs: 1 });
+    expect(group.names).toEqual([{ name: "Kyiv", count: 1 }]);
+  });
+
+  it("does not let an unlisted record chain two cities", () => {
+    expect(
+      ids([
+        record({ placeId: "1" }),
+        record({ placeId: "3", lat: north(1.6) }),
+        record({ placeId: "2", lat: north(0.7), ...unlisted }),
+      ]),
+    ).toEqual([["1", "2"], ["3"]]);
   });
 });
 

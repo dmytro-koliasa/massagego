@@ -189,7 +189,9 @@ export async function queryMasseurCatalog(options: {
 
   // One city can be stored under several place IDs (#403).
   const [cityGroups, listedByCity] = await Promise.all([
-    loadCityGroups(),
+    loadCityGroups(
+      [requestedCity, defaultFilterValue].map((value) => value.replace(/^id:/, "")),
+    ),
     prisma.user.groupBy({
       by: ["cityPlaceId"],
       where: listedBase,
