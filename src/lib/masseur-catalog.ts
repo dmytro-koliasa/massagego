@@ -234,6 +234,55 @@ export function firstBookableConsecutiveRun(
 }
 
 /**
+ * Slots, bookings and time off of many masseurs in three queries, for slots
+ * starting after `from` and before `to`. Slots in time off are dropped.
+ */
+async function loadSchedule(ids: string[], from: Date, to: Date) {
+  const [slots, bookings, timeOffs] = await Promise.all([
+    prisma.availabilitySlot.findMany({
+      where: { masseurId: { in: ids }, start: { gt: from, lt: to } },
+      orderBy: { start: "asc" },
+      select: { masseurId: true, start: true },
+    }),
+    prisma.booking.findMany({
+      where: {
+        masseurId: { in: ids },
+        slotStart: { gt: from, lt: to },
+        status: { not: "cancelled" },
+      },
+      select: { masseurId: true, slotStart: true },
+    }),
+    prisma.timeOff.findMany({
+      where: { masseurId: { in: ids }, end: { gt: from }, start: { lt: to } },
+      select: { masseurId: true, start: true, end: true },
+    }),
+  ]);
+
+  const timeOffByMasseur = new Map<string, typeof timeOffs>();
+  for (const row of timeOffs) {
+    timeOffByMasseur.set(row.masseurId, [...(timeOffByMasseur.get(row.masseurId) ?? []), row]);
+  }
+
+  const startsByMasseur = new Map<string, Date[]>();
+  for (const slot of slots) {
+    if (isInTimeOff(slot.start, timeOffByMasseur.get(slot.masseurId) ?? [])) continue;
+    const list = startsByMasseur.get(slot.masseurId);
+    if (list) list.push(slot.start);
+    else startsByMasseur.set(slot.masseurId, [slot.start]);
+  }
+
+  const bookedByMasseur = new Map<string, Set<string>>();
+  for (const booking of bookings) {
+    if (!booking.slotStart) continue;
+    const set = bookedByMasseur.get(booking.masseurId);
+    if (set) set.add(booking.slotStart.toISOString());
+    else bookedByMasseur.set(booking.masseurId, new Set([booking.slotStart.toISOString()]));
+  }
+
+  return { startsByMasseur, bookedByMasseur };
+}
+
+/**
  * Nearest client-bookable free slot per masseur within the 120-day window
  * and outside that masseur's lead time. Returns `null` when none.
  * Pass `minConsecutiveHours` > 1 for the home-visit book path (#298).
@@ -250,8 +299,6 @@ export async function findNearestFreeSlots(
     result.set(masseur.id, null);
   }
 
-  const ids = masseurs.map((m) => m.id);
-
   // Upper bound that covers every masseur zone's exclusive booking window end.
   let rangeEnd = now;
   for (const masseur of masseurs) {
@@ -260,44 +307,11 @@ export async function findNearestFreeSlots(
     if (end.getTime() > rangeEnd.getTime()) rangeEnd = end;
   }
 
-  const [slots, bookings, timeOffs] = await Promise.all([
-    prisma.availabilitySlot.findMany({
-      where: {
-        masseurId: { in: ids },
-        start: { gt: now, lt: rangeEnd },
-      },
-      orderBy: { start: "asc" },
-      select: { masseurId: true, start: true },
-    }),
-    prisma.booking.findMany({
-      where: {
-        masseurId: { in: ids },
-        slotStart: { gt: now, lt: rangeEnd },
-        status: { not: "cancelled" },
-      },
-      select: { masseurId: true, slotStart: true },
-    }),
-    prisma.timeOff.findMany({
-      where: { masseurId: { in: ids }, end: { gt: now }, start: { lt: rangeEnd } },
-      select: { masseurId: true, start: true, end: true },
-    }),
-  ]);
-
-  const startsByMasseur = new Map<string, Date[]>();
-  for (const slot of slots) {
-    if (isInTimeOff(slot.start, timeOffs.filter((row) => row.masseurId === slot.masseurId))) continue;
-    const list = startsByMasseur.get(slot.masseurId);
-    if (list) list.push(slot.start);
-    else startsByMasseur.set(slot.masseurId, [slot.start]);
-  }
-
-  const bookedByMasseur = new Map<string, Set<string>>();
-  for (const booking of bookings) {
-    if (!booking.slotStart) continue;
-    const set = bookedByMasseur.get(booking.masseurId);
-    if (set) set.add(booking.slotStart.toISOString());
-    else bookedByMasseur.set(booking.masseurId, new Set([booking.slotStart.toISOString()]));
-  }
+  const { startsByMasseur, bookedByMasseur } = await loadSchedule(
+    masseurs.map((m) => m.id),
+    now,
+    rangeEnd,
+  );
 
   const runHours = Math.max(1, Math.floor(minConsecutiveHours));
   for (const masseur of masseurs) {
@@ -325,6 +339,57 @@ export async function findNearestFreeSlots(
   }
 
   return result;
+}
+
+export type AvailabilityQuery = MasseurNearestContext & {
+  /** Continuous hours a session needs (home visits need more than one). */
+  minHours: number;
+  /** Start times in [from, to) count. */
+  window: { from: Date; to: Date };
+};
+
+/**
+ * Ids of masseurs with a client-bookable start inside their own window (#391).
+ * Same rules as the nearest slot: lead time, booking window, bookings, time
+ * off; a block of `minHours` must start in the window. One batch of queries
+ * for all masseurs, never one per card.
+ */
+export async function findMasseursBookableIn(
+  queries: AvailabilityQuery[],
+  now: Date = new Date(),
+): Promise<Set<string>> {
+  const matched = new Set<string>();
+  const live = queries.filter((q) => q.window.to > q.window.from && q.window.to > now);
+  if (live.length === 0) return matched;
+
+  const from = new Date(
+    Math.min(...live.map((q) => Math.max(q.window.from.getTime(), now.getTime()))),
+  );
+  // A block that starts in the window runs on for up to three more hours.
+  const to = new Date(
+    Math.max(...live.map((q) => q.window.to.getTime())) + 3 * SLOT_MS,
+  );
+  const { startsByMasseur, bookedByMasseur } = await loadSchedule(
+    live.map((q) => q.id),
+    new Date(from.getTime() - 1),
+    to,
+  );
+
+  for (const query of live) {
+    const starts = (startsByMasseur.get(query.id) ?? []).filter(
+      (start) => start >= query.window.from,
+    );
+    const first = firstBookableConsecutiveRun(
+      starts,
+      bookedByMasseur.get(query.id) ?? NO_BOOKED_STARTS,
+      query.timezone,
+      query.bookingLeadHours,
+      now,
+      query.minHours,
+    );
+    if (first && first < query.window.to) matched.add(query.id);
+  }
+  return matched;
 }
 
 /** About a minute: long enough to skip a query, short enough to stay truthful. */
