@@ -19,11 +19,12 @@ test("masseur sets years of experience and the public card shows the label", asy
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("yearsOfExperience");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
 
   const years = page.getByLabel(/Years of experience|Стаж, років/i);
   await years.fill("5");
   await page
-    .getByRole("button", { name: /Save profile|Зберегти профіль/ })
+    .getByRole("button", { name: /Save changes|Зберегти зміни/ })
     .click();
   await expect(
     page.getByText(/Profile saved\.|Профіль збережено\./),

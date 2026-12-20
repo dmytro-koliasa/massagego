@@ -1,3 +1,4 @@
+import { openDashboardTab } from "./helpers/dashboard-tabs";
 import { expect, test } from "@playwright/test";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
@@ -13,7 +14,8 @@ test("failed saves restore the draft and edits made during a save remain unsaved
   try {
     await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
     const name = page.locator("#profile-name");
-    const save = page.getByRole("button", { name: /Save profile|Зберегти профіль/ });
+    const save = page.getByRole("button", { name: /Save changes|Зберегти зміни/ });
+    await openDashboardTab(page, "profile");
     await name.fill("First Draft");
     await page.route("**/api/masseur/profile", async route => {
       if (route.request().method() !== "PATCH") return route.continue();
@@ -28,6 +30,7 @@ test("failed saves restore the draft and edits made during a save remain unsaved
     await page.reload();
     await page.getByRole("button", { name: /Restore draft|Відновити чернетку/ }).click();
     await expect(name).toHaveValue("First Draft");
+    await openDashboardTab(page, "schedule");
     if (fixture.needsNextWeek) await goToNextWeek(page);
 
     let release!: () => void;
@@ -42,13 +45,15 @@ test("failed saves restore the draft and edits made during a save remain unsaved
     });
     await save.click();
     await started;
+    await openDashboardTab(page, "profile");
     await name.fill("Later Draft");
+    await openDashboardTab(page, "schedule");
     await page.locator(".fc-event-available").first().click();
     await page.getByRole("dialog").getByRole("button", { name: /Make unavailable|Зробити недоступним/ }).click();
     release();
     await expect(page.getByText(/Profile saved\.|Профіль збережено\./)).toBeVisible();
     await expect(name).toHaveValue("Later Draft");
-    await expect(page.getByText(/changes that have not been saved|незбережені зміни/)).toBeVisible();
+    await expect(page.getByText(/changes that have not been saved|У вас є незбережені зміни\./)).toBeVisible();
     expect((await prisma.user.findUniqueOrThrow({
       where: { email_portal: { email: fixture.masseurEmail, portal: "masseur" } },
     })).name).toBe("First Draft");
@@ -69,6 +74,7 @@ test("a lost response is checked without repeating the save (#369)", async ({ pa
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("dashboardSave");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await openDashboardTab(page, "schedule");
   if (fixture.needsNextWeek) await goToNextWeek(page);
   await page.locator(".fc-event-available").first().click();
   await page.getByRole("dialog").getByRole("button", { name: /Make unavailable|Зробити недоступним/ }).click();
@@ -80,11 +86,12 @@ test("a lost response is checked without repeating the save (#369)", async ({ pa
     expect(response.ok()).toBe(true);
     await route.abort("connectionreset");
   });
+  await openDashboardTab(page, "profile");
   await page.locator("#profile-name").fill("  Recovered Save  ");
-  await page.getByRole("button", { name: /Save profile|Зберегти профіль/ }).click();
+  await page.getByRole("button", { name: /Save changes|Зберегти зміни/ }).click();
   await expect(page.getByText(/Profile saved\.|Профіль збережено\./)).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("#profile-name")).toHaveValue("Recovered Save");
-  await expect(page.getByText(/changes that have not been saved|незбережені зміни/)).toHaveCount(0);
+  await expect(page.getByText(/changes that have not been saved|У вас є незбережені зміни\./)).toHaveCount(0);
   expect(writes).toBe(1);
   await expect(page.getByRole("button", { name: /Check saved changes|Перевірити збережені зміни/ })).toHaveCount(0);
   await expect(page.locator(".fc-event-available")).toHaveCount(0);
@@ -106,8 +113,9 @@ test("an uncertain save survives a reload and can be checked later (#369)", asyn
     if (!canCheck) return route.fulfill({ status: 503, json: { error: "offline" } });
     return route.continue();
   });
+  await openDashboardTab(page, "profile");
   await page.locator("#profile-name").fill("Saved Before Reload");
-  await page.getByRole("button", { name: /Save profile|Зберегти профіль/ }).click();
+  await page.getByRole("button", { name: /Save changes|Зберегти зміни/ }).click();
   await expect(page.getByText(/does not confirm the save|не підтверджують збереження/)).toBeVisible({ timeout: 20_000 });
   await page.reload();
   await page.getByRole("button", { name: /Restore draft|Відновити чернетку/ }).click();
@@ -129,8 +137,9 @@ test("a session refresh failure does not report a failed save (#369)", async ({ 
     await page.route("**/api/auth/masseur/session*", async route => {
       await route.fulfill({ status: 503, json: { error: "test" } });
     });
+    await openDashboardTab(page, "profile");
     await page.locator("#profile-name").fill("Saved Despite Refresh Failure");
-    await page.getByRole("button", { name: /Save profile|Зберегти профіль/ }).click();
+    await page.getByRole("button", { name: /Save changes|Зберегти зміни/ }).click();
     await expect(page.getByText(/Profile saved\.|Профіль збережено\./)).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(/interface could not be refreshed|не вдалося оновити дані інтерфейсу/)).toBeVisible({ timeout: 15_000 });
     expect((await prisma.user.findUniqueOrThrow({

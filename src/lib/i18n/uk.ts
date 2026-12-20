@@ -590,6 +590,11 @@ export const uk = {
 		servicePlaceClinic: 'Клініка',
 		servicePlaceSportsCenter: 'Спортивний центр',
 		profileSave: 'Зберегти профіль',
+		dashboardTabToday: 'Сьогодні',
+		dashboardTabSchedule: 'Розклад',
+		dashboardTabProfile: 'Профіль',
+		dashboardTabUnsaved: 'є незбережені зміни',
+		dashboardSave: 'Зберегти зміни',
 		profileSaved: 'Профіль збережено.',
 		profileSessionRefreshError: 'Зміни збережено, але не вдалося оновити дані інтерфейсу. Оновіть сторінку.',
 		profileSaveUnknown: 'Результат збереження невідомий. Перевірте збережений профіль перед повторною спробою.',
@@ -686,7 +691,7 @@ export const uk = {
 		availabilityTitle: 'Тижнева доступність',
 		calendarTimeZoneLabel: 'Час: {label}',
 		availabilitySupport:
-			'Клікайте годинні слоти, щоб позначити доступність. Повторний клік знімає вибір. Заброньовані години заблоковані. Збережіть профіль, щоб застосувати зміни.',
+			'Клікайте годинні слоти, щоб позначити доступність. Повторний клік знімає вибір. Заброньовані години заблоковані. Збережіть зміни, щоб застосувати їх.',
 		availabilityEmptyWeek: 'Цього тижня ще немає слотів. Позначте години й натисніть «Зберегти».',
 		availabilitySlotLabel: 'Доступний',
 		availabilitySlotEmptyHint:
@@ -732,7 +737,7 @@ export const uk = {
 		availabilityRepeatConfirm:
 			'Усі наступні тижні буде перезаписано за зразком поточного тижня. Продовжити?',
 		availabilityRepeatQueued:
-			'Повтор тижня в черзі. Натисніть «Зберегти профіль», щоб застосувати.',
+			'Повтор тижня в черзі. Натисніть «Зберегти зміни», щоб застосувати.',
 		availabilityRepeatSuccess: 'Наступні тижні оновлено за зразком цього тижня.',
 		availabilityRepeatEmpty: 'Спочатку позначте хоча б одну доступну годину цього тижня.',
 		availabilityRepeatError: 'Не вдалося повторити тиждень.',

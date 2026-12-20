@@ -65,6 +65,7 @@ export function MasseurSlotDeepLink({ calendarRef }: Props) {
 
       const url = new URL(window.location.href);
       url.searchParams.delete("slot");
+      url.searchParams.set("tab", "schedule");
       const next =
         url.pathname +
         (url.searchParams.toString() ? `?${url.searchParams}` : "") +

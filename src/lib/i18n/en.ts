@@ -576,6 +576,11 @@ export const en = {
 		servicePlaceClinic: 'Clinic',
 		servicePlaceSportsCenter: 'Sports center',
 		profileSave: 'Save profile',
+		dashboardTabToday: 'Today',
+		dashboardTabSchedule: 'Schedule',
+		dashboardTabProfile: 'Profile',
+		dashboardTabUnsaved: 'unsaved changes',
+		dashboardSave: 'Save changes',
 		profileSaved: 'Profile saved.',
 		profileSessionRefreshError: 'Your changes are saved, but the interface could not be refreshed. Reload the page.',
 		profileSaveUnknown: 'The save result is unknown. Check your saved profile before trying again.',
@@ -672,7 +677,7 @@ export const en = {
 		availabilityTitle: 'Weekly availability',
 		calendarTimeZoneLabel: 'Times in {label}',
 		availabilitySupport:
-			'Click hour slots to mark when you are available. Click again to clear. Booked hours stay locked. Save profile to keep changes.',
+			'Click hour slots to mark when you are available. Click again to clear. Booked hours stay locked. Save changes to keep them.',
 		availabilityEmptyWeek:
 			'No slots this week yet. Click hours to mark availability, then press Save.',
 		availabilitySlotLabel: 'Available',
@@ -718,7 +723,7 @@ export const en = {
 			'Clicking this button will copy the current week’s schedule to the following weeks.',
 		availabilityRepeatConfirm:
 			'All following weeks will be overwritten to match this week’s availability. Continue?',
-		availabilityRepeatQueued: 'Week repeat queued. Press Save profile to apply it.',
+		availabilityRepeatQueued: 'Week repeat queued. Press Save changes to apply it.',
 		availabilityRepeatSuccess: 'Following weeks updated from this week.',
 		availabilityRepeatEmpty: 'Mark at least one available hour this week before repeating.',
 		availabilityRepeatError: 'Could not repeat this week.',

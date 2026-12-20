@@ -19,6 +19,7 @@ test("masseur saves professions and both pages show them", async ({ page }) => {
   test.setTimeout(180_000);
   const fixture = await ensureBookingFixture("professionLabels");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
 
   const masseur = page.getByRole("checkbox", {
     name: /^(Masseur|Масажист)$/,
@@ -30,7 +31,7 @@ test("masseur saves professions and both pages show them", async ({ page }) => {
   await physio.check();
 
   await page
-    .getByRole("button", { name: /Save profile|Зберегти профіль/ })
+    .getByRole("button", { name: /Save changes|Зберегти зміни/ })
     .click();
   await expect(
     page.getByText(/Profile saved\.|Профіль збережено\./),

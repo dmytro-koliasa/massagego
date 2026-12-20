@@ -11,7 +11,7 @@ test("masseur can cancel a booking and keep the slot available", async ({
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
 
-  await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
+  await page.goto("/masseur/dashboard?tab=schedule", { waitUntil: "domcontentloaded" });
 
   if (fixture.needsNextWeek) {
     await goToNextWeek(page);

@@ -29,6 +29,7 @@ for (const width of [390, 1280]) {
 
     try {
       await signInAsMasseur(page, email, PASSWORD);
+      await page.goto("/masseur/dashboard?tab=profile");
       await page.setViewportSize({ width, height: 800 });
       const section = page.locator("section").filter({
         has: page.getByRole("heading", { name: "Видимість профілю" }),
@@ -73,7 +74,7 @@ for (const width of [390, 1280]) {
           },
         },
       });
-      await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
+      await page.goto("/masseur/dashboard?tab=profile", { waitUntil: "domcontentloaded" });
       await expect(section.getByText("Публічна сторінка: відкрита для всіх.")).toBeVisible();
       await expect(link).toHaveValue(new RegExp(`/masseur/${slug}$`));
 

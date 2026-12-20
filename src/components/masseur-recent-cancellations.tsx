@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SCHEDULE_CHANGED_EVENT } from "@/components/masseur-today-section";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/language-provider";
 import { MASSEUR_SECTION_STATUS_CLASS } from "@/components/masseur-ui";
@@ -22,6 +23,13 @@ export function MasseurRecentCancellations({ timeZone }: Props) {
   const [rows, setRows] = useState<RecentCancellationDto[] | null>(null);
   const [loading, setLoading] = useState(true);
   const zone = resolveTimeZone(timeZone);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    const onChange = () => setReload((count) => count + 1);
+    window.addEventListener(SCHEDULE_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(SCHEDULE_CHANGED_EVENT, onChange);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,7 +63,7 @@ export function MasseurRecentCancellations({ timeZone }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [t.recentCancellationsLoadError]);
+  }, [reload, t.recentCancellationsLoadError]);
 
   function reasonLabel(row: RecentCancellationDto) {
     const key = `cancelReason_${row.reason}` as keyof typeof t;

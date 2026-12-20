@@ -9,8 +9,13 @@ import { parseSocialLinks } from "@/lib/social-links";
 import { portalHomePath } from "@/lib/portals";
 import { prisma } from "@/lib/prisma";
 import { DashboardView } from "@/components/masseur-dashboard";
+import { dashboardTabFor } from "@/lib/masseur-dashboard-tabs";
 
-export default async function MasseurDashboardPage() {
+export default async function MasseurDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await auth();
   const loginPath = portalHomePath("masseur");
 
@@ -68,8 +73,15 @@ export default async function MasseurDashboardPage() {
     await signOut({ redirectTo: loginPath });
   }
 
+  const query = new URLSearchParams(
+    Object.entries(await searchParams).flatMap(([key, value]) =>
+      typeof value === "string" ? [[key, value]] : [],
+    ),
+  );
+
   return (
     <DashboardView
+      initialTab={dashboardTabFor(query.toString(), "")}
       profile={{
         ...profile!,
         emailVerified: Boolean(profile!.emailVerified),

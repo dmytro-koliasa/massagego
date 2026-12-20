@@ -1,3 +1,4 @@
+import { openDashboardTab } from "./helpers/dashboard-tabs";
 /**
  * #224 — security headers are sent, and the Content Security Policy does not
  * block anything on the main flows.
@@ -85,7 +86,9 @@ test("dashboard, image crop and calendar have no CSP violations", async ({
   const violations = await trackViolations(page);
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await openDashboardTab(page, "schedule");
   await expect(page.locator(".fc").first()).toBeVisible({ timeout: 20_000 });
+  await openDashboardTab(page, "profile");
 
   await page
     .getByRole("button", {

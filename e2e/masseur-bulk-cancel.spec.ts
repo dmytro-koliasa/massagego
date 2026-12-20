@@ -9,6 +9,7 @@ test("masseur can bulk-cancel upcoming bookings and keep hours available", async
   const fixture = await ensureBookingFixture("bulkCancel");
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=schedule");
 
   const countResponse = page.waitForResponse(
     (res) =>

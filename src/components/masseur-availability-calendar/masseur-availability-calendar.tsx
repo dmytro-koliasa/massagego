@@ -396,7 +396,10 @@ export function MasseurAvailabilityCalendar({
 			if (Number.isNaN(parsed)) return 'invalid';
 
 			const ready = await waitUntil(
-				() => Boolean(calendarRef.current?.getApi()),
+				// The tab may still be hidden while a link is being opened.
+				() =>
+					Boolean(calendarRef.current?.getApi()) &&
+					Boolean(document.getElementById('masseur-availability')?.offsetParent),
 				5000,
 			);
 			if (!ready) return 'invalid';

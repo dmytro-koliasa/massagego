@@ -17,6 +17,7 @@ test("masseur saves place types and a second address", async ({ page }) => {
   test.setTimeout(180_000);
   const fixture = await ensureBookingFixture("servicePlaces");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
 
   const office = page.getByRole("checkbox", {
     name: /Private office|Приватний кабінет/,
@@ -36,7 +37,7 @@ test("masseur saves place types and a second address", async ({ page }) => {
   await page.getByRole("textbox", { name: /Address 2|Адреса 2/ }).fill("2 E2E Lane");
 
   await page
-    .getByRole("button", { name: /Save profile|Зберегти профіль/ })
+    .getByRole("button", { name: /Save changes|Зберегти зміни/ })
     .click();
   await expect(
     page.getByText(/Profile saved\.|Профіль збережено\./),

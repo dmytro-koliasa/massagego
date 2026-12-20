@@ -9,6 +9,7 @@ test("masseur can open a recent cancellation on the calendar via ?slot=", async 
   const fixture = await ensureBookingFixture("slotDeepLink");
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=schedule");
 
   const cancellationsResponse = page.waitForResponse(
     (res) =>
