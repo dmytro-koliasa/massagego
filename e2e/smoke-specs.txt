@@ -21,6 +21,7 @@ e2e/admin-complaint-missing-session.spec.ts
 e2e/booking-happy-path.spec.ts
 e2e/booking-home-visit.spec.ts
 e2e/masseur-public-profile.spec.ts
+e2e/masseur-preview.spec.ts
 e2e/security-headers.spec.ts
 e2e/skip-link.spec.ts
 e2e/error-pages.spec.ts

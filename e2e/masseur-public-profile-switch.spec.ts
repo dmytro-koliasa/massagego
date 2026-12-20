@@ -38,7 +38,7 @@ test("masseur switches the public page on and off", async ({ page, context }) =>
     new RegExp(`/masseur/${fixture.masseurSlug}$`),
   );
   await expect(
-    section.getByText(/The page is visible to everyone|Сторінку бачать усі/),
+    section.getByText(/Public page: open to everyone|Публічна сторінка: відкрита для всіх/),
   ).toBeVisible();
 
   const expected = await link.inputValue();

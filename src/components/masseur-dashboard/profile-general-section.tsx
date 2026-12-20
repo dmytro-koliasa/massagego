@@ -151,7 +151,7 @@ export function ProfileGeneralSection({
 						</div>
 
 						<div className='grid gap-x-2 gap-y-5 sm:col-span-2 sm:grid-cols-[2fr_1fr]'>
-							<div className='text-left'>
+							<div id='profile-phone' className='scroll-mt-24 text-left'>
 								<FieldLabel size='md'>{t.profilePhone}</FieldLabel>
 								<PhoneInput
 									international

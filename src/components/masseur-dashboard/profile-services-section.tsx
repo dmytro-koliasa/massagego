@@ -41,7 +41,7 @@ export function ProfileServicesSection({
 	onAddCustomMassageType,
 }: ProfileServicesSectionProps) {
 	return (
-		<SectionCard className='mt-10'>
+		<SectionCard id='profile-services' className='mt-10 scroll-mt-24'>
 			<div className='mb-6 text-left'>
 				<SectionTitle>{t.profileServicesTitle}</SectionTitle>
 			</div>

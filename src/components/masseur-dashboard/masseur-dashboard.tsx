@@ -150,6 +150,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 	};
 	const draftJson = JSON.stringify(draft);
 	const baselineRef = useRef(draftJson);
+	// Same value as the ref, for rendering.
+	const [baseline, setBaseline] = useState(draftJson);
 	const latestDraftRef = useRef(draftJson);
 	useEffect(() => {
 		latestDraftRef.current = draftJson;
@@ -245,6 +247,7 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		setCancelCutoffHours(current => same(current, sent.cancelCutoffHours) ? normalized.cancelCutoffHours : current);
 		setReminderHours(current => same(current, sent.reminderHours) ? normalized.reminderHours : current);
 		baselineRef.current = JSON.stringify(normalized);
+		setBaseline(baselineRef.current);
 	}, [locale]);
 
 	const verifyUnknownSave = useCallback(async () => {
@@ -719,7 +722,11 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 				<MasseurGallery editable />
 
-				<PublicProfileSection t={t} reloadKey={visibilityReload} />
+				<PublicProfileSection
+					t={t}
+					reloadKey={visibilityReload}
+					hasUnsavedChanges={draftJson !== baseline || scheduleDraft.length > 0}
+				/>
 
 				<ProfileReviewsSection />
 
