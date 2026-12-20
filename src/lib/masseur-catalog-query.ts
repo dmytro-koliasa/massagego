@@ -1,11 +1,20 @@
 import "server-only";
 
+import {
+  catalogAvailabilityWindow,
+  catalogMinHours,
+} from "@/lib/catalog-availability";
+import {
+  EMPTY_CATALOG_FILTERS,
+  type CatalogFilters,
+} from "@/lib/catalog-filters";
 import { cityDisplayName, cityFilterKey } from "@/lib/city";
 import { cityGroupLabel, type CityGroup } from "@/lib/city-groups";
 import { loadCityGroups } from "@/lib/city-groups.server";
 import {
   availabilityLabelForNearest,
   compareMasseurCatalogOrder,
+  findMasseursBookableIn,
   findNearestFreeSlots,
   listedMasseurWhere,
   type CatalogLocale,
@@ -92,13 +101,31 @@ export type MasseurCatalogResult = {
   defaultCityFilter: string;
   clientCityKey: string | null;
   clientCityLabel: string | null;
+  /** The validated filters this result was computed for (#391). */
+  filters: CatalogFilters;
 };
 
 export type CatalogQueryInput = {
   page?: number | string | null;
   pageSize?: number | string | null;
   city?: string | null;
+  filters?: CatalogFilters;
 };
+
+/** Profile conditions the database can decide (#391); free time is checked later. */
+function profileFilterWhere(filters: CatalogFilters): Prisma.UserWhereInput[] {
+  const any = (field: "massageTypes" | "servicePlaces" | "communicationLanguages", ids: string[]) =>
+    ids.length
+      ? [{ OR: ids.map((id) => ({ [field]: { contains: JSON.stringify(id) } })) }]
+      : [];
+  return [
+    ...any("massageTypes", filters.types),
+    ...any("servicePlaces", filters.places),
+    ...any("communicationLanguages", filters.langs),
+    ...(filters.kids ? [{ acceptsChildren: true }] : []),
+    ...(filters.q ? [{ name: { contains: filters.q, mode: "insensitive" as const } }] : []),
+  ];
+}
 
 function cityFilterWhere(
   requested: string,
@@ -149,7 +176,9 @@ export async function queryMasseurCatalog(options: {
   page?: number | string | null;
   pageSize?: number | string | null;
   city?: string | null;
+  filters?: CatalogFilters;
 }): Promise<MasseurCatalogResult> {
+  const filters = options.filters ?? EMPTY_CATALOG_FILTERS;
   const clientUser = await prisma.user.findUnique({
     where: { id: options.clientUserId },
     select: {
@@ -216,9 +245,9 @@ export async function queryMasseurCatalog(options: {
   };
 
   const cityWhere = cityFilterWhere(requestedCity, idsOf);
-  const where: Prisma.UserWhereInput = cityWhere
-    ? { AND: [listedBase, cityWhere] }
-    : listedBase;
+  const where: Prisma.UserWhereInput = {
+    AND: [listedBase, ...(cityWhere ? [cityWhere] : []), ...profileFilterWhere(filters)],
+  };
 
   const [totalAll, rankingRows] = await Promise.all([
     prisma.user.count({ where: listedBase }),
@@ -229,20 +258,47 @@ export async function queryMasseurCatalog(options: {
         timezone: true,
         bookingLeadHours: true,
         createdAt: true,
+        servicePlaces: true,
+        homeVisitMinHours: true,
       },
     }),
   ]);
 
+  // Date and "next 7 days": keep masseurs with a bookable start in the window.
+  const now = new Date();
+  const withWindow = rankingRows.flatMap((masseur) => {
+    const window = catalogAvailabilityWindow(filters, masseur.timezone, now);
+    return window
+      ? [{
+          id: masseur.id,
+          timezone: masseur.timezone,
+          bookingLeadHours: masseur.bookingLeadHours,
+          window,
+          minHours: catalogMinHours(
+            parseServicePlaces(masseur.servicePlaces),
+            filters.places,
+            masseur.homeVisitMinHours,
+          ),
+        }]
+      : [];
+  });
+  const timeFiltered = filters.date !== null || filters.soon;
+  const available = timeFiltered
+    ? await findMasseursBookableIn(withWindow, now)
+    : null;
+  const candidates = available
+    ? rankingRows.filter((masseur) => available.has(masseur.id))
+    : rankingRows;
+
   const nearestById = await findNearestFreeSlots(
-    rankingRows.map((masseur) => ({
+    candidates.map((masseur) => ({
       id: masseur.id,
       timezone: masseur.timezone,
       bookingLeadHours: masseur.bookingLeadHours,
     })),
   );
 
-  const now = new Date();
-  const ranked = rankingRows
+  const ranked = candidates
     .map((masseur) => {
       const nearestFreeAt = nearestById.get(masseur.id) ?? null;
       const hasFreeTime = nearestFreeAt !== null;
@@ -365,6 +421,7 @@ export async function queryMasseurCatalog(options: {
     defaultCityFilter: filterValue(defaultFilterValue),
     clientCityKey: defaultCityKey || null,
     clientCityLabel: clientUser ? cityDisplayName(clientUser, locale) : null,
+    filters,
   };
 }
 

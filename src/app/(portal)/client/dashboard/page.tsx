@@ -41,6 +41,7 @@ export default async function ClientDashboardPage({ searchParams }: PageProps) {
       clientUserId: session.user.id,
       city: params.city,
       page: params.page,
+      filters: params.filters,
     }),
     prisma.user.findUnique({
       where: { id: session.user.id },
@@ -56,6 +57,7 @@ export default async function ClientDashboardPage({ searchParams }: PageProps) {
     <ClientMasseursView
       initialCatalog={serializeMasseurCatalog(catalog)}
       initialProfile={toClientProfile(profileRow, locale)}
+      initialView={params.view}
     />
   );
 }

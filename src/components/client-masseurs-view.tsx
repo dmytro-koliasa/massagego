@@ -2,7 +2,6 @@
 
 import { initialsFromName } from '@/lib/initials';
 import { ServicePlaceLabels } from '@/components/service-place-labels';
-import type { ServicePlaceId } from '@/lib/service-places';
 import { ProfessionLabels } from '@/components/profession-labels';
 import { ReviewSummary } from '@/components/reviews/star-rating';
 import type { ReviewSummaryDto } from '@/lib/reviews/types';
@@ -19,7 +18,9 @@ import {
 	useTransition,
 } from 'react';
 import { BackNavLink } from '@/components/back-nav-link';
+import { CatalogFiltersPanel } from '@/components/catalog-filters-panel';
 import { ClientProfileCard } from '@/components/client-profile-card';
+import { servicePlaceLabel } from '@/components/service-place-labels';
 import { ClientUpcomingSessions } from '@/components/client-upcoming-sessions';
 import { ClientBookingHistory } from '@/components/client-booking-history';
 import { AccountAccessSection } from '@/components/account-access-section';
@@ -38,6 +39,17 @@ import {
 	CLIENT_MASSEURS_FOCUS_ID,
 } from '@/lib/catalog-url';
 import type { ClientProfile } from '@/lib/client-profile';
+import {
+	catalogConditions,
+	EMPTY_CATALOG_FILTERS,
+	removeCatalogCondition,
+	type CatalogCondition,
+	type CatalogFilters,
+	type CatalogView,
+} from '@/lib/catalog-filters';
+import { getCommunicationLanguageLabel } from '@/lib/communication-languages';
+import { massageTypeLabels, type MassageTypeId } from '@/lib/massage-types';
+import type { ServicePlaceId } from '@/lib/service-places';
 import { shouldSkipImageOptimization } from '@/lib/upload-url';
 import { mainContentProps } from '@/lib/main-content';
 
@@ -95,18 +107,20 @@ export type ClientCatalogSeed = {
 	defaultCityFilter: string;
 	clientCityKey: string | null;
 	clientCityLabel: string | null;
+	filters: CatalogFilters;
 };
 
 type Props = {
 	initialCatalog: ClientCatalogSeed;
 	initialProfile: ClientProfile;
+	initialView?: CatalogView;
 };
 
-export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
+export function ClientMasseursView({ initialCatalog, initialProfile, initialView = 'grid' }: Props) {
 	const { t, locale } = useLanguage();
 	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
-	const [viewMode, setViewMode] = useState<ViewMode>('grid');
+	const [viewMode, setViewMode] = useState<ViewMode>(initialView);
 	const navGeneration = useRef(0);
 
 	const {
@@ -117,18 +131,13 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 		totalPages,
 		cityFilter,
 		page,
+		filters,
 	} = initialCatalog;
-	useEffect(() => {
-		if (
-			cityFilter !== 'all' &&
-			cities.length > 0 &&
-			!cities.some(city => city.value === cityFilter)
-		) {
-			startTransition(() => {
-				router.replace(buildClientCatalogHref({ city: 'all', page: 1 }));
-			});
-		}
-	}, [cities, cityFilter, router]);
+	// A city that left the list is kept in the URL and explained (#391).
+	const cityMissing =
+		cityFilter !== 'all' && !cities.some(city => city.value === cityFilter);
+	const conditions = catalogConditions(filters);
+	const [panelOpen, setPanelOpen] = useState(conditions.length > 0);
 
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
@@ -145,13 +154,59 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 			?.scrollIntoView({ block: 'start' });
 	}, []);
 
-	function navigateCatalog(nextCity: string, nextPage: number) {
+	function navigateCatalog(
+		nextCity: string,
+		nextPage: number,
+		nextFilters: CatalogFilters = filters,
+	) {
 		const generation = ++navGeneration.current;
-		const href = buildClientCatalogHref({ city: nextCity, page: nextPage });
+		const href = buildClientCatalogHref({
+			city: nextCity,
+			page: nextPage,
+			filters: nextFilters,
+			view: viewMode,
+		});
 		startTransition(() => {
 			if (generation !== navGeneration.current) return;
 			router.push(href);
 		});
+	}
+
+	/** A change of conditions starts again from the first page. */
+	function changeFilters(next: CatalogFilters) {
+		navigateCatalog(cityFilter, 1, next);
+	}
+
+	function changeView(next: ViewMode) {
+		setViewMode(next);
+		const url = new URL(window.location.href);
+		if (next === 'table') url.searchParams.set('view', 'table');
+		else url.searchParams.delete('view');
+		window.history.replaceState(window.history.state, '', url);
+	}
+
+	function conditionLabel(condition: CatalogCondition): string {
+		switch (condition.key) {
+			case 'date': {
+				const range =
+					filters.from || filters.to
+						? ` ${filters.from ?? ''}–${filters.to ?? ''}`
+						: '';
+				return `${filters.date}${range}`;
+			}
+			case 'types':
+				return massageTypeLabels[condition.value as MassageTypeId][locale];
+			case 'places':
+				return servicePlaceLabel(t, condition.value as ServicePlaceId);
+			case 'langs':
+				return getCommunicationLanguageLabel(condition.value, locale);
+			case 'kids':
+				return t.catalogFilterKids;
+			case 'q':
+				return `“${filters.q}”`;
+			case 'soon':
+				return t.catalogFilterSoon;
+		}
 	}
 
 	const localizedMasseurs: LocalizedMasseur[] = useMemo(
@@ -233,6 +288,11 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 									className='min-w-[12rem]'
 								>
 									<option value='all'>{t.masseursCityFilterAll}</option>
+									{cityMissing ? (
+										<option value={cityFilter} disabled>
+											{t.catalogCityMissingOption}
+										</option>
+									) : null}
 									{cityOptions.map(city => (
 										<option key={city.value} value={city.value}>
 											{city.label}
@@ -243,7 +303,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 								<SegmentedControl
 									ariaLabel={t.masseursViewLabel}
 									value={viewMode}
-									onChange={setViewMode}
+									onChange={changeView}
 									options={[
 										{ value: 'grid', label: t.masseursViewGrid },
 										{ value: 'table', label: t.masseursViewTable },
@@ -252,6 +312,64 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 							</div>
 						) : null}
 					</div>
+
+					{showToolbar ? (
+						<>
+							<details
+								className='mb-4 rounded-lg border border-surface-border p-3'
+								open={panelOpen}
+								onToggle={event => setPanelOpen(event.currentTarget.open)}
+							>
+								<summary className='cursor-pointer text-sm font-medium text-foreground'>
+									{t.catalogFiltersTitle}
+									{conditions.length > 0 ? ` (${conditions.length})` : ''}
+								</summary>
+								<div className='mt-3'>
+									<CatalogFiltersPanel
+										filters={filters}
+										disabled={loading}
+										onChange={changeFilters}
+									/>
+								</div>
+							</details>
+							{conditions.length > 0 ? (
+								<div
+									role='group'
+									aria-label={t.catalogFiltersActive}
+									className='mb-4 flex flex-wrap items-center gap-2'
+								>
+									{conditions.map(condition => {
+										const label = conditionLabel(condition);
+										return (
+											<Button
+												key={`${condition.key}:${'value' in condition ? condition.value : ''}`}
+												variant='secondary'
+												size='sm'
+												disabled={loading}
+												aria-label={`${t.catalogFilterRemove}: ${label}`}
+												onClick={() =>
+													changeFilters(removeCatalogCondition(filters, condition))
+												}
+											>
+												{label} ×
+											</Button>
+										);
+									})}
+									<Button
+										variant='ghost'
+										size='sm'
+										disabled={loading}
+										onClick={() => changeFilters(EMPTY_CATALOG_FILTERS)}
+									>
+										{t.catalogFiltersReset}
+									</Button>
+								</div>
+							) : null}
+							<p aria-live='polite' className='mb-3 text-sm text-muted'>
+								{loading ? '' : `${t.catalogResultCount}: ${total}`}
+							</p>
+						</>
+					) : null}
 
 					{loading ? (
 						<p className='text-sm text-muted'>{t.masseursLoading}</p>
@@ -262,19 +380,32 @@ export function ClientMasseursView({ initialCatalog, initialProfile }: Props) {
 					) : total === 0 ? (
 						<div className='rounded-lg border border-dashed border-surface-border px-6 py-12 text-center'>
 							<p className='text-muted'>
-								{cityFilter !== 'all'
-									? t.masseursEmptyInCity
-									: t.masseursFilterEmpty}
+								{cityMissing
+									? t.catalogCityMissing
+									: conditions.length > 0
+										? t.catalogNoResults
+										: cityFilter !== 'all'
+											? t.masseursEmptyInCity
+											: t.masseursFilterEmpty}
 							</p>
-							{cityFilter !== 'all' && totalAll > 0 ? (
-								<Button
-									variant='secondary'
-									className='mt-4'
-									onClick={() => navigateCatalog('all', 1)}
-								>
-									{t.masseursShowAllCities}
-								</Button>
-							) : null}
+							<div className='mt-4 flex flex-wrap justify-center gap-2'>
+								{cityFilter !== 'all' && totalAll > 0 ? (
+									<Button
+										variant='secondary'
+										onClick={() => navigateCatalog('all', 1)}
+									>
+										{t.masseursShowAllCities}
+									</Button>
+								) : null}
+								{conditions.length > 0 ? (
+									<Button
+										variant='secondary'
+										onClick={() => changeFilters(EMPTY_CATALOG_FILTERS)}
+									>
+										{t.catalogResetFilters}
+									</Button>
+								) : null}
+							</div>
 						</div>
 					) : viewMode === 'grid' ? (
 						<ul className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
