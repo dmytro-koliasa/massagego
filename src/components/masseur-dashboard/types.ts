@@ -1,3 +1,4 @@
+import type { DashboardTab } from "@/lib/masseur-dashboard-tabs";
 import type { CommunicationLanguageValue } from '@/lib/communication-languages';
 import type { MassageTypeValue } from '@/lib/massage-types';
 import type { ProfessionLabelId } from '@/lib/profession-labels';
@@ -47,6 +48,7 @@ export type Profile = {
 
 export type DashboardViewProps = {
 	profile: Profile;
+	initialTab: DashboardTab;
 };
 
 export type BookingRulesState = {

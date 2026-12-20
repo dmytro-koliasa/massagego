@@ -6,8 +6,9 @@ test("profile save bar stops above the footer and sticks again on scroll up", as
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("saveBar");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
 
-  const save = page.getByRole("button", { name: /Save profile|Зберегти профіль/ });
+  const save = page.getByRole("button", { name: /Save changes|Зберегти зміни/ });
   const footer = page.getByRole("contentinfo");
   const bar = page.locator("main > div").filter({ has: save });
   await expect(save).toBeVisible();

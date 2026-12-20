@@ -9,6 +9,7 @@ test("found deep-link slot briefly pulses on the calendar", async ({
   const fixture = await ensureBookingFixture("slotDeepLinkPulse");
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=schedule");
 
   const cancellationsResponse = page.waitForResponse(
     (res) =>

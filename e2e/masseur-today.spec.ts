@@ -90,7 +90,8 @@ for (const width of [390, 1280]) {
 
       await rows.nth(2).getByRole("link", { name: "Показати в календарі" }).click();
       await expect(page.locator("#masseur-availability")).toBeInViewport();
-      await expect(page).toHaveURL(/\/masseur\/dashboard$/);
+      await expect(page).toHaveURL(/\/masseur\/dashboard\?tab=schedule$/);
+      await page.goBack();
 
       await rows.nth(1).getByRole("link", { name: "Картка сеансу" }).click();
       await expect(page).toHaveURL(/\/masseur\/dashboard\/sessions\//);

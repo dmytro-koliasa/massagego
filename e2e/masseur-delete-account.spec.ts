@@ -8,6 +8,7 @@ test("masseur cannot delete while a future booking exists, then can delete", asy
   test.setTimeout(120_000);
   const fixture = await ensureBookingFixture("bulkCancel");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
 
   await page
     .getByRole("button", { name: /^Delete account$|^Видалити акаунт$/i })

@@ -37,6 +37,7 @@ for (const width of [390, 1280]) {
         data: { masseurId: masseur.id, clientName: "Busy Guest", clientPhone: "+380501000555", slotStart: at(11) },
       });
       await signInAsMasseur(page, email, PASSWORD);
+      await page.goto("/masseur/dashboard?tab=schedule");
       await page.setViewportSize({ width, height: 800 });
       const block = page.locator("#time-off");
       await expect(block.getByText("Перерв не заплановано.")).toBeVisible();

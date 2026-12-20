@@ -9,7 +9,7 @@ test("masseur can mark a free slot unavailable and save", async ({ page }) => {
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
 
-  await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
+  await page.goto("/masseur/dashboard?tab=schedule", { waitUntil: "domcontentloaded" });
 
   if (fixture.needsNextWeek) {
     await goToNextWeek(page);
@@ -30,7 +30,7 @@ test("masseur can mark a free slot unavailable and save", async ({ page }) => {
   });
 
   await page
-    .getByRole("button", { name: /Save profile|Зберегти профіль/ })
+    .getByRole("button", { name: /Save changes|Зберегти зміни/ })
     .click();
   await expect(
     page.getByText(/Profile saved\.|Профіль збережено\./),

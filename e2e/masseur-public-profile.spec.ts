@@ -277,10 +277,11 @@ test("removing the last type hides a mixed profile until it is saved again (#368
   const existing = await booking();
   expect(existing.status).toBe("confirmed");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
   const classic = page.locator("#massage-types").getByRole("button", {
     name: /^(Classic|Класичний)$/,
   });
-  const save = page.getByRole("button", { name: /Save profile|Зберегти профіль/ });
+  const save = page.getByRole("button", { name: /Save changes|Зберегти зміни/ });
   await expect(classic).toHaveAttribute("aria-pressed", "true");
   await classic.click();
   for (const locale of ["uk", "en"] as const) {

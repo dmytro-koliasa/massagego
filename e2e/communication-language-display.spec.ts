@@ -1,3 +1,4 @@
+import { openDashboardTab } from "./helpers/dashboard-tabs";
 import { expect, test } from "@playwright/test";
 import { goToNextWeek } from "./helpers/calendar";
 import { signInAsClient } from "./helpers/client-auth";
@@ -54,6 +55,7 @@ test("communication languages on profiles and both sides of a booking", async ({
   await expect(badges).toHaveCount(8);
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await openDashboardTab(page, "schedule");
   if (fixture.needsNextWeek) await goToNextWeek(page);
   await page.locator(".fc-event-booked").first().click();
   await expect(dialog.getByRole("list", { name })).toHaveText(/German|Німецька/);

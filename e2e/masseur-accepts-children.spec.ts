@@ -20,6 +20,7 @@ test("masseur turns on accepts children and the public card shows the label", as
   test.setTimeout(180_000);
   const fixture = await ensureBookingFixture("acceptsChildren");
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
 
   const nameInput = page.getByRole("textbox", { name: /^(Name|Ім’я)$/ });
   await expect(nameInput).toHaveValue(fixture.masseurName);
@@ -33,7 +34,7 @@ test("masseur turns on accepts children and the public card shows the label", as
   await expect(checkbox).not.toBeChecked();
   await checkbox.check();
   await page
-    .getByRole("button", { name: /Save profile|Зберегти профіль/ })
+    .getByRole("button", { name: /Save changes|Зберегти зміни/ })
     .click();
   await expect(
     page.getByText(/Profile saved\.|Профіль збережено\./),

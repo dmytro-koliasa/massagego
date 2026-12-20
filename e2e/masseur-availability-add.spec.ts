@@ -10,7 +10,7 @@ test("masseur can add an availability hour and keep it after save", async ({
   const fixture = await ensureBookingFixture("availabilityAdd");
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
-  await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
+  await page.goto("/masseur/dashboard?tab=schedule", { waitUntil: "domcontentloaded" });
 
   await page.waitForResponse(
     (res) =>
@@ -64,7 +64,7 @@ test("masseur can add an availability hour and keep it after save", async ({
   );
 
   await page
-    .getByRole("button", { name: /Save profile|Зберегти профіль/ })
+    .getByRole("button", { name: /Save changes|Зберегти зміни/ })
     .click();
 
   const post = await availabilityPost;

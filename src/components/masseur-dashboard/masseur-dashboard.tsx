@@ -65,6 +65,8 @@ import { BookingRulesSection } from './booking-rules-section';
 import { PublicProfileSection } from './public-profile-section';
 import { ProfileReviewsSection } from './profile-reviews-section';
 import { mainContentProps } from '@/lib/main-content';
+import type { DashboardTab } from '@/lib/masseur-dashboard-tabs';
+import { DashboardAddressSync, DashboardTabList, useDashboardTab } from './dashboard-tabs';
 
 function yearsPayload(raw: string): number | null {
 	const trimmed = raw.trim();
@@ -72,10 +74,11 @@ function yearsPayload(raw: string): number | null {
 	return Number(trimmed);
 }
 
-export function DashboardView({ profile }: DashboardViewProps) {
+export function DashboardView({ profile, initialTab }: DashboardViewProps) {
 	const { t, locale } = useLanguage();
 	const { update: updateSession } = useSession();
 	const availabilityRef = useRef<AvailabilityCalendarHandle>(null);
+	const { tab, selectTab, syncFromAddress } = useDashboardTab(initialTab);
 	const initialSettings = resolveBookingSettings(profile);
 	const initialCity = cityFromProfile(profile);
 	const initialCityLabel = cityLabelFromProfile(profile, locale);
@@ -458,11 +461,13 @@ export function DashboardView({ profile }: DashboardViewProps) {
 		if (unknownSave || saveInFlightRef.current) return;
 		const parsed = buildProfilePayload(selectedCity, addresses);
 		if (!parsed.success) {
+			selectTab('profile');
 			toast.error(saveErrorText(zodErrorCode(parsed.error), !selectedCity));
 			return;
 		}
 		const changes = availabilityRef.current?.snapshot() ?? [];
 		if (changes.length > MAX_AVAILABILITY_CHANGES_PER_REQUEST) {
+			selectTab('schedule');
 			toast.error(t.availabilityDraftLimit);
 			return;
 		}
@@ -498,6 +503,8 @@ export function DashboardView({ profile }: DashboardViewProps) {
 			}
 			if (!response.ok || !result?.user) {
 				operationRef.current = null;
+				const aboutHours = ['slot_booked', 'time_off', 'slot_in_past', 'out_of_hours'];
+				selectTab(aboutHours.includes(result?.error ?? '') ? 'schedule' : 'profile');
 				if (result?.error === 'slot_booked' && result.start) {
 					setConflictStart(result.start);
 					toast.error(t.availabilitySlotBookedLocked, {
@@ -610,6 +617,12 @@ export function DashboardView({ profile }: DashboardViewProps) {
 
 	const displayName = name.trim() || profile.email || '?';
 	const initials = initialsFromName(displayName);
+	const unsaved: Record<DashboardTab, boolean> = {
+		today: false,
+		schedule: scheduleDraft.length > 0,
+		profile: draftJson !== baseline,
+	};
+	const showSaveBar = tab !== 'today' || unsaved.schedule || unsaved.profile || pending;
 
 	return (
 		<main {...mainContentProps} className='flex flex-1 flex-col bg-background pt-10'>
@@ -669,164 +682,177 @@ export function DashboardView({ profile }: DashboardViewProps) {
 					</div>
 				) : null}
 
-				<MasseurTodaySection />
-
-				<ProfileGeneralSection
-					t={t}
-					locale={locale}
-					email={profile.email}
-					displayName={displayName}
-					initials={initials}
-					image={image}
-					photoPending={photoPending}
-					photoModalOpen={photoModalOpen}
-					onPhotoModalOpenChange={setPhotoModalOpen}
-					onSaveProfilePhoto={saveProfilePhoto}
-					onDeletePhoto={() => void deletePhoto()}
-					name={name}
-					onNameChange={setName}
-					communicationLanguages={communicationLanguages}
-					setCommunicationLanguages={setCommunicationLanguages}
-					phone={phone}
-					onPhoneChange={setPhone}
-					phoneCountry={phoneCountry}
-					onPhoneCountryChange={setPhoneCountry}
-					timezone={timezone}
-					onTimezoneChange={setTimezone}
-					showTimezoneMismatch={showTimezoneMismatch}
-					descriptionLocale={descriptionLocale}
-					onDescriptionLocaleChange={setDescriptionLocale}
-					descriptionEn={descriptionEn}
-					onDescriptionEnChange={setDescriptionEn}
-					descriptionUk={descriptionUk}
-					onDescriptionUkChange={setDescriptionUk}
-					yearsOfExperience={yearsOfExperience}
-					onYearsOfExperienceChange={setYearsOfExperience}
-					acceptsChildren={acceptsChildren}
-					onAcceptsChildrenChange={setAcceptsChildren}
-				/>
-
-				<ProfileSocialSection
-					t={t}
-					socialLinks={socialLinks}
-					onSocialLinksChange={setSocialLinks}
-				/>
-
-				<ProfileServicesSection
-					t={t}
-					locale={locale}
-					professionLabels={professionLabels}
-					onToggleProfession={toggleProfession}
-					massageTypes={massageTypes}
-					onToggleMassageType={toggleMassageType}
-					customMassageType={customMassageType}
-					onCustomMassageTypeChange={setCustomMassageType}
-					onAddCustomMassageType={addCustomMassageType}
-				/>
-
-				<MasseurGallery editable />
-
-				<PublicProfileSection
-					t={t}
-					reloadKey={visibilityReload}
-					hasUnsavedChanges={draftJson !== baseline || scheduleDraft.length > 0}
-				/>
-
-				<ProfileReviewsSection />
-
-				<ProfileAddressSection
-					t={t}
-					locale={locale}
-					city={city}
-					onCityChange={setCity}
-					onSelectCity={applyCitySelection}
-					servicePlaces={servicePlaces}
-					hasMassageTypes={massageTypes.length > 0}
-					onToggleServicePlace={toggleServicePlace}
-					homeVisitMinHours={homeVisitMinHours}
-					onHomeVisitMinHoursChange={setHomeVisitMinHours}
-					homeVisitTravelNoteEn={homeVisitTravelNoteEn}
-					onHomeVisitTravelNoteEnChange={setHomeVisitTravelNoteEn}
-					homeVisitTravelNoteUk={homeVisitTravelNoteUk}
-					onHomeVisitTravelNoteUkChange={setHomeVisitTravelNoteUk}
-					addresses={addresses}
-					onAddressChange={(index, value) =>
-						setAddresses(current =>
-							current.map((line, lineIndex) => (lineIndex === index ? value : line)),
-						)
-					}
-					onAddAddress={() =>
-						setAddresses(current =>
-							current.length >= MAX_ADDRESSES ? current : [...current, ''],
-						)
-					}
-					onRemoveAddress={index =>
-						setAddresses(current => {
-							const next = current.filter((_, lineIndex) => lineIndex !== index);
-							return next.length > 0 ? next : [''];
-						})
-					}
-					addressRequired={addressRequiredNow}
-				/>
-
-				<BookingRulesSection
-					t={t}
-					locale={locale}
-					bookingLeadHours={bookingLeadHours}
-					onBookingLeadHoursChange={setBookingLeadHours}
-					cancelCutoffHours={cancelCutoffHours}
-					onCancelCutoffHoursChange={setCancelCutoffHours}
-					reminderHours={reminderHours}
-					onReminderHoursChange={setReminderHours}
-				/>
-
-				<MasseurAvailabilityCalendar
-					ref={availabilityRef}
-					onDraftChange={onScheduleDraftChange}
-					hasUnsavedDashboardChanges={() => draftJson !== baselineRef.current || scheduleDraft.length > 0}
-					savingDashboard={pending || Boolean(unknownSave) || Boolean(storedDraft)}
-					massageTypes={savedProfile.massageTypes}
-					servicePlaces={savedProfile.servicePlaces}
-					homeVisitMinHours={parseHomeVisitMinHours(savedProfile.homeVisitMinHours)}
-					homeVisitTravelNoteEn={savedProfile.homeVisitTravelNoteEn}
-					homeVisitTravelNoteUk={savedProfile.homeVisitTravelNoteUk}
-				/>
+				<DashboardTabList tab={tab} onSelect={selectTab} unsaved={unsaved} />
 				<Suspense fallback={null}>
-					<MasseurSlotDeepLink calendarRef={availabilityRef} />
+					<DashboardAddressSync onChange={syncFromAddress} />
 				</Suspense>
 
-				<MasseurTimeOffSection onChanged={() => void availabilityRef.current?.reload()} />
+				<div role='tabpanel' id='dashboard-panel-today' aria-labelledby='dashboard-tab-today' hidden={tab !== 'today'}>
+					<MasseurTodaySection />
+				</div>
 
-				<MasseurBulkCancel
-					onCancelled={() => {
-						void availabilityRef.current?.reload();
-						window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
-					}}
-				/>
+				<div role='tabpanel' id='dashboard-panel-profile' aria-labelledby='dashboard-tab-profile' hidden={tab !== 'profile'}>
+					<PublicProfileSection
+						t={t}
+						reloadKey={visibilityReload}
+						hasUnsavedChanges={draftJson !== baseline || scheduleDraft.length > 0}
+					/>
 
-				<MasseurRecentCancellations timeZone={timezone} />
+					<ProfileGeneralSection
+						t={t}
+						locale={locale}
+						email={profile.email}
+						displayName={displayName}
+						initials={initials}
+						image={image}
+						photoPending={photoPending}
+						photoModalOpen={photoModalOpen}
+						onPhotoModalOpenChange={setPhotoModalOpen}
+						onSaveProfilePhoto={saveProfilePhoto}
+						onDeletePhoto={() => void deletePhoto()}
+						name={name}
+						onNameChange={setName}
+						communicationLanguages={communicationLanguages}
+						setCommunicationLanguages={setCommunicationLanguages}
+						phone={phone}
+						onPhoneChange={setPhone}
+						phoneCountry={phoneCountry}
+						onPhoneCountryChange={setPhoneCountry}
+						timezone={timezone}
+						onTimezoneChange={setTimezone}
+						showTimezoneMismatch={showTimezoneMismatch}
+						descriptionLocale={descriptionLocale}
+						onDescriptionLocaleChange={setDescriptionLocale}
+						descriptionEn={descriptionEn}
+						onDescriptionEnChange={setDescriptionEn}
+						descriptionUk={descriptionUk}
+						onDescriptionUkChange={setDescriptionUk}
+						yearsOfExperience={yearsOfExperience}
+						onYearsOfExperienceChange={setYearsOfExperience}
+						acceptsChildren={acceptsChildren}
+						onAcceptsChildrenChange={setAcceptsChildren}
+					/>
 
-				<MyComplaintsSection portal='masseur' />
+					<ProfileSocialSection
+						t={t}
+						socialLinks={socialLinks}
+						onSocialLinksChange={setSocialLinks}
+					/>
 
-				<AccountAccessSection portal='masseur' />
+					<ProfileServicesSection
+						t={t}
+						locale={locale}
+						professionLabels={professionLabels}
+						onToggleProfession={toggleProfession}
+						massageTypes={massageTypes}
+						onToggleMassageType={toggleMassageType}
+						customMassageType={customMassageType}
+						onCustomMassageTypeChange={setCustomMassageType}
+						onAddCustomMassageType={addCustomMassageType}
+					/>
 
-				<DeleteAccountSection portal='masseur' />
-			</div>
+					<MasseurGallery editable />
 
-			<div className='sticky bottom-0 z-40 border-t border-surface-border bg-background/90 py-3 backdrop-blur-md'>
-				<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
-					<Button
-						className='gap-2'
-						disabled={!draftReady || Boolean(storedDraft) || Boolean(unknownSave) || scheduleDraft.length > MAX_AVAILABILITY_CHANGES_PER_REQUEST}
-						loading={pending}
-						loadingLabel={t.authPleaseWait}
-						onClick={() => void saveProfile()}
-					>
-						<CheckIcon />
-						{t.profileSave}
-					</Button>
+					<ProfileAddressSection
+						t={t}
+						locale={locale}
+						city={city}
+						onCityChange={setCity}
+						onSelectCity={applyCitySelection}
+						servicePlaces={servicePlaces}
+						hasMassageTypes={massageTypes.length > 0}
+						onToggleServicePlace={toggleServicePlace}
+						homeVisitMinHours={homeVisitMinHours}
+						onHomeVisitMinHoursChange={setHomeVisitMinHours}
+						homeVisitTravelNoteEn={homeVisitTravelNoteEn}
+						onHomeVisitTravelNoteEnChange={setHomeVisitTravelNoteEn}
+						homeVisitTravelNoteUk={homeVisitTravelNoteUk}
+						onHomeVisitTravelNoteUkChange={setHomeVisitTravelNoteUk}
+						addresses={addresses}
+						onAddressChange={(index, value) =>
+							setAddresses(current =>
+								current.map((line, lineIndex) => (lineIndex === index ? value : line)),
+							)
+						}
+						onAddAddress={() =>
+							setAddresses(current =>
+								current.length >= MAX_ADDRESSES ? current : [...current, ''],
+							)
+						}
+						onRemoveAddress={index =>
+							setAddresses(current => {
+								const next = current.filter((_, lineIndex) => lineIndex !== index);
+								return next.length > 0 ? next : [''];
+							})
+						}
+						addressRequired={addressRequiredNow}
+					/>
+
+					<BookingRulesSection
+						t={t}
+						locale={locale}
+						bookingLeadHours={bookingLeadHours}
+						onBookingLeadHoursChange={setBookingLeadHours}
+						cancelCutoffHours={cancelCutoffHours}
+						onCancelCutoffHoursChange={setCancelCutoffHours}
+						reminderHours={reminderHours}
+						onReminderHoursChange={setReminderHours}
+					/>
+
+					<ProfileReviewsSection />
+
+					<MyComplaintsSection portal='masseur' />
+
+					<AccountAccessSection portal='masseur' />
+
+					<DeleteAccountSection portal='masseur' />
+				</div>
+
+				<div role='tabpanel' id='dashboard-panel-schedule' aria-labelledby='dashboard-tab-schedule' hidden={tab !== 'schedule'}>
+					<MasseurAvailabilityCalendar
+						ref={availabilityRef}
+						onDraftChange={onScheduleDraftChange}
+						hasUnsavedDashboardChanges={() => draftJson !== baselineRef.current || scheduleDraft.length > 0}
+						savingDashboard={pending || Boolean(unknownSave) || Boolean(storedDraft)}
+						massageTypes={savedProfile.massageTypes}
+						servicePlaces={savedProfile.servicePlaces}
+						homeVisitMinHours={parseHomeVisitMinHours(savedProfile.homeVisitMinHours)}
+						homeVisitTravelNoteEn={savedProfile.homeVisitTravelNoteEn}
+						homeVisitTravelNoteUk={savedProfile.homeVisitTravelNoteUk}
+					/>
+					<Suspense fallback={null}>
+						<MasseurSlotDeepLink calendarRef={availabilityRef} />
+					</Suspense>
+
+					<MasseurTimeOffSection onChanged={() => void availabilityRef.current?.reload()} />
+
+					<MasseurBulkCancel
+						onCancelled={() => {
+							void availabilityRef.current?.reload();
+							window.dispatchEvent(new Event(SCHEDULE_CHANGED_EVENT));
+						}}
+					/>
+
+					<MasseurRecentCancellations timeZone={timezone} />
 				</div>
 			</div>
+
+			{showSaveBar ? (
+				<div className='sticky bottom-0 z-40 border-t border-surface-border bg-background/90 py-3 backdrop-blur-md'>
+					<div className='mx-auto flex w-full max-w-page flex-wrap items-center justify-start gap-3 px-[15px]'>
+						<Button
+							className='gap-2'
+							disabled={!draftReady || Boolean(storedDraft) || Boolean(unknownSave) || scheduleDraft.length > MAX_AVAILABILITY_CHANGES_PER_REQUEST}
+							loading={pending}
+							loadingLabel={t.authPleaseWait}
+							onClick={() => void saveProfile()}
+						>
+							<CheckIcon />
+							{t.dashboardSave}
+						</Button>
+					</div>
+				</div>
+			) : null}
 		</main>
 	);
 }

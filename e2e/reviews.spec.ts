@@ -53,6 +53,7 @@ test("client writes, edits, and deletes a review and the masseur replies", async
   await expect(page.getByText(edited)).toBeVisible({ timeout: 15_000 });
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
   const masseurRow = page.locator("li", { hasText: edited });
   await expect(masseurRow).toBeVisible({ timeout: 20_000 });
   await masseurRow.getByRole("button", { name: /^Reply$|^Відповісти$/i }).click();

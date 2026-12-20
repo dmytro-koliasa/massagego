@@ -13,7 +13,7 @@ test("masseur switches the public page on and off", async ({ page, context }) =>
   const fixture = await ensureBookingFixture("publicProfile");
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
-  await page.goto("/masseur/dashboard", { waitUntil: "domcontentloaded" });
+  await page.goto("/masseur/dashboard?tab=profile", { waitUntil: "domcontentloaded" });
 
   const section = page.locator("section").filter({
     has: page.getByRole("heading", { name: /Profile visibility|Видимість профілю/ }),

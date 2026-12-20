@@ -9,6 +9,7 @@ test("missing calendar hour from recent cancellations shows toast only", async (
   const fixture = await ensureBookingFixture("slotDeepLinkMissing");
 
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=schedule");
 
   const cancellationsResponse = page.waitForResponse(
     (res) =>

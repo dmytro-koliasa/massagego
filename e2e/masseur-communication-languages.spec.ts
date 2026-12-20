@@ -16,6 +16,7 @@ test("masseur edits communication languages and reloads the saved selection", as
     await prisma.$disconnect();
   }
   await signInAsMasseur(page, fixture.masseurEmail, fixture.masseurPassword);
+  await page.goto("/masseur/dashboard?tab=profile");
   const search = page.getByRole("combobox", {
     name: /Preferred language for communication|Бажана мова спілкування/,
   });
@@ -28,7 +29,7 @@ test("masseur edits communication languages and reloads the saved selection", as
   await expect(polish).toBeVisible();
   await italian.click();
   await expect(italian).toHaveCount(0);
-  await page.getByRole("button", { name: /Save profile|Зберегти профіль/ }).click();
+  await page.getByRole("button", { name: /Save changes|Зберегти зміни/ }).click();
   await expect(page.getByText(/Profile saved\.|Профіль збережено\./)).toBeVisible({ timeout: 20_000 });
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(polish).toBeVisible();
