@@ -57,6 +57,8 @@ test("client can book a home visit with an address", async ({ page }) => {
   expect(booking?.servicePlace).toBe("home_visit");
 
   await page.goto("/client/dashboard");
+  // The sessions calendar opens on the current week.
+  if (fixture.needsNextWeek) await goToNextWeek(page);
   const mine = page.locator(".fc-event-booked-mine").first();
   await expect(mine).toBeVisible({ timeout: 15_000 });
   await mine.click();
