@@ -19,6 +19,8 @@ import {
   isSlotStarted,
   isWithinWorkingHours,
 } from "@/lib/masseur-time";
+import { listTimeOff } from "@/lib/time-off";
+import { isInTimeOff } from "@/lib/time-off-period";
 import { prisma } from "@/lib/prisma";
 import { parseCommunicationLanguages } from "@/lib/communication-languages";
 import { parseSocialLinks } from "@/lib/social-links";
@@ -28,7 +30,7 @@ type SlotChangeResult =
       action: "added" | "removed";
       slot: { id: string; start: string; end: string };
     }
-  | { error: "invalid_start" | "out_of_hours" | "slot_in_past" | "slot_booked" };
+  | { error: "invalid_start" | "out_of_hours" | "slot_in_past" | "slot_booked" | "time_off" };
 
 export class AvailabilityChangeError extends Error {
   constructor(public code: string, public start: string) {
@@ -45,7 +47,7 @@ export async function listMasseurAvailability(input: {
   const { masseurId, timeZone, from, to } = input;
   const retentionSince = lastCancellationSince();
 
-  const [slots, bookings, cancelledClientBookings] = await Promise.all([
+  const [publishedSlots, bookings, cancelledClientBookings, timeOffs] = await Promise.all([
     prisma.availabilitySlot.findMany({
       where: {
         masseurId,
@@ -92,7 +94,9 @@ export async function listMasseurAvailability(input: {
         client: { select: { deletedAt: true } },
       },
     }),
+    listTimeOff(masseurId, from, to),
   ]);
+  const slots = publishedSlots.filter((slot) => !isInTimeOff(slot.start, timeOffs));
 
   const lastByStart = pickLastCancellationsBySlotStart(
     cancelledClientBookings.map(row => ({
@@ -175,6 +179,7 @@ export async function listMasseurAvailability(input: {
 
   return {
     timezone: timeZone,
+    timeOff: timeOffs.map((row) => ({ start: row.start.toISOString(), end: row.end.toISOString() })),
     slots: [...byStart.values()].sort((a, b) => a.start.localeCompare(b.start)),
   };
 }
@@ -184,7 +189,7 @@ async function applySlotChange(
   timeZone: string,
   startRaw: string,
   active: boolean,
-  db: Pick<Prisma.TransactionClient, "availabilitySlot" | "booking"> = prisma,
+  db: Pick<Prisma.TransactionClient, "availabilitySlot" | "booking" | "timeOff"> = prisma,
 ): Promise<SlotChangeResult> {
   const startDate = new Date(startRaw);
   if (Number.isNaN(startDate.getTime())) {
@@ -200,6 +205,9 @@ async function applySlotChange(
   }
 
   const end = new Date(start.getTime() + SLOT_MS);
+  if (isInTimeOff(start, await listTimeOff(userId, start, end, db))) {
+    return { error: "time_off" };
+  }
   const existing = await db.availabilitySlot.findUnique({
     where: {
       masseurId_start: {
@@ -467,6 +475,25 @@ export async function copyMasseurAvailabilityWeek(
       protectedStarts.map((start) => start.toISOString()),
     );
 
+    // Time off (#383): published hours under it stay as they are, and a gap it
+    // causes this week is not copied forward.
+    const timeOffs = await listTimeOff(userId, from, futureEnd, tx);
+    const published = await tx.availabilitySlot.findMany({
+      where: { masseurId: userId, start: { gte: from, lt: futureEnd } },
+      select: { start: true },
+    });
+    const hidden = published.filter((slot) => isInTimeOff(slot.start, timeOffs));
+    protectedStarts.push(...hidden.filter((slot) => slot.start >= to).map((slot) => slot.start));
+    for (const slot of hidden.filter((slot) => slot.start < to)) {
+      for (let week = 1; week <= weeksAhead; week += 1) {
+        const start = addLocalWeeks(slot.start, week, timeZone);
+        if (!generatedIso.has(start.toISOString())) {
+          generatedIso.add(start.toISOString());
+          generated.push({ masseurId: userId, start, end: new Date(start.getTime() + SLOT_MS) });
+        }
+      }
+    }
+
     await tx.availabilitySlot.deleteMany({
       where: {
         masseurId: userId,
@@ -478,7 +505,7 @@ export async function copyMasseurAvailabilityWeek(
     });
 
     const data = generated.filter(
-      (row) => !protectedIso.has(row.start.toISOString()),
+      (row) => !protectedIso.has(row.start.toISOString()) && !isInTimeOff(row.start, timeOffs),
     );
     if (data.length > 0) {
       await tx.availabilitySlot.createMany({ data });

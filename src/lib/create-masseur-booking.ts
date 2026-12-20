@@ -1,3 +1,4 @@
+import { isInTimeOff } from "@/lib/time-off-period";
 import "server-only";
 
 import {
@@ -129,8 +130,15 @@ export async function createMasseurBookings(args: {
       }
 
       const created: CreatedBookingRef[] = [];
+      const timeOffs = await tx.timeOff.findMany({
+        where: { masseurId, end: { gt: new Date() } },
+        select: { start: true, end: true },
+      });
 
       for (const slotStart of slotStarts) {
+        if (isInTimeOff(slotStart, timeOffs)) {
+          throw new Error("slot_unavailable");
+        }
         const existingBooking = await tx.booking.findFirst({
           where: {
             masseurId,
