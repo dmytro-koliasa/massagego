@@ -37,6 +37,7 @@ const OPERATIONS = new Set([
   "DELETE /api/masseur/profile",
   "DELETE /api/masseur/reviews/[id]/reply",
   "GET /api/admin/audit",
+  "GET /api/admin/cities",
   "GET /api/admin/complaints",
   "GET /api/admin/privacy/deliveries",
   "GET /api/admin/privacy/files",

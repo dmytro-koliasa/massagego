@@ -1,6 +1,8 @@
 import "server-only";
 
 import { cityDisplayName, cityFilterKey } from "@/lib/city";
+import { cityGroupLabel, type CityGroup } from "@/lib/city-groups";
+import { loadCityGroups } from "@/lib/city-groups.server";
 import {
   availabilityLabelForNearest,
   compareMasseurCatalogOrder,
@@ -80,7 +82,12 @@ export type MasseurCatalogResult = {
   total: number;
   totalAll: number;
   totalPages: number;
-  cities: Array<{ value: string; label: string }>;
+  cities: Array<{
+    value: string;
+    label: string;
+    /** The client shows the one of the current interface language. */
+    labels: Record<CatalogLocale, string>;
+  }>;
   cityFilter: string;
   defaultCityFilter: string;
   clientCityKey: string | null;
@@ -95,15 +102,16 @@ export type CatalogQueryInput = {
 
 function cityFilterWhere(
   requested: string,
+  idsOf: (placeId: string) => string[],
 ): Prisma.UserWhereInput | undefined {
   if (requested === "all" || !requested) return undefined;
   if (requested.startsWith("id:")) {
-    return { cityPlaceId: requested.slice(3) };
+    return { cityPlaceId: { in: idsOf(requested.slice(3)) } };
   }
   if (requested.startsWith("name:")) {
     return { city: requested.slice(5) };
   }
-  return { OR: [{ cityPlaceId: requested }, { city: requested }] };
+  return { OR: [{ cityPlaceId: { in: idsOf(requested) } }, { city: requested }] };
 }
 
 export function normalizeCatalogQuery(
@@ -174,28 +182,46 @@ export async function queryMasseurCatalog(options: {
     { defaultFilterValue },
   );
 
-  const cityWhere = cityFilterWhere(requestedCity);
   const listedBase: Prisma.UserWhereInput = {
     portal: "masseur",
     ...listedMasseurWhere,
   };
+
+  // One city can be stored under several place IDs (#403).
+  const [cityGroups, listedByCity] = await Promise.all([
+    loadCityGroups(
+      [requestedCity, defaultFilterValue].map((value) => value.replace(/^id:/, "")),
+    ),
+    prisma.user.groupBy({
+      by: ["cityPlaceId"],
+      where: listedBase,
+      _count: { _all: true },
+    }),
+  ]);
+  const listedCount = new Map(
+    listedByCity.map((row) => [row.cityPlaceId?.trim() ?? "", row._count._all]),
+  );
+  const groupById = new Map<string, CityGroup>(
+    cityGroups.flatMap((group) => group.ids.map((id) => [id, group] as const)),
+  );
+  const idsOf = (placeId: string) => groupById.get(placeId)?.ids ?? [placeId];
+  /** The ID that stands for the group: most listed masseurs, then smallest. */
+  const representative = (ids: string[]) =>
+    ids.reduce((best, id) =>
+      (listedCount.get(id) ?? 0) > (listedCount.get(best) ?? 0) ? id : best,
+    );
+  const filterValue = (value: string) => {
+    if (!value.startsWith("id:")) return value;
+    return `id:${representative(idsOf(value.slice(3)))}`;
+  };
+
+  const cityWhere = cityFilterWhere(requestedCity, idsOf);
   const where: Prisma.UserWhereInput = cityWhere
     ? { AND: [listedBase, cityWhere] }
     : listedBase;
 
-  const [totalAll, cityRows, rankingRows] = await Promise.all([
+  const [totalAll, rankingRows] = await Promise.all([
     prisma.user.count({ where: listedBase }),
-    prisma.user.findMany({
-      where: listedBase,
-      distinct: ["cityPlaceId"],
-      select: {
-        city: true,
-        cityPlaceId: true,
-        cityCountryCode: true,
-        cityNameEn: true,
-        cityNameUk: true,
-      },
-    }),
     prisma.user.findMany({
       where,
       select: {
@@ -287,23 +313,21 @@ export async function queryMasseurCatalog(options: {
     });
   }
 
-  const cityMap = new Map<string, string>();
-  for (const row of cityRows) {
-    if (
-      row.cityCountryCode &&
-      isExcludedCountryCode(row.cityCountryCode)
-    ) {
-      continue;
-    }
-    const key = cityFilterKey(row);
-    if (!key) continue;
-    const label = cityDisplayName(row, locale);
-    if (!label) continue;
-    if (!cityMap.has(key)) cityMap.set(key, label);
-  }
-
-  const cities = [...cityMap.entries()]
-    .map(([value, label]) => ({ value, label }))
+  const cities = cityGroups
+    .flatMap((group) => {
+      if (!group.ids.some((id) => listedCount.has(id))) return [];
+      if (group.countryCode && isExcludedCountryCode(group.countryCode)) {
+        return [];
+      }
+      const labels = {
+        en: cityGroupLabel(group.names, "en"),
+        uk: cityGroupLabel(group.names, "uk"),
+      };
+      if (!labels[locale]) return [];
+      return [
+        { value: `id:${representative(group.ids)}`, label: labels[locale], labels },
+      ];
+    })
     .sort((a, b) =>
       a.label.localeCompare(b.label, locale === "uk" ? "uk" : "en", {
         sensitivity: "base",
@@ -337,8 +361,8 @@ export async function queryMasseurCatalog(options: {
     totalAll,
     totalPages,
     cities,
-    cityFilter: requestedCity || "all",
-    defaultCityFilter: defaultFilterValue,
+    cityFilter: filterValue(requestedCity) || "all",
+    defaultCityFilter: filterValue(defaultFilterValue),
     clientCityKey: defaultCityKey || null,
     clientCityLabel: clientUser ? cityDisplayName(clientUser, locale) : null,
   };

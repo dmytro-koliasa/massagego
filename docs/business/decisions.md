@@ -557,6 +557,7 @@ Priority reflects impact on booking correctness, customer experience and availab
 
 **Implementation (PR 8, groomed 2026-11-17):**
 - **Canonical city:** `cityPlaceId` (Nominatim) + `cityCountryCode` + `cityNameEn` / `cityNameUk` (+ optional lat/lon); legacy `city` string kept for old rows without backfill.
+- **One city, several IDs ([#403](https://github.com/dmytro-koliasa/massagego/issues/403)):** `place_id` is not persistent, so the catalog treats places of one country with centres at most 1 km apart as one city (names are not compared), filters by all their IDs and changes no stored data. Admins review merged and suspicious places at `/admin/cities`. Spec: [specs/055-city-identity](../../specs/055-city-identity/spec.md).
 - **Empty city list:** message + “Show all cities” / “Показати всі міста”.
 - **Incomplete clients:** complete-profile banner; sign-in and browse allowed; booking blocked until city + real email exist.
 - Automatic geolocation (option C) stays out of scope.
