@@ -4,6 +4,7 @@ import { auth } from "@/auth/client";
 import { PublicMasseurGallery } from "@/components/public-masseur-gallery";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
 import { buildCatalogBackHref } from "@/lib/catalog-url";
+import { isFavorite } from "@/lib/favorites";
 import { getClientBookableMasseur } from "@/lib/client-bookable-masseur";
 import { nearestAvailabilityForMasseur } from "@/lib/masseur-catalog";
 import { readLocaleCookie } from "@/lib/i18n/routing";
@@ -50,7 +51,7 @@ export default async function MasseurBookingPage({
   }
 
   const offersHomeVisit = masseur.servicePlaces.includes("home_visit");
-  const [availability, homeVisitAvailability, clientUser, reviews] =
+  const [availability, homeVisitAvailability, clientUser, reviews, favorite] =
     await Promise.all([
       nearestAvailabilityForMasseur({
         id: masseur.id,
@@ -81,6 +82,7 @@ export default async function MasseurBookingPage({
         timeZone: masseur.timezone,
         viewerId: session.user.id,
       }),
+      isFavorite(session.user.id, masseur.id),
     ]);
 
   const cookieStore = await cookies();
@@ -89,6 +91,7 @@ export default async function MasseurBookingPage({
   return (
     <MasseurBookingView
       backHref={backHref}
+      favorite={favorite}
       masseur={{
         id: masseur.id,
         name: masseur.name,

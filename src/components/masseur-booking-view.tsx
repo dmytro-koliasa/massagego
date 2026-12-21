@@ -6,6 +6,7 @@ import { BookingResult, type BookingResultState } from "@/components/booking-res
 import { confirmedResult, type BookingAttempt, type Confirmation } from "@/lib/booking-confirmation";
 import { toast } from "sonner";
 import { BackNavLink } from "@/components/back-nav-link";
+import { FavoriteButton, useFavorites } from "@/components/favorite-button";
 import { Button } from "@/components/form/button";
 import { FieldLabel } from "@/components/form/field-label";
 import { Input } from "@/components/form/input";
@@ -103,10 +104,13 @@ export function MasseurBookingView({
   canWrite = false,
   gallery = null,
   backHref,
+  favorite = false,
 }: {
   masseur: MasseurProfile;
   /** Back to the catalog with its filters and the card this profile was opened from (#391). */
   backHref?: string;
+  /** The signed-in client saved this masseur (#381); read on the server. */
+  favorite?: boolean;
   listed?: boolean;
   clientProfile?: ClientBookingProfile;
   availability: NearestAvailability;
@@ -118,6 +122,7 @@ export function MasseurBookingView({
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
+  const favorites = useFavorites();
   const accountName = clientProfile?.name?.trim() || "";
   const accountPhone = clientProfile?.phone?.trim() || "";
   const profileComplete = Boolean(accountName && accountPhone);
@@ -342,15 +347,26 @@ export function MasseurBookingView({
   return (
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-page px-[15px]">
-        <BackNavLink
-          href={
-            backHref ??
-            `/client/dashboard?focus=${encodeURIComponent(CLIENT_MASSEURS_FOCUS_ID)}`
-          }
-          scroll={false}
-        >
-          {t.bookingBackToList}
-        </BackNavLink>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <BackNavLink
+            href={
+              backHref ??
+              `/client/dashboard?focus=${encodeURIComponent(CLIENT_MASSEURS_FOCUS_ID)}`
+            }
+            scroll={false}
+          >
+            {t.bookingBackToList}
+          </BackNavLink>
+          <FavoriteButton
+            showLabel
+            masseurName={masseur.name ?? t.masseurFallbackName}
+            favorite={favorites.isFavorite(masseur.id, favorite)}
+            pending={favorites.pending[masseur.id]}
+            onToggle={() =>
+              favorites.toggle(masseur.id, favorites.isFavorite(masseur.id, favorite))
+            }
+          />
+        </div>
 
         <MasseurInfo
           className="mt-8"
