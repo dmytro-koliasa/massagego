@@ -181,6 +181,10 @@ export async function deleteOwnAccount(options: {
       await tx.inAppNotification.deleteMany({ where: { userId: user.id } });
       await tx.masseurReviewLike.deleteMany({ where: { userId: user.id } });
       await tx.masseurReviewReplyLike.deleteMany({ where: { userId: user.id } });
+      // The account is only marked deleted, so the cascade does not run (#381).
+      await tx.favoriteMasseur.deleteMany({
+        where: { OR: [{ clientUserId: user.id }, { masseurUserId: user.id }] },
+      });
       await tx.verificationToken.deleteMany({
         where: {
           OR: [

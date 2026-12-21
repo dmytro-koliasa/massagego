@@ -30,6 +30,8 @@ export type CatalogFilters = {
   kids: boolean;
   q: string;
   soon: boolean;
+  /** Mode, not a condition: only the client's favorites (#381). */
+  fav: boolean;
 };
 
 export type CatalogView = "grid" | "table";
@@ -44,6 +46,7 @@ export const EMPTY_CATALOG_FILTERS: CatalogFilters = {
   kids: false,
   q: "",
   soon: false,
+  fav: false,
 };
 
 export type CatalogParams = Record<string, string | string[] | undefined>;
@@ -114,6 +117,7 @@ export function parseCatalogFilters(
     kids: first(params.kids) === "1",
     q: q.length >= CATALOG_NAME_MIN ? q : "",
     soon: first(params.soon) === "1",
+    fav: first(params.fav) === "1",
   };
 }
 
@@ -124,6 +128,7 @@ export function parseCatalogView(value: string | string[] | undefined): CatalogV
 /** Query parameters of the filters, in a fixed order. */
 export function catalogFilterParams(filters: CatalogFilters): [string, string][] {
   const out: [string, string][] = [];
+  if (filters.fav) out.push(["fav", "1"]);
   if (filters.date) {
     out.push(["date", filters.date]);
     if (filters.from) out.push(["from", filters.from]);

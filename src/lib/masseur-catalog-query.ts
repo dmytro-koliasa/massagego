@@ -82,6 +82,8 @@ export type MasseurCatalogCardDto = {
   availabilityLabels: Record<CatalogLocale, string>;
   /** Null when the masseur has no reviews. Absent stars are not a zero. */
   rating: ReviewSummaryDto | null;
+  /** The signed-in client saved this masseur (#381). */
+  favorite: boolean;
 };
 
 export type MasseurCatalogResult = {
@@ -246,7 +248,14 @@ export async function queryMasseurCatalog(options: {
 
   const cityWhere = cityFilterWhere(requestedCity, idsOf);
   const where: Prisma.UserWhereInput = {
-    AND: [listedBase, ...(cityWhere ? [cityWhere] : []), ...profileFilterWhere(filters)],
+    AND: [
+      listedBase,
+      ...(cityWhere ? [cityWhere] : []),
+      ...profileFilterWhere(filters),
+      ...(filters.fav
+        ? [{ favoritedBy: { some: { clientUserId: options.clientUserId } } }]
+        : []),
+    ],
   };
 
   const [totalAll, rankingRows] = await Promise.all([
@@ -340,7 +349,7 @@ export async function queryMasseurCatalog(options: {
   );
   const pageIds = pageSlice.map((row) => row.id);
 
-  const [pageCards, ratingGroups] = await Promise.all([
+  const [pageCards, ratingGroups, favoriteRows] = await Promise.all([
     pageIds.length === 0
       ? Promise.resolve([])
       : prisma.user.findMany({
@@ -355,7 +364,17 @@ export async function queryMasseurCatalog(options: {
           _sum: { stars: true },
           _count: { _all: true },
         }),
+    pageIds.length === 0
+      ? Promise.resolve([])
+      : prisma.favoriteMasseur.findMany({
+          where: {
+            clientUserId: options.clientUserId,
+            masseurUserId: { in: pageIds },
+          },
+          select: { masseurUserId: true },
+        }),
   ]);
+  const favoriteIds = new Set(favoriteRows.map((row) => row.masseurUserId));
   const cardById = new Map(pageCards.map((card) => [card.id, card]));
   const ratingById = new Map<string, ReviewSummaryDto>();
   for (const group of ratingGroups) {
@@ -408,6 +427,7 @@ export async function queryMasseurCatalog(options: {
           hasFreeTime: row.hasFreeTime,
           availabilityLabels: row.availabilityLabels,
           rating: ratingById.get(row.id) ?? null,
+          favorite: favoriteIds.has(row.id),
         },
       ];
     }),

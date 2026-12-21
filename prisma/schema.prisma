@@ -103,6 +103,8 @@ model User {
   reviewsWritten     MasseurReview[] @relation("MasseurReviewsWritten")
   reviewLikes        MasseurReviewLike[]
   replyLikes         MasseurReviewReplyLike[]
+  favoriteMasseurs   FavoriteMasseur[] @relation("FavoriteClient")
+  favoritedBy        FavoriteMasseur[] @relation("FavoriteMasseurUser")
   clientFeedbackGiven ClientFeedback[] @relation("MasseurClientFeedback")
   clientFeedbackAbout ClientFeedback[] @relation("ClientFeedbackAbout")
   createdAt      DateTime  @default(now())
@@ -623,4 +625,18 @@ model GalleryImage {
   masseur User @relation(fields: [masseurId], references: [id], onDelete: Cascade)
 
   @@index([masseurId, sortOrder])
+}
+
+/// A client's saved masseur (#381). One row per pair; the list is private to the client.
+model FavoriteMasseur {
+  id            String   @id @default(cuid())
+  clientUserId  String
+  masseurUserId String
+  createdAt     DateTime @default(now())
+
+  client  User @relation("FavoriteClient", fields: [clientUserId], references: [id], onDelete: Cascade)
+  masseur User @relation("FavoriteMasseurUser", fields: [masseurUserId], references: [id], onDelete: Cascade)
+
+  @@unique([clientUserId, masseurUserId])
+  @@index([masseurUserId])
 }
