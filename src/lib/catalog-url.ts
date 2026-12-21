@@ -15,12 +15,14 @@ import {
 /** Dashboard “Available masseurs” section; used by booking back-link `?focus=`. */
 export const CLIENT_MASSEURS_FOCUS_ID = "client-masseurs";
 
-export function buildClientCatalogHref(options: {
+type CatalogHrefOptions = {
   city: string;
   page: number;
   filters?: CatalogFilters;
   view?: CatalogView;
-}): string {
+};
+
+function catalogQuery(options: CatalogHrefOptions): URLSearchParams {
   const params = new URLSearchParams();
   const city = options.city.trim();
   if (city === "all") {
@@ -37,8 +39,50 @@ export function buildClientCatalogHref(options: {
   if (options.page > 1) {
     params.set("page", String(options.page));
   }
-  const qs = params.toString();
+  return params;
+}
+
+export function buildClientCatalogHref(options: CatalogHrefOptions): string {
+  const qs = catalogQuery(options).toString();
   return qs ? `/client/dashboard?${qs}` : "/client/dashboard";
+}
+
+/** Query that a card link puts on the profile URL (#391): the catalog state as it is now. */
+export function buildCatalogProfileHref(
+  slug: string,
+  options: CatalogHrefOptions,
+): string {
+  const qs = catalogQuery(options).toString();
+  const base = `/client/masseur/${encodeURIComponent(slug)}`;
+  return qs ? `${base}?${qs}` : base;
+}
+
+/** Query parameter of the dashboard that names the card to scroll back to. */
+export const CATALOG_CARD_PARAM = "card";
+const CARD_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * Back link of a profile: rebuilds the catalog state through the same validator as the
+ * catalog page, so only known parameters survive, and names the card to return to.
+ */
+export function buildCatalogBackHref(
+  input: CatalogParams,
+  cardId: string,
+  now: Date = new Date(),
+): string {
+  const parsed = parseCatalogSearchParams(input, now);
+  const pageNumber = Number.parseInt(parsed.page ?? "", 10);
+  const city = parsed.city && parsed.city.length <= 200 ? parsed.city : "";
+  const base = buildClientCatalogHref({
+    city,
+    page: Number.isInteger(pageNumber) && pageNumber > 0 && pageNumber <= 10_000 ? pageNumber : 1,
+    filters: parsed.filters,
+    view: parsed.view,
+  });
+  const url = new URL(base, "http://local");
+  url.searchParams.set("focus", CLIENT_MASSEURS_FOCUS_ID);
+  if (CARD_ID.test(cardId)) url.searchParams.set(CATALOG_CARD_PARAM, cardId);
+  return `${url.pathname}${url.search}`;
 }
 
 export function parseCatalogSearchParams(

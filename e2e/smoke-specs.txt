@@ -16,6 +16,7 @@ e2e/masseur-today.spec.ts
 e2e/masseur-time-off.spec.ts
 e2e/masseur-navigation.spec.ts
 e2e/catalog-filters.spec.ts
+e2e/catalog-return.spec.ts
 e2e/masseur-dashboard-save-consistency.spec.ts
 e2e/masseur-multiweek-save.spec.ts
 e2e/admin-login.spec.ts

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth/client";
 import { PublicMasseurGallery } from "@/components/public-masseur-gallery";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
+import { buildCatalogBackHref } from "@/lib/catalog-url";
 import { getClientBookableMasseur } from "@/lib/client-bookable-masseur";
 import { nearestAvailabilityForMasseur } from "@/lib/masseur-catalog";
 import { readLocaleCookie } from "@/lib/i18n/routing";
@@ -13,9 +14,13 @@ import { listMasseurReviews } from "@/lib/reviews/queries";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function MasseurBookingPage({ params }: PageProps) {
+export default async function MasseurBookingPage({
+  params,
+  searchParams,
+}: PageProps) {
   const session = await auth();
   if (!session?.user?.id) {
     redirect(portalHomePath("client"));
@@ -32,8 +37,16 @@ export default async function MasseurBookingPage({ params }: PageProps) {
     notFound();
   }
 
+  const query = await searchParams;
+  const backHref = buildCatalogBackHref(query, masseur.id);
+
   if (masseur.slug !== slug) {
-    redirect(`/client/masseur/${masseur.slug}`);
+    const qs = new URLSearchParams(
+      Object.entries(query).flatMap(([key, value]) =>
+        typeof value === "string" ? [[key, value] as [string, string]] : [],
+      ),
+    ).toString();
+    redirect(`/client/masseur/${masseur.slug}${qs ? `?${qs}` : ""}`);
   }
 
   const offersHomeVisit = masseur.servicePlaces.includes("home_visit");
@@ -75,6 +88,7 @@ export default async function MasseurBookingPage({ params }: PageProps) {
 
   return (
     <MasseurBookingView
+      backHref={backHref}
       masseur={{
         id: masseur.id,
         name: masseur.name,
