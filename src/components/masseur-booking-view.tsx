@@ -102,8 +102,11 @@ export function MasseurBookingView({
   reviews,
   canWrite = false,
   gallery = null,
+  backHref,
 }: {
   masseur: MasseurProfile;
+  /** Back to the catalog with its filters and the card this profile was opened from (#391). */
+  backHref?: string;
   listed?: boolean;
   clientProfile?: ClientBookingProfile;
   availability: NearestAvailability;
@@ -340,7 +343,10 @@ export function MasseurBookingView({
     <main {...mainContentProps} className="flex flex-1 flex-col bg-background py-10">
       <div className="mx-auto w-full max-w-page px-[15px]">
         <BackNavLink
-          href={`/client/dashboard?focus=${encodeURIComponent(CLIENT_MASSEURS_FOCUS_ID)}`}
+          href={
+            backHref ??
+            `/client/dashboard?focus=${encodeURIComponent(CLIENT_MASSEURS_FOCUS_ID)}`
+          }
           scroll={false}
         >
           {t.bookingBackToList}

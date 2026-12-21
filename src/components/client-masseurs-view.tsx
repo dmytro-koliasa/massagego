@@ -35,7 +35,9 @@ import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
 import { SegmentedControl } from '@/components/segmented-control';
 import {
+	buildCatalogProfileHref,
 	buildClientCatalogHref,
+	CATALOG_CARD_PARAM,
 	CLIENT_MASSEURS_FOCUS_ID,
 } from '@/lib/catalog-url';
 import type { ClientProfile } from '@/lib/client-profile';
@@ -142,16 +144,24 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
 		if (params.get('focus') !== CLIENT_MASSEURS_FOCUS_ID) return;
+		const cardId = params.get(CATALOG_CARD_PARAM);
 		const url = new URL(window.location.href);
 		url.searchParams.delete('focus');
+		url.searchParams.delete(CATALOG_CARD_PARAM);
 		window.history.replaceState(
 			{},
 			'',
 			`${url.pathname}${url.search}${url.hash}`,
 		);
-		document
-			.getElementById(CLIENT_MASSEURS_FOCUS_ID)
-			?.scrollIntoView({ block: 'start' });
+		// The card the client came from; when it is no longer listed, the section.
+		const card = cardId
+			? document.querySelector<HTMLElement>(
+					`[data-catalog-card="${CSS.escape(cardId)}"]`,
+				)
+			: null;
+		(card ?? document.getElementById(CLIENT_MASSEURS_FOCUS_ID))?.scrollIntoView({
+			block: card ? 'center' : 'start',
+		});
 	}, []);
 
 	function navigateCatalog(
@@ -169,6 +179,16 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 		startTransition(() => {
 			if (generation !== navGeneration.current) return;
 			router.push(href);
+		});
+	}
+
+	/** Card link: the profile carries the catalog state as it is now (#391). */
+	function profileHref(masseur: { id: string; slug?: string | null }) {
+		return buildCatalogProfileHref(masseur.slug || masseur.id, {
+			city: cityFilter,
+			page,
+			filters,
+			view: viewMode,
 		});
 	}
 
@@ -410,9 +430,9 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					) : viewMode === 'grid' ? (
 						<ul className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
 							{localizedMasseurs.map(masseur => (
-								<li key={masseur.id}>
+								<li key={masseur.id} data-catalog-card={masseur.id}>
 									<Link
-										href={`/client/masseur/${masseur.slug || masseur.id}`}
+										href={profileHref(masseur)}
 										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 									>
 										<CardPhoto
@@ -489,12 +509,13 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 									{localizedMasseurs.map(masseur => (
 										<tr
 											key={masseur.id}
+											data-catalog-card={masseur.id}
 											className='border-t border-surface-border transition hover:bg-accent-soft/30'
 										>
 											{/* Height follows the row (other cells); 145px floor = square, never landscape. */}
 											<td className='h-full w-[145px] min-w-[145px] p-0'>
 												<Link
-													href={`/client/masseur/${masseur.slug || masseur.id}`}
+													href={profileHref(masseur)}
 													className='group relative block h-full min-h-[145px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
 													<CardPhoto
@@ -512,7 +533,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 											</td>
 											<td className='px-4 py-3 align-top font-display text-lg tracking-[-0.02em] text-foreground'>
 												<Link
-													href={`/client/masseur/${masseur.slug || masseur.id}`}
+													href={profileHref(masseur)}
 													className='hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
 													{masseur.name}
@@ -542,7 +563,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 											</td>
 											<td className='max-w-xl px-4 py-3 align-top text-sm leading-relaxed text-muted'>
 												<Link
-													href={`/client/masseur/${masseur.slug || masseur.id}`}
+													href={profileHref(masseur)}
 													className='group block hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 												>
 													<span className='block'>
