@@ -203,4 +203,22 @@ describeDb("favorite masseurs (#381)", () => {
     await prisma.user.delete({ where: { id } });
     expect(await prisma.favoriteMasseur.count({ where: { masseurUserId: id } })).toBe(0);
   });
+
+  it("deleting an account removes its favorites, as client and as masseur", async () => {
+    const { deleteOwnAccount } = await import("@/lib/account-deletion");
+    const keep = await createMasseur(90);
+    const gone = await createMasseur(91);
+    const client = await createClient("6");
+    await favorites.addFavorite({ clientUserId: client, masseurId: keep });
+    await favorites.addFavorite({ clientUserId: client, masseurId: gone });
+    await favorites.addFavorite({ clientUserId: clientB, masseurId: gone });
+
+    // The account is only marked deleted, so the records must be removed by hand.
+    expect((await deleteOwnAccount({ userId: gone, portal: "masseur" })).ok).toBe(true);
+    expect(await prisma.favoriteMasseur.count({ where: { masseurUserId: gone } })).toBe(0);
+    expect(await prisma.favoriteMasseur.count({ where: { clientUserId: client } })).toBe(1);
+
+    expect((await deleteOwnAccount({ userId: client, portal: "client" })).ok).toBe(true);
+    expect(await prisma.favoriteMasseur.count({ where: { clientUserId: client } })).toBe(0);
+  });
 });
