@@ -51,6 +51,8 @@ describe("parseCatalogFilters (#391)", () => {
   it("reads the flags only from 1", () => {
     expect(parse({ kids: "1", soon: "1" })).toMatchObject({ kids: true, soon: true });
     expect(parse({ kids: "true", soon: "0" })).toMatchObject({ kids: false, soon: false });
+    expect(parse({ fav: "1" }).fav).toBe(true);
+    expect(parse({ fav: "yes" }).fav).toBe(false);
   });
 });
 
