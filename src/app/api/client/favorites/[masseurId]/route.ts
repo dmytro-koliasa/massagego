@@ -28,8 +28,8 @@ async function handle(
       userId: gate.userId,
       ipScope: "favorite-write:ip",
       accountScope: "favorite-write:account",
-      ip: RATE_LIMITS.profileWriteIp,
-      account: RATE_LIMITS.profileWriteAccount,
+      ip: RATE_LIMITS.favoriteWriteIp,
+      account: RATE_LIMITS.favoriteWriteAccount,
       locale: resolveRequestLocale(request),
     });
     if (limited) return limited;

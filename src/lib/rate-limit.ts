@@ -42,6 +42,9 @@ export const RATE_LIMITS = {
   /** Client/masseur profile writes (PATCH/POST/DELETE). */
   profileWriteIp: { limit: 30, windowMs: 15 * 60 * 1000 },
   profileWriteAccount: { limit: 20, windowMs: 15 * 60 * 1000 },
+  /** Saving and removing favorites (#381): light, frequent taps while browsing. */
+  favoriteWriteIp: { limit: 120, windowMs: 15 * 60 * 1000 },
+  favoriteWriteAccount: { limit: 60, windowMs: 15 * 60 * 1000 },
   /** Verify-email resend — mail cost; in addition to app resend_too_soon. */
   verifyEmailResend: { limit: 5, windowMs: 60 * 60 * 1000 },
 } as const;

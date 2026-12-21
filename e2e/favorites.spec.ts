@@ -6,6 +6,11 @@ import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
 const ADD = /^(Add to favorites|Додати до обраних): /;
 const REMOVE = /^(Remove from favorites|Прибрати з обраних): /;
 
+// Other specs create and change masseurs at the same time, so each test works on its own masseur.
+function catalogUrl(masseurName: string) {
+  return `/client/dashboard?city=all&q=${encodeURIComponent(masseurName)}`;
+}
+
 async function removeLeftovers(page: Page) {
   // The fixture client is shared between runs: start from an empty list.
   for (let guard = 0; guard < 25; guard += 1) {
@@ -36,14 +41,14 @@ for (const viewport of [
       baseURL,
     }) => {
       test.setTimeout(150_000);
-      const fixture = await ensureBookingFixture("book");
+      const fixture = await ensureBookingFixture("favorites");
       await page.context().addCookies([
         { name: "serein-locale", value: locale, url: baseURL! },
       ]);
       await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-      await page.goto("/client/dashboard?city=all", { waitUntil: "domcontentloaded" });
+      await page.goto(catalogUrl(fixture.masseurName), { waitUntil: "domcontentloaded" });
       await expect(page.locator("[data-catalog-card]").first()).toBeVisible({ timeout: 20_000 });
       await removeLeftovers(page);
 
@@ -83,7 +88,9 @@ for (const viewport of [
       const back = page.getByRole("link", { name: /Back to masseurs|До списку масажистів/ }).first();
       expect(await back.getAttribute("href")).toContain("fav=1");
       await back.click();
-      await expect(page).toHaveURL(/fav=1/);
+      // The profile address carries fav=1 too: wait for the catalog itself.
+      await expect(page).toHaveURL(/\/client\/dashboard\?.*fav=1/);
+      await expect(page.locator("[data-catalog-card]")).toHaveCount(1);
 
       // Removing the last favorite leaves the empty state with a way out.
       const finalDelete = page.waitForResponse(
@@ -92,7 +99,7 @@ for (const viewport of [
       await saved.click();
       expect((await finalDelete).ok()).toBe(true);
       await expect(
-        page.getByText(/no favorite masseurs yet|ще немає обраних масажистів/),
+        page.getByText(/no favorite masseurs yet|None of your favorites match|ще немає обраних масажистів|Жоден з обраних/),
       ).toBeVisible({ timeout: 15_000 });
       await page.getByRole("button", { name: /Show all masseurs|Показати всіх масажистів/ }).click();
       await expect(page).not.toHaveURL(/fav=1/);
@@ -106,9 +113,9 @@ for (const viewport of [
 
 test("favorites: a failed save is rolled back with a message (#381)", async ({ page }) => {
   test.setTimeout(120_000);
-  const fixture = await ensureBookingFixture("book");
+  const fixture = await ensureBookingFixture("favorites");
   await signInAsClient(page, fixture.clientPhone, fixture.clientPassword);
-  await page.goto("/client/dashboard?city=all", { waitUntil: "domcontentloaded" });
+  await page.goto(catalogUrl(fixture.masseurName), { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-catalog-card]").first()).toBeVisible({ timeout: 20_000 });
   await removeLeftovers(page);
 
