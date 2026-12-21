@@ -22,6 +22,7 @@ export type BookingFixtureSuite =
   | "sessionsCancel"
   | "upcomingSessions"
   | "masseurReport"
+  | "favorites"
   | "slotUnavailable"
   | "inbox"
   | "inboxDual"
@@ -147,6 +148,13 @@ const SUITE_IDS: Record<
     masseurEmail: "e2e-masseur-sessions-cancel@test.local",
     masseurPhone: "+380501000020",
     slug: "e2e-sessions-cancel-masseur",
+  },
+  favorites: {
+    clientEmail: "e2e-client-favorites@test.local",
+    clientPhone: "+380501000941",
+    masseurEmail: "e2e-masseur-favorites@test.local",
+    masseurPhone: "+380501000942",
+    slug: "e2e-favorites-masseur",
   },
   masseurReport: {
     clientEmail: "e2e-client-masseur-report@test.local",
@@ -372,6 +380,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "sessionsCancel") return "E2E Sessions Cancel Masseur";
   if (suite === "upcomingSessions") return "E2E Upcoming Masseur";
   if (suite === "masseurReport") return "E2E Report Masseur";
+  if (suite === "favorites") return "E2E Favorites Masseur";
   if (suite === "slotUnavailable") return "E2E Slot Unavailable Masseur";
   if (suite === "inbox") return "E2E Inbox Masseur";
   if (suite === "inboxDual") return "E2E Inbox Dual Masseur";

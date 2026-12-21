@@ -33,6 +33,7 @@ import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
 import { NotificationNavLink } from '@/components/notification-nav-link';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
+import { FavoriteButton, useFavorites } from '@/components/favorite-button';
 import { SegmentedControl } from '@/components/segmented-control';
 import {
 	buildCatalogProfileHref,
@@ -72,6 +73,7 @@ export type MasseurCard = {
 	servicePlaces: ServicePlaceId[];
 	professionLabels: ProfessionLabelId[];
 	rating: ReviewSummaryDto | null;
+	favorite: boolean;
 };
 
 type ViewMode = 'grid' | 'table';
@@ -89,6 +91,7 @@ type LocalizedMasseur = {
 	servicePlaces: ServicePlaceId[];
 	professionLabels: ProfessionLabelId[];
 	rating: ReviewSummaryDto | null;
+	favorite: boolean;
 };
 
 type CityOption = {
@@ -140,6 +143,10 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 		cityFilter !== 'all' && !cities.some(city => city.value === cityFilter);
 	const conditions = catalogConditions(filters);
 	const [panelOpen, setPanelOpen] = useState(conditions.length > 0);
+	// Removing a favorite in the Favorites mode takes the card out of the list (#381).
+	const favoriteActions = useFavorites((_id, saved) => {
+		if (filters.fav && !saved) startTransition(() => router.refresh());
+	});
 
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
@@ -249,6 +256,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					servicePlaces: masseur.servicePlaces,
 					professionLabels: masseur.professionLabels,
 					rating: masseur.rating,
+					favorite: masseur.favorite,
 				};
 			}),
 		[masseurs, locale, t.masseurFallbackName, t.profileAcceptsChildren],
@@ -321,6 +329,16 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 								</Select>
 
 								<SegmentedControl
+									ariaLabel={t.catalogModeLabel}
+									value={filters.fav ? 'fav' : 'all'}
+									onChange={mode => changeFilters({ ...filters, fav: mode === 'fav' })}
+									options={[
+										{ value: 'all', label: t.catalogModeAll },
+										{ value: 'fav', label: t.catalogModeFavorites },
+									]}
+								/>
+
+								<SegmentedControl
 									ariaLabel={t.masseursViewLabel}
 									value={viewMode}
 									onChange={changeView}
@@ -379,7 +397,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 										variant='ghost'
 										size='sm'
 										disabled={loading}
-										onClick={() => changeFilters(EMPTY_CATALOG_FILTERS)}
+										onClick={() => changeFilters({ ...EMPTY_CATALOG_FILTERS, fav: filters.fav })}
 									>
 										{t.catalogFiltersReset}
 									</Button>
@@ -400,7 +418,11 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					) : total === 0 ? (
 						<div className='rounded-lg border border-dashed border-surface-border px-6 py-12 text-center'>
 							<p className='text-muted'>
-								{cityMissing
+								{filters.fav
+									? conditions.length > 0
+										? t.catalogFavoritesNoMatch
+										: t.catalogFavoritesEmpty
+									: cityMissing
 									? t.catalogCityMissing
 									: conditions.length > 0
 										? t.catalogNoResults
@@ -409,6 +431,14 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 											: t.masseursFilterEmpty}
 							</p>
 							<div className='mt-4 flex flex-wrap justify-center gap-2'>
+								{filters.fav ? (
+									<Button
+										variant='secondary'
+										onClick={() => changeFilters({ ...filters, fav: false })}
+									>
+										{t.catalogShowAllMasseurs}
+									</Button>
+								) : null}
 								{cityFilter !== 'all' && totalAll > 0 ? (
 									<Button
 										variant='secondary'
@@ -420,7 +450,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 								{conditions.length > 0 ? (
 									<Button
 										variant='secondary'
-										onClick={() => changeFilters(EMPTY_CATALOG_FILTERS)}
+										onClick={() => changeFilters({ ...EMPTY_CATALOG_FILTERS, fav: filters.fav })}
 									>
 										{t.catalogResetFilters}
 									</Button>
@@ -430,7 +460,19 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					) : viewMode === 'grid' ? (
 						<ul className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
 							{localizedMasseurs.map(masseur => (
-								<li key={masseur.id} data-catalog-card={masseur.id}>
+								<li key={masseur.id} data-catalog-card={masseur.id} className='relative'>
+									<FavoriteButton
+										className='absolute right-3 top-3 z-10'
+										masseurName={masseur.name}
+										favorite={favoriteActions.isFavorite(masseur.id, masseur.favorite)}
+										pending={favoriteActions.pending[masseur.id]}
+										onToggle={() =>
+											favoriteActions.toggle(
+												masseur.id,
+												favoriteActions.isFavorite(masseur.id, masseur.favorite),
+											)
+										}
+									/>
 									<Link
 										href={profileHref(masseur)}
 										className='group flex h-full flex-col overflow-hidden rounded-xl border border-surface-border bg-background/50 transition duration-300 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
@@ -513,7 +555,19 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 											className='border-t border-surface-border transition hover:bg-accent-soft/30'
 										>
 											{/* Height follows the row (other cells); 145px floor = square, never landscape. */}
-											<td className='h-full w-[145px] min-w-[145px] p-0'>
+											<td className='relative h-full w-[145px] min-w-[145px] p-0'>
+												<FavoriteButton
+													className='absolute left-1 top-1 z-10'
+													masseurName={masseur.name}
+													favorite={favoriteActions.isFavorite(masseur.id, masseur.favorite)}
+													pending={favoriteActions.pending[masseur.id]}
+													onToggle={() =>
+														favoriteActions.toggle(
+															masseur.id,
+															favoriteActions.isFavorite(masseur.id, masseur.favorite),
+														)
+													}
+												/>
 												<Link
 													href={profileHref(masseur)}
 													className='group relative block h-full min-h-[145px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
