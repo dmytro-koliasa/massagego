@@ -16,6 +16,7 @@ import { getCommunicationLanguageLabel } from "@/lib/communication-languages";
 import { getMassageTypeLabel } from "@/lib/massage-types";
 import { portalRequestHeaders, type PublicPortal } from "@/lib/portals";
 import { isServicePlaceId } from "@/lib/service-places";
+import { buildRebookHref } from "@/lib/rebook";
 import type { SessionDetails } from "@/lib/session-details";
 import type { ClientCancelReasonKey } from "@/lib/client-booking-rules";
 
@@ -126,6 +127,7 @@ export function SessionDetailsCard({ id, portal, onClose, onChanged, onClientCan
     {portal === "masseur" && data.clientId && <ClientTags clientId={data.clientId} t={t} />}
     <div className="flex flex-col gap-2 pt-2">
       {data.profileHref && <Link className="underline" href={data.profileHref}>{t.sessionDetailViewProfile}</Link>}
+      {portal === "client" && data.profileHref && (status === "completed" || status === "cancelled") && <Link className="underline" href={buildRebookHref(data.profileHref, { massageType: data.massageType, servicePlace: data.servicePlace })}>{t.sessionRebook}</Link>}
       {state === "ready" && data.canComplain && <Button variant="secondary" onClick={() => onReport ? onReport() : setReportOpen(true)}>{t.complaintReportAction}</Button>}
       {state === "ready" && data.canCancel && status === "upcoming" && (portal !== "client" || !data.cancelDeadline || effectiveNow <= Date.parse(data.cancelDeadline)) && (portal === "client" ? <Button disabled={pending || (data.cancelDeadline ? effectiveNow > Date.parse(data.cancelDeadline) : false)} onClick={() => onClientCancel ? onClientCancel(data) : setCancelOpen(true)}>{t.sessionActionsCancel}</Button> : <><Button disabled={pending} onClick={() => void resolveMasseur("available")}>{t.availabilityMakeAvailable}</Button><Button variant="secondary" disabled={pending} onClick={() => void resolveMasseur("unavailable")}>{t.availabilityMakeUnavailable}</Button></>)}
       {onClose && <Button variant="ghost" onClick={onClose}>{t.sessionActionsClose}</Button>}

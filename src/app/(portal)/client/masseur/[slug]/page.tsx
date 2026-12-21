@@ -5,6 +5,7 @@ import { PublicMasseurGallery } from "@/components/public-masseur-gallery";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
 import { buildCatalogBackHref } from "@/lib/catalog-url";
 import { isFavorite } from "@/lib/favorites";
+import { resolveRebookPreset } from "@/lib/rebook";
 import { getClientBookableMasseur } from "@/lib/client-bookable-masseur";
 import { nearestAvailabilityForMasseur } from "@/lib/masseur-catalog";
 import { readLocaleCookie } from "@/lib/i18n/routing";
@@ -85,6 +86,12 @@ export default async function MasseurBookingPage({
       isFavorite(session.user.id, masseur.id),
     ]);
 
+  // Earlier choice from "Book again" (#382): only what is offered now.
+  const preset = resolveRebookPreset(query, {
+    massageTypes: masseur.massageTypes,
+    servicePlaces: masseur.servicePlaces,
+  });
+
   const cookieStore = await cookies();
   const locale = readLocaleCookie(cookieStore.get("serein-locale")?.value);
 
@@ -92,6 +99,7 @@ export default async function MasseurBookingPage({
     <MasseurBookingView
       backHref={backHref}
       favorite={favorite}
+      preset={preset}
       masseur={{
         id: masseur.id,
         name: masseur.name,

@@ -187,6 +187,8 @@ export const uk = {
 		catalogFiltersReset: "Скинути все",
 		catalogResultCount: "Знайдено",
 		catalogNoResults: "Немає масажистів за цими умовами.",
+		sessionRebook: "Записатися знову",
+		bookingRebookDropped: "Попередня послуга або місце більше не пропонуються. Оберіть інші.",
 		favoriteAdd: "Додати до обраних",
 		favoriteRemove: "Прибрати з обраних",
 		favoriteSave: "Зберегти",
