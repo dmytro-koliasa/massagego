@@ -17,6 +17,7 @@ import { getMassageTypeLabel } from "@/lib/massage-types";
 import { portalRequestHeaders, type PublicPortal } from "@/lib/portals";
 import { isServicePlaceId } from "@/lib/service-places";
 import { buildRebookHref } from "@/lib/rebook";
+import { CLIENT_FIND_HREF, clientSessionsHref } from "@/lib/client-sections";
 import type { SessionDetails } from "@/lib/session-details";
 import type { ClientCancelReasonKey } from "@/lib/client-booking-rules";
 
@@ -98,7 +99,7 @@ export function SessionDetailsCard({ id, portal, onClose, onChanged, onClientCan
     } catch { toast.error(t.availabilityBookedResolveError); } finally { setPending(false); }
   }
   if (state === "loading" && !data) return <p role="status">{t.authPleaseWait}</p>;
-  if (state === "unavailable") return <div><p>{t.sessionDetailUnavailable}</p>{onClose && <Button onClick={onClose}>{t.sessionActionsClose}</Button>}</div>;
+  if (state === "unavailable") return <div><p>{t.sessionDetailUnavailable}</p>{portal === "client" && !onClose && <Link className="underline" href={clientSessionsHref()}>{t.sessionBackToSessions}</Link>}{onClose && <Button onClick={onClose}>{t.sessionActionsClose}</Button>}</div>;
   if (!data) return <div><p role="alert">{t.sessionDetailRefreshError}</p><Button onClick={() => void refresh()}>{t.sessionDetailRetry}</Button></div>;
   const allowPrivate = state === "ready" && active;
   const reasonKey = `cancelReason_${data.cancelReason}` as keyof typeof t;
@@ -128,6 +129,8 @@ export function SessionDetailsCard({ id, portal, onClose, onChanged, onClientCan
     <div className="flex flex-col gap-2 pt-2">
       {data.profileHref && <Link className="underline" href={data.profileHref}>{t.sessionDetailViewProfile}</Link>}
       {portal === "client" && data.profileHref && (status === "completed" || status === "cancelled") && <Link className="underline" href={buildRebookHref(data.profileHref, { massageType: data.massageType, servicePlace: data.servicePlace })}>{t.sessionRebook}</Link>}
+      {portal === "client" && !data.profileHref && (status === "completed" || status === "cancelled") && <><p className="text-muted">{t.sessionProfileUnavailable}</p><Link className="underline" href={CLIENT_FIND_HREF}>{t.sessionFindMasseur}</Link></>}
+      {portal === "client" && !onClose && <Link className="underline" href={clientSessionsHref(status === "cancelled" ? "cancelled" : "calendar")}>{t.sessionBackToSessions}</Link>}
       {state === "ready" && data.canComplain && <Button variant="secondary" onClick={() => onReport ? onReport() : setReportOpen(true)}>{t.complaintReportAction}</Button>}
       {state === "ready" && data.canCancel && status === "upcoming" && (portal !== "client" || !data.cancelDeadline || effectiveNow <= Date.parse(data.cancelDeadline)) && (portal === "client" ? <Button disabled={pending || (data.cancelDeadline ? effectiveNow > Date.parse(data.cancelDeadline) : false)} onClick={() => onClientCancel ? onClientCancel(data) : setCancelOpen(true)}>{t.sessionActionsCancel}</Button> : <><Button disabled={pending} onClick={() => void resolveMasseur("available")}>{t.availabilityMakeAvailable}</Button><Button variant="secondary" disabled={pending} onClick={() => void resolveMasseur("unavailable")}>{t.availabilityMakeUnavailable}</Button></>)}
       {onClose && <Button variant="ghost" onClick={onClose}>{t.sessionActionsClose}</Button>}

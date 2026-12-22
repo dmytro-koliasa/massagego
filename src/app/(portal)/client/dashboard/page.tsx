@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth/client";
 import { ClientMasseursView } from "@/components/client-masseurs-view";
 import { parseCatalogSearchParams } from "@/lib/catalog-url";
+import { parseSessionsView, SESSIONS_VIEW_PARAM } from "@/lib/client-sections";
 import {
   CLIENT_PROFILE_SELECT,
   toClientProfile,
@@ -32,7 +33,8 @@ export default async function ClientDashboardPage({ searchParams }: PageProps) {
     redirect(loginPath);
   }
 
-  const params = parseCatalogSearchParams(await searchParams);
+  const query = await searchParams;
+  const params = parseCatalogSearchParams(query);
   const cookieStore = await cookies();
   const locale = readLocaleCookie(cookieStore.get("serein-locale")?.value);
 
@@ -58,6 +60,7 @@ export default async function ClientDashboardPage({ searchParams }: PageProps) {
       initialCatalog={serializeMasseurCatalog(catalog)}
       initialProfile={toClientProfile(profileRow, locale)}
       initialView={params.view}
+      initialSessionsView={parseSessionsView(query[SESSIONS_VIEW_PARAM])}
     />
   );
 }
