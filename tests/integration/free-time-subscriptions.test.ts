@@ -198,6 +198,24 @@ describeDb("free-time subscriptions (#386)", () => {
     expect(stopped.status).toBe("inactive");
   });
 
+  it("removes notices that name a masseur who deletes the account", async () => {
+    const m = await createMasseur();
+    const client = await createClient();
+    const slug = (await prisma.user.findUniqueOrThrow({ where: { id: m }, select: { slug: true } })).slug!;
+    const href = `/client/masseur/${slug}?week=2027-01-10`;
+    await prisma.inAppNotification.create({
+      data: { userId: client, eventType: "free_time_available", title: "Free time with Name", body: "x", href, deliveryKey: `ft-del-${tag}` },
+    });
+    await prisma.notificationOutbox.create({
+      data: { userId: client, eventType: "free_time_available", channel: "email", status: "dead", payloadJson: JSON.stringify({ appPath: href }), deliveryKey: `ft-del-o-${tag}` },
+    });
+    const { deleteOwnAccount } = await import("@/lib/account-deletion");
+    const deleted = await deleteOwnAccount({ userId: m, portal: "masseur" });
+    expect(deleted, JSON.stringify(deleted)).toMatchObject({ ok: true });
+    expect(await prisma.inAppNotification.count({ where: { userId: client } })).toBe(0);
+    expect(await prisma.notificationOutbox.count({ where: { userId: client } })).toBe(0);
+  });
+
   it("deletes subscriptions with the account and cleans old finished ones", async () => {
     const m = await createMasseur();
     const client = await createClient();
