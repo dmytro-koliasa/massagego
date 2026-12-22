@@ -101,8 +101,8 @@ export async function listInAppNotifications(options: {
     items: slice.map((row) => ({
       id: row.id,
       eventType: row.eventType as NotificationEventType,
-      title: row.eventType !== "review_received" && !row.href.endsWith(SAFE_INBOX_MARKER) ? "Session notification / \u041f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u0435\u043d\u043d\u044f \u043f\u0440\u043e \u0441\u0435\u0430\u043d\u0441" : row.title,
-      body: row.eventType !== "review_received" && !row.href.endsWith(SAFE_INBOX_MARKER) ? "Open your account for details. / \u0412\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 \u043a\u0430\u0431\u0456\u043d\u0435\u0442 \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u0433\u043b\u044f\u0434\u0443 \u0434\u0435\u0442\u0430\u043b\u0435\u0439." : row.body,
+      title: row.eventType !== "review_received" && row.eventType !== "free_time_available" && !row.href.endsWith(SAFE_INBOX_MARKER) ? "Session notification / \u041f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u0435\u043d\u043d\u044f \u043f\u0440\u043e \u0441\u0435\u0430\u043d\u0441" : row.title,
+      body: row.eventType !== "review_received" && row.eventType !== "free_time_available" && !row.href.endsWith(SAFE_INBOX_MARKER) ? "Open your account for details. / \u0412\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 \u043a\u0430\u0431\u0456\u043d\u0435\u0442 \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u0433\u043b\u044f\u0434\u0443 \u0434\u0435\u0442\u0430\u043b\u0435\u0439." : row.body,
       href: (NOTIFICATION_EVENT_TYPES as readonly string[]).includes(row.eventType)
         ? inAppNotificationHref(row.eventType as NotificationEventType, row.bookingId) : row.href,
       readAt: row.readAt?.toISOString() ?? null,

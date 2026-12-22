@@ -42,6 +42,7 @@ const EVENT_LABEL_KEYS: Record<
 	| 'notifEventCancelledClientDeleted'
 	| 'notifEventBookingConfirmed'
 	| 'notifEventBookingReminder'
+	| 'notifEventFreeTime'
 > = {
 	booking_created: 'notifEventBookingCreated',
 	booking_cancelled_by_client: 'notifEventCancelledByClient',
@@ -51,6 +52,7 @@ const EVENT_LABEL_KEYS: Record<
 	booking_cancelled_client_deleted: 'notifEventCancelledClientDeleted',
 	booking_confirmed: 'notifEventBookingConfirmed',
 	booking_reminder: 'notifEventBookingReminder',
+	free_time_available: 'notifEventFreeTime',
 };
 
 type PreferencesSeed = {

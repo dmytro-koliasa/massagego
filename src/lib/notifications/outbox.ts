@@ -218,9 +218,12 @@ export async function deliverOutboxRow(id: string): Promise<void> {
       cancelReasonKey: z.string().nullable().optional(), appPath: z.string(),
       rescheduledFromIso: z.iso.datetime().nullable().optional(),
       hourCount: z.number().int().min(1).max(24).optional(),
+      windows: z.array(z.object({ start: z.iso.datetime(), hours: z.number().int().min(1).max(24) })).max(5).optional(),
     }).parse(JSON.parse(row.payloadJson));
+    // The free-time notice names its own page and week; nothing else may be linked.
+    if (row.eventType === "free_time_available" && !/^\/client\/masseur\/[A-Za-z0-9._~%-]+(\?week=\d{4}-\d{2}-\d{2})?$/.test(parsed.appPath)) throw new Error("invalid_path");
     new Intl.DateTimeFormat("en", { timeZone: parsed.timeZone });
-    payload = { ...parsed, appPath: inAppNotificationHref(row.eventType as NotificationEventType, row.bookingId) };
+    payload = { ...parsed, appPath: row.eventType === "free_time_available" ? parsed.appPath : inAppNotificationHref(row.eventType as NotificationEventType, row.bookingId) };
   } catch {
     await markDead(id, row.attemptCount, "invalid_payload", leaseExpiresAt);
     return;

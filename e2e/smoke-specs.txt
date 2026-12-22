@@ -37,3 +37,4 @@ e2e/masseur-preview.spec.ts
 e2e/security-headers.spec.ts
 e2e/skip-link.spec.ts
 e2e/error-pages.spec.ts
+e2e/free-time-subscription.spec.ts

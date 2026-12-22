@@ -56,6 +56,7 @@ import { ClientReviewSection } from "@/components/reviews/review-section";
 import type { ReviewListDto } from "@/lib/reviews/types";
 import { SectionCard } from "@/components/section-card";
 import { SectionTitle } from "@/components/section-title";
+import { FreeTimeSubscribeCard } from "@/components/free-time-subscribe-card";
 import { servicePlaceLabel } from "@/components/service-place-labels";
 import type { ProfessionLabelId } from "@/lib/profession-labels";
 import type { ServicePlaceId } from "@/lib/service-places";
@@ -113,7 +114,13 @@ export function MasseurBookingView({
   backHref,
   favorite = false,
   preset,
+  initialWeek = null,
+  weekTaken = false,
 }: {
+  /** Week to open, from a free-time notice (#386); already validated on the server. */
+  initialWeek?: string | null;
+  /** The notified time is gone: show a neutral line (#386). */
+  weekTaken?: boolean;
   masseur: MasseurProfile;
   /** Back to the catalog with its filters and the card this profile was opened from (#391). */
   backHref?: string;
@@ -148,7 +155,9 @@ export function MasseurBookingView({
   const [pending, setPending] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [calendarZone, setCalendarZone] = useState<string>(DEFAULT_MASSEUR_TIME_ZONE);
-  const [jumpTo, setJumpTo] = useState<{ start: string; nonce: number } | null>(null);
+  const [jumpTo, setJumpTo] = useState<{ start: string; nonce: number } | null>(
+    initialWeek ? { start: initialWeek, nonce: 1 } : null,
+  );
   const [lostStarts, setLostStarts] = useState<string[]>([]);
   const [result, setResult] = useState<BookingResultState | null>(null);
   const showConfirmation = useCallback((booking: Confirmation) => {
@@ -455,6 +464,11 @@ export function MasseurBookingView({
                   {t.bookingSelectSlotSupport}
                 </p>
               </div>
+              {weekTaken ? (
+                <p className="mb-3 text-sm text-muted" role="status" data-testid="free-time-taken">
+                  {t.freeTimeTaken}
+                </p>
+              ) : null}
               <MasseurAvailabilityCalendarForClient
                 masseurId={masseur.id}
                 selectedStarts={selectedSlotStarts}
@@ -481,6 +495,13 @@ export function MasseurBookingView({
                 }}
               />
             </SectionCard>
+
+            <FreeTimeSubscribeCard
+              masseurId={masseur.id}
+              timeZone={calendarZone}
+              homeVisitMinHours={masseur.homeVisitMinHours ?? 1}
+              offersHomeVisit={masseur.servicePlaces.includes("home_visit")}
+            />
 
             {result ? (
               <BookingResult

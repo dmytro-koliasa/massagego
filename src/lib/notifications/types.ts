@@ -7,6 +7,7 @@ export const NOTIFICATION_EVENT_TYPES = [
   "booking_cancelled_for_masseur",
   "booking_confirmed",
   "booking_reminder",
+  "free_time_available",
 ] as const;
 
 export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];
@@ -35,6 +36,7 @@ export const NOTIFICATION_EVENT_RECIPIENT_PORTAL: Record<
   booking_cancelled_for_masseur: "masseur",
   booking_confirmed: "client",
   booking_reminder: "client",
+  free_time_available: "client",
 };
 
 export type NotificationPayload = {
@@ -50,6 +52,8 @@ export type NotificationPayload = {
   rescheduledFromIso?: string | null;
   /** Hours moved together (#387); 1 when omitted. */
   hourCount?: number;
+  /** Free-time notice (#386): the nearest matching windows, at most five. */
+  windows?: { start: string; hours: number }[];
   otherPartyName: string;
   cancelReasonKey?: string | null;
   cancelReasonText?: string | null;
