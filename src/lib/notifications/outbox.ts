@@ -216,6 +216,8 @@ export async function deliverOutboxRow(id: string): Promise<void> {
       timeZone: z.string().min(1), timeZoneLabel: z.string(),
       massageType: z.string().nullable(), otherPartyName: z.string(),
       cancelReasonKey: z.string().nullable().optional(), appPath: z.string(),
+      rescheduledFromIso: z.iso.datetime().nullable().optional(),
+      hourCount: z.number().int().min(1).max(24).optional(),
     }).parse(JSON.parse(row.payloadJson));
     new Intl.DateTimeFormat("en", { timeZone: parsed.timeZone });
     payload = { ...parsed, appPath: inAppNotificationHref(row.eventType as NotificationEventType, row.bookingId) };
@@ -540,6 +542,53 @@ export async function queueBookingCreated(tx: Prisma.TransactionClient, bookingI
       otherPartyName: displayName(booking.masseur, clientLocale),
       appPath: "/client/dashboard",
     }),
+  }, true);
+}
+
+/**
+ * A client moved a session (#387). Reuses the created / confirmed events so the
+ * recipients' channel settings still apply; the payload names the earlier time.
+ * One message per move, however many hours it holds. The old hours are cancelled
+ * without a cancellation notice.
+ */
+export async function queueBookingRescheduled(
+  tx: Prisma.TransactionClient,
+  input: { firstBookingId: string; previousStartIso: string; hourCount: number },
+): Promise<void> {
+  const booking = await loadBooking(input.firstBookingId, tx);
+  if (!booking?.client || !booking.slotStart) throw new Error("notification_booking_unavailable");
+  const extra = { rescheduledFromIso: input.previousStartIso, hourCount: input.hourCount };
+  const masseurLocale = booking.masseur.preferredLocale === "uk" ? "uk" : "en";
+  const clientLocale = booking.client.preferredLocale === "uk" ? "uk" : "en";
+
+  await queueChannels(tx, {
+    recipientUserId: booking.masseur.id,
+    bookingId: booking.id,
+    eventType: "booking_created",
+    payload: {
+      ...buildPayload({
+        booking,
+        recipientLocale: masseurLocale,
+        otherPartyName: displayName(booking.client, masseurLocale),
+        appPath: "/masseur/dashboard",
+      }),
+      ...extra,
+    },
+  }, true);
+
+  await queueChannels(tx, {
+    recipientUserId: booking.client.id,
+    bookingId: booking.id,
+    eventType: "booking_confirmed",
+    payload: {
+      ...buildPayload({
+        booking,
+        recipientLocale: clientLocale,
+        otherPartyName: displayName(booking.masseur, clientLocale),
+        appPath: "/client/dashboard",
+      }),
+      ...extra,
+    },
   }, true);
 }
 

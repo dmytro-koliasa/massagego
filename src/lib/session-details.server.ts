@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { parseSocialLinks } from "@/lib/social-links";
 import { resolveTimeZone } from "@/lib/masseur-time";
 import type { SessionDetails } from "@/lib/session-details";
+import { getRescheduleContext } from "@/lib/reschedule-context.server";
 
 /** Return the same null for an unknown or unauthorised session. */
 export async function getSessionDetails(id: string, viewer: { userId: string; portal: "client" | "masseur" }, now = new Date()): Promise<SessionDetails | null> {
@@ -31,6 +32,8 @@ export async function getSessionDetails(id: string, viewer: { userId: string; po
   const masseurDeleted = Boolean(row.masseur.deletedAt);
   const cutoff = resolveBookingSettings(row.masseur).cancelCutoffHours;
   const profile = viewer.portal === "client" && !masseurDeleted && !row.masseur.blockedAt ? await getClientBookableMasseur(row.masseur.id) : null;
+  const canCancel = row.status === "confirmed" && (viewer.portal === "client" ? isWithinClientCancelWindow(row.slotStart, cutoff, now) : now < row.slotStart);
+  const canReschedule = viewer.portal === "client" && canCancel && Boolean(await getRescheduleContext(row.id, viewer.userId, now));
   const reasonAuthorDeleted = (row.cancelledBy === "client" && clientDeleted) || (row.cancelledBy === "masseur" && masseurDeleted);
   return {
     id: row.id, start: row.slotStart.toISOString(), end: end.toISOString(), serverNow: now.toISOString(), timeZone: resolveTimeZone(row.masseur.timezone), status,
@@ -51,7 +54,7 @@ export async function getSessionDetails(id: string, viewer: { userId: string; po
     cancelledAt: row.cancelledAt?.toISOString() ?? null, cancelledBy: row.cancelledBy,
     cancelReason: row.cancelReason, cancelReasonText: reasonAuthorDeleted ? null : row.cancelReasonText,
     profileHref: profile ? `/client/masseur/${encodeURIComponent(profile.slug)}` : null,
-    canCancel: row.status === "confirmed" && (viewer.portal === "client" ? isWithinClientCancelWindow(row.slotStart, cutoff, now) : now < row.slotStart),
+    canCancel, canReschedule,
     canComplain: Boolean(row.clientUserId && other && !other.deletedAt && !other.blockedAt),
   };
 }

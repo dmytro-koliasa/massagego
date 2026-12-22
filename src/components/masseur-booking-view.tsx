@@ -25,11 +25,8 @@ import {
   DEFAULT_MASSEUR_TIME_ZONE,
 } from "@/lib/booking-constants";
 import { SelectedHoursList } from "@/components/selected-hours-list";
-import {
-  availabilityRangesFor,
-  sortHourStarts,
-  splitByFreeHours,
-} from "@/lib/selected-hours";
+import { sortHourStarts } from "@/lib/selected-hours";
+import { findLostHours } from "@/lib/selected-hours-check";
 import { isNonCancellableAtBookingTime } from "@/lib/client-booking-rules";
 import {
   hasConsecutiveHourRun,
@@ -213,27 +210,11 @@ export function MasseurBookingView({
   /** After a refused booking: keep only the chosen hours that are still free and name the rest. */
   async function dropUnavailableHours(chosen: string[]) {
     setCalendarRefreshKey((key) => key + 1);
-    try {
-      const free: string[] = [];
-      for (const range of availabilityRangesFor(chosen)) {
-        const response = await fetch(
-          `/api/masseurs/${masseur.id}/availability?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
-        );
-        if (!response.ok) return;
-        const data = (await response.json()) as {
-          slots?: { start: string; status?: string }[];
-        };
-        for (const slot of data.slots ?? []) {
-          if (slot.status !== "booked") free.push(slot.start);
-        }
-      }
-      const { kept, lost } = splitByFreeHours(chosen, free);
-      if (lost.length === 0) return;
-      setSelectedSlotStarts(kept);
-      setLostStarts(lost);
-    } catch {
-      // The refreshed calendar still shows what is free; keep the choice as it is.
-    }
+    // When the answer cannot be read the refreshed calendar still shows what is free.
+    const checked = await findLostHours(masseur.id, chosen);
+    if (!checked || checked.lost.length === 0) return;
+    setSelectedSlotStarts(checked.kept);
+    setLostStarts(checked.lost);
   }
 
   function removeHour(start: string) {

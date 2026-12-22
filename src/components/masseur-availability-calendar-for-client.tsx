@@ -69,6 +69,10 @@ type MasseurAvailabilityCalendarForClientProps = {
 	}) => void;
 	/** Ask the calendar to show the week of this hour; a new `nonce` repeats the jump. */
 	jumpTo?: { start: string; nonce: number } | null;
+	/** Reschedule (#387): the client's own hours with these booking ids show as free. */
+	releaseBookingIds?: readonly string[];
+	/** Reschedule (#387): other own bookings are not opened for cancelling. */
+	disableCancel?: boolean;
 };
 
 /** Masseur free/booked slots timegrid shown to a signed-in client. */
@@ -80,6 +84,8 @@ export function MasseurAvailabilityCalendarForClient({
 	onCancelled,
 	onRulesLoaded,
 	jumpTo = null,
+	releaseBookingIds,
+	disableCancel = false,
 }: MasseurAvailabilityCalendarForClientProps) {
 	const { t, locale } = useLanguage();
 	const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
@@ -95,6 +101,7 @@ export function MasseurAvailabilityCalendarForClient({
 	const [cancelPending, setCancelPending] = useState(false);
 	const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null);
 	const calendarRef = useRef<FullCalendar>(null);
+	const releaseBookingIdsRef = useRef(releaseBookingIds);
 	const timeZoneRef = useRef(timeZone);
 	const slotsRef = useRef(slots);
 	const selectedStartsRef = useRef(selectedStarts);
@@ -106,7 +113,8 @@ export function MasseurAvailabilityCalendarForClient({
 		slotsRef.current = slots;
 		selectedStartsRef.current = selectedStarts;
 		selectedSetRef.current = selectedSet;
-	}, [timeZone, slots, selectedStarts, selectedSet]);
+		releaseBookingIdsRef.current = releaseBookingIds;
+	}, [timeZone, slots, selectedStarts, selectedSet, releaseBookingIds]);
 
 	useEffect(() => {
 		if (jumpTo) calendarRef.current?.getApi().gotoDate(jumpTo.start);
@@ -293,14 +301,17 @@ export function MasseurAvailabilityCalendarForClient({
 					masseurPhone: phone,
 					timeZone: resolveTimeZone(data.timezone),
 				});
+				const released = new Set(releaseBookingIdsRef.current ?? []);
 				setSlots(
-					(data.slots ?? []).map(slot => ({
+					(data.slots ?? []).map(slot => {
+						const own = typeof slot.bookingId === 'string' && released.has(slot.bookingId);
+						return {
 						id: slot.id,
 						start: slot.start,
 						end: slot.end,
-						status: slot.status === 'booked' ? 'booked' : 'available',
-						mine: Boolean(slot.mine),
-						bookingId: typeof slot.bookingId === 'string' ? slot.bookingId : null,
+						status: slot.status === 'booked' && !own ? 'booked' : 'available',
+						mine: Boolean(slot.mine) && !own,
+						bookingId: typeof slot.bookingId === 'string' && !own ? slot.bookingId : null,
 						massageType:
 							typeof slot.massageType === 'string' && slot.massageType.trim()
 								? slot.massageType
@@ -314,7 +325,8 @@ export function MasseurAvailabilityCalendarForClient({
 							typeof slot.clientAddress === 'string' && slot.clientAddress.trim()
 								? slot.clientAddress.trim()
 								: null,
-					})),
+						};
+					}),
 				);
 			} catch {
 				toast.error(t.availabilityLoadError);
@@ -403,6 +415,10 @@ export function MasseurAvailabilityCalendarForClient({
 		if (slot.status === 'booked') {
 			if (!slot.mine) {
 				toast.error(t.bookingSlotTakenByOther);
+				return;
+			}
+			if (disableCancel) {
+				toast.error(t.rescheduleSlotBusy);
 				return;
 			}
 			requestCancelBooking(startIso, slot.bookingId, slot.massageType);

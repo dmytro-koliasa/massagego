@@ -10,5 +10,5 @@ export type SessionDetails = {
   note: string | null; contact: { phone: string | null; phoneConfirmed: boolean; socialLinks: SocialLink[] } | null;
   cancelDeadline: string | null; cancelledAt: string | null; cancelledBy: "client" | "masseur" | null;
   cancelReason: string | null; cancelReasonText: string | null;
-  profileHref: string | null; canCancel: boolean; canComplain: boolean;
+  profileHref: string | null; canCancel: boolean; canReschedule: boolean; canComplain: boolean;
 };

@@ -43,7 +43,7 @@ const THROWN_BOOKING_ERRORS = new Set([
   "CLIENT_BOOKING_LIMIT",
 ]);
 
-function parseAlignedSlots(rawStarts: string[], timeZone: string) {
+export function parseAlignedSlots(rawStarts: string[], timeZone: string) {
   const unique = new Map<string, Date>();
   for (const raw of rawStarts) {
     const parsed = new Date(raw);
