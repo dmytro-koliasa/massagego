@@ -63,14 +63,17 @@ function ambiguousPortal(): GateFail {
 }
 
 /** Dual-session portal gate (#88 / #187). Lives outside notifications/. */
-export async function requirePortalUser(): Promise<PortalGateResult> {
+export async function requirePortalUser(
+  options: { portal?: PublicPortal | null } = {},
+): Promise<PortalGateResult> {
   const [clientSession, masseurSession, requestHeaders] = await Promise.all([
     clientAuth(),
     masseurAuth(),
     headers(),
   ]);
 
-  const hintRaw = requestHeaders.get(PORTAL_REQUEST_HEADER);
+  // A plain link cannot send the header: it may name its portal explicitly.
+  const hintRaw = options.portal ?? requestHeaders.get(PORTAL_REQUEST_HEADER);
   const hint = isPublicPortal(hintRaw) ? hintRaw : null;
 
   const clientId = clientSession?.user?.id;

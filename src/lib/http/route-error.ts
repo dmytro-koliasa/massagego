@@ -13,6 +13,7 @@ export function withLogOperation<T>(work: () => T): T {
 const OPERATIONS = new Set([
   "GET /api/bookings/[id]",
   "GET /api/bookings/cancelled",
+  "GET /api/bookings/[id]/calendar.ics",
   "GET /api/bookings/upcoming",
   "GET /api/booking-results",
   "GET /api/booking-results/[id]",
@@ -146,6 +147,7 @@ const OPERATIONS = new Set([
   "bookings",
   "bookings/cancel",
   "bookings/cancel/notify",
+  "bookings/calendar",
   "bookings/reschedule",
   "bookings/notify",
   "cleanup/account-files",

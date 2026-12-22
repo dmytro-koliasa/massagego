@@ -9,13 +9,14 @@ import { parseSocialLinks } from "@/lib/social-links";
 import { resolveTimeZone } from "@/lib/masseur-time";
 import type { SessionDetails } from "@/lib/session-details";
 import { getRescheduleContext } from "@/lib/reschedule-context.server";
+import { hourRuns } from "@/lib/ics";
 
 /** Return the same null for an unknown or unauthorised session. */
 export async function getSessionDetails(id: string, viewer: { userId: string; portal: "client" | "masseur" }, now = new Date()): Promise<SessionDetails | null> {
   const row = await prisma.booking.findFirst({
     where: { id, ...(viewer.portal === "client" ? { clientUserId: viewer.userId } : { masseurId: viewer.userId }) },
     select: {
-      id: true, slotStart: true, clientName: true, clientPhone: true, clientUserId: true,
+      id: true, bookingGroupId: true, slotStart: true, clientName: true, clientPhone: true, clientUserId: true,
       servicePlace: true, clientAddress: true, massageType: true, note: true, status: true,
       cancelledAt: true, cancelledBy: true, cancelReason: true, cancelReasonText: true,
       client: { select: { name: true, phone: true, phoneConfirmedAt: true, socialLinks: true, communicationLanguages: true, deletedAt: true, blockedAt: true } },
@@ -34,6 +35,17 @@ export async function getSessionDetails(id: string, viewer: { userId: string; po
   const profile = viewer.portal === "client" && !masseurDeleted && !row.masseur.blockedAt ? await getClientBookableMasseur(row.masseur.id) : null;
   const canCancel = row.status === "confirmed" && (viewer.portal === "client" ? isWithinClientCancelWindow(row.slotStart, cutoff, now) : now < row.slotStart);
   const canReschedule = viewer.portal === "client" && canCancel && Boolean(await getRescheduleContext(row.id, viewer.userId, now));
+  let calendarRuns: { start: string; end: string }[] = [];
+  if (row.status === "confirmed" && row.slotStart > now) {
+    const hours = await prisma.booking.findMany({
+      where: {
+        status: "confirmed", masseurId: row.masseur.id, slotStart: { gt: now },
+        ...(row.bookingGroupId ? { bookingGroupId: row.bookingGroupId, clientUserId: row.clientUserId } : { id: row.id }),
+      },
+      select: { slotStart: true },
+    });
+    calendarRuns = hourRuns(hours.flatMap((item) => (item.slotStart ? [item.slotStart] : []))).map((run) => ({ start: run.start.toISOString(), end: run.end.toISOString() }));
+  }
   const reasonAuthorDeleted = (row.cancelledBy === "client" && clientDeleted) || (row.cancelledBy === "masseur" && masseurDeleted);
   return {
     id: row.id, start: row.slotStart.toISOString(), end: end.toISOString(), serverNow: now.toISOString(), timeZone: resolveTimeZone(row.masseur.timezone), status,
@@ -54,7 +66,7 @@ export async function getSessionDetails(id: string, viewer: { userId: string; po
     cancelledAt: row.cancelledAt?.toISOString() ?? null, cancelledBy: row.cancelledBy,
     cancelReason: row.cancelReason, cancelReasonText: reasonAuthorDeleted ? null : row.cancelReasonText,
     profileHref: profile ? `/client/masseur/${encodeURIComponent(profile.slug)}` : null,
-    canCancel, canReschedule,
+    canCancel, canReschedule, calendarRuns,
     canComplain: Boolean(row.clientUserId && other && !other.deletedAt && !other.blockedAt),
   };
 }

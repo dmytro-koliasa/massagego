@@ -11,4 +11,6 @@ export type SessionDetails = {
   cancelDeadline: string | null; cancelledAt: string | null; cancelledBy: "client" | "masseur" | null;
   cancelReason: string | null; cancelReasonText: string | null;
   profileHref: string | null; canCancel: boolean; canReschedule: boolean; canComplain: boolean;
+  /** Runs of hours the calendar file would hold (#385); empty when it cannot be exported. */
+  calendarRuns: { start: string; end: string }[];
 };
