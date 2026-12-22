@@ -150,6 +150,16 @@ export const bookingCancelSchema = z.union([
   ),
 ]);
 
+/** Client moves a whole booking group to new hours (#387). `requestId` makes a repeat safe. */
+export const bookingRescheduleSchema = z.object({
+  bookingId: requiredText(64),
+  requestId: z.uuid(),
+  slotStarts: z
+    .array(isoLikeDate)
+    .min(1)
+    .max(MAX_ACTIVE_FUTURE_BOOKINGS_PER_CLIENT),
+});
+
 /** Masseur books slot(s) on behalf of a walk-in / phone client. */
 export const masseurBookingCreateSchema = z
   .object({
@@ -222,6 +232,7 @@ export const masseurBulkCancelSchema = z.object({
 
 export type BookingCreateInput = z.infer<typeof bookingCreateSchema>;
 export type BookingCancelInput = z.infer<typeof bookingCancelSchema>;
+export type BookingRescheduleInput = z.infer<typeof bookingRescheduleSchema>;
 export type MasseurBookingCreateInput = z.infer<typeof masseurBookingCreateSchema>;
 export type MasseurBookingResolveInput = z.infer<typeof masseurBookingResolveSchema>;
 export type MasseurBulkCancelInput = z.infer<typeof masseurBulkCancelSchema>;

@@ -24,6 +24,10 @@ export async function safeNotificationPayload(
 
   const { locale, slotStartIso, timeZone, timeZoneLabel, massageType, otherPartyName, cancelReasonKey, appPath } = options.payload;
   const payload: NotificationPayload = { locale, slotStartIso, timeZone, timeZoneLabel, massageType, otherPartyName, cancelReasonKey, appPath };
+  if (options.payload.rescheduledFromIso) {
+    payload.rescheduledFromIso = options.payload.rescheduledFromIso;
+    payload.hourCount = options.payload.hourCount;
+  }
   if (booking.client?.deletedAt) {
     payload.clientAddress = null;
     payload.hasClientNote = false;

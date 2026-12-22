@@ -46,6 +46,10 @@ export type NotificationPayload = {
   servicePlace?: string | null;
   clientAddress?: string | null;
   hasClientNote?: boolean;
+  /** Set when the booking replaces an earlier one (#387): the first earlier hour. */
+  rescheduledFromIso?: string | null;
+  /** Hours moved together (#387); 1 when omitted. */
+  hourCount?: number;
   otherPartyName: string;
   cancelReasonKey?: string | null;
   cancelReasonText?: string | null;

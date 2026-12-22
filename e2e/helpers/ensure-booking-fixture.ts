@@ -51,7 +51,8 @@ export type BookingFixtureSuite =
   | "professionLabels"
   | "profileTypes"
   | "homeVisitTravel"
-  | "selectedHours";
+  | "selectedHours"
+  | "reschedule";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -290,6 +291,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000108",
     slug: "e2e-selected-hours-masseur",
   },
+  reschedule: {
+    clientEmail: "e2e-client-reschedule@test.local",
+    clientPhone: "+380501000109",
+    masseurEmail: "e2e-masseur-reschedule@test.local",
+    masseurPhone: "+380501000110",
+    slug: "e2e-reschedule-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -400,6 +408,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   }
   if (suite === "gallery") return "E2E Gallery Masseur";
   if (suite === "selectedHours") return "E2E Selected Hours Masseur";
+  if (suite === "reschedule") return "E2E Reschedule Masseur";
   if (suite === "publicProfile") return "E2E Public Profile Masseur";
   if (suite === "publicProfileA11y") return "E2E Public Card Masseur";
   if (suite === "yearsOfExperience") return "E2E Years Masseur";
@@ -782,6 +791,7 @@ export async function ensureBookingFixture(
       suite === "slotDeepLinkMissing" ||
       suite === "gallery" ||
       suite === "selectedHours" ||
+      suite === "reschedule" ||
       suite === "availabilityAdd"
         ? []
         : [

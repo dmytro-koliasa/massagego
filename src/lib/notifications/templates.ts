@@ -6,14 +6,32 @@ import type {
 } from "@/lib/notifications/types";
 import { DateTime } from "luxon";
 
-function formatSlot(payload: NotificationPayload): string {
-  const dt = DateTime.fromISO(payload.slotStartIso, {
-    zone: payload.timeZone,
-  });
-  const when = dt.isValid
-    ? dt.toFormat("dd LLL yyyy, HH:mm")
-    : payload.slotStartIso;
+function formatSlotAt(iso: string, payload: NotificationPayload): string {
+  const dt = DateTime.fromISO(iso, { zone: payload.timeZone });
+  const when = dt.isValid ? dt.toFormat("dd LLL yyyy, HH:mm") : iso;
   return `${when} (${payload.timeZoneLabel})`;
+}
+
+function formatSlot(payload: NotificationPayload): string {
+  return formatSlotAt(payload.slotStartIso, payload);
+}
+
+/** Old and new time of a moved session (#387). */
+function movedLines(locale: Locale, payload: NotificationPayload): string[] {
+  const lines = [
+    locale === "uk"
+      ? `Було: ${formatSlotAt(payload.rescheduledFromIso ?? "", payload)}`
+      : `Was: ${formatSlotAt(payload.rescheduledFromIso ?? "", payload)}`,
+    locale === "uk" ? `Стало: ${formatSlot(payload)}` : `Now: ${formatSlot(payload)}`,
+  ];
+  if ((payload.hourCount ?? 1) > 1) {
+    lines.push(
+      locale === "uk"
+        ? `Годин поспіль: ${payload.hourCount}`
+        : `Hours in a row: ${payload.hourCount}`,
+    );
+  }
+  return lines;
 }
 
 function cancelReasonLine(
@@ -76,6 +94,16 @@ export function renderNotificationEmail(
 
   switch (eventType) {
     case "booking_created":
+      if (payload.rescheduledFromIso) {
+        subject = locale === "uk" ? "Бронювання перенесено" : "Booking rescheduled";
+        lines.push(
+          locale === "uk"
+            ? `${payload.otherPartyName} переніс(ла) сеанс.`
+            : `${payload.otherPartyName} moved a session.`,
+          ...movedLines(locale, payload),
+        );
+        break;
+      }
       subject =
         locale === "uk" ? "Нове бронювання" : "New booking";
       lines.push(
@@ -86,6 +114,16 @@ export function renderNotificationEmail(
       );
       break;
     case "booking_confirmed":
+      if (payload.rescheduledFromIso) {
+        subject = locale === "uk" ? "Сеанс перенесено" : "Session rescheduled";
+        lines.push(
+          locale === "uk"
+            ? `Ваш сеанс з ${payload.otherPartyName} перенесено.`
+            : `Your session with ${payload.otherPartyName} was moved.`,
+          ...movedLines(locale, payload),
+        );
+        break;
+      }
       subject = dictionaries[locale].bookingSuccess;
       lines.push(
         locale === "uk"

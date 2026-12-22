@@ -22,6 +22,7 @@ e2e/rebook.spec.ts
 e2e/cancellation-history.spec.ts
 e2e/client-navigation.spec.ts
 e2e/booking-selected-hours.spec.ts
+e2e/reschedule.spec.ts
 e2e/masseur-dashboard-save-consistency.spec.ts
 e2e/masseur-multiweek-save.spec.ts
 e2e/admin-login.spec.ts
