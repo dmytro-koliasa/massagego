@@ -1,10 +1,13 @@
+import { DateTime } from "luxon";
 import { cookies } from "next/headers";
+import { resolveTimeZone } from "@/lib/masseur-time";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth/client";
 import { PublicMasseurGallery } from "@/components/public-masseur-gallery";
 import { MasseurBookingView } from "@/components/masseur-booking-view";
 import { buildCatalogBackHref } from "@/lib/catalog-url";
 import { isFavorite } from "@/lib/favorites";
+import { hasFreeTimeOnDay } from "@/lib/free-time-subscriptions.server";
 import { resolveRebookPreset } from "@/lib/rebook";
 import { getClientBookableMasseur } from "@/lib/client-bookable-masseur";
 import { nearestAvailabilityForMasseur } from "@/lib/masseur-catalog";
@@ -92,6 +95,12 @@ export default async function MasseurBookingPage({
     servicePlaces: masseur.servicePlaces,
   });
 
+  // Deep link from a free-time notice (#386): a valid day inside the booking window only.
+  const weekParam = typeof query.week === "string" ? query.week : "";
+  const week = /^\d{4}-\d{2}-\d{2}$/.test(weekParam)
+    ? await resolveWeekParam(weekParam, masseur)
+    : null;
+
   const cookieStore = await cookies();
   const locale = readLocaleCookie(cookieStore.get("serein-locale")?.value);
 
@@ -100,6 +109,8 @@ export default async function MasseurBookingPage({
       backHref={backHref}
       favorite={favorite}
       preset={preset}
+      initialWeek={week?.day ?? null}
+      weekTaken={week ? !week.free : false}
       masseur={{
         id: masseur.id,
         name: masseur.name,
@@ -137,4 +148,21 @@ export default async function MasseurBookingPage({
       }
     />
   );
+}
+
+async function resolveWeekParam(
+  day: string,
+  masseur: { id: string; timezone: string; bookingLeadHours: number | null },
+): Promise<{ day: string; free: boolean } | null> {
+  const zone = resolveTimeZone(masseur.timezone);
+  const today = DateTime.now().setZone(zone).startOf("day");
+  const value = DateTime.fromISO(day, { zone });
+  if (!value.isValid || value < today || value > today.plus({ days: 120 })) return null;
+  const free = await hasFreeTimeOnDay({
+    masseurId: masseur.id,
+    timeZone: masseur.timezone,
+    bookingLeadHours: masseur.bookingLeadHours,
+    day,
+  });
+  return { day, free };
 }

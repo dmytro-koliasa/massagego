@@ -185,6 +185,9 @@ export async function deleteOwnAccount(options: {
       await tx.favoriteMasseur.deleteMany({
         where: { OR: [{ clientUserId: user.id }, { masseurUserId: user.id }] },
       });
+      await tx.freeTimeSubscription.deleteMany({
+        where: { OR: [{ clientUserId: user.id }, { masseurUserId: user.id }] },
+      });
       await tx.verificationToken.deleteMany({
         where: {
           OR: [

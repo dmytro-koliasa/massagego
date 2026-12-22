@@ -47,6 +47,9 @@ export const RATE_LIMITS = {
   /** Saving and removing favorites (#381): light, frequent taps while browsing. */
   favoriteWriteIp: { limit: 120, windowMs: 15 * 60 * 1000 },
   favoriteWriteAccount: { limit: 60, windowMs: 15 * 60 * 1000 },
+  /** Free-time subscriptions (#386): saving and switching off. */
+  freeTimeWriteIp: { limit: 60, windowMs: 15 * 60 * 1000 },
+  freeTimeWriteAccount: { limit: 30, windowMs: 15 * 60 * 1000 },
   /** Verify-email resend — mail cost; in addition to app resend_too_soon. */
   verifyEmailResend: { limit: 5, windowMs: 60 * 60 * 1000 },
 } as const;

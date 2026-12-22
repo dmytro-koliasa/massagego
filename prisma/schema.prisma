@@ -104,7 +104,9 @@ model User {
   reviewLikes        MasseurReviewLike[]
   replyLikes         MasseurReviewReplyLike[]
   favoriteMasseurs   FavoriteMasseur[] @relation("FavoriteClient")
-  favoritedBy        FavoriteMasseur[] @relation("FavoriteMasseurUser")
+  favoritedBy                  FavoriteMasseur[]        @relation("FavoriteMasseurUser")
+  freeTimeSubscriptions        FreeTimeSubscription[]   @relation("FreeTimeClient")
+  freeTimeWatchers             FreeTimeSubscription[]   @relation("FreeTimeMasseur")
   clientFeedbackGiven ClientFeedback[] @relation("MasseurClientFeedback")
   clientFeedbackAbout ClientFeedback[] @relation("ClientFeedbackAbout")
   createdAt      DateTime  @default(now())
@@ -368,6 +370,8 @@ enum NotificationEventType {
   booking_cancelled_for_masseur
   booking_confirmed
   booking_reminder
+  /// A subscribed masseur has matching free time (#386).
+  free_time_available
   /// Inbox only. Never written to NotificationOutbox (#284).
   review_received
 }
@@ -625,6 +629,46 @@ model GalleryImage {
   masseur User @relation(fields: [masseurId], references: [id], onDelete: Cascade)
 
   @@index([masseurId, sortOrder])
+}
+
+enum FreeTimeSubscriptionStatus {
+  active
+  /// Switched off by the client.
+  off
+  /// Stopped silently: the masseur or the client is no longer available.
+  inactive
+  expired
+}
+
+/// A client's wish to hear when a masseur has matching free time (#386). One per pair.
+model FreeTimeSubscription {
+  id             String                     @id @default(cuid())
+  clientUserId   String
+  masseurUserId  String
+  /// First and last day, `yyyy-mm-dd` in the masseur's time zone.
+  dateFrom       String                     @db.VarChar(10)
+  dateTo         String                     @db.VarChar(10)
+  /// Time of day as minutes from midnight in the masseur's zone: [fromMinute, toMinute).
+  fromMinute     Int
+  toMinute       Int
+  /// Needs a run of the masseur's home-visit hours in a row.
+  homeVisit      Boolean                    @default(false)
+  status         FreeTimeSubscriptionStatus @default(active)
+  expiresAt      DateTime
+  /// Window starts (ISO) already reported; keeps a repeat from notifying again.
+  reportedJson   String                     @default("[]")
+  lastCheckedAt  DateTime?
+  lastNotifiedAt DateTime?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  client  User @relation("FreeTimeClient", fields: [clientUserId], references: [id], onDelete: Cascade)
+  masseur User @relation("FreeTimeMasseur", fields: [masseurUserId], references: [id], onDelete: Cascade)
+
+  @@unique([clientUserId, masseurUserId])
+  @@index([masseurUserId])
+  @@index([status, lastCheckedAt])
+  @@index([expiresAt])
 }
 
 /// A client's saved masseur (#381). One row per pair; the list is private to the client.

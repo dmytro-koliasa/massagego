@@ -15,7 +15,8 @@ export async function waitForAccountIO(
       { userId },
       { booking: { is: { OR: [{ clientUserId: userId }, { masseurId: userId }] } } },
       // These old records cannot be safely attributed to any one account.
-      { bookingId: null },
+      // Free-time notices (#386) have no booking but a known recipient: the userId clause covers them.
+      { bookingId: null, eventType: { not: "free_time_available" } },
     ],
   };
 
@@ -29,7 +30,7 @@ export async function waitForAccountIO(
         ] },
       ] }] } }),
       tx.notificationOutbox.count({ where: { AND: [related, { status: "processing" }] } }),
-      tx.notificationOutbox.count({ where: { bookingId: null, status: "pending" } }),
+      tx.notificationOutbox.count({ where: { bookingId: null, eventType: { not: "free_time_available" }, status: "pending" } }),
     ]);
     if (unknownUploads) return "upload_unresolved";
     if (unknownNotifications || orphanPending) return "notification_unresolved";

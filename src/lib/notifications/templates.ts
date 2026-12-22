@@ -132,6 +132,25 @@ export function renderNotificationEmail(
         slot,
       );
       break;
+    case "free_time_available":
+      subject =
+        locale === "uk"
+          ? `Є вільний час: ${payload.otherPartyName}`
+          : `Free time with ${payload.otherPartyName}`;
+      lines.push(
+        locale === "uk"
+          ? `У масажиста ${payload.otherPartyName} з'явився вільний час за вашою підпискою:`
+          : `New free time appeared with ${payload.otherPartyName} for your subscription:`,
+        ...(payload.windows ?? []).map((window) =>
+          locale === "uk"
+            ? `• ${formatSlotAt(window.start, payload)}, годин: ${window.hours}`
+            : `• ${formatSlotAt(window.start, payload)}, ${window.hours} h`,
+        ),
+        locale === "uk"
+          ? "Час може змінитися, тож перед записом перевірте календар."
+          : "The time may change, so check the calendar before booking.",
+      );
+      break;
     case "booking_reminder":
       subject =
         locale === "uk" ? "Нагадування про сеанс" : "Session reminder";
@@ -241,6 +260,7 @@ export function inAppNotificationHref(
     case "booking_cancelled_by_masseur":
     case "booking_cancelled_for_client":
     case "booking_reminder":
+    case "free_time_available":
       return "/client/dashboard";
     default: {
       const _exhaustive: never = eventType;

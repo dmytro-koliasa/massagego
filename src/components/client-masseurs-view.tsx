@@ -33,6 +33,7 @@ import { CLIENT_PROFILE_ID, CLIENT_SESSIONS_ID, type SessionsView } from '@/lib/
 import { ClientSessionsPanel } from '@/components/client-sessions-panel';
 import { NotificationNavLink } from '@/components/notification-nav-link';
 import { SectionCard } from '@/components/section-card';
+import { FreeTimeSubscriptionsList } from '@/components/free-time-subscriptions-list';
 import { SectionTitle } from '@/components/section-title';
 import { FavoriteButton, useFavorites } from '@/components/favorite-button';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -319,6 +320,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					</div>
 					<ClientSessionsPanel initialView={initialSessionsView} />
 					<ClientBookingHistory />
+					<FreeTimeSubscriptionsList />
 				</SectionCard>
 
 				<SectionCard
