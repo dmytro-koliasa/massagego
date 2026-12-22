@@ -12,6 +12,7 @@ import { Input } from '@/components/form/input';
 import { CheckIcon } from '@/components/icons/check-icon';
 import { ProfilePhotoEditor } from '@/components/profile-photo-editor';
 import { SectionCard } from '@/components/section-card';
+import { CLIENT_PROFILE_ID } from '@/lib/client-sections';
 import { SectionTitle } from '@/components/section-title';
 import { ProfileSocialSection } from '@/components/masseur-dashboard/profile-social-section';
 import { useLanguage } from '@/components/language-provider';
@@ -312,7 +313,7 @@ export function ClientProfileCard({
 
 return (
 		<>
-			<SectionCard className='mt-10'>
+			<SectionCard id={CLIENT_PROFILE_ID} className='mt-10 scroll-mt-24'>
 				<div className='mb-6 text-left'>
 					<SectionTitle>{t.profileGeneralTitle}</SectionTitle>
 				</div>

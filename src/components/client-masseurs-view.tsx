@@ -29,6 +29,7 @@ import { DeleteAccountSection } from '@/components/delete-account-section';
 import { Button } from '@/components/form/button';
 import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
+import { CLIENT_PROFILE_ID, CLIENT_SESSIONS_ID, type SessionsView } from '@/lib/client-sections';
 import { ClientSessionsPanel } from '@/components/client-sessions-panel';
 import { NotificationNavLink } from '@/components/notification-nav-link';
 import { SectionCard } from '@/components/section-card';
@@ -119,9 +120,10 @@ type Props = {
 	initialCatalog: ClientCatalogSeed;
 	initialProfile: ClientProfile;
 	initialView?: CatalogView;
+	initialSessionsView?: SessionsView;
 };
 
-export function ClientMasseursView({ initialCatalog, initialProfile, initialView = 'grid' }: Props) {
+export function ClientMasseursView({ initialCatalog, initialProfile, initialView = 'grid', initialSessionsView = 'calendar' }: Props) {
 	const { t, locale } = useLanguage();
 	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
@@ -289,9 +291,35 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					<NotificationNavLink href='/client/notifications' portal='client' />
 				</div>
 
+				<nav aria-label={t.clientSectionsNavLabel} className='mt-6 flex gap-2 overflow-x-auto pb-1'>
+					{[
+						{ href: `#${CLIENT_SESSIONS_ID}`, label: t.clientSectionSessions },
+						{ href: `#${CLIENT_MASSEURS_FOCUS_ID}`, label: t.clientSectionFind },
+						{ href: `#${CLIENT_PROFILE_ID}`, label: t.clientSectionProfile },
+					].map(item => (
+						<a
+							key={item.href}
+							href={item.href}
+							className='inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-control)] border border-surface-border bg-background px-4 text-sm font-medium text-foreground hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+						>
+							{item.label}
+						</a>
+					))}
+				</nav>
+
 				<ClientUpcomingSessions />
 
-				<ClientProfileCard initialProfile={initialProfile} />
+				<SectionCard id={CLIENT_SESSIONS_ID} className='mt-8 scroll-mt-24'>
+					<div className='mb-4 text-left'>
+						<SectionTitle>{t.clientSessionsTitle}</SectionTitle>
+						<p className='mt-1 text-sm text-muted'>{t.clientSessionsSupport}</p>
+						<p className='mt-1 text-xs text-muted'>
+							{t.sessionsHistoryHint}
+						</p>
+					</div>
+					<ClientSessionsPanel initialView={initialSessionsView} />
+					<ClientBookingHistory />
+				</SectionCard>
 
 				<SectionCard
 					id={CLIENT_MASSEURS_FOCUS_ID}
@@ -702,17 +730,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 					) : null}
 				</SectionCard>
 
-				<SectionCard id='client-sessions' className='mt-8 scroll-mt-24'>
-					<div className='mb-4 text-left'>
-						<SectionTitle>{t.clientSessionsTitle}</SectionTitle>
-						<p className='mt-1 text-sm text-muted'>{t.clientSessionsSupport}</p>
-						<p className='mt-1 text-xs text-muted'>
-							{t.sessionsHistoryHint}
-						</p>
-					</div>
-					<ClientSessionsPanel />
-					<ClientBookingHistory />
-				</SectionCard>
+				<ClientProfileCard initialProfile={initialProfile} />
 
 				<MyComplaintsSection portal='client' />
 

@@ -4,14 +4,14 @@ import { useState } from "react";
 import { ClientCancelledSessions } from "@/components/client-cancelled-sessions";
 import { ClientSessionsCalendar } from "@/components/client-sessions-calendar";
 import { useLanguage } from "@/components/language-provider";
+import type { SessionsView } from "@/lib/client-sections";
 
-type View = "calendar" | "cancelled";
 
 /** "Calendar / Cancelled" switch of "My sessions" (#388). */
-export function ClientSessionsPanel() {
+export function ClientSessionsPanel({ initialView = "calendar" }: { initialView?: SessionsView }) {
   const { t } = useLanguage();
-  const [view, setView] = useState<View>("calendar");
-  const tab = (id: View, label: string) => <button
+  const [view, setView] = useState<SessionsView>(initialView);
+  const tab = (id: SessionsView, label: string) => <button
     type="button"
     role="tab"
     id={`client-sessions-tab-${id}`}

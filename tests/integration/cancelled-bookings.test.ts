@@ -2,6 +2,7 @@
  * #388 — client cancellation history: window, ownership, privacy, cleanup.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { cancelledBookingEligibleBefore } from "@/lib/booking-cleanup-rules";
 import { completeClientData, completeMasseurData } from "./fixtures";
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -33,7 +34,6 @@ type Row = {
 describeDb("client cancellation history (#388)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let GET: typeof import("@/app/api/bookings/cancelled/route").GET;
-  let processBookingCleanup: typeof import("@/lib/booking-cleanup").processBookingCleanup;
 
   const tag = `${Date.now()}`;
   const digits = () => String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
@@ -73,7 +73,6 @@ describeDb("client cancellation history (#388)", () => {
   beforeAll(async () => {
     ({ prisma } = await import("@/lib/prisma"));
     ({ GET } = await import("@/app/api/bookings/cancelled/route"));
-    ({ processBookingCleanup } = await import("@/lib/booking-cleanup"));
     const masseur = await prisma.user.create({
       data: completeMasseurData({
         email: `canc-m-${tag}@test.local`,
@@ -150,11 +149,12 @@ describeDb("client cancellation history (#388)", () => {
     expect((await GET()).status).toBe(401);
   });
 
-  it("drops bookings once the regular cleanup removed them", async () => {
-    const stale = await booking({ cancelledAt: new Date(Date.now() - 3 * DAY) });
-    expect((await list()).map((row) => row.id)).toContain(stale.id);
-    await processBookingCleanup({ now: new Date(Date.now() + 8 * DAY), limit: 50 });
-    expect((await list()).map((row) => row.id)).not.toContain(stale.id);
+  it("uses the same cut-off as the regular cleanup", async () => {
+    // The cleanup is not run here: it is global and would remove other tests' bookings.
+    const cutoff = cancelledBookingEligibleBefore(new Date()).getTime();
+    const inside = await booking({ cancelledAt: new Date(cutoff + 5 * 60_000) });
+    await booking({ cancelledAt: new Date(cutoff - 5 * 60_000) });
+    expect((await list()).map((row) => row.id)).toEqual([inside.id]);
   });
 
   it("returns at most 50 rows", async () => {
