@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type FullCalendar from '@fullcalendar/react';
 import { toast } from 'sonner';
 import {
 	CancelBookingDialog,
@@ -17,7 +18,6 @@ import {
 	alignToHourIso,
 	fillTimeHint,
 	formatHourRange,
-	formatSlotDateTime,
 } from '@/lib/calendar-time';
 import {
 	WeekTimeGrid,
@@ -65,7 +65,10 @@ type MasseurAvailabilityCalendarForClientProps = {
 	onRulesLoaded?: (rules: {
 		cancelCutoffHours: number;
 		masseurPhone: string | null;
+		timeZone: string;
 	}) => void;
+	/** Ask the calendar to show the week of this hour; a new `nonce` repeats the jump. */
+	jumpTo?: { start: string; nonce: number } | null;
 };
 
 /** Masseur free/booked slots timegrid shown to a signed-in client. */
@@ -76,6 +79,7 @@ export function MasseurAvailabilityCalendarForClient({
 	refreshKey = 0,
 	onCancelled,
 	onRulesLoaded,
+	jumpTo = null,
 }: MasseurAvailabilityCalendarForClientProps) {
 	const { t, locale } = useLanguage();
 	const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
@@ -90,6 +94,7 @@ export function MasseurAvailabilityCalendarForClient({
 	const [loading, setLoading] = useState(false);
 	const [cancelPending, setCancelPending] = useState(false);
 	const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null);
+	const calendarRef = useRef<FullCalendar>(null);
 	const timeZoneRef = useRef(timeZone);
 	const slotsRef = useRef(slots);
 	const selectedStartsRef = useRef(selectedStarts);
@@ -103,10 +108,9 @@ export function MasseurAvailabilityCalendarForClient({
 		selectedSetRef.current = selectedSet;
 	}, [timeZone, slots, selectedStarts, selectedSet]);
 
-	const sortedSelected = useMemo(
-		() => [...selectedStarts].sort((a, b) => new Date(a).getTime() - new Date(b).getTime()),
-		[selectedStarts],
-	);
+	useEffect(() => {
+		if (jumpTo) calendarRef.current?.getApi().gotoDate(jumpTo.start);
+	}, [jumpTo]);
 
 	const windowEndMs = useMemo(() => {
 		if (bookingWindowEnd) return new Date(bookingWindowEnd).getTime();
@@ -284,7 +288,11 @@ export function MasseurAvailabilityCalendarForClient({
 						: null;
 				setCancelCutoffHours(cutoff);
 				setMasseurPhone(phone);
-				onRulesLoaded?.({ cancelCutoffHours: cutoff, masseurPhone: phone });
+				onRulesLoaded?.({
+					cancelCutoffHours: cutoff,
+					masseurPhone: phone,
+					timeZone: resolveTimeZone(data.timezone),
+				});
 				setSlots(
 					(data.slots ?? []).map(slot => ({
 						id: slot.id,
@@ -493,22 +501,12 @@ export function MasseurAvailabilityCalendarForClient({
 	return (
 		<div className='text-left'>
 			<div className={`AvailabilityCalendar AvailabilityCalendar--noEmptyHover ${loading ? 'opacity-80' : ''}`}>
-				{sortedSelected.length > 0 ? (
-					<div className='mb-5 space-y-1 text-base text-accent'>
-						<p className='font-medium'>{t.bookingSelectedSlot}:</p>
-						<ul className='space-y-1'>
-							{sortedSelected.map(start => (
-								<li key={start} className='font-medium'>
-									{formatSlotDateTime(start, locale, timeZone)}
-								</li>
-							))}
-						</ul>
-					</div>
-				) : (
+				{selectedStarts.length === 0 ? (
 					<p className='mb-5 text-base text-muted'>{t.bookingNoSlotSelected}</p>
-				)}
+				) : null}
 
 				<WeekTimeGrid
+					calendarRef={calendarRef}
 					key={`${locale}-${timeZone}`}
 					range={range}
 					isCurrentWeek={isCurrentWeek}
