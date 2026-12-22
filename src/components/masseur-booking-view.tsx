@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookingResult, type BookingResultState } from "@/components/booking-result";
 import { confirmedResult, type BookingAttempt, type Confirmation } from "@/lib/booking-confirmation";
 import { toast } from "sonner";
+import type { RebookPreset } from "@/lib/rebook";
 import { BackNavLink } from "@/components/back-nav-link";
 import { FavoriteButton, useFavorites } from "@/components/favorite-button";
 import { Button } from "@/components/form/button";
@@ -105,12 +106,15 @@ export function MasseurBookingView({
   gallery = null,
   backHref,
   favorite = false,
+  preset,
 }: {
   masseur: MasseurProfile;
   /** Back to the catalog with its filters and the card this profile was opened from (#391). */
   backHref?: string;
   /** The signed-in client saved this masseur (#381); read on the server. */
   favorite?: boolean;
+  /** Earlier massage type and place from "Book again" (#382), already checked on the server. */
+  preset?: RebookPreset;
   listed?: boolean;
   clientProfile?: ClientBookingProfile;
   availability: NearestAvailability;
@@ -127,9 +131,10 @@ export function MasseurBookingView({
   const accountPhone = clientProfile?.phone?.trim() || "";
   const profileComplete = Boolean(accountName && accountPhone);
   const bookingEnabled = listed && profileComplete;
-  const [massageType, setMassageType] = useState("");
+  const [massageType, setMassageType] = useState(preset?.massageType ?? "");
   const [servicePlace, setServicePlace] = useState<ServicePlaceId | "">(
-    masseur.servicePlaces.length === 1 ? masseur.servicePlaces[0] : "",
+    (preset?.servicePlace as ServicePlaceId | undefined) ||
+      (masseur.servicePlaces.length === 1 ? masseur.servicePlaces[0] : ""),
   );
   const [clientAddress, setClientAddress] = useState("");
   const [selectedSlotStarts, setSelectedSlotStarts] = useState<string[]>([]);
@@ -152,6 +157,9 @@ export function MasseurBookingView({
   const hasMassageTypes = masseur.massageTypes.length > 0;
   const hasServicePlaces = masseur.servicePlaces.length > 0;
   const homeVisitSelected = servicePlace === "home_visit";
+  // The earlier choice is gone from the masseur's offer: say so until another is chosen.
+  const presetNotice =
+    (preset?.typeDropped && !massageType) || (preset?.placeDropped && !servicePlace);
   const homeVisitMinHours: HomeVisitMinHours = parseHomeVisitMinHours(
     masseur.homeVisitMinHours,
   );
@@ -456,6 +464,14 @@ export function MasseurBookingView({
               </div>
 
               <div className="space-y-4">
+                {presetNotice ? (
+                  <p
+                    role="status"
+                    className="rounded-lg border border-accent/40 bg-accent-soft/40 px-4 py-3 text-left text-sm text-foreground"
+                  >
+                    {t.bookingRebookDropped}
+                  </p>
+                ) : null}
                 {hasMassageTypes || homeVisitSelected ? (
                   <label className="block text-left">
                     <FieldLabel>{t.bookingMassageType}</FieldLabel>

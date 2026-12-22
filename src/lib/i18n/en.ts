@@ -176,6 +176,8 @@ export const en = {
 		catalogFiltersReset: "Reset all",
 		catalogResultCount: "Found",
 		catalogNoResults: "No masseurs match these conditions.",
+		sessionRebook: "Book again",
+		bookingRebookDropped: "The earlier service or place is no longer offered. Please choose another.",
 		favoriteAdd: "Add to favorites",
 		favoriteRemove: "Remove from favorites",
 		favoriteSave: "Save",
