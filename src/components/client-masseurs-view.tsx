@@ -29,7 +29,7 @@ import { DeleteAccountSection } from '@/components/delete-account-section';
 import { Button } from '@/components/form/button';
 import { Select } from '@/components/form/select';
 import { useLanguage } from '@/components/language-provider';
-import { ClientSessionsCalendar } from '@/components/client-sessions-calendar';
+import { ClientSessionsPanel } from '@/components/client-sessions-panel';
 import { NotificationNavLink } from '@/components/notification-nav-link';
 import { SectionCard } from '@/components/section-card';
 import { SectionTitle } from '@/components/section-title';
@@ -710,7 +710,7 @@ export function ClientMasseursView({ initialCatalog, initialProfile, initialView
 							{t.sessionsHistoryHint}
 						</p>
 					</div>
-					<ClientSessionsCalendar />
+					<ClientSessionsPanel />
 					<ClientBookingHistory />
 				</SectionCard>
 
