@@ -188,7 +188,7 @@ export async function deleteOwnAccount(options: {
       await tx.freeTimeSubscription.deleteMany({
         where: { OR: [{ clientUserId: user.id }, { masseurUserId: user.id }] },
       });
-      // Free-time notices to clients name this masseur and link to the profile (#386): remove them.
+      // Free-time notices to clients name this masseur and link to the profile (#386): remove them, also ones being delivered (completion writes use updateMany).
       if (publicSlug) {
         const link = `/client/masseur/${encodeURIComponent(publicSlug)}?week=`;
         await tx.inAppNotification.deleteMany({
@@ -197,7 +197,6 @@ export async function deleteOwnAccount(options: {
         await tx.notificationOutbox.deleteMany({
           where: {
             eventType: "free_time_available",
-            status: { not: "processing" },
             payloadJson: { contains: link },
           },
         });
