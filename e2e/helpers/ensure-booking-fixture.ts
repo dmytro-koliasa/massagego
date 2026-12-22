@@ -54,7 +54,8 @@ export type BookingFixtureSuite =
   | "selectedHours"
   | "reschedule"
   | "calendarExport"
-  | "freeTime";
+  | "freeTime"
+  | "staleCalendar";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -307,6 +308,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000112",
     slug: "e2e-calendar-export-masseur",
   },
+  staleCalendar: {
+    clientEmail: "e2e-client-stale-calendar@test.local",
+    clientPhone: "+380501000115",
+    masseurEmail: "e2e-masseur-stale-calendar@test.local",
+    masseurPhone: "+380501000116",
+    slug: "e2e-stale-calendar-masseur",
+  },
   freeTime: {
     clientEmail: "e2e-client-free-time@test.local",
     clientPhone: "+380501000113",
@@ -427,6 +435,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
   if (suite === "selectedHours") return "E2E Selected Hours Masseur";
   if (suite === "reschedule") return "E2E Reschedule Masseur";
   if (suite === "calendarExport") return "E2E Calendar Export Masseur";
+  if (suite === "staleCalendar") return "E2E Stale Calendar Masseur";
   if (suite === "freeTime") return "E2E Free Time Masseur";
   if (suite === "publicProfile") return "E2E Public Profile Masseur";
   if (suite === "publicProfileA11y") return "E2E Public Card Masseur";
@@ -811,6 +820,7 @@ export async function ensureBookingFixture(
       suite === "gallery" ||
       suite === "selectedHours" ||
       suite === "reschedule" ||
+      suite === "staleCalendar" ||
       suite === "availabilityAdd"
         ? []
         : [

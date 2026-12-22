@@ -12,8 +12,9 @@ const CONTROL =
 const BUTTON =
   "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] px-5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60";
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+/** Today in the masseur's zone: the server judges the dates there (#455). */
+function todayIso(zone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date());
 }
 
 /** Subscribe to free time of one masseur (#386); hours are in the masseur's zone. */
@@ -30,8 +31,12 @@ export function FreeTimeSubscribeCard({
 }) {
   const { t, locale } = useLanguage();
   const [current, setCurrent] = useState<FreeTimeSubscriptionDto | null>(null);
-  const [dateFrom, setDateFrom] = useState(todayIso);
-  const [dateTo, setDateTo] = useState(todayIso);
+  // Until the client picks a date, both follow today in the masseur's zone.
+  const [pickedFrom, setDateFrom] = useState<string | null>(null);
+  const [pickedTo, setDateTo] = useState<string | null>(null);
+  const today = todayIso(timeZone);
+  const dateFrom = pickedFrom ?? today;
+  const dateTo = pickedTo ?? today;
   const [fromHour, setFromHour] = useState(9);
   const [toHour, setToHour] = useState(18);
   const [homeVisit, setHomeVisit] = useState(false);
@@ -128,7 +133,7 @@ export function FreeTimeSubscribeCard({
       >
         <label className="grid gap-1 text-sm font-medium">
           {t.freeTimeDateFrom}
-          <input type="date" className={CONTROL} value={dateFrom} min={todayIso()} onChange={(e) => setDateFrom(e.target.value)} required />
+          <input type="date" className={CONTROL} value={dateFrom} min={today} onChange={(e) => setDateFrom(e.target.value)} required />
         </label>
         <label className="grid gap-1 text-sm font-medium">
           {t.freeTimeDateTo}
