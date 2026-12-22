@@ -50,7 +50,8 @@ export type BookingFixtureSuite =
   | "servicePlaces"
   | "professionLabels"
   | "profileTypes"
-  | "homeVisitTravel";
+  | "homeVisitTravel"
+  | "selectedHours";
 
 export type BookingFixture = {
   clientPhone: string;
@@ -282,6 +283,13 @@ const SUITE_IDS: Record<
     masseurPhone: "+380501000106",
     slug: "e2e-home-visit-travel-masseur",
   },
+  selectedHours: {
+    clientEmail: "e2e-client-selected-hours@test.local",
+    clientPhone: "+380501000107",
+    masseurEmail: "e2e-masseur-selected-hours@test.local",
+    masseurPhone: "+380501000108",
+    slug: "e2e-selected-hours-masseur",
+  },
   gallery: {
     clientEmail: "e2e-client-gallery@test.local",
     clientPhone: "+380501000043",
@@ -391,6 +399,7 @@ function suiteMasseurName(suite: BookingFixtureSuite) {
     return "E2E Slot Deep Link Missing Masseur";
   }
   if (suite === "gallery") return "E2E Gallery Masseur";
+  if (suite === "selectedHours") return "E2E Selected Hours Masseur";
   if (suite === "publicProfile") return "E2E Public Profile Masseur";
   if (suite === "publicProfileA11y") return "E2E Public Card Masseur";
   if (suite === "yearsOfExperience") return "E2E Years Masseur";
@@ -616,7 +625,7 @@ export async function ensureBookingFixture(
       ? '["thai"]'
       : '["classic"]';
   const servicePlaces =
-    suite === "homeVisitTravel"
+    suite === "homeVisitTravel" || suite === "selectedHours"
       ? '["home_visit","private_office"]'
       : '["private_office"]';
 
@@ -681,9 +690,11 @@ export async function ensureBookingFixture(
         massageTypes,
         homeVisitMinHours: 2,
         homeVisitTravelNoteEn:
-          suite === "homeVisitTravel" ? "Call me about travel time" : null,
+          suite === "homeVisitTravel" || suite === "selectedHours"
+            ? "Call me about travel time"
+            : null,
         homeVisitTravelNoteUk:
-          suite === "homeVisitTravel"
+          suite === "homeVisitTravel" || suite === "selectedHours"
             ? "Зателефонуйте щодо часу в дорозі"
             : null,
         preferredLocale: "en",
@@ -706,9 +717,11 @@ export async function ensureBookingFixture(
         massageTypes,
         homeVisitMinHours: 2,
         homeVisitTravelNoteEn:
-          suite === "homeVisitTravel" ? "Call me about travel time" : null,
+          suite === "homeVisitTravel" || suite === "selectedHours"
+            ? "Call me about travel time"
+            : null,
         homeVisitTravelNoteUk:
-          suite === "homeVisitTravel"
+          suite === "homeVisitTravel" || suite === "selectedHours"
             ? "Зателефонуйте щодо часу в дорозі"
             : null,
         deletedAt: null,
@@ -768,6 +781,7 @@ export async function ensureBookingFixture(
     const slotRows =
       suite === "slotDeepLinkMissing" ||
       suite === "gallery" ||
+      suite === "selectedHours" ||
       suite === "availabilityAdd"
         ? []
         : [

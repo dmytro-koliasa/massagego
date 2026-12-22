@@ -20,7 +20,16 @@ import { MasseurInfo } from "@/components/masseur-info";
 import { SocialLinksRow } from "@/components/social-links-row";
 import type { SocialLink } from "@/lib/social-links";
 import { MasseurMassageTypes } from "@/components/masseur-massage-types";
-import { DEFAULT_CANCEL_CUTOFF_HOURS } from "@/lib/booking-constants";
+import {
+  DEFAULT_CANCEL_CUTOFF_HOURS,
+  DEFAULT_MASSEUR_TIME_ZONE,
+} from "@/lib/booking-constants";
+import { SelectedHoursList } from "@/components/selected-hours-list";
+import {
+  availabilityRangesFor,
+  sortHourStarts,
+  splitByFreeHours,
+} from "@/lib/selected-hours";
 import { isNonCancellableAtBookingTime } from "@/lib/client-booking-rules";
 import {
   hasConsecutiveHourRun,
@@ -141,6 +150,9 @@ export function MasseurBookingView({
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
+  const [calendarZone, setCalendarZone] = useState<string>(DEFAULT_MASSEUR_TIME_ZONE);
+  const [jumpTo, setJumpTo] = useState<{ start: string; nonce: number } | null>(null);
+  const [lostStarts, setLostStarts] = useState<string[]>([]);
   const [result, setResult] = useState<BookingResultState | null>(null);
   const showConfirmation = useCallback((booking: Confirmation) => {
     setResult({ status: "confirmed", booking });
@@ -193,8 +205,45 @@ export function MasseurBookingView({
     }
   }
 
+  const sortedSelected = useMemo(
+    () => sortHourStarts(selectedSlotStarts),
+    [selectedSlotStarts],
+  );
+
+  /** After a refused booking: keep only the chosen hours that are still free and name the rest. */
+  async function dropUnavailableHours(chosen: string[]) {
+    setCalendarRefreshKey((key) => key + 1);
+    try {
+      const free: string[] = [];
+      for (const range of availabilityRangesFor(chosen)) {
+        const response = await fetch(
+          `/api/masseurs/${masseur.id}/availability?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
+        );
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          slots?: { start: string; status?: string }[];
+        };
+        for (const slot of data.slots ?? []) {
+          if (slot.status !== "booked") free.push(slot.start);
+        }
+      }
+      const { kept, lost } = splitByFreeHours(chosen, free);
+      if (lost.length === 0) return;
+      setSelectedSlotStarts(kept);
+      setLostStarts(lost);
+    } catch {
+      // The refreshed calendar still shows what is free; keep the choice as it is.
+    }
+  }
+
+  function removeHour(start: string) {
+    setSelectedSlotStarts((current) => current.filter((item) => item !== start));
+    setLostStarts([]);
+  }
+
   function handleSelectedSlotsChange(next: string[]) {
     if (pending || result?.status === "unknown") return;
+    if (next.length > selectedSlotStarts.length) setLostStarts([]);
     if (result && next.length) setResult(null);
     const previous = selectedSlotStarts;
     setSelectedSlotStarts(next);
@@ -217,6 +266,7 @@ export function MasseurBookingView({
       return;
     }
     setPending(true);
+    setLostStarts([]);
 
     const parsed = bookingCreateSchema.safeParse({
       masseurId: masseur.id,
@@ -325,8 +375,10 @@ export function MasseurBookingView({
           toast.error(t.bookingUnauthorized);
         } else if (data.error === "slot_unavailable") {
           toast.error(t.bookingSlotUnavailable);
+          void dropUnavailableHours(attempt.slotStarts);
         } else if (data.error === "slot_taken") {
           toast.error(t.bookingSlotTaken);
+          void dropUnavailableHours(attempt.slotStarts);
         } else if (data.error === "CLIENT_SLOT_OVERLAP") {
           toast.error(t.bookingClientOverlap);
         } else if (data.error === "CLIENT_BOOKING_LIMIT") {
@@ -428,9 +480,24 @@ export function MasseurBookingView({
                 onChangeSelected={handleSelectedSlotsChange}
                 refreshKey={calendarRefreshKey}
                 onCancelled={() => setResult(null)}
-                onRulesLoaded={(rules) =>
-                  setCancelCutoffHours(rules.cancelCutoffHours)
+                jumpTo={jumpTo}
+                onRulesLoaded={(rules) => {
+                  setCancelCutoffHours(rules.cancelCutoffHours);
+                  setCalendarZone(rules.timeZone);
+                }}
+              />
+              <SelectedHoursList
+                starts={sortedSelected}
+                timeZone={calendarZone}
+                lost={lostStarts}
+                onRemove={removeHour}
+                onGoToWeek={(start) =>
+                  setJumpTo((current) => ({ start, nonce: (current?.nonce ?? 0) + 1 }))
                 }
+                onClear={() => {
+                  setSelectedSlotStarts([]);
+                  setLostStarts([]);
+                }}
               />
             </SectionCard>
 
@@ -608,6 +675,17 @@ export function MasseurBookingView({
                 <p id="booking-note-visibility" className="text-left text-sm text-muted">
                   {t.bookingNoteVisibility}
                 </p>
+
+                {homeVisitSelected &&
+                selectedSlotStarts.length > 0 &&
+                !hasConsecutiveHourRun(selectedSlotStarts, homeVisitMinHours) ? (
+                  <p role="status" className="text-sm text-accent">
+                    {t.bookingHomeVisitShortRun.replace(
+                      "{n}",
+                      String(homeVisitMinHours),
+                    )}
+                  </p>
+                ) : null}
 
                 {showNonCancellableNotice ? (
                   <p className="text-sm text-accent">
