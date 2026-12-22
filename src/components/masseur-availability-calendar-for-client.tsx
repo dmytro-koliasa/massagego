@@ -101,6 +101,8 @@ export function MasseurAvailabilityCalendarForClient({
 	const [cancelPending, setCancelPending] = useState(false);
 	const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null);
 	const calendarRef = useRef<FullCalendar>(null);
+	// Numbers the loads: only the latest one may change the calendar (#453).
+	const loadIdRef = useRef(0);
 	const releaseBookingIdsRef = useRef(releaseBookingIds);
 	const timeZoneRef = useRef(timeZone);
 	const slotsRef = useRef(slots);
@@ -230,10 +232,13 @@ export function MasseurAvailabilityCalendarForClient({
 
 	const loadSlots = useCallback(
 		async (from: string, to: string, zone: string) => {
+			const loadId = ++loadIdRef.current;
+			const isStale = () => loadId !== loadIdRef.current;
 			try {
 				const response = await fetch(
 					`/api/masseurs/${masseurId}/availability?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
 				);
+				if (isStale()) return;
 				if (!response.ok) {
 					const data = (await response.json().catch(() => null)) as {
 						error?: string;
@@ -276,6 +281,7 @@ export function MasseurAvailabilityCalendarForClient({
 						clientAddress?: string | null;
 					}>;
 				};
+				if (isStale()) return;
 				if (typeof data.timezone === 'string') {
 					setTimeZone(resolveTimeZone(data.timezone));
 				}
@@ -329,9 +335,9 @@ export function MasseurAvailabilityCalendarForClient({
 					}),
 				);
 			} catch {
-				toast.error(t.availabilityLoadError);
+				if (!isStale()) toast.error(t.availabilityLoadError);
 			} finally {
-				setLoading(false);
+				if (!isStale()) setLoading(false);
 			}
 		},
 		[
