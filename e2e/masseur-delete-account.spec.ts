@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ensureBookingFixture } from "./helpers/ensure-booking-fixture";
+import { clearOrphanNotifications } from "./helpers/ensure-client-fixture";
 import { signInAsMasseur } from "./helpers/masseur-auth";
 
 test("masseur cannot delete while a future booking exists, then can delete", async ({
@@ -15,6 +16,8 @@ test("masseur cannot delete while a future booking exists, then can delete", asy
     .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  // Other specs leave pending notifications without a booking; they block every deletion.
+  await clearOrphanNotifications();
   await dialog.getByRole("button", { name: /^Delete$|^Видалити$/i }).click();
 
   await expect(
@@ -22,19 +25,20 @@ test("masseur cannot delete while a future booking exists, then can delete", asy
       /Cancel your future bookings before deleting your account|Спочатку скасуйте майбутні бронювання/i,
     ),
   ).toBeVisible({ timeout: 15_000 });
-  await expect(page).toHaveURL(/\/masseur\/dashboard/);
+  // The link leads to the Schedule tab, where the bulk cancel section lives.
+  await page
+    .getByRole("link", { name: /Cancel all future bookings|Скасувати всі майбутні бронювання/ })
+    .click();
+  await expect(page).toHaveURL(/\/masseur\/dashboard.*#bulk-cancel/);
 
   const section = page.locator("#bulk-cancel");
   await section.scrollIntoViewIfNeeded();
   await expect(
     section.getByText(/Upcoming bookings:|Майбутніх бронювань:/),
   ).toBeVisible({ timeout: 20_000 });
-  await section
-    .getByRole("button", {
-      name: /Cancel all upcoming|Скасувати всі майбутні/,
-    })
-    .click();
+  // Following the link opens the confirmation by itself.
   const cancelDialog = page.getByRole("dialog");
+  await expect(cancelDialog).toBeVisible();
   await cancelDialog
     .getByRole("button", { name: /^Cancel all$|^Скасувати всі$/ })
     .click();
@@ -44,6 +48,7 @@ test("masseur cannot delete while a future booking exists, then can delete", asy
     ),
   ).toBeVisible({ timeout: 15_000 });
 
+  await page.goto("/masseur/dashboard?tab=profile");
   await page
     .getByRole("button", { name: /^Delete account$|^Видалити акаунт$/i })
     .click();

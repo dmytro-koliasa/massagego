@@ -74,11 +74,16 @@ test("masseur saves professions and both pages show them", async ({ page }) => {
     }
   }
   await expectLabelsFit();
+  // Theme toggle is in the burger drawer below `md` (#306).
+  await page
+    .getByRole("button", { name: /Open menu|Відкрити меню/ })
+    .click();
   await page
     .getByRole("button", {
       name: /Switch to dark theme|Перейти на темну тему|Switch to light theme|Перейти на світлу тему/,
     })
     .click();
+  await page.keyboard.press("Escape");
   await expectLabelsFit();
 
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -94,7 +99,8 @@ test("masseur saves professions and both pages show them", async ({ page }) => {
       .getByRole("listitem")
       .filter({ hasText: /^(Physiotherapist|Фізичний терапевт)$/ }),
   ).toBeVisible();
+  // The shared profile block (#306) carries the "not checked" note on both pages.
   await expect(
     page.getByText(/does not check this profession|цю професію не перевіряє/),
-  ).toHaveCount(0);
+  ).toBeVisible();
 });

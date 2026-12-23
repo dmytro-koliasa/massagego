@@ -124,7 +124,7 @@ export function SessionDetailsCard({ id, portal, onClose, onChanged, onClientCan
     {data.cancelledAt && <p><strong>{t.sessionDetailCancelledAt}:</strong> {when(data.cancelledAt, data.timeZone)}</p>}
     {data.cancelledBy && <p><strong>{t.sessionDetailCancelledBy}:</strong> {data.cancelledBy === "client" ? t.sessionDetailClient : t.sessionDetailMasseur}</p>}
     {reason && <p><strong>{t.sessionDetailReason}:</strong> {reason}{data.cancelReasonText ? `: ${data.cancelReasonText}` : ""}</p>}
-    {data.note && <p><strong>{t.bookingNote}:</strong> {data.note}</p>}
+    {data.note && <p className="[overflow-wrap:anywhere]"><strong>{t.bookingNote}:</strong> {data.note}</p>}
     {allowPrivate && data.contact && <div>{data.contact.phone && <p><strong>{portal === "client" ? t.sessionDetailMasseurPhone : t.availabilityBookClientPhone}:</strong> {data.contact.phone} {data.contact.phoneConfirmed ? `✓ ${t.phoneConfirmedBadge}` : ""}</p>}<SocialLinksRow mode="linked" links={data.contact.socialLinks} showHeading={false} /></div>}
     {portal === "masseur" && data.clientId && <ClientTags clientId={data.clientId} t={t} />}
     <div className="flex flex-col gap-2 pt-2">
