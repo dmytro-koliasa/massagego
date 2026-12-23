@@ -39,6 +39,12 @@ Before the first deploy onto real data:
 4. Note the server `timezone` and that booking math uses per-masseur IANA timezones ([BR-006](../business/decisions.md#br-006)).
 5. Do **not** assume local Docker success means production is fine.
 
+### Verification log
+
+| Date | Target | Result |
+|---|---|---|
+| 2026-12-23 | Temporary free Neon project (PostgreSQL 18.7, eu-central-1), no user data, not production (#175) | 45 migrations applied; `db:verify-constraints` exit 0 (`btree_gist`, both constraints, 0 overlapping pairs, server timezone GMT). Repeat on the host chosen in #173 before real data. |
+
 ## P-2 — Legal / XR-1 checklist (for counsel)
 
 Product decisions are **not** legal advice. Before real users, have counsel review at least:
