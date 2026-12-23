@@ -57,10 +57,11 @@ test("masseur can add an availability hour and keep it after save", async ({
     timeout: 10_000,
   });
 
+  // The dashboard saves the profile and the hour changes in one PATCH.
   const availabilityPost = page.waitForResponse(
     (res) =>
-      res.url().includes("/api/masseur/availability") &&
-      res.request().method() === "POST",
+      new URL(res.url()).pathname === "/api/masseur/profile" &&
+      res.request().method() === "PATCH",
   );
 
   await page
@@ -70,7 +71,7 @@ test("masseur can add an availability hour and keep it after save", async ({
   const post = await availabilityPost;
   expect(
     post.ok(),
-    `availability POST ${post.status()}: ${await post.text()}`,
+    `profile PATCH ${post.status()}: ${await post.text()}`,
   ).toBeTruthy();
   const postBody = post.request().postDataJSON() as {
     changes?: Array<{ start?: string; active?: boolean }>;
@@ -80,7 +81,7 @@ test("masseur can add an availability hour and keep it after save", async ({
       (change) =>
         change.start === fixture.slotStartIso && change.active === true,
     ),
-    `availability POST must include seeded slot ${fixture.slotStartIso}`,
+    `profile PATCH must include seeded slot ${fixture.slotStartIso}`,
   ).toBeTruthy();
 
   await expect(

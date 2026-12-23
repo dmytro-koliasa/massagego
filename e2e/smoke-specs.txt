@@ -39,3 +39,9 @@ e2e/skip-link.spec.ts
 e2e/error-pages.spec.ts
 e2e/free-time-subscription.spec.ts
 e2e/calendar-stale-response.spec.ts
+e2e/booking-masseur-walk-in.spec.ts
+e2e/masseur-availability-add.spec.ts
+e2e/masseur-delete-account.spec.ts
+e2e/masseur-inbox-booking.spec.ts
+e2e/masseur-profession-labels.spec.ts
+e2e/masseur-service-places.spec.ts

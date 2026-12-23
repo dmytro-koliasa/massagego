@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
-import { usePathname } from 'next/navigation';
+import { Suspense, useEffect, useSyncExternalStore } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/components/language-provider';
 import { Preloader } from '@/components/preloader';
 import {
@@ -21,6 +21,15 @@ function isModifiedClick(event: MouseEvent) {
 		event.altKey ||
 		event.button !== 0
 	);
+}
+
+/** A query-only change keeps the pathname, so it needs its own signal that the page has arrived. */
+function NavigationQueryClear() {
+	const query = useSearchParams().toString();
+	useEffect(() => {
+		clearNavigationPending();
+	}, [query]);
+	return null;
 }
 
 export function NavigationPreloader() {
@@ -71,8 +80,17 @@ export function NavigationPreloader() {
 		};
 	}, []);
 
-	if (!visible) return null;
+	return (
+		<>
+			<Suspense fallback={null}>
+				<NavigationQueryClear />
+			</Suspense>
+			{visible ? <PreloaderOverlay label={t.authPleaseWait} /> : null}
+		</>
+	);
+}
 
+function PreloaderOverlay({ label }: { label: string }) {
 	return (
 		<div
 			className='fixed inset-0 z-[100] flex items-center justify-center bg-background/92 backdrop-blur-md'
@@ -80,7 +98,7 @@ export function NavigationPreloader() {
 			aria-live='polite'
 			aria-busy='true'
 		>
-			<Preloader label={t.authPleaseWait} />
+			<Preloader label={label} />
 		</div>
 	);
 }

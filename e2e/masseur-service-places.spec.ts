@@ -28,9 +28,7 @@ test("masseur saves place types and a second address", async ({ page }) => {
   await expect(office).toBeChecked();
   await sports.check();
 
-  await page
-    .getByRole("button", { name: /Edit address|Редагувати адресу/ })
-    .click();
+  // Addresses are always editable inputs now; there is no "Edit address" step.
   await page
     .getByRole("button", { name: /Add address|Додати адресу/ })
     .click();
@@ -45,8 +43,8 @@ test("masseur saves place types and a second address", async ({ page }) => {
 
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(sports).toBeChecked();
-  await expect(page.getByText("1 E2E Street")).toBeVisible();
-  await expect(page.getByText("2 E2E Lane")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /Address 1|Адреса 1/ })).toHaveValue("1 E2E Street");
+  await expect(page.getByRole("textbox", { name: /Address 2|Адреса 2/ })).toHaveValue("2 E2E Lane");
 
   await prisma.user.update({
     where: { email_portal: { email: fixture.masseurEmail, portal: "masseur" } },
@@ -76,10 +74,15 @@ test("masseur saves place types and a second address", async ({ page }) => {
     }
   }
   await expectLabelsFit();
+  // Theme toggle is in the burger drawer below `md` (#306).
+  await page
+    .getByRole("button", { name: /Open menu|Відкрити меню/ })
+    .click();
   await page
     .getByRole("button", {
       name: /Switch to dark theme|Перейти на темну тему|Switch to light theme|Перейти на світлу тему/,
     })
     .click();
+  await page.keyboard.press("Escape");
   await expectLabelsFit();
 });

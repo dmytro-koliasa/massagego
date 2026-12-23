@@ -50,10 +50,18 @@ test("masseur can book a walk-in client on an available slot", async ({
   await page.getByRole("group", { name: /Language|Мова/i })
     .getByRole("button", { name: /^УКР$/i }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "uk");
-  await page.clock.setFixedTime(new Date(Date.parse(fixture.slotStartIso) + 2 * 3600_000));
+  // The session card trusts the server clock, so move that clock past the slot end.
+  await page.route("**/api/bookings/*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    if (body?.session) {
+      body.session.serverNow = new Date(Date.parse(fixture.slotStartIso) + 2 * 3600_000).toISOString();
+    }
+    await route.fulfill({ response, json: body });
+  });
   await page.locator(".fc-event-booked").first().click();
   await expect(dialog.getByText("Short walk-in note")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Зробити доступним" })).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: "Зробити недоступним" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Зробити доступним" })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Зробити недоступним" })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: /Show more|Показати більше/ })).toHaveCount(0);
 });
