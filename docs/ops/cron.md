@@ -1,6 +1,6 @@
 # Cron / scheduled jobs (#89)
 
-Analysis only — **production host cron remains deferred**. Do not treat this file as permission to enable Vercel Cron, buy Pro, or change live hosting.
+Analysis only — **production host cron remains deferred**. The pilot plan (#173): daily schedules only on Vercel Hobby, `*/5` restored on Vercel Pro; see [vercel-pilot.md](vercel-pilot.md). Do not treat this file as permission to enable Vercel Cron, buy Pro, or change live hosting.
 
 ## What the app expects
 

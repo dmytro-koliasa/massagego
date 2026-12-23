@@ -2,7 +2,7 @@
 
 Local tooling and checklists before **real users** or a **production database**. This does **not** replace a lawyer (P-2) or a verified production DB (P-1). Vercel deploy and paid hosts stay deferred until you choose them.
 
-Automatic Vercel deployments from Git are off (`"git": { "deploymentEnabled": false }` in `vercel.json`, #258), so pushes and pull requests do not build on Vercel. Remove that setting when the production host is chosen (#173).
+Automatic Vercel deployments from Git are off (`"git": { "deploymentEnabled": false }` in `vercel.json`, #258), so pushes and pull requests do not build on Vercel. Remove that setting when the pilot starts (#461). The chosen plan (closed pilot on Vercel Hobby, then Vercel Pro before real clients) and the owner steps are in [vercel-pilot.md](vercel-pilot.md).
 
 ## P-1 — Database constraints
 
